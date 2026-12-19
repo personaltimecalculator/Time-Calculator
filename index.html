@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Timely" />
+  <meta name="description" content="UPT, PTO, pay and bills for shift workers." />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
+  <title>Timely — UPT, PTO &amp; Pay</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.00" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.00" />
+</head>
+<body data-theme="dark">
+  <header class="topbar">
+    <div class="hdr-left">
+      <h1 id="hdrTitle">Timely</h1>
+      <div class="hdr-date" id="hdrDate"></div>
+    </div>
+    <div class="top-actions">
+      <button id="bellBtn" class="icon-btn" type="button" aria-label="Notifications"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="msg-badge hidden" id="bellBadge"></span></button>
+      <button id="msgBtn" class="icon-btn msg-btn" type="button" aria-label="Messages"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="msg-badge hidden" id="msgBadge"></span></button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch light or dark theme"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="half"/></svg></button>
+    </div>
+  </header>
+
+  <section class="balance-strip" aria-label="Current balances (tap to edit)">
+    <button type="button" data-bal="upt" aria-label="Edit UPT balance"><span class="dot upt"></span><span>UPT</span><i class="edit" aria-hidden="true">✎</i><strong id="hdrUpt">—</strong></button>
+    <button type="button" data-bal="flex" aria-label="Edit Flexible PTO balance"><span class="dot flex"></span><span>Flexible</span><i class="edit" aria-hidden="true">✎</i><strong id="hdrFlex">—</strong></button>
+    <button type="button" data-bal="standard" aria-label="Edit Standard PTO balance"><span class="dot std"></span><span>Standard</span><i class="edit" aria-hidden="true">✎</i><strong id="hdrStd">—</strong></button>
+  </section>
+  <p id="lastUpdated" class="last-updated hidden"></p>
+  <div id="capWarn" class="banner warn hidden"></div>
+  <div class="t-bubble hidden" id="tBubble" role="status"><span class="t-bub-ic" id="tBubbleIc" aria-hidden="true"></span><p id="tBubbleText"></p><button type="button" class="x" id="tBubbleX" aria-label="Close">✕</button></div>
+  <div id="setupBanner" class="banner hidden">
+    <span>👋 Answer a few setup questions so Timely can use your schedule, balances and pay.</span>
+    <button class="btn small" type="button" id="startSetup">Start setup</button>
+  </div>
+
+  <main>
+    <!-- ============ TODAY ============ -->
+    <section id="tab-today" class="tab" aria-label="Today">
+      <div id="todayBody"></div>
+    </section>
+
+    <!-- ============ PLAN ============ -->
+    <section id="tab-plan" class="tab" aria-label="Time: Plan">
+      <div class="seg wide time-seg" role="tablist" aria-label="Time">
+        <button type="button" role="tab" data-tsub="plan" class="active" aria-selected="true"><span data-ic="leave"></span>Plan</button>
+        <button type="button" role="tab" data-tsub="earn" aria-selected="false"><span data-ic="hourglass"></span>Earn</button>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Leave planner</h2>
+          <div class="seg" role="tablist">
+            <button type="button" data-mode="earliest" class="active">Earliest</button>
+            <button type="button" data-mode="desired">Leave at…</button>
+          </div>
+        </div>
+
+        <label class="field hidden" id="desiredWrap"><span>I want to leave at</span><input id="pDesired" type="time" value="01:00" /></label>
+
+        <div class="plan-day">
+          <div class="day-quick" id="pDayQuick" role="group" aria-label="Day to plan"></div>
+          <label class="field hidden" id="pDayWrap"><span>Pick a day</span><input id="pDay" type="date" /></label>
+        </div>
+
+        <details class="shift-box">
+          <summary><span id="pShiftSummary">Shift</span><em>Edit</em></summary>
+          <div class="grid2">
+            <label class="field"><span>Shift starts</span><input id="pStart" type="time" /></label>
+            <label class="field"><span>Shift ends</span><input id="pEnd" type="time" /></label>
+            <label class="field"><span>Lunch starts (30 min)</span><input id="pLunch" type="time" /></label>
+          </div>
+          <button type="button" class="link-btn" id="pResetShift">Reset to my schedule</button>
+        </details>
+
+        <details class="shift-box use-box" id="pUseBox">
+          <summary><span id="pUseSummary">UPT · Flexible · Standard</span><em>Edit</em></summary>
+          <p class="muted small use-note">Turn on what to count. Anything you turn off is hidden until you tap Edit.</p>
+        <div class="use-row quick">
+          <label class="chip-check"><input id="pUseUpt" type="checkbox" checked /> <span class="dot upt"></span>UPT</label>
+          <label class="chip-check"><input id="pUseFlex" type="checkbox" checked /> <span class="dot flex"></span>Flexible</label>
+          <label class="chip-check"><input id="pUseStd" type="checkbox" checked /> <span class="dot std"></span>Standard</label>
+          <label class="chip-check" id="pSameUptChip" title="Count the UPT you earn during this shift (before you leave): it's added when you clock out"><input id="pSameUpt" type="checkbox" checked /> <span class="dot upt"></span>+UPT earned this shift</label>
+          <label class="chip-check"><input id="pMet" type="checkbox" /> MET +1h</label>
+          <label class="chip-check"><input id="pGrace" type="checkbox" /> Grace</label>
+          <label class="chip-check" title="Leave at the exact minute your time runs out. Off: quarter hours (1:15, 1:30, 1:45)"><input id="pAll" type="checkbox" /> Use every minute</label>
+        </div>
+        </details>
+
+        <details class="shift-box" id="pOpts">
+          <summary><span id="pOptsSummary">Options</span><em>Change</em></summary>
+        <div class="grid2">
+          <label class="field"><span>Order (what goes first)</span>
+            <select id="pOrder">
+              <option value="upt|flex_first">UPT → Flexible → Standard</option>
+              <option value="upt|standard_first">UPT → Standard → Flexible</option>
+              <option value="paid|flex_first">Flexible → Standard → UPT</option>
+              <option value="paid|standard_first">Standard → Flexible → UPT</option>
+            </select>
+          </label>
+          <label class="field"><span>Priority (what to save)</span>
+            <select id="pProtect">
+              <option value="upt">Save UPT</option>
+              <option value="flex">Save Flexible PTO</option>
+              <option value="standard">Save Standard PTO</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted small opts-note">Order is what you put in first after you leave. Priority is which time you use the least of.</p>
+        </details>
+
+        <div id="pResult" class="result"></div>
+      </div>
+
+      <details class="card fold" id="aCard">
+        <summary class="card-head"><h2>Shift check</h2><span class="fold-hint">Check my punches</span></summary>
+        <p class="muted small">Enter your real punches to see any UPT charge, UPT earned and overtime.</p>
+        <div class="grid2">
+          <label class="field"><span>Clock in</span><input id="aIn" type="time" value="18:15" /></label>
+          <label class="field"><span>Clock out</span><input id="aOut" type="time" value="04:45" /></label>
+        </div>
+        <label class="check spaced"><input id="aTookLunch" type="checkbox" checked /> I took lunch</label>
+        <div class="grid2" id="aLunchFields">
+          <label class="field"><span>Lunch out</span><input id="aLunchOut" type="time" value="23:00" /></label>
+          <label class="field"><span>Lunch in</span><input id="aLunchIn" type="time" value="23:30" /></label>
+        </div>
+        <div id="aResult" class="result"></div>
+      </details>
+    </section>
+
+    <!-- ============ EARN ============ -->
+    <section id="tab-earn" class="tab" aria-label="Time: Earn">
+      <div class="seg wide time-seg" role="tablist" aria-label="Time">
+        <button type="button" role="tab" data-tsub="plan" aria-selected="false"><span data-ic="leave"></span>Plan</button>
+        <button type="button" role="tab" data-tsub="earn" class="active" aria-selected="true"><span data-ic="hourglass"></span>Earn</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>What will I earn?</h2></div>
+        <div class="seg wide" data-range-for="earn">
+          <button type="button" data-range="week">Week</button>
+          <button type="button" data-range="month" class="active">Month</button>
+          <button type="button" data-range="3m">3 Months</button>
+          <button type="button" data-range="year">Year</button>
+          <button type="button" data-range="custom">Custom</button>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>From</span><input id="eFrom" type="date" /></label>
+          <label class="field"><span>To</span><input id="eTo" type="date" /></label>
+        </div>
+        <div id="eResult"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>When will I have…</h2></div>
+        <div class="goal-row">
+          <span class="dur-inline"><input id="gHours" type="number" min="0" inputmode="decimal" value="20" /> hours</span>
+          <span>of</span>
+          <select id="gKind">
+            <option value="flex">Flexible PTO</option>
+            <option value="standard">Standard PTO</option>
+            <option value="upt">UPT</option>
+          </select>
+        </div>
+        <div id="gResult" class="result"></div>
+      </div>
+    </section>
+
+    <!-- ============ PAY ============ -->
+    <section id="tab-pay" class="tab" aria-label="Pay">
+      <div id="payNeedsSetup" class="card hidden">
+        <h2>Add your pay rate</h2>
+        <p class="muted">Pay estimates need your base hourly rate, plus your deductions if you have any. It takes about a minute.</p>
+        <button class="btn" type="button" data-goto="setup" data-open="setPay">Open pay setup</button>
+      </div>
+      <div class="card" id="nextPayCard">
+        <div class="card-head"><h2>Paycheck</h2><div class="pager"><button type="button" id="payPrev" aria-label="Previous paycheck">‹</button><button type="button" id="payNext" aria-label="Next paycheck">›</button></div></div>
+        <div id="payOne"></div>
+        <p class="muted small hidden" id="anytimeLater"></p>
+        <details class="why" id="anytimeFold"><summary>Cashed out Anytime Pay?</summary>
+        <label class="field anytime-field" id="anytimeWrap"><span>Amount already taken from this check</span>
+          <input id="payAnytime" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </label>
+        </details>
+      </div>
+      <div class="card tax-card hidden" id="taxCard"></div>
+      <div class="card pay-chart-card hidden" id="payChartCard"></div>
+      <div class="card">
+        <div class="card-head"><h2>Pay over a range</h2></div>
+        <div class="seg wide" data-range-for="pay">
+          <button type="button" data-range="week">Week</button>
+          <button type="button" data-range="month" class="active">Month</button>
+          <button type="button" data-range="3m">3 Months</button>
+          <button type="button" data-range="year">Year</button>
+          <button type="button" data-range="custom">Custom</button>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Paydays from</span><input id="rFrom" type="date" /></label>
+          <label class="field"><span>To</span><input id="rTo" type="date" /></label>
+        </div>
+        <div id="payRange"></div>
+      </div>
+      <p class="fineprint">Estimates only. Taxes are worked out from the tax brackets; your pay stub is the final word.</p>
+    </section>
+
+    <!-- ============ CALENDAR ============ -->
+    <section id="tab-cal" class="tab active" aria-label="Calendar">
+      <div class="card cal-card">
+        <div class="cal-head">
+          <button type="button" class="icon-btn" id="calPrev" aria-label="Previous month">‹</button>
+          <h2 id="calTitle">Month</h2>
+          <button type="button" class="icon-btn" id="calNext" aria-label="Next month">›</button>
+        </div>
+        <div class="cal-grid cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="legend">
+          <span><i class="lg sched"></i>Work</span>
+          <span><i class="lg vet"></i>Extra</span>
+          <span><i class="lg met"></i>MET</span>
+          <span><i class="lg pto"></i>PTO</span>
+          <span><i class="lg upt"></i>UPT</span>
+          <span>★ Holiday</span>
+          <span>• Payday</span>
+        </div>
+        <p class="muted small">Tap a day to change it. Bills have their own calendar in the Bills tab.</p>
+      </div>
+      <div class="card" id="changeCard">
+        <div class="card-head"><h2>Can I swap or cover a shift?</h2></div>
+        <p class="muted small">Pick a shift to see if you can swap it or post it for cover, and the deadline. Full rules are in More → Rules.</p>
+        <div class="grid2">
+          <label class="field"><span>Shift date</span><input id="rDate" type="date" /></label>
+          <label class="field"><span>Shift starts</span><input id="rStart" type="time" /></label>
+        </div>
+        <div class="seg" id="rKind">
+          <button type="button" data-kind="swap" class="active">Shift swap</button>
+          <button type="button" data-kind="cover">Post for cover</button>
+        </div>
+        <div id="rResult" class="result"></div>
+      </div>
+      <div class="card" id="calMonthSum"></div>
+    </section>
+
+    <!-- ============ BILLS ============ -->
+    <section id="tab-bills" class="tab" aria-label="Bills">
+      <div class="seg wide bills-seg" role="tablist" aria-label="Bills">
+        <button type="button" role="tab" data-bsub="list" class="active" aria-selected="true"><span data-ic="receipt"></span>Bills</button>
+        <button type="button" role="tab" data-bsub="insights" aria-selected="false"><span data-ic="chart"></span>Insights</button>
+        <button type="button" role="tab" data-bsub="goals" aria-selected="false"><span data-ic="jar"></span>Goals</button>
+      </div>
+      <div class="card" id="billsEditCard" data-bp="list">
+        <div class="card-head"><h2>Your bills</h2></div>
+        <p class="muted small">Add what you pay, how often (monthly, every paycheck, every 2 weeks, yearly…) and when it's due. The amount and due date can be left blank. Tick Autopay for bills that pay themselves. Or just tell Timely, like “add rent $900 due the 1st”.</p>
+        <div id="billsBar"></div>
+        <div id="billsList"></div>
+        <div class="btn-row"><button class="btn" type="button" id="billAdd">+ Add a bill</button></div>
+      </div>
+      <div class="card" id="iouCard" data-bp="list">
+        <div class="card-head"><h2>Borrowed Funds</h2></div>
+        <div id="iouBody"></div>
+      </div>
+      <div class="card" id="billsCard" data-bp="list">
+        <div class="card-head"><h2 id="billsTitle">Monthly bills</h2><div class="pager"><button type="button" id="billsCalBtn" class="cal-toggle" aria-pressed="false" aria-label="Show calendar">📅</button><button type="button" id="billsPrev" aria-label="Previous month">‹</button><button type="button" id="billsNext" aria-label="Next month">›</button></div></div>
+        <p class="muted small">Upcoming paychecks, the bills each one pays, and what's left. Past paychecks aren't shown; amounts are estimates from the Pay tab.</p>
+        <div id="billsCal" class="bills-cal hidden"></div>
+        <div id="billsSummary"></div>
+      </div>
+      <div id="insBody" data-bp="insights" class="hidden"></div>
+      <div id="goalsBody" data-bp="goals" class="hidden"></div>
+      <p class="fineprint" data-bp="list">Bills are saved with your account and never change your Pay tab. Shared bills sync with the people you share them with, paid marks included: marking one paid marks it paid for everyone. Borrowed Funds entries are seen by both people on them, and by anyone they share one with (who can't change it).</p>
+    </section>
+
+    <!-- ============ MORE ============ -->
+    <section id="tab-more" class="tab" aria-label="More">
+      <div class="seg wide sub" id="moreNav">
+        <button type="button" data-sub="rules" class="active">Rules</button>
+        <button type="button" data-sub="setup">Settings</button>
+        <button type="button" data-sub="backup">Backup</button>
+        <button type="button" data-sub="admin" id="moreAdminBtn" class="hidden"><span data-ic="shield"></span>Admin</button>
+      </div>
+
+      <!-- Rules -->
+      <div class="sub-panel" id="sub-rules">
+        <div class="card rules-ref">
+          <h2>Shift swap &amp; cover rules</h2>
+          <details class="rule-sec" open><summary>Shift swap</summary>
+          <ul>
+            <li>1 approved swap per week. Once one is approved, other requests that week are canceled.</li>
+            <li>Swap only within the same Sunday–Saturday work week.</li>
+            <li>The shift must be at least <b>24 hours</b> away and within the next <b>4 weeks</b>.</li>
+            <li>High Volume Events: at least <b>96 hours</b> away and within the next <b>2 weeks</b>.</li>
+            <li>Swapping off a Saturday or Sunday blocks weekend swaps for that week plus the next 2 weeks.</li>
+          </ul>
+          </details>
+          <details class="rule-sec"><summary>Shift cover</summary>
+          <ul>
+            <li>Post between <b>2 weeks</b> and <b>60 hours</b> before the shift starts.</li>
+            <li>Only 1 cover can be claimed per week; other pending posts that week are canceled.</li>
+            <li>A Saturday or Sunday shift can be posted once every 3 weeks.</li>
+          </ul>
+          </details>
+          <details class="rule-sec"><summary>Both</summary>
+          <ul><li>Only <b>one schedule-altering change per week</b>: one swap <i>or</i> one cover, not both.</li></ul>
+          </details>
+          <details class="rule-sec"><summary>Holidays</summary>
+          <ul>
+            <li>Holiday Pay: your holiday hours (8 for full-time) at base rate, whether or not you work.</li>
+            <li>Holiday Premium: 1.5× base for hours worked from 12:00 AM to 11:59 PM on the holiday, on top of Holiday Pay. VET counts too.</li>
+            <li>Calling out on a holiday: no premium, Holiday Pay may still apply. Holiday Pay does not count toward overtime.</li>
+          </ul>
+          </details>
+          <details class="rule-sec"><summary>Attendance &amp; time</summary>
+          <ul>
+            <li>UPT earns 5 min per hour actually worked (rounded down per shift) and caps at 80 hours.</li>
+            <li>UPT is charged in 15-minute blocks; uncovered time rounds <b>up</b>. Only full blocks of UPT can be planned.</li>
+            <li>Flexible and Standard PTO are used by the exact minute.</li>
+            <li>Grace: ±5 min at start and end of shift, ±3 min at lunch punches. Grace never stacks with PTO/UPT.</li>
+            <li>MET adds exactly 1 hour to the end of the shift.</li>
+            <li>Leaving before lunch: the lunch is part of the absence and isn't subtracted.</li>
+            <li>Working early can earn more UPT but never offsets a later absence.</li>
+            <li>Maximum 6 days worked in a row.</li>
+          </ul>
+          </details>
+          <p class="fineprint">Summarized from policy notes for planning. Your employer's policies and timekeeping system are the final word.</p>
+          <p class="fineprint">Timely is an unofficial planning tool. Your employer's timekeeping and payroll systems are the final source of truth.</p>
+        </div>
+      </div>
+
+
+      <!-- Setup -->
+      <div class="sub-panel hidden" id="sub-setup">
+        <details class="card setup" id="acctCard">
+          <summary><h2><span class="sec-ic" data-ic="user"></span>Account</h2><small class="set-sub" id="acctSub"></small></summary>
+          <div id="acctBody"></div>
+        </details>
+        <details class="card setup" id="lookCard">
+          <summary><h2><span class="sec-ic" data-ic="palette"></span>Appearance</h2><small class="set-sub" id="lookSub"></small></summary>
+          <div id="lookBody"></div>
+        </details>
+        <details class="card setup" id="botCard">
+          <summary><h2><span class="sec-ic" data-ic="bot"></span><span id="botCardTitle">Timely studio</span></h2><small class="set-sub" id="botSub"></small></summary>
+          <div id="botBody"></div>
+        </details>
+        <details class="card setup" id="notifCard">
+          <summary><h2><span class="sec-ic" data-ic="bell"></span>Notifications</h2><small class="set-sub" id="notifSub"></small></summary>
+          <label class="notif-switch"><span><b>Phone notifications</b><small class="muted">Reminders and messages from others, even when the site is closed</small></span><input type="checkbox" id="notifToggle" role="switch" /><i aria-hidden="true"></i></label>
+          <p class="small" id="notifStatus"></p>
+          <button type="button" class="btn small ghost hidden" id="notifTest">Send a test notification</button>
+          <div id="notifPrefs" class="np"></div>
+        </details>
+        <details class="card setup" id="setSchedule">
+          <summary><h2><span class="sec-ic" data-ic="calendar"></span>Your schedule</h2><small class="set-sub" id="subSchedule"></small></summary>
+          <label class="field"><span>Your name</span><input type="text" maxlength="30" data-k="name" id="nameField" /></label>
+          <p class="muted small hidden" id="nameHint">Your name is your username. Change it in <b>Account</b> at the top of Settings.</p>
+          <p class="q">Which days do you work?</p>
+          <div class="daypick" data-k="schedule.days"></div>
+          <p class="muted small">Up to 4 days. Add overtime or extra days on the Calendar.</p>
+          <div class="grid2">
+            <label class="field"><span>Shift starts</span><input type="time" data-k="schedule.start" /></label>
+            <label class="field"><span>Shift ends</span><input type="time" data-k="schedule.end" /></label>
+            <label class="field"><span>Lunch starts</span><input type="time" data-k="schedule.lunchStart" /></label>
+            <label class="field"><span>Lunch length (min, unpaid)</span><input type="number" min="0" data-k="schedule.lunchMin" data-type="num" /></label>
+            <label class="field"><span>Shift type</span><select data-k="schedule.kind" id="kindSelect"></select></label>
+            <label class="field"><span>Max days in a row</span><input type="number" min="1" max="14" data-k="schedule.maxConsecutive" data-type="num" /></label>
+          </div>
+          <p class="muted small" id="schedSummary"></p>
+          <label class="check"><input type="checkbox" data-k="schedule.grace" /> Use grace windows</label>
+          <div class="grid3">
+            <label class="field"><span>Start grace ±min</span><input type="number" min="0" data-k="schedule.sosGrace" data-type="num" /></label>
+            <label class="field"><span>Lunch grace ±min</span><input type="number" min="0" data-k="schedule.lunchGrace" data-type="num" /></label>
+            <label class="field"><span>End grace ±min</span><input type="number" min="0" data-k="schedule.eosGrace" data-type="num" /></label>
+          </div>
+        </details>
+
+        <details class="card setup" id="setBalances">
+          <summary><h2><span class="sec-ic" data-ic="timer"></span>Current balances</h2><small class="set-sub" id="subBalances"></small></summary>
+          <p class="q">What are your balances right now?</p>
+          <div class="bal-row"><span><span class="dot upt"></span>UPT</span><span class="dur" data-k="balances.upt"></span></div>
+          <div class="bal-row"><span><span class="dot flex"></span>Flexible PTO</span><span class="dur" data-k="balances.flex"></span></div>
+          <div class="bal-row"><span><span class="dot std"></span>Standard PTO</span><span class="dur" data-k="balances.standard"></span></div>
+          <label class="check"><input type="checkbox" data-k="accrual.autoAdd" /> Add what I earn on its own</label>
+          <label class="check"><input type="checkbox" data-k="balances.checkIn" /> Ask me to check them once a week (on Today, after PTO posts)</label>
+          <p class="muted small" id="asOfNote"></p>
+        </details>
+
+        <details class="card setup" id="setSafeguard">
+          <summary><h2><span class="sec-ic" data-ic="shield"></span>Safeguards</h2><small class="set-sub" id="subSafeguard"></small></summary>
+          <p class="q">How much should the planner always leave you?</p>
+          <div class="bal-row"><span><span class="dot upt"></span>UPT</span><span class="dur" data-k="safeguard.upt"></span></div>
+          <div class="bal-row"><span><span class="dot flex"></span>Flexible PTO</span><span class="dur" data-k="safeguard.flex"></span></div>
+          <div class="bal-row"><span><span class="dot std"></span>Standard PTO</span><span class="dur" data-k="safeguard.standard"></span></div>
+          <p class="muted small">The Leave planner, Call off and Timely never plan past these. UPT starts at 15 minutes; set any of them to 0 to turn it off.</p>
+        </details>
+
+        <details class="card setup" id="setAccrual">
+          <summary><h2><span class="sec-ic" data-ic="trend"></span>How you earn time off</h2></summary>
+          <div class="grid2">
+            <label class="field"><span>UPT minutes per hour worked</span><input type="number" min="0" step="0.1" data-k="accrual.uptPerHour" data-type="num" /></label>
+            <label class="field"><span>UPT cap (hours)</span><input type="number" min="0" data-k="accrual.uptCapMin" data-type="hours" /></label>
+          </div>
+          <div class="bal-row"><span>Flexible PTO each week</span><span class="dur" data-k="accrual.flexWeekly"></span></div>
+          <div class="bal-row"><span>Standard PTO each week</span><span class="dur" data-k="accrual.standardWeekly"></span></div>
+          <div class="bal-row"><span>Flexible PTO grant on Jan 1</span><span class="dur" data-k="accrual.flexYearGrant"></span></div>
+          <div class="grid2">
+            <label class="field"><span>Accrual posts on</span><select data-k="accrual.accrualDay" data-type="num" class="wd-select"></select></label>
+            <label class="field"><span>Flexible cap (hours, 0 = none)</span><input type="number" min="0" data-k="accrual.flexCapMin" data-type="hours" /></label>
+            <label class="field"><span>Standard cap (hours, 0 = none)</span><input type="number" min="0" data-k="accrual.standardCapMin" data-type="hours" /></label>
+          </div>
+        </details>
+
+        <details class="card setup" id="setPay">
+          <summary><h2><span class="sec-ic" data-ic="cash"></span>Pay rates</h2><small class="set-sub" id="subPay"></small></summary>
+          <div class="grid2">
+            <label class="field"><span>Pay per hr ($)</span><input type="number" min="0" step="0.01" inputmode="decimal" data-k="pay.base" data-type="num" /></label>
+            <label class="field"><span>Overtime multiplier</span><input type="number" min="1" step="0.1" data-k="pay.otMult" data-type="num" /></label>
+            <label class="field"><span>Double time multiplier</span><input type="number" min="1" step="0.1" data-k="pay.dtMult" data-type="num" /></label>
+            <label class="field"><span>Holiday premium multiplier</span><input type="number" min="1" step="0.1" data-k="pay.holidayPremMult" data-type="num" /></label>
+          </div>
+          <p class="q">Shift pay per hr, by shift type ($)</p>
+          <div id="diffList"></div>
+          <button type="button" class="link-btn" id="addDiff">+ Add shift type</button>
+          <label class="check"><input type="checkbox" data-k="pay.diffOnOtDt" /> Multiply the differential on overtime and double time</label>
+          <label class="check"><input type="checkbox" data-k="pay.diffOnPto" /> Pay the differential on PTO hours</label>
+          <label class="check"><input type="checkbox" data-k="pay.diffOnHoliday" /> Pay the differential on Holiday Pay hours</label>
+          <p class="q">When does overtime start?</p>
+          <div class="grid2">
+            <label class="field"><span>Daily overtime after (hours)</span><input type="number" min="0" step="0.25" data-k="pay.dailyOtAfterMin" data-type="hours" /></label>
+            <label class="field"><span>Double time after (hours)</span><input type="number" min="0" step="0.25" data-k="pay.dailyDtAfterMin" data-type="hours" /></label>
+            <label class="field"><span>Weekly overtime after (hours)</span><input type="number" min="0" step="0.25" data-k="pay.weeklyOtAfterMin" data-type="hours" /></label>
+            <label class="field"><span>VET / extra day: overtime for the first (hours), then double time</span><input type="number" min="0" step="0.25" data-k="pay.vetOtMin" data-type="hours" /></label>
+          </div>
+          <p class="q">Holidays</p>
+          <label class="check"><input type="checkbox" data-k="pay.holidayEligible" /> I get Holiday Pay</label>
+          <label class="field"><span>Holiday Pay hours</span><input type="number" min="0" data-k="pay.holidayHours" data-type="num" /></label>
+          <p class="q">Raise coming?</p>
+          <div class="grid2">
+            <label class="field"><span>New pay per hr ($)</span><input type="number" min="0" step="0.01" data-k="pay.raiseRate" data-type="num" /></label>
+            <label class="field"><span>Starting</span><input type="date" data-k="pay.raiseFrom" /></label>
+          </div>
+        </details>
+
+        <details class="card setup" id="setDeductions">
+          <summary><h2><span class="sec-ic" data-ic="receipt"></span>Deductions &amp; loans</h2></summary>
+          <div class="grid2">
+            <label class="field"><span>401(k) % of gross</span><input type="number" min="0" step="0.5" data-k="deductions.k401Pct" data-type="num" /></label>
+            <label class="field"><span>Benefits per paycheck ($)</span><input type="number" min="0" step="0.01" data-k="deductions.benefits" data-type="num" /></label>
+          </div>
+          <label class="check"><input type="checkbox" data-k="deductions.anytime" /> I use Anytime Pay (cash out early)</label>
+          <p class="q">Loans and other fixed deductions</p>
+          <p class="muted small">Give an end date <i>or</i> the balance left. Timely stops the deduction when it's paid off.</p>
+          <div id="loanList"></div>
+          <button type="button" class="link-btn" id="addLoan">+ Add loan or deduction</button>
+        </details>
+
+        <details class="card setup" id="setTaxes">
+          <summary><h2><span class="sec-ic" data-ic="landmark"></span>Taxes</h2></summary>
+          <label class="field"><span>Income tax method</span>
+            <select data-k="taxes.mode">
+              <option value="brackets">Tax brackets (recommended)</option>
+              <option value="flat">Flat percentages</option>
+              <option value="fit">Match pay stub points</option>
+            </select>
+          </label>
+          <div id="taxBr">
+            <p class="muted small" id="taxBrNote">Federal and California income tax worked out from the tax brackets, the way payroll does it. There's no city income tax in California.</p>
+            <p class="q">Federal (your W-4)</p>
+            <label class="field"><span>Filing status</span><select data-k="taxes.w4.status"><option value="single">Single or married filing separately</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option></select></label>
+            <div class="grid2">
+              <label class="field"><span>Extra taken out each check ($)</span><input type="number" min="0" step="0.01" inputmode="decimal" data-k="taxes.w4.extra" data-type="num" /></label>
+              <label class="field"><span>Dependents credit ($ a year, Step 3)</span><input type="number" min="0" step="1" inputmode="decimal" data-k="taxes.w4.credits" data-type="num" /></label>
+              <label class="field"><span>Other income ($ a year, Step 4a)</span><input type="number" min="0" step="1" inputmode="decimal" data-k="taxes.w4.other" data-type="num" /></label>
+              <label class="field"><span>Deductions ($ a year, Step 4b)</span><input type="number" min="0" step="1" inputmode="decimal" data-k="taxes.w4.deduct" data-type="num" /></label>
+            </div>
+            <label class="check"><input type="checkbox" data-k="taxes.w4.step2" /> Step 2 is checked (two jobs, or married and you both work)</label>
+            <p class="q">California (your DE 4)</p>
+            <label class="field"><span>Filing status</span><select data-k="taxes.de4.status"><option value="single">Single, or married with two incomes</option><option value="mfj">Married with one income</option><option value="hoh">Head of household</option></select></label>
+            <div class="grid2">
+              <label class="field"><span>Allowances</span><input type="number" min="0" step="1" inputmode="numeric" data-k="taxes.de4.allow" data-type="num" /></label>
+              <label class="field"><span>Extra allowances for deductions</span><input type="number" min="0" step="1" inputmode="numeric" data-k="taxes.de4.est" data-type="num" /></label>
+              <label class="field"><span>Extra taken out each check ($)</span><input type="number" min="0" step="0.01" inputmode="decimal" data-k="taxes.de4.extra" data-type="num" /></label>
+            </div>
+            <label class="check"><input type="checkbox" data-k="taxes.learn" /> Learn from my pay stubs (add them in the Pay tab)</label>
+            <p class="muted small">Not sure? Your W-4 and DE 4 are with your payroll or HR tax forms. Most people: Single, Step 2 off, 1 California allowance. Add a pay stub or two and Timely tells you if a different setting matches better.</p>
+          </div>
+          <div id="taxFlat" class="grid2">
+            <label class="field"><span>Federal % of taxable pay</span><input type="number" step="0.1" data-k="taxes.fedPct" data-type="numblank" placeholder="blank" /></label>
+            <label class="field"><span>State % of taxable pay</span><input type="number" step="0.1" data-k="taxes.statePct" data-type="numblank" placeholder="blank" /></label>
+            <label class="check toggle-row full"><input type="checkbox" data-k="taxes.guess" /> Guess estimated tax deduction? <span class="muted small">(if you don't know; turn off to type your own)</span></label>
+          </div>
+          <div id="taxFit">
+            <p class="muted small">From a few pay stubs, enter <b>taxable pay</b> (gross − benefits − 401(k)) and the federal and state tax withheld. More stubs with different pay give better estimates.</p>
+            <div id="pointList"></div>
+            <button type="button" class="link-btn" id="addPoint">+ Add a pay stub point</button>
+          </div>
+          <p class="q">Social Security, Medicare &amp; disability</p>
+          <div class="grid3">
+            <label class="field"><span>Social Security %</span><input type="number" step="0.01" data-k="taxes.ssPct" data-type="num" /></label>
+            <label class="field"><span>Medicare %</span><input type="number" step="0.01" data-k="taxes.medicarePct" data-type="num" /></label>
+            <label class="field"><span>State disability %</span><input type="number" step="0.01" data-k="taxes.sdiPct" data-type="num" /></label>
+          </div>
+        </details>
+
+        <details class="card setup" id="setPayroll">
+          <summary><h2><span class="sec-ic" data-ic="calstar"></span>Paydays, holidays &amp; events</h2></summary>
+          <div class="grid2">
+            <label class="field"><span>Payday (day of the week)</span><select data-k="payroll.payday" data-type="num" class="wd-select"></select></label>
+          </div>
+          <p class="muted small">Your pay period runs <b>Sunday through Saturday</b> every week. You get paid for it on your payday the next week.</p>
+          <p class="q">Paid holidays</p>
+          <div id="holidayList"></div>
+          <p class="q">High Volume Events (e.g. Prime Week)</p>
+          <div id="hveList"></div>
+          <button type="button" class="link-btn" id="addHve">+ Add event dates</button>
+        </details>
+        <button class="btn block" type="button" id="finishSetup">Done</button>
+        <div class="card app-card">
+          <h2>App</h2>
+          <p class="muted small" id="appVer">Version</p>
+          <p class="muted small">The app checks for a new version each time you come back to it. If you still see something old, tap Reload. Your data stays.</p>
+          <p class="muted small">Timely is an unofficial planning tool. Your employer's timekeeping and payroll systems are the final source of truth.</p>
+          <div class="btn-row"><button class="btn ghost" type="button" id="reloadApp">🔄 Reload app</button><button class="btn ghost" type="button" id="reportBtn">🐞 Report a problem</button></div>
+          <p class="muted small">Errors on your device are sent to the Admin automatically (the screen and the last few taps, never your pay numbers), so they can be fixed.</p>
+        </div>
+      </div>
+
+      <!-- Backup -->
+      <!-- Admin (admins only; locked with the admin PIN) -->
+      <div class="sub-panel hidden" id="sub-admin"><div id="adminPanel"></div></div>
+
+      <div class="sub-panel hidden" id="sub-backup">
+        <div class="card">
+          <h2>Backup &amp; restore</h2>
+          <p class="muted" id="bkNote">Your data is stored only on this device until you have an account. iPhone Safari can clear saved data for sites you haven't opened in a while, so export a backup now and then.</p>
+          <div class="btn-row">
+            <button class="btn" type="button" id="exportBtn">Export backup</button>
+            <label class="btn ghost">Import backup<input id="importFile" type="file" accept="application/json,.json" hidden /></label>
+          </div>
+          <hr />
+          <h3 id="xferHead">Copy &amp; paste your data</h3>
+          <p class="muted small" id="xferNote">Move everything to the Home Screen app or another device. Copy your data code here, then paste it on the other one. The code holds your settings, balances and calendar, so only share it with yourself.</p>
+          <div class="btn-row"><button class="btn" type="button" id="copyCode">Copy my data</button></div>
+          <textarea id="codeOut" class="code-box hidden" readonly rows="4" aria-label="Your data code"></textarea>
+          <label class="field full"><span>Paste a data code</span><textarea id="codeIn" class="code-box" rows="3" placeholder="TC1-…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
+          <p class="wiz-err hidden" id="codeErr"></p>
+          <div class="btn-row"><button class="btn ghost" type="button" id="pasteCode">Load this data</button></div>
+          <hr />
+          <button class="btn danger" type="button" id="resetBtn">Erase everything on this device</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <nav class="tabbar" aria-label="Sections">
+    <span class="tab-pill off" id="tabPill" aria-hidden="true"></span>
+    <button type="button" data-tab="today"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 11.5 12 4.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M4 11.5 12 4.5l8 7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path class="accent" d="M10 20.5v-5h4v5"/></svg>Today</button>
+    <button type="button" data-tab="time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="fill" cx="10" cy="12" r="7.5"/><circle cx="10" cy="12" r="7.5"/><path d="M10 8v4l2.5 1.6"/><path class="accent" d="M17 7.5l3.5 0M19 5.8l1.6 1.7-1.6 1.7"/></svg>Time</button>
+    <button type="button" data-tab="cal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="3.5" y="5" width="17" height="15.5" rx="3"/><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="accent" d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>Calendar</button>
+    <button type="button" data-tab="pay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="3" y="6.5" width="17" height="13" rx="3"/><path d="M17 6.5V5a1.5 1.5 0 0 0-1.9-1.4L5 6.4"/><rect x="3" y="6.5" width="17" height="13" rx="3"/><path d="M20 11h-3.5a2 2 0 0 0 0 4H20"/><circle class="accent dot" cx="16.6" cy="13" r=".9"/></svg>Pay</button>
+    <button type="button" data-tab="bills"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 11.5h6"/><path class="accent" d="M9 15h3"/></svg>Bills</button>
+    <button type="button" data-tab="more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><circle class="accent" cx="16.75" cy="16.75" r="3.25"/></svg>More</button>
+  </nav>
+  <button type="button" class="ask-fab" id="askFab" aria-label="Ask Timely"></button>
+
+  <div class="chat-pop hidden" id="chatPop">
+    <div class="chat-panel ask-card" role="dialog" aria-label="Ask Timely">
+      <div class="chat-top">
+        <h2 class="ask-title"><span id="askHeadIcon"></span><span id="askTitleText">Ask Timely</span></h2>
+        <span class="chat-links" id="timelyLinks"><button type="button" class="icon-btn gear-btn" id="timelyGear" aria-label="Timely options" aria-haspopup="menu" aria-expanded="false">⚙️</button>
+          <span class="gear-menu hidden" id="gearMenu" role="menu"><button type="button" role="menuitem" id="tourBtn">🧭 Tour</button><button type="button" role="menuitem" id="copyChat">📋 Copy chat</button><button type="button" role="menuitem" id="clearChat">🗑️ Clear chat</button></span></span>
+        <button type="button" class="icon-btn" id="chatClose" aria-label="Close chat">✕</button>
+      </div>
+      <div class="ptabs" role="tablist">
+        <button type="button" role="tab" class="ptab on" id="tabTimely" aria-selected="true"><span class="ptab-bot" id="tabBotIc" aria-hidden="true"></span><span id="tabBotName">Ask Timely</span></button>
+        <button type="button" role="tab" class="ptab" id="tabMsgs" aria-selected="false"><span data-ic="chat"></span>Messages<span class="tab-badge hidden" id="msgTabBadge"></span></button>
+        <button type="button" role="tab" class="ptab" id="tabNotes" aria-selected="false"><span data-ic="bell"></span>Notifications<span class="tab-badge hidden" id="noteTabBadge"></span></button>
+      </div>
+      <div class="pane" id="paneTimely">
+      <div id="headsUp" class="heads-up hidden"></div>
+      <div class="chips" id="askChips"></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <form id="askForm" class="ask-form">
+        <input id="askInput" type="text" autocomplete="off" placeholder="Ask Timely, or say “set UPT to 12h”" />
+        <button class="icon-btn mic hidden" type="button" id="micBtn" aria-label="Ask by voice">🎤</button>
+        <button class="btn" type="submit">Ask</button>
+      </form>
+      </div>
+      <div class="pane hidden" id="paneNotes">
+        <div id="notesBody" class="notes-body"></div>
+      </div>
+      <div class="pane hidden" id="paneMsgs">
+        <div class="msg-top"><button type="button" class="icon-btn hidden" id="msgBack" aria-label="Back to all chats">‹</button><b id="msgTitle">Messages</b><button type="button" class="icon-btn hidden" id="msgInfo" aria-label="Group info">👥</button></div>
+        <div id="msgBody" class="msg-body"></div>
+        <div id="msgHelp" class="msg-help hidden"></div>
+        <div class="chips hidden" id="msgChips"></div>
+        <form id="msgForm" class="ask-form hidden">
+          <input id="msgInput" type="text" autocomplete="off" maxlength="500" placeholder="Message" />
+          <button class="btn" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-wrap hidden" id="sheetWrap">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head"><h2 id="sheetTitle">Day</h2><button type="button" class="icon-btn" id="sheetClose" aria-label="Close">✕</button></div>
+      <div id="sheetHoliday" class="banner hidden"></div>
+      <div class="type-pick" id="typePick"></div>
+      <div id="sheetShift" class="grid2">
+        <label class="field"><span>Start</span><input id="dStart" type="time" /></label>
+        <label class="field"><span>End</span><input id="dEnd" type="time" /></label>
+        <label class="field"><span>Shift type</span><select id="dKind"></select></label>
+        <label class="check field-check"><input id="dMeal" type="checkbox" /> Late/missed meal (+1 hour pay)</label>
+      </div>
+      <details class="off-used" id="dOffWrap"><summary>Time off used this day</summary>
+      <div class="bal-row"><span><span class="dot flex"></span>Flexible PTO</span><span class="dur" id="dFlex"></span></div>
+      <div class="bal-row"><span><span class="dot std"></span>Standard PTO</span><span class="dur" id="dStd"></span></div>
+      <div class="bal-row"><span><span class="dot upt"></span>UPT</span><span class="dur" id="dUpt"></span></div>
+      </details>
+      <div class="grid2">
+        <label class="field"><span>Schedule change</span>
+          <select id="dEvent"><option value="">None</option><option value="swap">Shift swap approved</option><option value="cover">Shift cover accepted</option></select>
+        </label>
+        <label class="field"><span>Note</span><input id="dNote" type="text" maxlength="120" /></label>
+      </div>
+      <div id="sheetSummary" class="result compact"></div>
+      <div class="btn-row">
+        <button class="btn" type="button" id="dSave">Save</button>
+        <button class="btn ghost" type="button" id="dReset">Reset to schedule</button>
+      </div>
+      <button type="button" class="link-btn" id="dChange">⇄ Can I swap or cover this shift?</button>
+    </div>
+  </div>
+
+  <div class="admin-frame hidden" id="adminFrame" aria-hidden="true"></div>
+  <div class="admin-bar hidden" id="adminBar" role="status"><span id="adminBarText"></span><button type="button" id="adminExit">Exit</button></div>
+  <div class="sheet-wrap hidden" id="modalWrap">
+    <div class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-head"><h2 id="modalTitle">Timely</h2><button type="button" class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
+      <div id="modalBody"></div>
+      <div class="btn-row" id="modalBtns"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
+  <script src="./js/calc.js?v=12.00"></script>
+  <script src="./js/ask.js?v=12.00"></script>
+  <script src="./js/brands.js?v=12.00"></script>
+  <script src="./js/bot.js?v=12.00"></script>
+  <script src="./js/commute.js?v=12.00"></script>
+  <script src="./js/app.js?v=12.00"></script>
+</body>
+</html>
