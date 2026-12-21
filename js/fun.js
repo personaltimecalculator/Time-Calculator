@@ -1,5 +1,5 @@
 /* The helper's silly side (Timely studio → Fun).
-   Silly moments (off unless turned on): now and then it spins, bounces ("boing!"), sips a drink (and sometimes spills
+   Silly moments (on unless turned off): now and then it spins, bounces ("boing!"), sips a drink (and sometimes spills
    the coffee), sneezes its hat off, gets the hiccups, blows a bubble, plays peekaboo, makes a silly face, gets bumped
    by a little car and sent flying around the screen, has a friend over, or rolls off to the side and along the tab bar.
    Plays with its accessories: takes its glasses or hat off for a few seconds, or tries on another one for a while.
@@ -650,7 +650,7 @@
   function funTick() {
     funT = null;
     const c = C.cfg();
-    if (!c.fun) return;
+    if (!c.silly) return;
     if (!cur) play(null, true);
     funT = setTimeout(funTick, gap(FREQ[c.funOften] || FREQ.often));
   }
@@ -667,7 +667,7 @@
     if (!C) return;
     clearTimeout(funT); clearTimeout(fidT); funT = fidT = null;
     const c = C.cfg();
-    if (c.fun) funT = setTimeout(funTick, gap(FREQ[c.funOften] || FREQ.often));
+    if (c.silly) funT = setTimeout(funTick, gap(FREQ[c.funOften] || FREQ.often));
     if (c.fidget !== false) fidT = setTimeout(fidTick, gap(FIDGET));
     else if (swapped) reset();
   }

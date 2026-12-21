@@ -958,7 +958,7 @@
   }
   // Redraw the helper everywhere it shows when its look or mood changed.
   function paintBot(force) {
-    const b = botCfg(), fs = [b.fun, b.funOften, b.fidget].join();
+    const b = botCfg(), fs = [b.silly, b.funOften, b.fidget].join();
     if (fs !== funSig) { funSig = fs; if (window.TBFun) window.TBFun.plan(); } // the fun settings changed (here or on another device)
     const sig = JSON.stringify([b, botMood(), ACC, lookTemp, funHold, new Date().toDateString()]);
     if (!force && sig === botSig) return;
@@ -5617,8 +5617,8 @@
       <p class="muted small">${b.mood === "auto" ? "Or pick one to keep it that way." : "Tap the switch to let the mood change with your day again."}</p>
       <h3 class="look-h">Fun</h3>
       <label class="notif-switch"><span><b>Plays with its accessories</b><small class="muted">Now and then it takes its glasses or hat off for a few seconds, or tries on another one for a while</small></span><input type="checkbox" id="botFidget" role="switch"${b.fidget !== false ? " checked" : ""} /><i aria-hidden="true"></i></label>
-      <label class="notif-switch"><span><b>Silly moments</b><small class="muted">Every so often ${esc(nm)} spins, bounces, sips a drink (and spills the coffee now and then), sneezes, gets the hiccups, blows a bubble, has a friend over, gets bumped by a little car or rolls away along the tabs</small></span><input type="checkbox" id="botFun" role="switch"${b.fun ? " checked" : ""} /><i aria-hidden="true"></i></label>
-      <div class="fun-often${b.fun ? "" : " hidden"}"><span class="muted small">How often</span><div class="seg wide look-seg">${Object.keys(TB.FUN_OFTEN).map((k) => `<button type="button" data-bot="funOften" data-v="${k}" class="${b.funOften === k ? "active" : ""}" aria-pressed="${b.funOften === k}">${esc(TB.FUN_OFTEN[k])}</button>`).join("")}</div></div>
+      <label class="notif-switch"><span><b>Silly moments</b><small class="muted">Every so often ${esc(nm)} spins, bounces, sips a drink (and spills the coffee now and then), sneezes, gets the hiccups, blows a bubble, has a friend over, gets bumped by a little car or rolls away along the tabs</small></span><input type="checkbox" id="botFun" role="switch"${b.silly ? " checked" : ""} /><i aria-hidden="true"></i></label>
+      <div class="fun-often${b.silly ? "" : " hidden"}"><span class="muted small">How often</span><div class="seg wide look-seg">${Object.keys(TB.FUN_OFTEN).map((k) => `<button type="button" data-bot="funOften" data-v="${k}" class="${b.funOften === k ? "active" : ""}" aria-pressed="${b.funOften === k}">${esc(TB.FUN_OFTEN[k])}</button>`).join("")}</div></div>
       ${window.TBFun ? `<span class="muted small">Try one</span>
       <div class="chips fun-try">${window.TBFun.MOMENTS.map((x) => `<button type="button" data-fun="${x.id}">${esc(x.label)}</button>`).join("")}<button type="button" data-fun="">Surprise me</button></div>` : ""}
       <p class="muted small">${motion() === "off" ? (osCalm.matches ? "Reduce Motion is on in your phone's settings, so these stay still." : "Animations are off (More → Look), so these stay still.") : `${motion() === "less" ? "With Animations on Less, the big ones (a friend, the car, rolling away) are skipped. " : ""}A tap on ${esc(nm)} ends one. Nothing plays while the chat or a window is open, or while you type.`}</p>
@@ -5683,7 +5683,7 @@
       if (id === "botNameIn") { S.bot = Object.assign({}, botCfg(), { name: e.target.value.replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 16) }); setBot({}); return; }
       if (e.target.dataset && e.target.dataset.botcolor) { setBot({}); return; }
       if (id === "botHoliday") { setBot({ holiday: e.target.checked }); return; }
-      if (id === "botFun") { setBot({ fun: e.target.checked }); if (e.target.checked) toast(`Silly moments on. Tap “Try one” to see them now.`); return; }
+      if (id === "botFun") { setBot({ silly: e.target.checked }); if (e.target.checked) toast(`Silly moments on. Tap “Try one” to see them now.`); return; }
       if (id === "botFidget") { setBot({ fidget: e.target.checked }); return; }
       if (id === "fabRing") { setLook({ fab: Object.assign({}, L.fab, { ring: e.target.checked }) }); renderBotCard(); return; }
       if (id === "botBdayM" || id === "botBdayD") {

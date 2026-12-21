@@ -560,10 +560,10 @@
   }
 
   /* ---------- the drawing ---------- */
-  // fun: silly moments (off unless you turn them on); funOften: how often ("some", "often" or "lots");
+  // silly: silly moments (on unless you turn them off); funOften: how often ("some", "often" or "lots");
   // fidget: plays with its accessories (takes its glasses off for a bit, tries on another hat).
   const DEFAULTS = { char: "timely", name: "", color: "", trim: "", head: "", face: "", extra: "", eyes: "", cheeks: "", holiday: true, bday: "", mood: "auto", voice: "classic",
-    fun: false, funOften: "often", fidget: true };
+    silly: true, funOften: "often", fidget: true };
   const FUN_OFTEN = { some: "Sometimes", often: "Often", lots: "All the time" };
   // Only a list's own keys count ("constructor" is not a hat).
   const own = (m, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(m, k);
@@ -578,7 +578,10 @@
     if (!own(CHEEKS, o.cheeks)) o.cheeks = "";
     if (o.mood !== "auto" && !own(MOODS, o.mood)) o.mood = "auto";
     if (!own(VOICES, o.voice)) o.voice = "classic";
-    o.fun = o.fun === true;
+    // Silly moments are on unless turned off. 12.01 had them off by default under the key "fun", saved with any
+    // studio change, so that key is dropped: everyone starts with them on (12.02).
+    o.silly = o.silly !== false;
+    delete o.fun;
     o.fidget = o.fidget !== false;
     if (!own(FUN_OFTEN, o.funOften)) o.funOften = "often";
     return o;
