@@ -1391,7 +1391,8 @@
     "peace care catch gotta maybe dunno whatever hmmm idk nothing nope yeah sure everything erase wipe reset memory notes phrases words fact " +
     "facts random laugh something assist assistance story weather bestie friends hugs morning afternoon evening smart live lives living " +
     "sarcastic sarcasm serious normal fever cough headache migraine flu nauseous dizzy hello howdy greetings cheerful grumpy cranky moody " +
-    "silly goofy calm relaxed mellow energetic pumped brief short").split(" ").forEach((w) => KNOWN.add(w));
+    "silly goofy calm relaxed mellow energetic pumped brief short wink winking winky laughing starstruck starry yum yummy awkward " +
+    "spin spinning boing bounce bouncing sip sipping spill spilled sneeze sneezing hiccup hiccups gum bubble peekaboo").split(" ").forEach((w) => KNOWN.add(w));
   // More everyday words that sit a letter away from Timely's own ("feed" isn't "need", "kate" isn't "late", "five" isn't "give",
   // "pray" isn't "pay"): real words are never "fixed". Typos that aren't words still are ("paychek" → "paycheck").
   ("against alike along alter alto amounts anna arch arise aviation backing baking balanced banking bargain barn bath beach bear " +
@@ -1906,7 +1907,8 @@
   // ctx.moodAuto: true when that face comes from your day (a bill past due, payday, a long week, late at night…).
   // ctx.favs: the questions you ask most (the app counts them on your phone), for suggestions.
   const VOICE_IDS = ["classic", "chill", "hype", "direct", "funny"];
-  const MOOD_IDS = ["happy", "excited", "proud", "love", "cool", "thinking", "surprised", "worried", "sleepy", "dizzy"];
+  const MOOD_IDS = ["happy", "excited", "proud", "love", "cool", "thinking", "surprised", "worried", "sleepy", "dizzy",
+    "silly", "wink", "laugh", "starry", "goofy", "yum", "oops"];
   const voiceOf = (ctx) => (ctx && VOICE_IDS.indexOf(ctx.voice) >= 0 ? ctx.voice : "classic");
   const moodOf = (ctx) => (ctx && MOOD_IDS.indexOf(ctx.mood) >= 0 ? ctx.mood : "happy");
   const nameOf = (ctx) => String((ctx && ctx.S && (ctx.S.nick || ctx.S.name)) || "").trim().slice(0, 30);
@@ -2008,6 +2010,13 @@
       },
       plain: { classic: "A little dizzy today, but still good with numbers! 😵‍💫", chill: "Bit dizzy. It's fine.", hype: "Spinning, but in a fun way! 😵‍💫", direct: "Dizzy.", funny: "Dizzy. I've been going in circles. I'm a clock, so, literally. 😵‍💫" },
       chips: ["How many hours have I worked this week?"] },
+    silly: { plain: { classic: "Feeling silly today! 😜", chill: "A little goofy. All good. 😜", hype: "SO SILLY TODAY! 😜🔥", direct: "Silly.", funny: "Silly! Don't tell your bills. They're very serious. 😜" } },
+    wink: { plain: { classic: "Doing great! 😉", chill: "All good. 😉", hype: "Feeling GREAT! 😉🔥", direct: "Good.", funny: "Great, and I know something you don't. Just kidding. Or am I? 😉" } },
+    laugh: { plain: { classic: "In a great mood! Everything's funny today. 😆", chill: "Good. Laughing a lot today. 😆", hype: "LAUGHING SO HARD TODAY! 😆", direct: "Good.", funny: "Can't stop laughing. Something about a clock that was always late… it's me, I'm the clock. 😆" } },
+    starry: { plain: { classic: "Starstruck! You're doing amazing. 🤩", chill: "Pretty dazzled today. 🤩", hype: "STARSTRUCK! You're a superstar! 🤩🔥", direct: "Good.", funny: "Starstruck. I just met someone famous. It was you. 🤩" } },
+    goofy: { plain: { classic: "Feeling goofy! 🤪", chill: "Bit goofy today. It's fine. 🤪", hype: "MAXIMUM GOOFY! 🤪🔥", direct: "Goofy.", funny: "Goofy. My eyes don't agree on where to look. 🤪" } },
+    yum: { plain: { classic: "Doing great, and a little hungry! 😋", chill: "Good. Thinking about snacks. 😋", hype: "Great and HUNGRY! 😋", direct: "Good. Hungry.", funny: "Great! Just had a snack. It was a byte. 😋" } },
+    oops: { plain: { classic: "A little awkward today, but I'm here for you! 😬", chill: "Bit awkward, but fine. 😬", hype: "Awkward, but still hyped! 😬💪", direct: "Fine.", funny: "I may have spilled something. Don't look. 😬" } },
   };
   // "How are you?": the mood in words, in its voice, with the reason when there is one.
   function moodLine(ctx) {
@@ -2028,13 +2037,16 @@
     if (m === "proud" && w.allPaid) return "Every bill this month is paid. 🙌";
     return "";
   }
+  const MOOD_LABEL = { happy: "happy", excited: "excited", proud: "proud", love: "full of love", cool: "cool", thinking: "thinking", surprised: "surprised", worried: "worried", sleepy: "sleepy", dizzy: "dizzy",
+    silly: "silly", wink: "winking", laugh: "laughing", starry: "starstruck", goofy: "goofy", yum: "hungry", oops: "a little awkward" };
   // "Why are you worried?": the reason for the face.
   function moodReason(ctx, asked) {
-    const m = moodOf(ctx), label = { happy: "happy", excited: "excited", proud: "proud", love: "full of love", cool: "cool", thinking: "thinking", surprised: "surprised", worried: "worried", sleepy: "sleepy", dizzy: "dizzy" }[m];
+    const m = moodOf(ctx), label = MOOD_LABEL[m];
+    const said = asked === "love" ? "in love" : asked && MOOD_LABEL[asked] ? MOOD_LABEL[asked].replace(/^a little /, "") : asked;
     const STUDIO = { label: "Open the Timely studio", go: "setup", open: "botCard" };
     if (!ctx.moodAuto) return R(say(ctx, { classic: `I'm ${label} because that's the mood you picked for me in the Timely studio. Turn on <b>Changes with your day</b> there and my face will follow your day instead.`, direct: `You set my mood to ${label} in the Timely studio.`, funny: `You picked “${label}” for me in the Timely studio. I'm just committed to the role. 🎭` }), { actions: [STUDIO], small: true });
     const ml = moodLine(ctx);
-    if (asked && asked !== m && !(asked === "sad" && m === "worried") && !(asked === "tired" && m === "sleepy")) return R(`${say(ctx, { classic: `I'm not ${esc(asked)}, I promise!`, chill: `Not ${esc(asked)}, all good.`, hype: `${esc(asked)}? Nope! I'm good! 🙌`, direct: `I'm not ${esc(asked)}.`, funny: `${esc(asked)}? Me? Never. Well, rarely.` })} ${ml.html}`, { chips: ml.chips, small: true });
+    if (asked && asked !== m && !(asked === "sad" && m === "worried") && !(asked === "tired" && m === "sleepy")) return R(`${say(ctx, { classic: `I'm not ${esc(said)}, I promise!`, chill: `Not ${esc(said)}, all good.`, hype: `${esc(said)}? Nope! I'm good! 🙌`, direct: `I'm not ${esc(said)}.`, funny: `${esc(said)}? Me? Never. Well, rarely.` })} ${ml.html}`, { chips: ml.chips, small: true });
     if (ml.why) return R(ml.html, { chips: ml.chips, small: true, mood: m });
     return R(`${ml.html} ${say(ctx, { classic: "My face changes every few minutes and follows your day: worried at times while a bill is past due, cool on payday, dizzy in a long week, sleepy late at night and proud when every bill is paid.", direct: "My face follows your day: bills, payday, long weeks and late nights.", funny: "My face follows your day. Past-due bills make me sweat, paydays make me put on sunglasses." })}`, { small: true });
   }
@@ -2227,8 +2239,8 @@
     if (/^(what'?s|what is|whats) (your|ur) (personality|voice|vibe)|^(what )?personalit(y|ies)( do you have| can you have| are there)?\W*$/.test(t))
       return out(`I'm set to <b>${VOICE_NAME[voiceOf(ctx)]}</b>. I can also be Friendly, Chill, Hype, Straight to the point or Funny. Say something like “be funny”, or pick one in the Timely studio.`, { chips: ["Be funny", "Be chill"], actions: [STUDIO_BTN] });
     // Moods: "why are you worried?", "cheer up", "be happy".
-    { const wm = /^(?:why (?:are|r) (?:you|u)|why do (?:you|u) (?:look|seem)|why so|why the|why'?s your face|what'?s with the)\s+(?:so\s+)?(happy|excited|proud|in love|cool|thinking|surprised|worried|sleepy|tired|dizzy|sad|upset|mad|angry|long face|face|mood)\b/.exec(t);
-      if (wm) { const map = { "in love": "love", tired: "sleepy", sad: "sad", upset: "worried", mad: "worried", angry: "worried", "long face": "", face: "", mood: "" }; return moodReason(ctx, map[wm[1]] != null ? map[wm[1]] : wm[1]); } }
+    { const wm = /^(?:why (?:are|r) (?:you|u)|why do (?:you|u) (?:look|seem)|why so|why the|why'?s your face|what'?s with the)\s+(?:so\s+)?(happy|excited|proud|in love|cool|thinking|surprised|worried|sleepy|tired|dizzy|sad|upset|mad|angry|silly|winking|laughing|starstruck|goofy|hungry|awkward|long face|face|mood)\b/.exec(t);
+      if (wm) { const map = { "in love": "love", tired: "sleepy", sad: "sad", upset: "worried", mad: "worried", angry: "worried", winking: "wink", laughing: "laugh", starstruck: "starry", hungry: "yum", awkward: "oops", "long face": "", face: "", mood: "" }; return moodReason(ctx, map[wm[1]] != null ? map[wm[1]] : wm[1]); } }
     if (/^(how do|what are) (your|ur) moods?( work)?|^do (you|u) have (feelings|emotions|moods)|^can (you|u) feel|^what'?s your mood\W*$|^how do you feel today\W*$/.test(t)) return moodReason(ctx, "");
     if (/^(cheer up|be happy|smile|don'?t be sad|don'?t worry|turn that frown upside down|stop worrying|be happy please)\W*$/.test(t)) {
       if (ctx.moodAuto) {
@@ -2238,8 +2250,8 @@
       }
       return out("😊 There! I'll keep smiling.", { apply: (st) => { st.S.bot = Object.assign({}, st.S.bot || {}, { mood: "happy" }); }, chips: ["Undo"], mood: "happy" });
     }
-    { const sm = /^(?:be|look|act|get|feel|set (?:your |ur )?mood to|change (?:your |ur )?mood to|switch (?:your |ur )?mood to|mood)\s+(happy|excited|proud|in love|cool|thoughtful|thinking|surprised|worried|sleepy|dizzy)\W*$/.exec(t);
-      if (sm) { const m = { "in love": "love", thoughtful: "thinking" }[sm[1]] || sm[1]; return out(`${MOOD_EMOJI_SAY[m]} ${say(ctx, { classic: "How's this?", chill: "Like this?", hype: "LIKE THIS?!", direct: "Done.", funny: "Method acting. 🎭" })} <span class="muted small">(Mood: ${m}. Say “mood auto” to let it follow your day again.)</span>`, { apply: (st) => { st.S.bot = Object.assign({}, st.S.bot || {}, { mood: m }); }, chips: ["Undo"], mood: m, memo: {} }); } }
+    { const sm = /^(?:be|look|act|get|feel|set (?:your |ur )?mood to|change (?:your |ur )?mood to|switch (?:your |ur )?mood to|mood)\s+(happy|excited|proud|in love|cool|thoughtful|thinking|surprised|worried|sleepy|dizzy|silly|goofy|winky|wink|laughing|laugh|starstruck|starry|yum|oops)\W*$/.exec(t);
+      if (sm) { const m = { "in love": "love", thoughtful: "thinking", winky: "wink", laughing: "laugh", starstruck: "starry" }[sm[1]] || sm[1]; return out(`${MOOD_EMOJI_SAY[m]} ${say(ctx, { classic: "How's this?", chill: "Like this?", hype: "LIKE THIS?!", direct: "Done.", funny: "Method acting. 🎭" })} <span class="muted small">(Mood: ${{ laugh: "laughing", starry: "starstruck" }[m] || m}. Say “mood auto” to let it follow your day again.)</span>`, { apply: (st) => { st.S.bot = Object.assign({}, st.S.bot || {}, { mood: m }); }, chips: ["Undo"], mood: m, memo: {} }); } }
     if (/^(mood (auto|automatic)|auto mood|let (your|ur) mood (change|follow my day)|go back to (your|ur) (normal|auto) mood|reset (your|ur) mood)\W*$/.test(t))
       return out("Okay! My face will follow your day again: mostly happy with a new face every few minutes, worried at times while a bill is past due, cool on payday, dizzy in a long week, sleepy late at night and proud when every bill is paid.", { apply: (st) => { st.S.bot = Object.assign({}, st.S.bot || {}, { mood: "auto" }); }, chips: ["Undo", "How are you?"], memo: {} });
     if (/^(how old are (you|u)|when is your birthday|when'?s your birthday|when were you (born|made))\W*$/.test(t))
@@ -2357,7 +2369,8 @@
     if (/^(i need help|help me|can (you|u) help( me)?|i need (some )?assistance|assist me)\W*$/.test(t)) return R(help(nm, S.bot, voiceOf(ctx)), { chips: usual(ctx, 4), chipsMax: 4, small: true });
     return null;
   }
-  const MOOD_EMOJI_SAY = { happy: "😊", excited: "🤩", proud: "🙌", love: "💙", cool: "😎", thinking: "🤔", surprised: "😮", worried: "😟", sleepy: "😴", dizzy: "😵‍💫" };
+  const MOOD_EMOJI_SAY = { happy: "😊", excited: "🤩", proud: "🙌", love: "💙", cool: "😎", thinking: "🤔", surprised: "😮", worried: "😟", sleepy: "😴", dizzy: "😵‍💫",
+    silly: "😜", wink: "😉", laugh: "😆", starry: "🌟", goofy: "🤪", yum: "😋", oops: "😬" };
   // "What's up?": a quick look at the day.
   function briefing(ctx, lead) {
     const S = ctx.S, bits = [todayLine(ctx)];

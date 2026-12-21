@@ -38,7 +38,7 @@
     timely: { name: "Timely", what: "Alarm clock", color: "#3b82f6", trim: "#facc15", trimName: "Bells",
       face: { x: 32, y: 35, s: 1, ex: 6.5, my: 5, ck: 11 }, head: { x: 32, y: 13.5, w: 28 }, ear: { x: 32, y: 35, r: 22.5 }, neck: { x: 32, y: 53.5 }, side: { x: 53, y: 51 } },
     penny: { name: "Penny", what: "Piggy bank", color: "#f9a8d4", trim: "#f472b6", trimName: "Ears",
-      face: { x: 32, y: 34.5, s: 1, ex: 8, my: 13.6, ck: 13.5, cheek: "#f472b6" }, head: { x: 32, y: 20, w: 27 }, ear: { x: 32, y: 37, r: 24.5 }, neck: { x: 32, y: 55.5 }, side: { x: 55, y: 51 } },
+      face: { x: 32, y: 34.5, s: 1, ex: 8, my: 13.6, ck: 13.5, cheek: "#f472b6", nose: 7.3 }, head: { x: 32, y: 20, w: 27 }, ear: { x: 32, y: 37, r: 24.5 }, neck: { x: 32, y: 55.5 }, side: { x: 55, y: 51 } },
     moonie: { name: "Moonie", what: "Night-shift moon", color: "#fde68a", trim: "#fde047", trimName: "Stars",
       face: { x: 32, y: 35, s: 1, ex: 6.5, my: 5, ck: 11 }, head: { x: 32, y: 12.5, w: 28 }, ear: { x: 32, y: 34, r: 22.5 }, neck: { x: 32, y: 54 }, side: { x: 53, y: 51 } },
     bean: { name: "Bean", what: "Coffee cup", color: "#f8fafc", trim: "#c08457", trimName: "Sleeve",
@@ -46,7 +46,7 @@
     bolt: { name: "Bolt", what: "Little robot", color: "#5eead4", trim: "#f97316", trimName: "Antenna & bolts",
       face: { x: 32, y: 33, s: 0.92, ex: 6.6, my: 5, ck: 10.5 }, head: { x: 32, y: 13.5, w: 33 }, ear: { x: 32, y: 33, r: 23.5 }, neck: { x: 32, y: 50.5 }, side: { x: 56, y: 51 } },
     mochi: { name: "Mochi", what: "Cat", color: "#f5f5f4", trim: "#f9a8d4", trimName: "Ears & nose",
-      face: { x: 32, y: 34, s: 1, ex: 7.2, my: 7.4, ck: 12.5 }, head: { x: 32, y: 16, w: 27 }, ear: { x: 32, y: 35.5, r: 23 }, neck: { x: 32, y: 54.5 }, side: { x: 9, y: 51 } },
+      face: { x: 32, y: 34, s: 1, ex: 7.2, my: 7.4, ck: 12.5, nose: 4.5 }, head: { x: 32, y: 16, w: 27 }, ear: { x: 32, y: 35.5, r: 23 }, neck: { x: 32, y: 54.5 }, side: { x: 9, y: 51 } },
     bao: { name: "Dumpling", what: "Steamed bun", color: "#fdf3e1", trim: "#efcfa6", trimName: "Folds",
       face: { x: 32, y: 39.5, s: .95, ex: 7, my: 3.8, ck: 11.5, cheek: "#fba98a" }, head: { x: 32, y: 17.5, w: 27 }, ear: { x: 32, y: 37, r: 24.5 }, neck: { x: 32, y: 51 }, side: { x: 57, y: 51 } },
     gyoza: { name: "Pan Dumpling", what: "Potsticker", color: "#fbf0dc", trim: "#d98e48", trimName: "Crispy bottom",
@@ -58,9 +58,9 @@
     boba: { name: "Boba", what: "Bubble tea", color: "#e7c9a1", trim: "#4b2e1f", trimName: "Pearls",
       face: { x: 32, y: 36.5, s: .92, ex: 6.4, my: 4.6, ck: 10.5 }, head: { x: 32, y: 11, w: 24 }, ear: { x: 32, y: 33, r: 20.5 }, neck: { x: 32, y: 49.5 }, side: { x: 55, y: 53 } },
     pup: { name: "Pup", what: "Puppy", color: "#e3b386", trim: "#8b5a3c", trimName: "Ears & patch",
-      face: { x: 32, y: 34.5, s: 1, ex: 7.6, my: 7.6, ck: 12.5 }, head: { x: 32, y: 16.5, w: 27 }, ear: { x: 32, y: 35.5, r: 23 }, neck: { x: 32, y: 54.5 }, side: { x: 55, y: 52 } },
+      face: { x: 32, y: 34.5, s: 1, ex: 7.6, my: 7.6, ck: 12.5, nose: 4.1 }, head: { x: 32, y: 16.5, w: 27 }, ear: { x: 32, y: 35.5, r: 23 }, neck: { x: 32, y: 54.5 }, side: { x: 55, y: 52 } },
     bunny: { name: "Bunny", what: "Rabbit", color: "#ede9fe", trim: "#f9a8d4", trimName: "Ears & nose",
-      face: { x: 32, y: 38.5, s: .95, ex: 7, my: 7, ck: 12 }, head: { x: 32, y: 22, w: 27 }, ear: { x: 32, y: 40, r: 21.5 }, neck: { x: 32, y: 55 }, side: { x: 55, y: 53 } },
+      face: { x: 32, y: 38.5, s: .95, ex: 7, my: 7, ck: 12, nose: 2.8 }, head: { x: 32, y: 22, w: 27 }, ear: { x: 32, y: 40, r: 21.5 }, neck: { x: 32, y: 55 }, side: { x: 55, y: 53 } },
   };
   const CHAR_ORDER = ["timely", "penny", "moonie", "bean", "bolt", "mochi", "bao", "gyoza", "sunny", "sprout", "boba", "pup", "bunny"];
 
@@ -236,10 +236,17 @@
   const MOODS = {
     happy: "Happy", excited: "Excited", proud: "Proud", love: "Love", cool: "Cool",
     thinking: "Thinking", surprised: "Surprised", worried: "Worried", sleepy: "Sleepy", dizzy: "Dizzy",
+    silly: "Silly", wink: "Wink", laugh: "Laughing", starry: "Starstruck", goofy: "Goofy", yum: "Yum", oops: "Oops",
   };
-  const MOOD_ORDER = ["happy", "excited", "proud", "love", "cool", "thinking", "surprised", "worried", "sleepy", "dizzy"];
+  const MOOD_ORDER = ["happy", "excited", "proud", "love", "cool", "thinking", "surprised", "worried", "sleepy", "dizzy",
+    "silly", "wink", "laugh", "starry", "goofy", "yum", "oops"];
+  // Faces only the silly moments use (a sip, a sneeze); they can't be picked in the studio.
+  const FX_MOODS = { sip: 1, achoo: 1 };
   const INK = "#0f172a";
   const star4 = (x, y, r, fill, cls) => `<path${cls ? ` class="${cls}"` : ""} d="M${x} ${y - r}l${r * .32} ${r * .68} ${r * .68} ${r * .32}-${r * .68} ${r * .32}-${r * .32} ${r * .68}-${r * .32}-${r * .68}-${r * .68}-${r * .32} ${r * .68}-${r * .32}z" fill="${fill}"/>`;
+  const STACHE = "M0-.8C-1.4-2.6-4-2.8-5.6-1.4-6.6-.6-7.4.4-8.8 0-7.8 1.8-5.6 2.4-3.4 1.6-1.8 1-.6.4 0 0 .6.4 1.8 1 3.4 1.6 5.6 2.4 7.8 1.8 8.8 0 7.4.4 6.6-.6 5.6-1.4 4-2.8 1.4-2.6 0-.8Z";
+  // A five-pointed star around (0, 0): outer and inner radius.
+  const star5 = (R, r) => { let d = ""; for (let i = 0; i < 10; i++) { const a = (i * 36 - 90) * Math.PI / 180, q = i % 2 ? r : R; d += `${i ? "L" : "M"}${(Math.cos(a) * q).toFixed(2)} ${(Math.sin(a) * q).toFixed(2)}`; } return d + "Z"; };
   const heart = (x, y, k, fill, cls) => `<path${cls ? ` class="${cls}"` : ""} transform="translate(${x} ${y}) scale(${k})" d="M0 2.6C-4.6-.8-3.2-5 0-2.9 3.2-5 4.6-.8 0 2.6Z" fill="${fill}"/>`;
   const lenses = (ex) => `<g class="t-shades"><path d="M${-ex - 4.4} -6.2h8.8v1q0 4.9-4.4 4.9t-4.4-4.9z M${ex - 4.4} -6.2h8.8v1q0 4.9-4.4 4.9t-4.4-4.9z" fill="${INK}"/>
     <path d="M${-ex + 4.4} -5.6H${ex - 4.4}" stroke="${INK}" stroke-width="1.6"/><path d="M${-ex - 2.6} -4.8l1.6 2.2M${ex - 2.6} -4.8l1.6 2.2" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/></g>`;
@@ -251,6 +258,9 @@
       : es === "sparkly" ? `<g class="t-eye"><ellipse cx="${x}" cy="-3.2" rx="3" ry="3.8" fill="${INK}"/><circle cx="${x + 1}" cy="-4.7" r="1.25" fill="#fff"/><circle cx="${x - 1.1}" cy="-1.6" r=".6" fill="#fff"/></g>`
       : `<g class="t-eye"><ellipse cx="${x}" cy="-3" rx="2.6" ry="3.4" fill="${INK}"/><circle cx="${x + .9}" cy="-4.2" r=".9" fill="#fff"/>${es === "lashes" ? `<path d="M${x + side(x) * 1.5} -5.9l${side(x) * 1.5} -1.5M${x + side(x) * 2.4} -4.4l${side(x) * 2} -.6" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>` : ""}</g>`);
     const arcs = (d) => `<path d="M${-ex - 2.8} ${d[0]}q2.8 ${d[1]} 5.6 0M${ex - 2.8} ${d[0]}q2.8 ${d[1]} 5.6 0" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+    // An eye squeezed shut: ">" on the left, "<" on the right (d = 1 or -1).
+    const squint = (x, d) => `<path d="M${x - 2.6 * d} -5.5l${5 * d} 2.5l${-5 * d} 2.5" fill="none" stroke="${INK}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const tongue = (x, y) => `<path d="M${x - 2.2} ${y}v1.9a2.2 2.2 0 0 0 4.4 0V${y}z" fill="#fb7185" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/><path d="M${x} ${y + .3}v1.9" stroke="#e11d48" stroke-width=".7" stroke-linecap="round"/>`;
     const line = (d, w) => `<path class="t-smile" d="${d}" fill="none" stroke="${INK}" stroke-width="${w || 2.2}" stroke-linecap="round" stroke-linejoin="round"/>`;
     // Cheeks: the character's own blush, another color, freckles or nothing.
     const blush = CHEEK_COLOR[opts.cheeks] || f.cheek || "#fda4af";
@@ -296,6 +306,48 @@
       mouth = `<ellipse class="t-smile" cx="0" cy="${my + 1.4}" rx="1.6" ry="1.9" fill="${INK}"/>`;
       ch = cheeks(.45);
       extra = `<g fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="t-z" d="M11 -15h3.6l-3.6 4h3.6"/><path class="t-z t2" d="M16.5 -22h4.6l-4.6 5.2h4.6"/></g>`;
+    } else if (mood === "silly") {
+      // One eye squeezed shut and the tongue out.
+      eyes = `<g class="t-eyes">${squint(-ex, 1)}${eye(ex)}</g>`;
+      mouth = `<g class="t-smile"><path d="M-5 ${my}q5 4.6 10 0" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>${tongue(1.7, my + 1.9)}</g>`;
+      ch = cheeks(.9);
+    } else if (mood === "wink") {
+      eyes = `<g class="t-eyes">${eye(-ex)}</g><path d="M${ex - 2.8} -2.4q2.8 -3.6 5.6 0" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+      mouth = line(`M-4.6 ${my - .2}q4.8 5 9.6 -.8`);
+      extra = star4(ex + 8.5, -11.5, 2.8, "#facc15", "t-spark");
+    } else if (mood === "laugh") {
+      eyes = squint(-ex, 1) + squint(ex, -1);
+      mouth = `<g class="t-smile"><path d="M-6 ${my - 1}h12q0 7.6-6 7.6t-6-7.6z" fill="${INK}"/><path d="M-3.2 ${my + 4.7}q3.2-2.8 6.4 0q-3.2 2.1-6.4 0z" fill="#fb7185"/></g>`;
+      ch = cheeks(.9);
+      extra = `<g fill="#7dd3fc" stroke="#38bdf8" stroke-width=".4"><path class="t-drop" transform="translate(${-ex - 4.8} -.6)" d="M0-1.8q-1.7 2.3-1.7 3.3a1.7 1.7 0 0 0 3.4 0q0-1-1.7-3.3z"/><path class="t-drop t2" transform="translate(${ex + 4.8} -.6)" d="M0-1.8q-1.7 2.3-1.7 3.3a1.7 1.7 0 0 0 3.4 0q0-1-1.7-3.3z"/></g>`;
+    } else if (mood === "starry") {
+      const st = (x) => `<path class="t-starry" transform="translate(${x} -3.2)" d="${star5(4.9, 2.1)}" fill="#facc15" stroke="#ca8a04" stroke-width=".8" stroke-linejoin="round"/>`;
+      eyes = `<g class="t-eyes">${st(-ex)}${st(ex)}</g>`;
+      mouth = `<g class="t-smile"><path d="M-5.4 ${my - .6}h10.8q0 6.8-5.4 6.8t-5.4-6.8z" fill="${INK}"/><ellipse cx="0" cy="${my + 3.8}" rx="2.4" ry="1.4" fill="#fb7185"/></g>`;
+      extra = star4(-15, -13, 2.8, "#facc15", "t-spark") + star4(15.5, -15, 3.2, "#fde68a", "t-spark t2");
+    } else if (mood === "goofy") {
+      // One big eye, one small one, looking different ways, and a wobbly grin.
+      eyes = `<g class="t-eyes"><g class="t-eye"><circle cx="${-ex}" cy="-3.4" r="4" fill="#ffffff" stroke="${INK}" stroke-width="1.1"/><circle cx="${-ex + 1.5}" cy="-2.1" r="1.8" fill="${INK}"/></g>
+        <g class="t-eye"><circle cx="${ex}" cy="-2.8" r="2.6" fill="#ffffff" stroke="${INK}" stroke-width="1.1"/><circle cx="${ex - 1}" cy="-3.7" r="1.15" fill="${INK}"/></g></g>`;
+      mouth = `<g class="t-smile"><path d="M-5.4 ${my + .4}q2.7 3 5.4 .6t5.4-1.4" fill="none" stroke="${INK}" stroke-width="2.1" stroke-linecap="round"/>${tongue(-2.4, my + 2)}</g>`;
+      ch = cheeks(.6);
+    } else if (mood === "yum") {
+      eyes = arcs([-1.6, -4]);
+      mouth = `<g class="t-smile"><path d="M-5 ${my - .2}q5 5.4 10 0" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M2.6 ${my + .9}q3.2-.9 3.9 1.9q-2.4 2.2-4.5.4z" fill="#fb7185" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/></g>`;
+      ch = cheeks(.95);
+    } else if (mood === "oops") {
+      eyes = `<g class="t-eyes">${eye(-ex)}${eye(ex)}</g><path d="M${-ex - 2.8} -9.4q2.8-2.2 5.6 0M${ex - 2.8} -9.4q2.8-2.2 5.6 0" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>`;
+      mouth = `<g class="t-smile"><rect x="-5.4" y="${my - 1}" width="10.8" height="5" rx="2.2" fill="#ffffff" stroke="${INK}" stroke-width="1.5"/><path d="M-4.6 ${my + 1.5}h9.2M-1.8 ${my - .6}v4.2M1.8 ${my - .6}v4.2" stroke="${INK}" stroke-width=".9"/></g>`;
+      ch = "";
+      extra = `<path class="t-drop" transform="translate(${ex + 6.5} -9)" d="M0-3.6q-2.5 3.4-2.5 4.9a2.5 2.5 0 0 0 5 0q0-1.5-2.5-4.9z" fill="#7dd3fc" stroke="#38bdf8" stroke-width=".5"/>`;
+    } else if (mood === "sip") {
+      eyes = arcs([-2.6, 2.6]);
+      mouth = `<ellipse class="t-smile" cx="1" cy="${my + 1}" rx="1.7" ry="1.4" fill="${INK}"/>`;
+      ch = cheeks(.9);
+    } else if (mood === "achoo") {
+      eyes = squint(-ex, 1) + squint(ex, -1);
+      mouth = `<ellipse class="t-smile" cx="0" cy="${my + 2}" rx="3.6" ry="3.1" fill="${INK}"/>`;
+      ch = "";
     } else if (mood === "dizzy") {
       const sp = (x) => `<path transform="translate(${x} -3)" d="M0 0a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`;
       eyes = `<g class="t-spin">${sp(-ex)}</g><g class="t-spin">${sp(ex)}</g>`;
@@ -316,15 +368,43 @@
     }
     if (opts.face === "monocle" && mood !== "cool") glasses = `<circle cx="${ex}" cy="-3" r="4.7" fill="#ffffff" fill-opacity=".22" stroke="#ca8a04" stroke-width="1.3"/>
       <path d="M${ex + 3.3} .4q2.4 3.6 1.2 8.6" fill="none" stroke="#ca8a04" stroke-width=".8" stroke-linecap="round"/>`;
-    if (opts.face === "mustache") glasses = `<path transform="translate(0 ${my - 1.3})" d="M0-.8C-1.4-2.6-4-2.8-5.6-1.4-6.6-.6-7.4.4-8.8 0-7.8 1.8-5.6 2.4-3.4 1.6-1.8 1-.6.4 0 0 .6.4 1.8 1 3.4 1.6 5.6 2.4 7.8 1.8 8.8 0 7.4.4 6.6-.6 5.6-1.4 4-2.8 1.4-2.6 0-.8Z" fill="#3f2a1d"/>`;
-    return { face: `${ch}${eyes}${mouth}${open}${glasses}`, extra };
+    if (opts.face === "mustache") glasses = `<path transform="translate(0 ${my - 1.3})" d="${STACHE}" fill="#3f2a1d"/>`;
+    // Where a nose goes: the character's own nose or snout, or halfway between the eyes and the mouth.
+    const ny = f.nose != null ? f.nose : (my - 3) / 2;
+    const cool = mood === "cool";
+    if (opts.face === "nose") glasses = `<circle cx="0" cy="${ny}" r="3.1" fill="#ef4444" stroke="#b91c1c" stroke-width=".7"/><circle cx="-1" cy="${ny - 1.1}" r="1" fill="#ffffff" opacity=".7"/>`;
+    if (opts.face === "googly" && !cool) {
+      const g = (x, k) => `<circle cx="${x}" cy="-3.2" r="4.6" fill="#ffffff" stroke="${INK}" stroke-width="1"/><circle class="t-pupil${k}" cx="${x + .8}" cy="-2" r="2.1" fill="${INK}"/>`;
+      glasses = g(-ex, "") + g(ex, " t2");
+    }
+    if (opts.face === "groucho" && !cool) glasses = `<g fill="#ffffff" fill-opacity=".2" stroke="#111827" stroke-width="1.9"><circle cx="${-ex}" cy="-3" r="4.3"/><circle cx="${ex}" cy="-3" r="4.3"/></g>
+      <path d="M${-ex + 4.3} -3.6Q0 -5 ${ex - 4.3} -3.6" fill="none" stroke="#111827" stroke-width="1.6"/>
+      <path d="M${-ex - 4.6} -9.4q4.6-3.4 9.2-.2M${ex - 4.6} -9.6q4.6-3.2 9.2.2" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="0" cy="${ny + .6}" rx="2.9" ry="3.7" fill="#f4a58a" stroke="#c2410c" stroke-width=".7"/><ellipse cx="-.9" cy="${ny - .6}" rx=".8" ry="1.2" fill="#ffffff" opacity=".5"/>
+      <path transform="translate(0 ${Math.max(my - 1.1, ny + 4.6)})" d="${STACHE}" fill="#111827"/>`;
+    if (opts.face === "stars" && !cool) {
+      const st = (x) => `<path transform="translate(${x} -3)" d="${star5(5.6, 2.9)}" fill="#f0abfc" fill-opacity=".3" stroke="#c026d3" stroke-width="1.5" stroke-linejoin="round"/>`;
+      glasses = `<g class="t-shades">${st(-ex)}${st(ex)}<path d="M${-ex + 2.6} -4.6Q0 -6.2 ${ex - 2.6} -4.6" fill="none" stroke="#c026d3" stroke-width="1.3" stroke-linecap="round"/></g>`;
+    }
+    if (opts.face === "3d" && !cool) glasses = `<path d="M${-ex - 5.2} -5.8l-3.2-1.4M${ex + 5.2} -5.8l3.2-1.4" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="${-ex - 5.2}" y="-7.6" width="${2 * ex + 10.4}" height="8.8" rx="1.8" fill="#f8fafc" stroke="#94a3b8" stroke-width=".7"/>
+      <rect x="${-ex - 3.7}" y="-6.2" width="7.4" height="5.8" rx="1.2" fill="#ef4444" fill-opacity=".78"/><rect x="${ex - 3.7}" y="-6.2" width="7.4" height="5.8" rx="1.2" fill="#22d3ee" fill-opacity=".78"/>`;
+    if (opts.face === "eyepatch" && !cool) glasses = `<path d="M${ex - 3.4} -5.4L${-ex - 6.4} -11.2M${ex + 3.6} -4.4l3.8 1" stroke="#111827" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M${ex - 4} -6.6h8v3.6q0 4.3-4 4.3t-4-4.3z" fill="#111827"/><path d="M${ex - 2.3} -5.3h3" stroke="#ffffff" stroke-opacity=".3" stroke-width="1" stroke-linecap="round"/>`;
+    return { face: `${ch}${eyes}${mouth}${open}${glasses ? `<g class="t-fitem">${glasses}</g>` : ""}`, extra };
   }
 
   /* ---------- outfits ---------- */
   const HEADS = { "": "None", beanie: "Beanie", cap: "Cap", crown: "Crown", headphones: "Headphones", sleepcap: "Sleep cap",
-    party: "Party hat", chef: "Chef hat", tophat: "Top hat", hardhat: "Hard hat", bow: "Bow", flower: "Flower" };
-  const FACES = { "": "None", glasses: "Glasses", shades: "Sunglasses", hearts: "Heart glasses", monocle: "Monocle", mustache: "Mustache" };
-  const EXTRAS = { "": "None", bowtie: "Bow tie", mug: "Coffee mug", scarf: "Scarf", badge: "Work badge", balloon: "Balloon", moneybag: "Money bag" };
+    party: "Party hat", chef: "Chef hat", tophat: "Top hat", hardhat: "Hard hat", bow: "Bow", flower: "Flower",
+    propeller: "Propeller cap", cone: "Traffic cone", duck: "Rubber duck", wizard: "Wizard hat", viking: "Viking helmet",
+    cowboy: "Cowboy hat", halo: "Halo", boppers: "Boppers" };
+  const FACES = { "": "None", glasses: "Glasses", shades: "Sunglasses", hearts: "Heart glasses", monocle: "Monocle", mustache: "Mustache",
+    nose: "Clown nose", googly: "Googly eyes", groucho: "Disguise", stars: "Star glasses", "3d": "3D glasses", eyepatch: "Eye patch" };
+  const EXTRAS = { "": "None", bowtie: "Bow tie", mug: "Coffee mug", scarf: "Scarf", badge: "Work badge", balloon: "Balloon", moneybag: "Money bag",
+    energy: "Energy drink", soda: "Soda can", icecream: "Ice cream", lollipop: "Lollipop", pizza: "Pizza slice" };
+  // The drinks it can take a sip of in a silly moment.
+  const DRINKS = { mug: "coffee", energy: "energy drink", soda: "soda" };
   const EYES = { "": "Classic", dots: "Dots", sparkly: "Sparkly", lashes: "Lashes" };
   const CHEEKS = { "": "Original", pink: "Pink", peach: "Peach", freckles: "Freckles", none: "None" };
   const CHEEK_COLOR = { pink: "#fda4af", peach: "#fba98a" };
@@ -359,6 +439,40 @@
     flower: () => `<g transform="translate(-8.5 -1.5)"><path d="M2.6 3.2q4.6-.6 6.8 3.4-4.6.8-6.8-3.4z" fill="#4ade80" stroke="#16a34a" stroke-width=".6"/>
       <g fill="#f9a8d4" stroke="#ec4899" stroke-width=".7">${[0, 72, 144, 216, 288].map((a) => { const r = (a - 90) * Math.PI / 180; return `<circle cx="${(Math.cos(r) * 3.6).toFixed(2)}" cy="${(Math.sin(r) * 3.6).toFixed(2)}" r="3.1"/>`; }).join("")}</g>
       <circle r="2.4" fill="#facc15" stroke="#eab308" stroke-width=".6"/></g>`,
+    propeller: () => `<path d="M-13 3C-13-8-7-13.5 0-13.5S13-8 13 3Z" fill="#3b82f6"/><path d="M-4.4 3C-4.8-5.6-3-11.6 0-13.5 3-11.6 4.8-5.6 4.4 3Z" fill="#facc15"/>
+      <path d="M-13 3C-13-8-7-13.5 0-13.5S13-8 13 3Z" fill="none" stroke="#1d4ed8" stroke-width=".9"/><rect x="-14.4" y=".8" width="28.8" height="4.2" rx="2.1" fill="#ef4444"/>
+      <path d="M0-13.5v-4.2" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+      <g transform="translate(0 -18)"><g class="t-propel"><path d="M0 0C-3-2.2-8.6-2-9.6-.2-8.6 1.6-3 1.4 0 0Z" fill="#ef4444"/><path d="M0 0C3 2.2 8.6 2 9.6.2 8.6-1.6 3-1.4 0 0Z" fill="#22c55e"/></g><circle r="1.6" fill="#facc15" stroke="#ca8a04" stroke-width=".5"/></g>`,
+    cone: () => `<g transform="rotate(-8)"><path d="M-3.2-19.4Q0-21 3.2-19.4L10.6 1.2H-10.6Z" fill="#f97316" stroke="#c2410c" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M-4.59-15.6H4.59L5.52-13H-5.52ZM-7.66-7H7.66L8.58-4.4H-8.58Z" fill="#f8fafc"/><path d="M-2.2-17l-1.6 4.4M-5-8.4l-1.4 3.6" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>
+      <rect x="-14" y=".2" width="28" height="4.4" rx="1.4" fill="#ea580c" stroke="#c2410c" stroke-width=".8"/></g>`,
+    duck: () => `<g class="t-bob"><path d="M-10.6-5.4Q-12.4-9.6-9.4-10.6-9-7.6-7.4-6.4" fill="#facc15" stroke="#ca8a04" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M-10.6-5.4C-11.6-1-8 2.4-1.6 2.4H6.4C10.4 2.4 12.6-.6 11.6-4.4 10.6-7.4 7.6-7.6 5.6-7.2-3-6-6.6-6.6-10.6-5.4Z" fill="#facc15" stroke="#ca8a04" stroke-width=".8"/>
+      <path d="M-3.8-3.6q3.2 2.6 6.6-.4" fill="none" stroke="#ca8a04" stroke-width=".9" stroke-linecap="round"/>
+      <circle cx="4.6" cy="-12" r="5.6" fill="#facc15" stroke="#ca8a04" stroke-width=".8"/><path d="M9.2-12.9q4-.7 5 1.3-1.5 2.1-4.8 1.4z" fill="#f97316" stroke="#c2410c" stroke-width=".6" stroke-linejoin="round"/>
+      <circle cx="6.3" cy="-13.4" r="1.05" fill="${INK}"/><circle cx="6.6" cy="-13.8" r=".35" fill="#ffffff"/><path d="M1.4-14.6q1-1.6 2.6-1.4" fill="none" stroke="#fef9c3" stroke-width="1" stroke-linecap="round" opacity=".8"/></g>`,
+    wizard: () => `<path d="M-10.6 2C-7-6-3-14 2.6-19.4q3.4-2.6 6.6-.6-3.6.4-4.6 3.4C3.6-11 6.8-4.4 10.6 2Z" fill="#7c3aed" stroke="#5b21b6" stroke-width=".8" stroke-linejoin="round"/>
+      <ellipse cx="0" cy="2.3" rx="16.5" ry="3.3" fill="#6d28d9" stroke="#4c1d95" stroke-width=".8"/><path d="M-9.6-1Q0 1.4 9.8-1" fill="none" stroke="#facc15" stroke-width="1.6"/>
+      ${star4(-2.8, -7.6, 2.1, "#facc15")}${star4(2.6, -12.4, 1.5, "#fde68a")}<path d="M5.2-7.4a2.6 2.6 0 1 0 1.8 4.2 2 2 0 1 1-1.8-4.2z" fill="#fde68a"/>`,
+    viking: () => {
+      const horn = `<path d="M-10.4-4.6C-15.4-5.4-18.6-10-18-16.4c1.6 3.4 4.2 5.4 8.4 5.6Z" fill="#fef3c7" stroke="#a8a29e" stroke-width=".8" stroke-linejoin="round"/><path d="M-12.8-6.4l-1-3M-15.3-8.8l-.3-2.4" stroke="#d6d3d1" stroke-width=".8" stroke-linecap="round"/>`;
+      return `${horn}<g transform="scale(-1 1)">${horn}</g>
+        <path d="M-12.6 3C-12.6-7.6-7-12.6 0-12.6S12.6-7.6 12.6 3Z" fill="#94a3b8" stroke="#475569" stroke-width=".8"/><path d="M-1.6-12.4h3.2V3h-3.2z" fill="#64748b"/>
+        <path d="M-7.4-9.4c-1.8 2.4-2.8 5.6-3 9" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+        <rect x="-13.6" y=".2" width="27.2" height="4.4" rx="1.6" fill="#64748b" stroke="#475569" stroke-width=".8"/>
+        <g fill="#cbd5e1"><circle cx="-9" cy="2.4" r=".9"/><circle cx="-3" cy="2.4" r=".9"/><circle cx="3" cy="2.4" r=".9"/><circle cx="9" cy="2.4" r=".9"/></g>`;
+    },
+    cowboy: () => `<path d="M-9.4 1.6C-9.8-5-9-11.6-5.6-13.2-3.4-14.2-1.6-12.4 0-12.4S3.4-14.2 5.6-13.2C9-11.6 9.8-5 9.4 1.6Z" fill="#b45309" stroke="#78350f" stroke-width=".8"/>
+      <path d="M-9.3-2.6h18.6v3.4H-9.3z" fill="#78350f"/><path d="M-4.6-11.2c-1.8 2.4-2.6 5-2.6 7.6" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+      <path d="M-20-3.4C-17 2.4-8 3.8 0 3.8S17 2.4 20-3.4C21 .8 16.4 6.4 0 6.4S-21 .8-20-3.4Z" fill="#d97706" stroke="#78350f" stroke-width=".8" stroke-linejoin="round"/>`,
+    halo: () => `<g class="t-bob"><ellipse cx="0" cy="-7.5" rx="11.5" ry="3.3" fill="none" stroke="#fde047" stroke-width="3.4" opacity=".35"/>
+      <ellipse cx="0" cy="-7.5" rx="11.5" ry="3.3" fill="none" stroke="#facc15" stroke-width="2"/><ellipse cx="0" cy="-7.5" rx="11.5" ry="3.3" fill="none" stroke="#fef9c3" stroke-width=".6"/></g>`,
+    boppers: () => {
+      const bop = (m) => `<g class="t-bop${m ? " r" : ""}"><path d="M${m * 6} -1.6C${m * 6.6} -5.6 ${m * 9.6} -8.6 ${m * 10.2} -12.4" fill="none" stroke="#64748b" stroke-width="1.1" stroke-linecap="round"/>
+        <circle cx="${m * 10.4}" cy="-15.4" r="3.5" fill="${m > 0 ? "#a855f7" : "#f472b6"}" stroke="${m > 0 ? "#7e22ce" : "#db2777"}" stroke-width=".7"/><circle cx="${m * 10.4 - 1.2}" cy="-16.6" r="1.1" fill="#ffffff" opacity=".7"/>
+        <g fill="#ffffff" opacity=".8"><circle cx="${m * 10.4 + 1.4}" cy="-14.2" r=".45"/><circle cx="${m * 10.4 + .2}" cy="-13" r=".35"/></g></g>`;
+      return `${bop(-1)}${bop(1)}<path d="M-13.6 4Q0-6.2 13.6 4" fill="none" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round"/>`;
+    },
     party: () => `<path d="M-9.5 3L0-19 9.5 3Z" fill="#a855f7"/><g fill="#fde047"><circle cx="-3.4" cy="-1.6" r="1.4"/><circle cx="3.6" cy="-5.6" r="1.3"/><circle cx="-1.2" cy="-11" r="1.1"/><circle cx="3" cy="-.4" r="1"/></g>
       <path d="M-10.2 3H10.2" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/><circle cx="0" cy="-19.6" r="2.9" fill="#f472b6"/>`,
   };
@@ -382,6 +496,24 @@
     moneybag: (p) => `<g transform="translate(${p.x} ${p.y})"><path d="M-5.4 6.6Q-7.8 6.6-7.4 3.4C-6.8-1.4-4.2-3.8-2.4-4.4L-3.8-7.4Q-4-8.4-3-8.2L0-7.4 3-8.2Q4-8.4 3.8-7.4L2.4-4.4C4.2-3.8 6.8-1.4 7.4 3.4Q7.8 6.6 5.4 6.6Z" fill="#e0b35a" stroke="#a16207" stroke-width=".8" stroke-linejoin="round"/>
       <path d="M-2.8-4.4h5.6" stroke="#a16207" stroke-width="1.4" stroke-linecap="round"/>
       <path d="M1.7-.2Q1.2-1.2 0-1.2T-1.7 0Q-1.5 1 0 1.3T1.7 2.7Q1.5 3.8 0 3.8T-1.8 2.8M0-2.4V5" fill="none" stroke="#166534" stroke-width=".95" stroke-linecap="round"/></g>`,
+    energy: (p) => `<g transform="translate(${p.x} ${p.y})"><rect x="-3.6" y="-9.6" width="7.2" height="16" rx="1.6" fill="#1f2937" stroke="#030712" stroke-width=".8"/>
+      <rect x="-3.1" y="-10.7" width="6.2" height="1.9" rx=".9" fill="#cbd5e1" stroke="#94a3b8" stroke-width=".5"/><path d="M-3.6-6.4h7.2M-3.6 4.4h7.2" stroke="#84cc16" stroke-width="1"/>
+      <path d="M1.1-4.8L-1.9-.4h2.1L-1 3.6 2.4-1.4H.2Z" fill="#a3e635" stroke="#4d7c0f" stroke-width=".4" stroke-linejoin="round"/><path d="M-2.3-8.2v13" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.1" stroke-linecap="round"/></g>`,
+    soda: (p) => `<g transform="translate(${p.x} ${p.y})"><rect x="-4" y="-7" width="8" height="12.6" rx="1.8" fill="#f97316" stroke="#c2410c" stroke-width=".8"/>
+      <rect x="-3.5" y="-8.1" width="7" height="1.9" rx=".9" fill="#cbd5e1" stroke="#94a3b8" stroke-width=".5"/><path d="M-4-1.8q2-1.4 4 0t4 0v2.8q-2-1.4-4 0t-4 0z" fill="#ffffff"/>
+      <g fill="#ffffff" opacity=".75"><circle cx="-1.6" cy="-4.4" r=".7"/><circle cx="1.5" cy="-5.1" r=".5"/><circle cx="1.8" cy="3" r=".6"/></g><path d="M-2.5-5.6v9.4" stroke="#ffffff" stroke-opacity=".2" stroke-width="1" stroke-linecap="round"/></g>`,
+    icecream: (p) => `<g transform="translate(${p.x} ${p.y})"><path d="M-4.4-2.6L0 8.6 4.4-2.6Z" fill="#e0a55b" stroke="#a16207" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M-3.4 0L1.2 3.4M-1.6-2.2L2.8 1M-2.4 2.4L2.4-1.4M-.8 5L1.4 3" stroke="#a16207" stroke-width=".5" opacity=".7"/>
+      <path d="M-5.4-2.6C-6.2-7.8-2.6-10.8 0-10.8S6.2-7.8 5.4-2.6C3.8-1.2 2-2.4 0-1.2S-3.8-1.2-5.4-2.6Z" fill="#f9a8d4" stroke="#db2777" stroke-width=".7"/>
+      <g stroke-width=".9" stroke-linecap="round"><path d="M-2.8-7.2l.8-.6" stroke="#38bdf8"/><path d="M1.2-8.4l.9.4" stroke="#facc15"/><path d="M2.4-4.8l.6-.8" stroke="#4ade80"/><path d="M-1.4-4.4l.9.3" stroke="#a78bfa"/></g>
+      <path d="M.4-13q.5-1.9 2.1-2.4" fill="none" stroke="#15803d" stroke-width=".6" stroke-linecap="round"/><circle cx=".4" cy="-11.6" r="1.7" fill="#ef4444"/></g>`,
+    lollipop: (p) => `<g transform="translate(${p.x} ${p.y})"><path d="M0 8V-2.4" stroke="#f8fafc" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="0" cy="-7.6" r="6" fill="#f472b6" stroke="#be185d" stroke-width=".8"/>
+      <path d="M0-7.6a1.3 1.3 0 0 1 2.6 0 2.6 2.6 0 0 1-5.2 0 3.9 3.9 0 0 1 7.8 0" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="-2.6" cy="-10.4" r="1" fill="#ffffff" opacity=".6"/></g>`,
+    pizza: (p) => `<g transform="translate(${p.x} ${p.y})"><path d="M-6.6-6.4Q0-9.2 6.6-6.4L0 8.4Z" fill="#facc15" stroke="#ca8a04" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M-7.2-6.6Q0-10 7.2-6.6L6.4-4.4Q0-7.6-6.4-4.4Z" fill="#d97706" stroke="#92400e" stroke-width=".7" stroke-linejoin="round"/>
+      <g fill="#dc2626"><circle cx="-2" cy="-2.4" r="1.5"/><circle cx="2.2" cy="-1" r="1.4"/><circle cx="0" cy="2.8" r="1.2"/></g><path d="M-3.3 1q.4 1.8-.4 3.2" stroke="#fde68a" stroke-width="1" stroke-linecap="round" fill="none"/></g>`,
     pumpkin: (p) => `<g transform="translate(${p.x} ${p.y})"><path d="M.2-5.2q.4-2.6 2.6-3.2" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linecap="round"/>
       <ellipse rx="7.4" ry="5.8" fill="#f97316"/><ellipse rx="3.4" ry="5.8" fill="#fb923c"/><path d="M-3.4-5.2q-2 5.2 0 10.4M3.4-5.2q2 5.2 0 10.4" fill="none" stroke="#ea580c" stroke-width=".8"/></g>`,
   };
@@ -407,9 +539,17 @@
   const DAY_MIX = [["happy", 4], ["excited", 1], ["love", 1]];
   const DAY_WHY = { payday: ["cool", 6], night: ["sleepy", 4], allPaid: ["proud", 3], longWeek: ["dizzy", 2], overdue: ["worried", 1.5] };
   const DAY_FACE = { overdue: "worried", payday: "cool", longWeek: "dizzy", night: "sleepy", allPaid: "proud" };
+  // Worried gets 5 points less than its weight alone would give it, whatever else is in the mix
+  // (15% instead of 20% with nothing else going on, 6% instead of 11% on a payday).
+  const WORRY_LESS = 0.05;
   function dayMoods(why) {
     const list = DAY_MIX.slice();
-    Object.keys(DAY_WHY).forEach((k) => { if (why && why[k]) list.push(DAY_WHY[k]); });
+    Object.keys(DAY_WHY).forEach((k) => { if (why && why[k] && k !== "overdue") list.push(DAY_WHY[k]); });
+    if (why && why.overdue) {
+      const rest = list.reduce((n, x) => n + x[1], 0), w = DAY_WHY.overdue[1];
+      const share = Math.max(w / (rest + w) - WORRY_LESS, 0.02);
+      list.push(["worried", share * rest / (1 - share)]);
+    }
     return list;
   }
   function dayMood(why, r) {
@@ -420,7 +560,11 @@
   }
 
   /* ---------- the drawing ---------- */
-  const DEFAULTS = { char: "timely", name: "", color: "", trim: "", head: "", face: "", extra: "", eyes: "", cheeks: "", holiday: true, bday: "", mood: "auto", voice: "classic" };
+  // fun: silly moments (off unless you turn them on); funOften: how often ("some", "often" or "lots");
+  // fidget: plays with its accessories (takes its glasses off for a bit, tries on another hat).
+  const DEFAULTS = { char: "timely", name: "", color: "", trim: "", head: "", face: "", extra: "", eyes: "", cheeks: "", holiday: true, bday: "", mood: "auto", voice: "classic",
+    fun: false, funOften: "often", fidget: true };
+  const FUN_OFTEN = { some: "Sometimes", often: "Often", lots: "All the time" };
   // Only a list's own keys count ("constructor" is not a hat).
   const own = (m, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(m, k);
   const NECK = { bowtie: 1, scarf: 1, badge: 1 };
@@ -434,6 +578,9 @@
     if (!own(CHEEKS, o.cheeks)) o.cheeks = "";
     if (o.mood !== "auto" && !own(MOODS, o.mood)) o.mood = "auto";
     if (!own(VOICES, o.voice)) o.voice = "classic";
+    o.fun = o.fun === true;
+    o.fidget = o.fidget !== false;
+    if (!own(FUN_OFTEN, o.funOften)) o.funOften = "often";
     return o;
   }
   // opts: the saved look (char, color, trim, head, face, extra, holiday, bday) plus mood (a MOODS key), cls and accent
@@ -447,16 +594,18 @@
     // A new id each time: the first copy of an id on the page wins, and it may sit in something hidden.
     const gid = `tg-${o.char}-${main.slice(1)}-${(uid = (uid + 1) % 1e9)}`;
     const c = { main, trim, gid, hi: mix(main, "#ffffff", 0.3), lo: mix(main, "#000000", 0.16), dk: mix(main, "#000000", 0.34), trimDk: mix(trim, "#000000", 0.25) };
-    const mood = own(MOODS, opts && opts.mood) ? opts.mood : "happy";
+    const mood = own(MOODS, opts && opts.mood) || own(FX_MOODS, opts && opts.mood) ? opts.mood : "happy";
     const hol = opts && opts.noHoliday ? {} : holidayOutfit(o, date);
-    const head = o.head || hol.head, extraSlot = o.extra || hol.extra; // what you picked wins over the holiday outfit
+    // opts.off: parts taken off for a moment ("head", "face", "extra"), even a holiday hat.
+    const off = String((opts && opts.off) || "");
+    const head = off.includes("head") ? "" : o.head || hol.head, extraSlot = off.includes("extra") ? "" : o.extra || hol.extra; // what you picked wins over the holiday outfit
     const f = Object.assign({}, ch.face);
     const parts = BODY[o.char](c);
-    const fc = face(mood, f, o);
+    const fc = face(mood, f, off.includes("face") ? Object.assign({}, o, { face: "" }) : o);
     const ft = `translate(${f.x} ${f.y}) scale(${f.s})`;
-    const hat = own(HAT, head) ? `<g class="t-hat" transform="translate(${ch.head.x} ${ch.head.y}) scale(${(ch.head.w / 30).toFixed(3)})">${HAT[head]()}</g>` : "";
+    const hat = own(HAT, head) ? `<g class="t-hatw"><g class="t-hat" transform="translate(${ch.head.x} ${ch.head.y}) scale(${(ch.head.w / 30).toFixed(3)})">${HAT[head]()}</g></g>` : "";
     const phones = head === "headphones";
-    const extra = own(EXTRA, extraSlot) ? EXTRA[extraSlot](NECK[extraSlot] ? ch.neck : ch.side) : "";
+    const extra = own(EXTRA, extraSlot) ? `<g class="t-xtra">${EXTRA[extraSlot](NECK[extraSlot] ? ch.neck : ch.side)}</g>` : "";
     const fw = hol.fireworks ? burst(9, 10, "#f472b6", "") + burst(56, 12, "#facc15", "t2") + burst(57, 46, "#38bdf8", "t3") : "";
     // With a hat on, the character gets a little smaller so the hat still fits in the box.
     const inner = `${phones ? phonesBack(ch.ear) : ""}${parts.back}${parts.body}<g class="t-face" transform="${ft}">${fc.face}</g>${hat}${phones ? phonesFront(ch.ear) : ""}${extra}<g class="t-mood" transform="${ft}">${fc.extra}</g>`;
@@ -539,7 +688,7 @@
   const SWATCHES = ["#3b82f6", "#38bdf8", "#2dd4bf", "#4ade80", "#a3e635", "#facc15", "#fb923c", "#f87171", "#f472b6", "#a78bfa", "#f8fafc", "#94a3b8", "#334155"];
 
   const api = { svg, clean, nameOf, holidayOutfit, flavor, line, mix, hue, contrast, lum, hexRgb, okHex, dayMood, dayMoods, DAY_FACE,
-    CHARS, CHAR_ORDER, MOODS, MOOD_ORDER, HEADS, FACES, EXTRAS, EYES, CHEEKS, VOICES, VOICE_ORDER, SWATCHES, DEFAULTS };
+    CHARS, CHAR_ORDER, MOODS, MOOD_ORDER, FX_MOODS, HEADS, FACES, EXTRAS, DRINKS, NECK, EYES, CHEEKS, VOICES, VOICE_ORDER, SWATCHES, DEFAULTS, FUN_OFTEN };
   root.TBot = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof self !== "undefined" ? self : this);

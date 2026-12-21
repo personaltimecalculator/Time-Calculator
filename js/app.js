@@ -117,6 +117,9 @@
     send: (a) => tone(a, 480, 0, 0.13, "sine", 0.06, 1150),
     ding: (a) => { tone(a, 1175, 0, 0.4, "sine", 0.06); tone(a, 1760, 0.012, 0.45, "sine", 0.025); },
     pop: (a) => tone(a, 600, 0, 0.07, "sine", 0.06, 950),
+    boing: (a) => { tone(a, 170, 0, 0.2, "triangle", 0.08, 560); tone(a, 560, 0.13, 0.18, "sine", 0.035, 330); },
+    honk: (a) => [0, 0.2].forEach((t) => { tone(a, 440, t, 0.13, "square", 0.025); tone(a, 349.2, t, 0.13, "square", 0.025); }), // beep beep
+    bonk: (a) => tone(a, 320, 0, 0.16, "triangle", 0.1, 85),
   };
   function sfx(name) {
     if (!L.sound || document.hidden || !SOUNDS[name]) return;
@@ -249,7 +252,7 @@
   const KEY_L = "timebank-look-v1";
   const TB = window.TBot;
   const LOOK_DEFAULTS = { theme: "", darkAs: "dark", accent: "blue", custom: "", bg: "plain", cards: "rounded", text: "m", compact: false, motion: "full",
-    fab: { side: "right", size: "m", show: "scroll" }, font: "system", greet: "hi", headPic: false, sound: false, haptic: "moments" };
+    fab: { side: "right", size: "m", show: "scroll", ring: true }, font: "system", greet: "hi", headPic: false, sound: false, haptic: "moments" };
   // The tab bar's buttons, in the order they come. Today and More can't be hidden (More holds the settings).
   const TAB_LIST = [["today", "Today"], ["time", "Time"], ["cal", "Calendar"], ["pay", "Pay"], ["bills", "Bills"], ["more", "More"]];
   const BAL_COLORS = { upt: ["UPT", "#f59e0b"], flex: ["Flexible", "#2dd4bf"], std: ["Standard", "#a78bfa"] };
@@ -308,7 +311,9 @@
     applyTabs();
     b.classList.toggle("fab-off", L.fab.show === "hidden");
     b.classList.toggle("fab-left", L.fab.side === "left");
+    b.classList.toggle("fab-bare", L.fab.ring === false); // no circle behind the helper
     if (L.fab.show !== "scroll") b.classList.remove("fab-away");
+    if ((motion() === "off" || L.fab.show === "hidden") && window.TBFun) window.TBFun.reset(); // nothing silly with animations off or the button hidden
     // The accent color: buttons, the active tab, links, highlights and the paycheck card.
     let acc = L.accent === "custom" && TB.okHex(L.custom) ? L.custom : ACCENTS[L.accent] || ACCENTS.blue;
     if (L.accent === "mono") acc = dark ? "#e5e7eb" : "#1f2937";
@@ -938,6 +943,9 @@
   const botName = () => TB.nameOf(S && S.bot);
   const voice = () => botCfg().voice;
   let moodAuto = "happy", moodTemp = null, moodTimer = null, botSig = "";
+  // lookTemp: a change to the button's look for a moment (glasses off, another hat for a while; see fun.js).
+  // funHold: a silly moment is drawing the button itself, so it's left alone until it ends.
+  let lookTemp = null, funHold = false, funSig = "";
   // The mood showing now: a quick reaction (thinking, excited…), the one you locked in, or what the day calls for.
   function botMood() {
     if (moodTemp) return moodTemp;
@@ -950,16 +958,19 @@
   }
   // Redraw the helper everywhere it shows when its look or mood changed.
   function paintBot(force) {
-    const sig = JSON.stringify([botCfg(), botMood(), ACC, new Date().toDateString()]);
+    const b = botCfg(), fs = [b.fun, b.funOften, b.fidget].join();
+    if (fs !== funSig) { funSig = fs; if (window.TBFun) window.TBFun.plan(); } // the fun settings changed (here or on another device)
+    const sig = JSON.stringify([b, botMood(), ACC, lookTemp, funHold, new Date().toDateString()]);
     if (!force && sig === botSig) return;
     botSig = sig;
-    const put = (el, cls) => {
+    const put = (el, cls, over) => {
       if (!el) return;
       const was = qs(".timely.talking", el);
-      el.innerHTML = timely(cls);
+      el.innerHTML = timely(cls, over);
       if (was && el.firstElementChild) el.firstElementChild.classList.add("talking");
     };
-    put($("fabBot"), "t-float"); put($("askHeadIcon"), "t-head"); put($("tabBotIc"), "t-tab"); put($("tBubbleIc"), "");
+    if (!funHold) put($("fabBot"), "t-float", lookTemp);
+    put($("askHeadIcon"), "t-head"); put($("tabBotIc"), "t-tab"); put($("tBubbleIc"), "");
     const ptr = qs(".ptr"); if (ptr) ptr.innerHTML = timely("");
     const nm = botName();
     if ($("askTitleText")) $("askTitleText").textContent = paneHead(nm);
@@ -982,7 +993,7 @@
     clearTimeout(idleT);
     idleT = setTimeout(() => {
       const quiet = Date.now() - lastAct > 20000;
-      if (quiet && !document.hidden && !document.body.classList.contains("chat-open") && !modal && !moodTemp) {
+      if (quiet && !document.hidden && !document.body.classList.contains("chat-open") && !modal && !moodTemp && !funBusy()) {
         const r = Math.random();
         if (r < 0.45) playIdle("idle-look", 2700);
         else if (r < 0.75 && !lessFx()) { if (botCfg().mood === "auto") flashMood("sleepy", 2600); playIdle("idle-yawn", 2600); }
@@ -991,8 +1002,10 @@
       idleLoop();
     }, 15000 + Math.random() * 15000);
   }
-  function botWave() {
-    const f = $("askFab"); if (noFx() || !fabShown(f) || document.body.classList.contains("chat-open")) return;
+  const funBusy = () => !!(window.TBFun && window.TBFun.busy());
+  // force: a silly moment waves on purpose (a friend came to visit).
+  function botWave(force) {
+    const f = $("askFab"); if (noFx() || !fabShown(f) || document.body.classList.contains("chat-open") || (force !== true && funBusy())) return;
     if (!f.querySelector(".fab-hand")) f.insertAdjacentHTML("beforeend", '<span class="fab-hand" aria-hidden="true">👋</span>');
     playIdle("idle-wave", 1900);
   }
@@ -1004,8 +1017,8 @@
     const markSeen = () => { try { localStorage.setItem(KEY_SEEN, String(Date.now())); } catch (_) { /* storage blocked */ } };
     markSeen();
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { awayAt = Date.now(); markSeen(); return; }
-      if (awayAt && Date.now() - awayAt > 90e3) { setTimeout(botWave, 600); worryTill = 0; moodSlot = -1; }
+      if (document.hidden) { awayAt = Date.now(); markSeen(); if (window.TBFun) window.TBFun.reset(); return; }
+      if (awayAt && Date.now() - awayAt > 90e3) { setTimeout(botWave, 600); worryTill = 0; moodNext = 0; }
       awayAt = 0; lastAct = Date.now();
       timelyMood();
     });
@@ -1029,6 +1042,43 @@
     moodTemp = m; paintBot();
     clearTimeout(moodTimer);
     moodTimer = setTimeout(() => { moodTemp = null; paintBot(); }, ms || 2500);
+  }
+
+  /* ---------- the helper's silly side (fun.js): silly moments and playing with its accessories ---------- */
+  // auto: started by the timer, so only while you're not doing anything (no typing, no scrolling, no taps for a few seconds).
+  function funCanPlay(auto) {
+    const b = document.body, f = $("askFab");
+    if (document.hidden || !f || !f.offsetWidth || modal || chatOpen() || pinBusy || b.classList.contains("gate-mode") || b.classList.contains("fab-off")) return false;
+    if (($("tour") && !$("tour").classList.contains("hidden")) || ($("sheetWrap") && !$("sheetWrap").classList.contains("hidden"))) return false;
+    if (!auto) return true;
+    const ae = document.activeElement, typing = ae && ae.matches && ae.matches('textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="range"]):not([type="color"])');
+    return !b.classList.contains("fab-away") && !f.classList.contains("dragging") && Date.now() - lastAct > 4000 && !typing;
+  }
+  function wireFun() {
+    if (!window.TBFun) return;
+    window.TBFun.init({
+      fab: () => $("askFab"), bot: () => $("fabBot"),
+      draw: (over) => timely(over && over.cls != null ? over.cls : "t-float", Object.assign({}, lookTemp || {}, over || {})),
+      cfg: botCfg, motion, canPlay: funCanPlay,
+      hold: (on) => { funHold = !!on; if (!on) paintBot(true); },
+      setLook: (over) => { lookTemp = over || null; paintBot(true); },
+      sfx, buzz, accent: () => ACC, wave: () => botWave(true),
+    });
+  }
+  // A "Try one" button in the Timely studio.
+  function tryFun(id) {
+    const F = window.TBFun, nm = botName(), m = motion();
+    if (!F) return;
+    if (m === "off") { toast(osCalm.matches ? "Reduce Motion is on in your phone's settings, so it stays still." : "Animations are off. Turn them on in More → Look → Animations."); return; }
+    const mo = F.MOMENTS.find((x) => x.id === id);
+    if (mo && mo.big && m !== "full") { toast("This one needs Animations set to Full (More → Look)."); return; }
+    if (L.fab.show === "hidden") { toast(`The button is hidden. Set “Show it” to Always to watch ${nm}.`); return; }
+    if (id === "off") {
+      const b = botCfg(), hol = TB.holidayOutfit(b);
+      if (!(b.head || b.face || b.extra || hol.head || hol.extra)) { toast(`${nm} has nothing on to take off. Pick a hat, a face item or an extra first.`); return; }
+    }
+    document.body.classList.remove("fab-away");
+    if (!F.play(id || null, false)) toast("Try again in a moment.");
   }
 
   /* ---------- pull down to refresh (top of the page) ---------- */
@@ -1063,11 +1113,13 @@
   }
   // The day's mood (with "Changes with your day" on). Your day brings its own faces: worried while a bill is past due,
   // cool on payday, dizzy in a long week, sleepy late at night (when you're not at work), proud once every bill this
-  // month is paid. They mix with everyday faces (mostly happy) and a new one is picked every few minutes (TB.dayMood),
-  // so no face sticks all day. Something that starts while you're looking (the last bill paid) shows its face right
-  // away, and a bill past due gets the worried look for a few seconds the first time the app is opened each day.
-  const MOOD_EVERY = 3 * 60e3, WORRY_KEY = "timebank-worry-day";
-  let moodPick = "happy", moodSlot = -1, moodWas = null, worryTill = 0, moodT = null;
+  // month is paid. They mix with everyday faces (mostly happy) and a new one is picked at a random time, 1 to 5 minutes
+  // after the last (TB.dayMood), so no face sticks all day. Something that starts while you're looking (the last bill
+  // paid) shows its face right away, and a bill past due gets the worried look for a few seconds the first time the
+  // app is opened each day.
+  const MOOD_MIN = 60e3, MOOD_MAX = 5 * 60e3, WORRY_KEY = "timebank-worry-day";
+  const moodGap = () => MOOD_MIN + Math.random() * (MOOD_MAX - MOOD_MIN);
+  let moodPick = "happy", moodNext = 0, moodWas = null, worryTill = 0, moodT = null;
   function timelyMood() {
     const now = Date.now(), h = new Date(now).getHours(), t = today();
     let why = {};
@@ -1086,16 +1138,15 @@
       worryTill = seen === String(t) ? 1 : now + 15e3;
       try { localStorage.setItem(WORRY_KEY, String(t)); } catch (_) { /* storage blocked */ }
     }
-    const slot = Math.floor(now / MOOD_EVERY);
     const fresh = moodWas ? Object.keys(TB.DAY_FACE).find((k) => why[k] && !moodWas[k]) : null;
-    if (fresh) { moodPick = TB.DAY_FACE[fresh]; moodSlot = slot; }
-    else if (slot !== moodSlot || !TB.dayMoods(why).some(([m]) => m === moodPick)) { moodPick = TB.dayMood(why, Math.random()); moodSlot = slot; }
+    if (fresh) { moodPick = TB.DAY_FACE[fresh]; moodNext = now + moodGap(); }
+    else if (now >= moodNext || !TB.dayMoods(why).some(([m]) => m === moodPick)) { moodPick = TB.dayMood(why, Math.random()); moodNext = now + moodGap(); }
     moodWas = why;
     moodAuto = why.overdue && now < worryTill ? "worried" : moodPick;
     paintBot();
     // Look again when the worried look ends or the next pick is due, while the app is in front.
     clearTimeout(moodT);
-    if (!document.hidden && botCfg().mood === "auto") moodT = setTimeout(timelyMood, Math.min(now < worryTill ? worryTill - now : MOOD_EVERY, (slot + 1) * MOOD_EVERY - now) + 50);
+    if (!document.hidden && botCfg().mood === "auto") moodT = setTimeout(timelyMood, Math.max(0, Math.min(now < worryTill ? worryTill - now : MOOD_MAX, moodNext - now)) + 50);
   }
   // Minutes of work scheduled in this Sunday–Saturday week.
   function weekHours(t) {
@@ -1816,6 +1867,7 @@
     return true;
   }
   function startTour() {
+    if (window.TBFun) window.TBFun.stop();
     closeChat(); hideBubble();
     if (!$("tour")) {
       const el = document.createElement("div");
@@ -4462,6 +4514,7 @@
   /* ---------- day sheet ---------- */
   let sheet = null;
   function openSheet(dn) {
+    if (window.TBFun) window.TBFun.stop();
     const ov = Object.assign({}, DAYS[T.dstr(dn)] || {});
     const p = T.dayPlan(dn, S, DAYS);
     sheet = { dn, type: p.type, ov };
@@ -4707,6 +4760,7 @@
   /* ---------- pop-up chat ---------- */
   function chatOpen() { return !$("chatPop").classList.contains("hidden"); }
   function openChat() {
+    if (window.TBFun) window.TBFun.stop();
     hideBubble();
     showPane("timely");
     setTimeout(markSeen, 0);
@@ -4757,6 +4811,7 @@
     const f = $("askFab");
     let start = null;
     f.addEventListener("pointerdown", (e) => {
+      if (window.TBFun) window.TBFun.stop(); // a tap ends a silly moment
       const r = f.getBoundingClientRect();
       start = { x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false };
       try { f.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
@@ -5502,6 +5557,7 @@
   /* ---------- Settings: the Timely studio (follows your account) ---------- */
   let stageMood = null, stageTimer = null;
   function setBot(ch, quiet) {
+    if (window.TBFun) window.TBFun.reset();
     S.bot = Object.assign({}, botCfg(), ch);
     if (quiet) save(); else changed();
     timelyMood(); paintBot(true);
@@ -5556,9 +5612,16 @@
       <div class="grid2 bday-row${b.holiday !== false ? "" : " hidden"}"><label class="field"><span>Your birthday (optional)</span><select id="botBdayM"><option value="0">Month</option>${months.map((m, i) => `<option value="${i + 1}"${bm === i + 1 ? " selected" : ""}>${m}</option>`).join("")}</select></label>
         <label class="field"><span>Day</span><select id="botBdayD"><option value="0">Day</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${bd === i + 1 ? " selected" : ""}>${i + 1}</option>`).join("")}</select></label></div>
       <h3 class="look-h">Mood</h3>
-      <label class="notif-switch"><span><b>Changes with your day</b><small class="muted">Mostly happy, with a new face every few minutes. Your day adds its own: worried at times while a bill is late, cool on payday, dizzy in a long week, sleepy late at night and proud when every bill is paid</small></span><input type="checkbox" id="botMoodAuto" role="switch"${b.mood === "auto" ? " checked" : ""} /><i aria-hidden="true"></i></label>
+      <label class="notif-switch"><span><b>Changes with your day</b><small class="muted">Mostly happy, with a new face at a random time every 1 to 5 minutes. Your day adds its own: worried at times while a bill is late, cool on payday, dizzy in a long week, sleepy late at night and proud when every bill is paid</small></span><input type="checkbox" id="botMoodAuto" role="switch"${b.mood === "auto" ? " checked" : ""} /><i aria-hidden="true"></i></label>
       <div class="opt-row moods${b.mood === "auto" ? " dim" : ""}">${TB.MOOD_ORDER.map((k) => `<button type="button" data-bot="mood" data-v="${k}"${pressed("mood", k)}>${mini({}, k)}<span>${esc(TB.MOODS[k])}</span></button>`).join("")}</div>
       <p class="muted small">${b.mood === "auto" ? "Or pick one to keep it that way." : "Tap the switch to let the mood change with your day again."}</p>
+      <h3 class="look-h">Fun</h3>
+      <label class="notif-switch"><span><b>Plays with its accessories</b><small class="muted">Now and then it takes its glasses or hat off for a few seconds, or tries on another one for a while</small></span><input type="checkbox" id="botFidget" role="switch"${b.fidget !== false ? " checked" : ""} /><i aria-hidden="true"></i></label>
+      <label class="notif-switch"><span><b>Silly moments</b><small class="muted">Every so often ${esc(nm)} spins, bounces, sips a drink (and spills the coffee now and then), sneezes, gets the hiccups, blows a bubble, has a friend over, gets bumped by a little car or rolls away along the tabs</small></span><input type="checkbox" id="botFun" role="switch"${b.fun ? " checked" : ""} /><i aria-hidden="true"></i></label>
+      <div class="fun-often${b.fun ? "" : " hidden"}"><span class="muted small">How often</span><div class="seg wide look-seg">${Object.keys(TB.FUN_OFTEN).map((k) => `<button type="button" data-bot="funOften" data-v="${k}" class="${b.funOften === k ? "active" : ""}" aria-pressed="${b.funOften === k}">${esc(TB.FUN_OFTEN[k])}</button>`).join("")}</div></div>
+      ${window.TBFun ? `<span class="muted small">Try one</span>
+      <div class="chips fun-try">${window.TBFun.MOMENTS.map((x) => `<button type="button" data-fun="${x.id}">${esc(x.label)}</button>`).join("")}<button type="button" data-fun="">Surprise me</button></div>` : ""}
+      <p class="muted small">${motion() === "off" ? (osCalm.matches ? "Reduce Motion is on in your phone's settings, so these stay still." : "Animations are off (More → Look), so these stay still.") : `${motion() === "less" ? "With Animations on Less, the big ones (a friend, the car, rolling away) are skipped. " : ""}A tap on ${esc(nm)} ends one. Nothing plays while the chat or a window is open, or while you type.`}</p>
       <h3 class="look-h">Personality</h3>
       <div class="voice-row">${TB.VOICE_ORDER.map((k) => `<button type="button" data-bot="voice" data-v="${k}"${pressed("voice", k)}><b>${esc(TB.VOICES[k].label)}</b><small>${esc(TB.VOICES[k].hint)}</small></button>`).join("")}</div>
       <p class="muted small">Changes how ${esc(nm)} talks: greetings, small talk, answers, heads-ups and celebrations. The facts and numbers stay the same.</p>
@@ -5569,6 +5632,7 @@
         <div><span class="muted small">Size</span><div class="seg wide look-seg">${[["s", "Small"], ["m", "Medium"], ["l", "Large"]].map(([k, l]) => `<button type="button" data-fabopt="size" data-v="${k}" class="${L.fab.size === k ? "active" : ""}" aria-pressed="${L.fab.size === k}">${l}</button>`).join("")}</div></div>
         <div><span class="muted small">Show it</span><div class="seg wide look-seg">${[["always", "Always"], ["scroll", "Hide when scrolling"], ["hidden", "Hidden"]].map(([k, l]) => `<button type="button" data-fabopt="show" data-v="${k}" class="${L.fab.show === k ? "active" : ""}" aria-pressed="${L.fab.show === k}">${l}</button>`).join("")}</div></div>
       </div>
+      <label class="notif-switch"><span><b>Circle behind ${esc(nm)}</b><small class="muted">Turn it off to show just ${esc(nm)}, with no colored circle</small></span><input type="checkbox" id="fabRing" role="switch"${L.fab.ring !== false ? " checked" : ""} /><i aria-hidden="true"></i></label>
       <p class="muted small">${L.fab.show === "hidden" ? `With the button hidden, open ${esc(nm)} from the bell at the top or “Ask ${esc(nm)}” on Today. ` : "Drag the button to move it anywhere. "}The button settings are saved on this phone; the rest follows your account.</p>
       <div class="btn-row"><button type="button" class="btn small ghost" id="botReset">Reset to Timely</button></div>`;
     botStage();
@@ -5592,6 +5656,8 @@
         setLook({ fab }); placeFab(); renderBotCard();
         return;
       }
+      const t = e.target.closest("[data-fun]");
+      if (t) { tryFun(t.dataset.fun); return; }
       const b = e.target.closest("[data-bot]"); if (!b) return;
       const k = b.dataset.bot, v = b.dataset.v;
       if (k === "char") { if (v !== botCfg().char) setBot({ char: v, color: "", trim: "" }); return; }
@@ -5617,6 +5683,9 @@
       if (id === "botNameIn") { S.bot = Object.assign({}, botCfg(), { name: e.target.value.replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 16) }); setBot({}); return; }
       if (e.target.dataset && e.target.dataset.botcolor) { setBot({}); return; }
       if (id === "botHoliday") { setBot({ holiday: e.target.checked }); return; }
+      if (id === "botFun") { setBot({ fun: e.target.checked }); if (e.target.checked) toast(`Silly moments on. Tap “Try one” to see them now.`); return; }
+      if (id === "botFidget") { setBot({ fidget: e.target.checked }); return; }
+      if (id === "fabRing") { setLook({ fab: Object.assign({}, L.fab, { ring: e.target.checked }) }); renderBotCard(); return; }
       if (id === "botBdayM" || id === "botBdayD") {
         const m = +$("botBdayM").value, d = +$("botBdayD").value;
         setBot({ bday: m && d ? `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : "" }, true);
@@ -7425,6 +7494,7 @@
   /* ---------- modal (balances editor and first-run setup) ---------- */
   let modal = null;
   function openModal(title, body, buttons, onClose, required) {
+    if (window.TBFun) window.TBFun.stop();
     modal = { onClose, required: !!required };
     document.body.classList.toggle("wizard-mode", !!required);
     $("modalClose").classList.toggle("hidden", !!required);
@@ -8224,6 +8294,7 @@
   wirePayChart();
   wireLookCard();
   wireIdle();
+  wireFun();
   pullToClose(qs("#sheetWrap .sheet"), ".sheet-head, .sheet-grab", () => closeSheet());
   pullToClose(qs("#modalWrap .sheet"), ".sheet-head, .sheet-grab", () => closeModal(), () => !!modal && !modal.required);
   pullToClose(qs("#chatPop .chat-panel"), ".chat-top, .sheet-grab", () => closeChat());

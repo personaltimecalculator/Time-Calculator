@@ -1363,6 +1363,20 @@ button.td-card:active { transform: scale(.985); }
 .t-pop .t-ear, .t-wave .t-ear, .ask-fab:hover .t-ear, .ask-fab:active .t-ear { animation: t-ring .5s ease-in-out 2; }
 .timely .t-bob { animation: t-bob 3s ease-in-out infinite; }
 @keyframes t-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.4px); } }
+/* 12.01: silly faces and outfits move a little too */
+.timely .t-propel { transform-box: fill-box; transform-origin: center; animation: t-propel .45s linear infinite; }
+@keyframes t-propel { 0%, 100% { transform: scaleX(1); } 25%, 75% { transform: scaleX(.12); } 50% { transform: scaleX(-1); } }
+.timely .t-bop { transform-box: fill-box; transform-origin: 85% 100%; animation: t-bop 1.5s ease-in-out infinite; }
+.timely .t-bop.r { transform-origin: 15% 100%; animation-delay: -.75s; }
+@keyframes t-bop { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.timely [class^="t-pupil"] { animation: t-jiggle 1.2s ease-in-out infinite; }
+.timely .t-pupil.t2 { animation-duration: 1.5s; animation-delay: -.6s; }
+@keyframes t-jiggle { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-1.6px, .6px); } 45% { transform: translate(.4px, -1.2px); } 70% { transform: translate(-.8px, 1.4px); } }
+.timely .t-starry { transform-box: fill-box; transform-origin: center; animation: t-starry 1.2s ease-in-out infinite; }
+@keyframes t-starry { 50% { transform: scale(1.15) rotate(12deg); } }
+.timely.mood-laugh .t-body { transform-origin: 32px 56px; animation: t-giggle .32s ease-in-out infinite; }
+@keyframes t-giggle { 0%, 100% { transform: rotate(-2.5deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(-1px); } }
+.timely.mood-silly .t-body, .timely.mood-goofy .t-body { transform-origin: 32px 58px; animation: t-wobble 1.1s ease-in-out infinite; }
 @keyframes t-tail { 50% { transform: rotate(9deg); } }
 .timely .t-fw { transform-box: fill-box; transform-origin: center; animation: t-fw 1.8s ease-out infinite; }
 .timely .t-fw.b { animation-delay: .6s; }
@@ -1857,6 +1871,22 @@ body.wizard-mode #modalWrap .sheet-grab { display: none; }
 @keyframes idle-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-9px) rotate(-6deg); } 55% { transform: translateY(0) scale(1.06, .94); } 75% { transform: translateY(-3px); } }
 #askFab .fab-hand { position: absolute; left: -10px; top: -8px; font-size: 22px; line-height: 1; opacity: 0; pointer-events: none; transform-origin: 70% 90%; }
 #askFab.idle-wave .fab-hand { animation: hand-wave 1.8s ease-in-out; }
+/* Silly moments (fun.js): the helper out of its button, a little car, a friend, words that pop up. */
+#askFab.fun-out .fab-bot { visibility: hidden; }
+#askFab.fun-out::after { content: "brb"; position: absolute; inset: 0; display: grid; place-items: center; font: 800 13px/1 system-ui, sans-serif; color: var(--on-acc); opacity: .85; }
+body.fab-bare #askFab.fun-out::after { content: none; }
+.fun-el { position: fixed; left: 0; top: 0; z-index: 33; pointer-events: none; will-change: transform; }
+.fun-el > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fun-say { padding: 5px 9px; border-radius: 12px; background: #fff; color: #172033; font: 800 14px/1 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+.fun-say.plain { padding: 2px 4px; background: none; box-shadow: none; color: var(--text); font-size: 15px; text-shadow: 0 0 3px var(--bg), 0 0 8px var(--bg); }
+.fun-say.pow { background: #fde047; color: #b91c1c; border: 2px solid #b91c1c; font-size: 16px; letter-spacing: .02em; }
+.fun-wheel { transform-box: fill-box; transform-origin: center; animation: fun-wheel .4s linear infinite; }
+@keyframes fun-wheel { to { transform: rotate(360deg); } }
+/* The button without its circle (Timely studio → The button → Circle behind). */
+body.fab-bare .ask-fab, body.fab-bare .ask-fab.dragging { background: transparent; box-shadow: none; }
+body.fab-bare .ask-fab .timely { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.fun-often { margin-top: 4px; }
+.fun-try { margin-top: 6px; }
 #askFab.idle-wave .fab-bot { animation: idle-tilt 1.8s ease-in-out; }
 @keyframes hand-wave {
   0% { opacity: 0; transform: scale(.4) rotate(0); } 12% { opacity: 1; transform: scale(1) rotate(0); } 24% { transform: rotate(20deg); } 36% { transform: rotate(-10deg); }
