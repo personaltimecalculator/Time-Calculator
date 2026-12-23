@@ -2200,3 +2200,51 @@ button.adm-line:first-child { border-top: 0; }
   .cm-mark { width: 24px; height: 24px; }
   .cm-mark b { font-size: 10px; padding: 2px 4px; }
 }
+
+/* ---------- Bill notes, custom schedules, Recently Deleted (12.03) ---------- */
+.bill-edit .be-every { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.bill-edit .be-every input { width: 72px; flex: none; }
+.bill-edit .be-every select { flex: 1; }
+.bill-edit .be-notes { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; font-size: 13px; color: var(--muted); }
+.note-tools { display: flex; flex-wrap: wrap; gap: 7px 14px; align-items: center; }
+.note-tools .nt-grp { display: inline-flex; gap: 6px; align-items: center; }
+.note-tools .nt { min-width: 36px; height: 34px; padding: 0 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font-size: 15px; line-height: 1; }
+.note-tools .nt:active { transform: scale(.92); }
+.note-tools .nt-hl { width: 30px; min-width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
+.note-tools .nt-hy { background: #facc15; }
+.note-tools .nt-hg { background: #22c55e; }
+.note-tools .nt-hb { background: #3b82f6; }
+.note-tools .nt-hp { background: #ec4899; }
+.note-tools .nt-ho { background: #f97316; }
+.note-tools .nt-x { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.note-ed { min-height: 76px; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; cursor: text; -webkit-user-select: text; user-select: text; }
+.note-ed:focus { border-color: var(--blue); }
+.note-ed:empty::before { content: attr(data-ph); color: var(--muted); pointer-events: none; }
+.note-meta:empty { display: none; }
+.note-meta .link-btn { font-size: inherit; font-weight: 600; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; color: var(--text); }
+.bill-edit .be-more .be-note { margin: 2px 0 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); }
+.be-note small { display: block; margin-top: 4px; font-size: 12px; }
+.n-b { font-weight: 750; }
+.n-i { font-style: italic; }
+.n-u { text-decoration: underline; }
+.n-s { text-decoration: line-through; }
+.n-u.n-s { text-decoration: underline line-through; }
+.n-hy { background: rgba(250, 204, 21, .45); }
+.n-hg { background: rgba(34, 197, 94, .36); }
+.n-hb { background: rgba(59, 130, 246, .36); }
+.n-hp { background: rgba(236, 72, 153, .34); }
+.n-ho { background: rgba(249, 115, 22, .4); }
+.note-text span[class*="n-h"], .note-ed span[class*="n-h"] { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.n-link { color: var(--blue); text-decoration: underline; overflow-wrap: anywhere; }
+.bills-trash { text-align: center; margin: 12px 0 2px; }
+.bills-trash .link-btn { font-size: 13px; color: var(--muted); font-weight: 600; }
+.tr-list, .nh-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.tr-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); }
+.tr-item .nm { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.tr-item .nm small { display: block; margin-top: 2px; font-weight: 500; font-size: 12px; }
+.tr-btns { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.nh-item { padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); }
+.nh-item.nh-now { border-color: var(--blue); }
+.nh-h { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.nh-item .btn { margin-top: 6px; }

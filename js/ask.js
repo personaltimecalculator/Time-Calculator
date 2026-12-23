@@ -2670,7 +2670,7 @@
     const past = rows.filter((x) => x.dueDn <= ctx.today);
     return past.filter((x) => !x.paid)[0] || rows.filter((x) => x.dueDn > ctx.today)[0] || past[past.length - 1];
   }
-  const DATE_FREQS = ["biweekly", "bimonth", "quarter", "half", "year", "once"];
+  const DATE_FREQS = ["biweekly", "bimonth", "quarter", "half", "year", "once", "custom"];
   // "on the 1st of each month", "every 2 weeks (next: Fri, Dec 18)"…
   function billWhen(ctx, b) {
     const ms = T.billMonths(b), pz = T.billPause(b, ctx.today);
@@ -2690,10 +2690,11 @@
       case "half": return `every 6 months${next ? ` (next: ${next})` : ""}`;
       case "year": return b.start ? `once a year on ${T.fmtDate(T.dnum(b.start), { noWeekday: true })}${next ? ` (next: ${next})` : ""}` : "once a year";
       case "once": return b.start ? `one time, on ${fd(T.dnum(b.start))}` : "one time";
+      case "custom": return `${T.everyWords(b)}${next ? ` (next: ${next})` : ""}`;
       default: return `on the ${ord(+b.due || 1)} of each month`;
     }
   }
-  const perMonth = (b) => (+b.amount || 0) * (T.BILL_PER_MONTH[b.freq || "month"] || 0);
+  const perMonth = (b) => (+b.amount || 0) * T.billPerMonth(b);
   // Bills that were due by today and aren't marked paid.
   function overdue(ctx, skip) {
     skip = skip || [];
@@ -2742,6 +2743,8 @@
     return R(`${html} That's everything that was due so far. 👍`, { apply, chips: ["What bills are unpaid?", "How much are my bills?"], memo: {} });
   }
   // Amount, due day and "every paycheck" from text like "rent 950 due the 3rd".
+  const NUM_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const EVERY_RE = new RegExp(`\\b(?:once every|every|each)\\s+(\\d{1,3}|${NUM_WORDS.join("|")})\\s+(day|week|month|year)s?\\b`);
   const FREQ_RES = [
     ["biweekly", /\b(every (2|two|other) weeks?|bi-?weekly|every other (week|friday)|every 14 days)\b/],
     ["twice", /\b(twice|two times) (a|per|each|every) month\b|\bsemi-?monthly\b/],
@@ -2780,6 +2783,12 @@
     const bal = pd ? null : balanceIn(s);
     if (bal) { o.balance = bal.amount; s = s.replace(bal.text, " "); }
     for (const [k, re] of FREQ_RES) { if (re.test(s)) { o.freq = k; s = s.replace(re, " "); break; } }
+    // Any other "every n days / weeks / months / years" is a custom schedule.
+    const ev = o.freq ? null : EVERY_RE.exec(s);
+    if (ev) {
+      const n = /^\d+$/.test(ev[1]) ? +ev[1] : NUM_WORDS.indexOf(ev[1]) + 1, e = T.billEvery({ freq: "custom", every: n, unit: ev[2] });
+      if (n >= 1 && e.n === n) { o.freq = "custom"; o.every = n; o.unit = ev[2]; s = s.replace(ev[0], " "); }
+    }
     if (today != null && (DATE_FREQS.indexOf(o.freq) >= 0 || !o.freq)) {
       const fdx = T.findDates(s.replace(/\$\s?\d+(\.\d+)?/g, " "), today);
       const named = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?\b|\b\d{1,2}\/\d{1,2}\b|\b(today|tomorrow|next (mon|tue|wed|thu|fri|sat|sun)[a-z]*|this (mon|tue|wed|thu|fri|sat|sun)[a-z]*)\b/.exec(s);
@@ -2837,6 +2846,7 @@
     const id = "b" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     const bill = { id, name, amount: spec.amount, due: spec.due || (start != null ? T.parts(start).d : 1), freq: fq };
     if (fq === "twice") bill.due2 = spec.due2 || (bill.due <= 15 ? bill.due + 14 : bill.due - 14);
+    if (fq === "custom") { const e = T.billEvery(spec); bill.every = e.n; bill.unit = e.unit; }
     if (datey) bill.start = T.dstr(start);
     if (spec.autopay) bill.autopay = true;
     if (spec.balance != null) Object.assign(bill, { balance: spec.balance, balAsOf: T.dstr(ctx.today) });
@@ -2899,7 +2909,7 @@
         if (p.due2) spec.due2 = p.due2;
         if (p.date != null) spec.date = p.date;
         if (p.autopay != null) spec.autopay = p.autopay;
-        if (p.freq) spec.freq = p.freq;
+        if (p.freq) Object.assign(spec, { freq: p.freq, every: p.every, unit: p.unit });
         const r = addBillReply(ctx, spec);
         if (memo.bulk && r.memo && !r.memo.topic) { r.html += " Next one? Or say <b>done</b>."; r.chips = ["Done", "Undo"]; r.memo = { topic: "billbulk", added: memo.bulk }; }
         else if (memo.bulk && r.memo && r.memo.topic === "billadd") r.memo.bulk = memo.bulk;
@@ -2932,7 +2942,7 @@
       const name = billName(p.rest);
       if (name && (p.amount != null || p.due || p.freq || p.date != null)) {
         const ex = (S.bills || []).find((x) => String(x.name).toLowerCase() === name.toLowerCase()) || findBill(S, name);
-        const r = ex ? editBill(ctx, ex, p, t) : addBillReply(ctx, { name, amount: p.amount, due: p.due, due2: p.due2, freq: p.freq, date: p.date, autopay: p.autopay, balance: p.balance, balType: p.balType, balEnd: p.balEnd, limit: p.limit });
+        const r = ex ? editBill(ctx, ex, p, t) : addBillReply(ctx, { name, amount: p.amount, due: p.due, due2: p.due2, freq: p.freq, every: p.every, unit: p.unit, date: p.date, autopay: p.autopay, balance: p.balance, balType: p.balType, balEnd: p.balEnd, limit: p.limit });
         if (r.memo && r.memo.topic === "billadd") { r.memo.bulk = (memo.added || 0) + 1; return r; }
         r.html += " Next one? Or say <b>done</b>.";
         r.chips = ["Done", "Undo"];
@@ -2948,7 +2958,7 @@
       const p = parseBill(t, ctx.today), name = billName(p.rest);
       if (name && !/^(how|what|when|why|where|which|who|can|could|do|does|did|is|are|am|will|would|should|based|if)\b|\?$|\b(can i|could i|should i|leave|call off|shift|payday)\b/.test(t)) {
         const spec = Object.assign({}, memo.spec, { name });
-        ["amount", "due", "due2", "freq", "date", "autopay", "balance", "balType", "balEnd", "limit"].forEach((k) => { if (p[k] != null && p[k] !== false) spec[k] = p[k]; });
+        ["amount", "due", "due2", "freq", "every", "unit", "date", "autopay", "balance", "balType", "balEnd", "limit"].forEach((k) => { if (p[k] != null && p[k] !== false) spec[k] = p[k]; });
         const r = addBillReply(ctx, spec);
         if (r.memo && r.memo.topic === "billadd") { r.memo.bulk = memo.added + 1; return r; }
         r.html += " Next one? Or say <b>done</b>.";
@@ -2964,7 +2974,7 @@
       const name = billName(p.rest);
       const ex = name && (S.bills || []).find((b) => String(b.name).toLowerCase() === name.toLowerCase());
       if (ex) { const r = editBill(ctx, ex, p, t); if (/^Updated/.test(r.html)) r.html = `You already have ${esc(ex.name)}, so I updated it. ` + r.html; return r; }
-      return addBillReply(ctx, { name, amount: p.amount, due: p.due, due2: p.due2, freq: p.freq, date: p.date, autopay: p.autopay, balance: p.balance, balType: p.balType, balEnd: p.balEnd, limit: p.limit });
+      return addBillReply(ctx, { name, amount: p.amount, due: p.due, due2: p.due2, freq: p.freq, every: p.every, unit: p.unit, date: p.date, autopay: p.autopay, balance: p.balance, balType: p.balType, balEnd: p.balEnd, limit: p.limit });
     }
 
     const b = has || (S.bills || []).length ? findBill(S, t) : null;
@@ -2973,7 +2983,7 @@
     if (!b && !q && /\$\s?\d|\b\d+(\.\d\d)?\s*(dollars|bucks)\b/.test(t) && (COMMON_BILLS.test(t) || BILL_WORDS.test(t) || /\bdue\b|\bevery (month|pay ?check|2 weeks|week)\b|\b\d{1,2}(st|nd|rd|th)\b/.test(t)) && !/\b(loan|401k|deduct\w*|per pay ?check|each pay ?check|ends?)\b/.test(t) && !/\b(have|got|spend|afford|save|need|owe|make|earn|cash|left)\b/.test(t)) {
       const p = parseBill(t, ctx.today);
       const name = billName(p.rest);
-      if (name) return addBillReply(ctx, { name, amount: p.amount, due: p.due, due2: p.due2, freq: p.freq, date: p.date, autopay: p.autopay, balance: p.balance, balType: p.balType, balEnd: p.balEnd, limit: p.limit });
+      if (name) return addBillReply(ctx, { name, amount: p.amount, due: p.due, due2: p.due2, freq: p.freq, every: p.every, unit: p.unit, date: p.date, autopay: p.autopay, balance: p.balance, balType: p.balType, balEnd: p.balEnd, limit: p.limit });
     }
     // "Chase credit card $250": an existing bill with a new amount.
     if (b && !q && /\$\s?\d/.test(t) && !/\b(paid|pay|unpaid|remind|remove|delete|left|have|afford|spend|need)\b/.test(t)) {
@@ -3000,7 +3010,7 @@
     // Remove a bill.
     if (b && /\b(remove|delete|cancel|get rid of|drop|stop tracking|take off)\b/.test(t) && !/\bremind/.test(t)) {
       if (b.shared) return R(`<b>${esc(b.name)}</b> is shared with ${esc(sharedWith(ctx, b))}. Should I <b>delete it for everyone</b>, or <b>stop sharing</b> it so each person keeps their own copy?`, { chips: [`Delete ${b.name} for everyone`, `Stop sharing ${b.name}`], actions: [OPEN_BILLS], memo: {} });
-      return R(`Removed <b>${esc(b.name)}</b> from your bills.`, { apply: (st2) => { st2.S.bills = (st2.S.bills || []).filter((x) => x.id !== b.id); }, chips: ["Undo", "How much are my bills?"], actions: [OPEN_BILLS], memo: {} });
+      return R(`Removed <b>${esc(b.name)}</b> from your bills. It stays in Recently Deleted for 30 days.`, { apply: (st2) => { T.billTrashAdd(st2.S, b, Date.now()); st2.S.bills = (st2.S.bills || []).filter((x) => x.id !== b.id); }, chips: ["Undo", "How much are my bills?"], actions: [OPEN_BILLS], memo: {} });
     }
     // Reminders.
     if (/\bremind|\bheads?[ -]up\b|\bnotify\b|\balert me\b/.test(t) && (b || /\bbills\b/.test(t) || (memo.name && /\b(it|that|this)\b/.test(t)))) {
@@ -3296,6 +3306,7 @@
     const both = p.amount != null && p.due && !/\$|dollars|bucks/.test(t) && /\b(move|due)\b/.test(t);
     if (p.amount != null && !both && !(p.date != null && !/\$|dollars|bucks|costs?|now|went|raise|lower|increase|decrease/.test(t))) ch.amount = p.amount;
     if (p.freq) ch.freq = p.freq;
+    if (p.freq === "custom") Object.assign(ch, { every: p.every, unit: p.unit });
     const fq = ch.freq || b.freq || "month";
     if (p.due) { ch.due = p.due; if (!p.freq && (b.freq === "check")) ch.freq = "month"; }
     if (p.due2) ch.due2 = p.due2;
@@ -4547,6 +4558,7 @@
     else if (o.due) b.due = o.due;
     else if (same) { const nx = T.billNext(same, ctx.today, S); if (nx != null) b.date = T.dstr(nx); }
     if (o.freq) b.freq = o.freq; else if (same && same.freq) b.freq = same.freq;
+    if (b.freq === "custom") { const e = T.billEvery(o.freq ? o : same); b.every = e.n; b.unit = e.unit; }
     if (b.amount == null && b.date == null && b.due == null) return null;
     return b;
   }
@@ -4568,7 +4580,7 @@
     const amt = +b.amount > 0 ? ` $${+b.amount}` : "";
     const monthly = !b.freq && RECUR_BILL.test(String(b.name).toLowerCase());
     let add;
-    if (b.freq && b.freq !== "once") add = `add ${b.name}${amt} ${b.freq === "check" ? "every paycheck" : b.freq === "month" ? `due the ${ord(dn != null ? T.parts(dn).d : +b.due || 1)}` : `due ${md(dn != null ? dn : ctx.today)} ${({ biweekly: "every 2 weeks", twice: "twice a month", bimonth: "every 2 months", quarter: "quarterly", half: "every 6 months", year: "yearly" })[b.freq] || ""}`}`;
+    if (b.freq && b.freq !== "once") add = `add ${b.name}${amt} ${b.freq === "check" ? "every paycheck" : b.freq === "month" ? `due the ${ord(dn != null ? T.parts(dn).d : +b.due || 1)}` : `due ${md(dn != null ? dn : ctx.today)} ${({ biweekly: "every 2 weeks", twice: "twice a month", bimonth: "every 2 months", quarter: "quarterly", half: "every 6 months", year: "yearly" })[b.freq] || (b.freq === "custom" ? T.everyWords(b) : "")}`}`;
     else if (dn != null && (monthly || b.due && !b.date)) add = `add ${b.name}${amt} due the ${ord(T.parts(dn).d)} every month`;
     else if (dn != null) add = `add ${b.name}${amt} due ${md(dn)} one time`;
     else add = `add ${b.name}${amt}`;

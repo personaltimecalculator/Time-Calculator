@@ -808,8 +808,9 @@
 
   /* ---------- bills ---------- */
   // How often a bill comes: month (due day), twice (two days a month), check (every paycheck),
-  // biweekly (every 2 weeks from start), quarter (every 3 months from start), year (each year on start's date), once (on start).
-  const BILL_FREQS = ["month", "twice", "check", "biweekly", "bimonth", "quarter", "half", "year", "once"];
+  // biweekly (every 2 weeks from start), quarter (every 3 months from start), year (each year on start's date), once (on start),
+  // custom (every n days, weeks, months or years from start: see billEvery).
+  const BILL_FREQS = ["month", "twice", "check", "biweekly", "bimonth", "quarter", "half", "year", "once", "custom"];
   const BILL_PER_MONTH = { month: 1, twice: 2, check: 52 / 12, biweekly: 26 / 12, bimonth: 1 / 2, quarter: 1 / 3, half: 1 / 6, year: 1 / 12, once: 0 };
   // Bill icons. Kinds of bills show an emoji; companies show their logo (js/brands.js) where Simple Icons has one,
   // else their initials on their colors (t). Anyone can add any other logo as their own picture. Picked from the bill's name unless you choose one (b.icon).
@@ -888,6 +889,174 @@
     if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u.replace(/^\/+/, "");
     if (!/^https?:\/\/[^/?#]*[a-z0-9-]\.[a-z]{2,}([/?#:]|$)/i.test(u)) return "";
     return u;
+  }
+  /* ---------- bill notes ----------
+     A bill's notes are plain text (notes) with styles over it (notesFmt: [[from, to, style]]): bold "b", italic "i",
+     underline "u", struck out "s", and one highlight color per letter: "hy" yellow, "hg" green, "hb" blue, "hp" pink,
+     "ho" orange. The server tidies them with the same code (in messages.js), so a shared bill's copies compare as
+     text. notesMade / notesAt: when they were first written and last changed; notesBy: who (on shared bills);
+     notesHist: the versions before, newest last. */
+  const MAX_BILL_NOTES = 1000, NOTE_MARKS = ["b", "i", "u", "s"], NOTE_HL = ["hy", "hg", "hb", "hp", "ho"];
+  const NOTE_STYLES = NOTE_MARKS.concat(NOTE_HL), NOTE_HIST_MAX = 10, NOTE_HIST_CHARS = 4000, NOTE_MERGE_MS = 120e3;
+  // Tidy a note: line breaks kept (\r\n becomes \n), no control characters, no space at the start or end, 1,000
+  // characters at most. Styles (counted on the text as given) move with their letters, each style's stretches merged.
+  function cleanNoteDoc(text, fmt) {
+    const src = typeof text === "string" ? text.slice(0, 4 * MAX_BILL_NOTES) : "", from = [];
+    let out = "";
+    for (let i = 0; i < src.length; i++) {
+      const c = src.charCodeAt(i);
+      if (c === 13 && src.charCodeAt(i + 1) === 10) continue;
+      if ((c < 32 && c !== 9 && c !== 10 && c !== 13) || c === 127) continue;
+      out += c === 13 ? "\n" : c === 160 ? " " : src[i];
+      from.push(i);
+    }
+    const sp = (ch) => /\s/.test(ch);
+    let a = 0, z = out.length;
+    while (a < z && sp(out[a])) a++;
+    while (z > a && sp(out[z - 1])) z--;
+    if (z - a > MAX_BILL_NOTES) {
+      z = a + MAX_BILL_NOTES;
+      if (/[\ud800-\udbff]/.test(out[z - 1])) z--; // half an emoji left at the cut
+      while (z > a && sp(out[z - 1])) z--;
+    }
+    const s = out.slice(a, z), len = s.length;
+    // Where a spot in the text as given ends up in the tidy text.
+    const pos = (p) => { let lo = 0, hi = from.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (from[mid] < p) lo = mid + 1; else hi = mid; } return Math.min(Math.max(lo, a), z) - a; };
+    const marks = {}, hl = new Array(len).fill("");
+    NOTE_MARKS.forEach((k) => { marks[k] = new Array(len).fill(false); });
+    (Array.isArray(fmt) ? fmt.slice(0, 2000) : []).forEach((r) => {
+      if (!Array.isArray(r) || !Number.isInteger(r[0]) || !Number.isInteger(r[1]) || NOTE_STYLES.indexOf(r[2]) < 0) return;
+      const f = pos(r[0]), t = pos(r[1]);
+      if (f >= t) return;
+      if (marks[r[2]]) marks[r[2]].fill(true, f, t); else hl.fill(r[2], f, t);
+    });
+    const ranges = [];
+    NOTE_STYLES.forEach((k) => {
+      const on = marks[k] ? (i) => marks[k][i] : (i) => hl[i] === k;
+      for (let i = 0; i < len;) { if (!on(i)) { i++; continue; } let j = i + 1; while (j < len && on(j)) j++; ranges.push([i, j, k]); i = j; }
+    });
+    ranges.sort((x, y) => x[0] - y[0] || NOTE_STYLES.indexOf(x[2]) - NOTE_STYLES.indexOf(y[2]));
+    return { text: s, fmt: ranges.slice(0, 300) };
+  }
+  const cleanBillNotes = (v) => cleanNoteDoc(v).text;
+  // Web links in a note: [{ from, to, href }]. They start with https://, http:// or www.; a period, comma or
+  // bracket right after one isn't part of it.
+  function noteLinks(s) {
+    const out = [], re = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+    let m;
+    while ((m = re.exec(s))) {
+      const u = m[0].replace(/[.,;:!?)\]}]+$/, ""), href = billLink(u);
+      if (href) out.push({ from: m.index, to: m.index + u.length, href });
+    }
+    return out;
+  }
+  // A note in pieces to show it: [{ text, b, i, u, s, hl, href }], cut wherever a style or a link starts or ends.
+  function noteSegs(text, fmt, noLinks) {
+    const d = cleanNoteDoc(text, fmt), s = d.text;
+    if (!s) return [];
+    const links = noLinks ? [] : noteLinks(s), cut = [0, s.length];
+    d.fmt.forEach((r) => cut.push(r[0], r[1]));
+    links.forEach((l) => cut.push(l.from, l.to));
+    const pts = cut.filter((v, i) => cut.indexOf(v) === i).sort((x, y) => x - y), out = [];
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const f = pts[k], t = pts[k + 1], g = { text: s.slice(f, t) };
+      d.fmt.forEach((r) => { if (r[0] <= f && r[1] >= t) { if (r[2].charAt(0) === "h") g.hl = r[2]; else g[r[2]] = true; } });
+      const l = links.find((x) => x.from <= f && x.to >= t);
+      if (l) g.href = l.href;
+      out.push(g);
+    }
+    return out;
+  }
+  // A style button: turn style on for letters from..to of the (tidy) text, or off when they all have it already.
+  // "x" takes every style off them; a highlight color replaces any other one. Returns the new styles.
+  function noteStyle(text, fmt, from, to, style) {
+    const d = cleanNoteDoc(text, fmt), len = d.text.length;
+    from = Math.max(0, Math.min(len, Math.round(+from) || 0)); to = Math.max(from, Math.min(len, Math.round(+to) || 0));
+    if (from >= to || (style !== "x" && NOTE_STYLES.indexOf(style) < 0)) return d.fmt;
+    const hl = style.charAt(0) === "h", has = (i) => d.fmt.some((r) => r[2] === style && r[0] <= i && r[1] > i);
+    let all = true;
+    for (let i = from; i < to && all; i++) if (!has(i)) all = false;
+    const out = [];
+    d.fmt.forEach((r) => {
+      if (!(style === "x" || r[2] === style || (hl && r[2].charAt(0) === "h"))) { out.push(r); return; }
+      if (r[0] < from) out.push([r[0], Math.min(r[1], from), r[2]]);
+      if (r[1] > to) out.push([Math.max(r[0], to), r[1], r[2]]);
+    });
+    if (style !== "x" && !all) out.push([from, to, style]);
+    return cleanNoteDoc(d.text, out).fmt;
+  }
+  // A note's history as kept: [{ at, notes, fmt?, by? }], tidied, newest last: 10 at most, and no more than
+  // 4,000 characters in all (the oldest go first), so bills stay small to sync.
+  function noteHist(h) {
+    const out = (Array.isArray(h) ? h : []).slice(-NOTE_HIST_MAX).map((v) => {
+      if (!v || typeof v !== "object" || !(+v.at > 0)) return null;
+      const d = cleanNoteDoc(v.notes, v.fmt);
+      if (!d.text) return null;
+      const o = { at: Math.round(+v.at), notes: d.text };
+      if (d.fmt.length) o.fmt = d.fmt;
+      if (typeof v.by === "string" && v.by.trim()) o.by = v.by.trim().slice(0, 40);
+      return o;
+    }).filter(Boolean);
+    let n = out.reduce((a, v) => a + v.notes.length, 0);
+    while (out.length > 1 && n > NOTE_HIST_CHARS) n -= out.shift().notes.length;
+    return out;
+  }
+  // The notes changed to (text, fmt) at now, by who ("" on your own bills, a name on shared ones). The version
+  // before goes into the history unless the same person was still at it (their last change was under 2 minutes
+  // ago); taking them all out, or keep (putting back an older version), always keeps it. False when nothing changed.
+  function noteChange(b, text, fmt, now, by, keep) {
+    const d = cleanNoteDoc(text, fmt), old = cleanNoteDoc(b.notes, b.notesFmt);
+    if (d.text === old.text && JSON.stringify(d.fmt) === JSON.stringify(old.fmt)) return false;
+    const same = !keep && (b.notesBy || "") === (by || "") && now - (+b.notesAt || 0) < NOTE_MERGE_MS;
+    if (old.text && (!d.text || !same)) {
+      const v = { at: +b.notesAt || +b.notesMade || now, notes: old.text };
+      if (old.fmt.length) v.fmt = old.fmt;
+      if (b.notesBy) v.by = b.notesBy;
+      b.notesHist = noteHist(noteHist(b.notesHist).concat([v]));
+    }
+    if (d.text) {
+      b.notes = d.text;
+      if (d.fmt.length) b.notesFmt = d.fmt; else delete b.notesFmt;
+      if (!old.text || !(+b.notesMade > 0)) b.notesMade = now;
+      b.notesAt = now;
+      if (by) b.notesBy = by; else delete b.notesBy;
+    } else ["notes", "notesFmt", "notesMade", "notesAt", "notesBy"].forEach((k) => delete b[k]);
+    return true;
+  }
+  /* ---------- Recently Deleted ----------
+     Bills you remove are kept 30 days in S.billsTrash ([{ at, bill, shared? }], newest first, 20 at most), so they
+     can be put back. A shared one comes back as your own bill. */
+  const TRASH_DAYS = 30, TRASH_MAX = 20, TRASH_CHARS = 80000;
+  function billTrashList(S, now) {
+    return (Array.isArray(S && S.billsTrash) ? S.billsTrash : []).filter((x) => x && x.bill && x.bill.id && +x.at > 0 && now - x.at < TRASH_DAYS * 864e5);
+  }
+  function billTrashAdd(S, b, now) {
+    if (!b || !(String(b.name || "").trim() || +b.amount > 0)) return false;
+    const c = JSON.parse(JSON.stringify(b)), x = { at: now, bill: c };
+    if (c.shared) x.shared = true;
+    delete c.shared; delete c.paidV;
+    const list = [x].concat(billTrashList(S, now).filter((y) => y.bill.id !== c.id)).slice(0, TRASH_MAX);
+    while (list.length > 1 && JSON.stringify(list).length > TRASH_CHARS) list.pop(); // small enough to sync
+    S.billsTrash = list;
+    return true;
+  }
+  // Days left before one is gone for good (1 on its last day).
+  const trashDaysLeft = (x, now) => Math.max(1, Math.ceil((x.at + TRASH_DAYS * 864e5 - now) / 864e5));
+  /* ---------- custom schedules ----------
+     freq "custom": every n days, weeks, months or years (b.every, b.unit), counting from the start date. */
+  const EVERY_UNITS = { day: [2, 365], week: [1, 52], month: [1, 60], year: [1, 10] };
+  function billEvery(b) {
+    if (!b || b.freq !== "custom") return null;
+    const unit = Object.prototype.hasOwnProperty.call(EVERY_UNITS, b.unit) ? b.unit : "week", lim = EVERY_UNITS[unit];
+    return { n: Math.min(lim[1], Math.max(lim[0], Math.round(+b.every) || (unit === "week" ? 4 : lim[0]))), unit };
+  }
+  // "every 3 weeks", "every 10 days", "every month", "every 2 years".
+  function everyWords(b) { const e = billEvery(b); return !e ? "" : e.n === 1 ? `every ${e.unit}` : `every ${e.n} ${e.unit}s`; }
+  // About how many times a month a bill comes, for monthly totals.
+  function billPerMonth(b) {
+    const e = billEvery(b);
+    if (!e) return BILL_PER_MONTH[(b && b.freq) || "month"] || 0;
+    return { day: 365.25 / 12, week: 365.25 / 84, month: 1, year: 1 / 12 }[e.unit] / e.n;
   }
   // The shared icon library the Admin keeps on the server: { v, cats: [{ id, name }], icons: [{ id, cat, name, img, words }] }.
   // overs: the Admin's changes to built-in icons ({ key, name, img, cat, words, hidden }); catOvers: to built-in categories ({ id, name, hidden }).
@@ -1058,6 +1227,18 @@
         return sp.m === m && y >= sp.y ? [day(sp.d)] : [];
       }
       case "once": return st != null && st >= first && st <= last ? [st] : [];
+      case "custom": {
+        // Every n days or weeks: each step from the start date. Every n months or years: on the start date's day.
+        const e = billEvery(b);
+        if (st == null) return [];
+        if (e.unit === "day" || e.unit === "week") {
+          const step = e.n * (e.unit === "week" ? 7 : 1), out = [];
+          for (let d = st + Math.max(0, Math.ceil((first - st) / step)) * step; d <= last; d += step) out.push(d);
+          return out;
+        }
+        const step = e.n * (e.unit === "year" ? 12 : 1), sp = parts(st), diff = y * 12 + m - (sp.y * 12 + sp.m);
+        return diff >= 0 && diff % step === 0 ? [day(sp.d)] : [];
+      }
       case "check": return [];
       default: return [day(b.due)];
     }
@@ -2238,7 +2419,7 @@
     shiftTimes, workedSplit, scheduledWorkMin, uptEarned, dayPlan, consecutiveRun,
     classifyDay, rateFor, payWeek, interpTax, loanAmountOn, loanPayoff, deductions, paydayFor, paycheck, nextPaycheckWeek, paychecksInRange,
     accrualOn, autoAdds, balCheckDue, projectRange, balAtShift, shiftBalances, laterFor, leaveSlots, callOffPlan, planCoverageLater, whenHave, billsMonth,
-    SPEND_CATS, spendCat, billTotals, billAdded, billMonthCheck, billStreak, payByMonth, goalPlan, paydaysBetween, billDates, billDatesAll, billNext, billOrder, billRevive, billSortDay, MONTH_FREQS, NODATE_FREQS, billMonths, billPauses, billNoDate, billPausedOn, billPause, billOff, billExpires, billExpiry, billGone, monthWords, BILL_ICONS, billIcon, iconLib, builtIcons, billLink, billStatus, billBalance, hasBalance, balanceToSet, BAL_TYPES, balTypeOf, cashNow, BILL_FREQS, BILL_PER_MONTH,
+    SPEND_CATS, spendCat, billTotals, billAdded, billMonthCheck, billStreak, payByMonth, goalPlan, paydaysBetween, billDates, billDatesAll, billNext, billOrder, billRevive, billSortDay, MONTH_FREQS, NODATE_FREQS, billMonths, billPauses, billNoDate, billPausedOn, billPause, billOff, billExpires, billExpiry, billGone, monthWords, BILL_ICONS, billIcon, iconLib, builtIcons, billLink, MAX_BILL_NOTES, NOTE_HL, NOTE_HIST_MAX, cleanNoteDoc, cleanBillNotes, noteLinks, noteSegs, noteStyle, noteHist, noteChange, TRASH_DAYS, billTrashList, billTrashAdd, trashDaysLeft, EVERY_UNITS, billEvery, everyWords, billPerMonth, billStatus, billBalance, hasBalance, balanceToSet, BAL_TYPES, balTypeOf, cashNow, BILL_FREQS, BILL_PER_MONTH,
     planCoverage, leavePlan, attendance,
     isHve, changeEvents, changeCheck, swapOptions,
     findDates, findTimes, findDuration,

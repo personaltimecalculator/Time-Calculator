@@ -1747,7 +1747,7 @@
     const reset = (el) => { el.classList.remove("swiping", "sw-r", "sw-l"); const fg = qs(".sw-fg", el); if (fg) fg.style.transform = ""; };
     box.addEventListener("pointerdown", (e) => {
       let el = e.target.closest(".sw-row");
-      if (!el || e.button > 0 || e.target.closest("input, select, textarea, a") || el.classList.contains("sw-done")) return;
+      if (!el || e.button > 0 || e.target.closest("input, select, textarea, a, [contenteditable]") || el.classList.contains("sw-done")) return;
       if (el.classList.contains("sw-ok")) {
         // Still showing the last swipe's check mark: draw it as it is now, then swipe that (the same bill only).
         const id = el.dataset.swL;
@@ -2742,7 +2742,7 @@
       if (b) badgeModal(b.dataset.badge);
     });
   }
-  const FREQ_LABEL = { month: "Monthly", twice: "Twice a month", check: "Every paycheck", biweekly: "Every 2 weeks", bimonth: "Every 2 months", quarter: "Every 3 months", half: "Every 6 months", year: "Once a year", once: "One time" };
+  const FREQ_LABEL = { month: "Monthly", twice: "Twice a month", check: "Every paycheck", biweekly: "Every 2 weeks", bimonth: "Every 2 months", quarter: "Every 3 months", half: "Every 6 months", year: "Once a year", once: "One time", custom: "Custom…" };
   // A date for bills that need one (every 2 weeks, every 3 months, yearly, one time): the next time its day comes.
   function billStartFor(b) {
     if (b.start) return b.start;
@@ -3314,7 +3314,7 @@
   function closeBillEditor() {
     const b = (S.bills || []).find((x) => x.id === billOpen);
     billOpen = null;
-    if (b && !String(b.name || "").trim() && (b.amount === "" || b.amount == null)) { S.bills = S.bills.filter((x) => x !== b); changed(); }
+    if (b && !String(b.name || "").trim() && (b.amount === "" || b.amount == null) && !b.notes) { S.bills = S.bills.filter((x) => x !== b); changed(); }
     else if (b && !String(b.name || "").trim()) { b.name = "Bill"; changed(); }
     if (b) save(); // writes down what changed while it was open
   }
@@ -3336,7 +3336,7 @@
       else if (fq === "month") w = `Due the ${ordN(+b.due || 1)}`;
       else if (fq === "twice") w = `Due the ${ordN(+b.due || 1)} & ${ordN(+b.due2 || 15)}`;
       else if (fq === "check") w = "Every paycheck";
-      else { const n = T.billNext(Object.assign({}, b, { start: billStartFor(b) }), t, S); w = `${fq === "once" ? "Due" : "Next"} ${n != null ? fmtD(n) : "—"} · ${FREQ_LABEL[fq].toLowerCase()}`; }
+      else { const n = T.billNext(Object.assign({}, b, { start: billStartFor(b) }), t, S); w = `${fq === "once" ? "Due" : "Next"} ${n != null ? fmtD(n) : "—"} · ${fq === "custom" ? T.everyWords(b) : (FREQ_LABEL[fq] || fq).toLowerCase()}`; }
       const ms = T.billMonths(b);
       if (ms) w += ` · ${T.monthWords(ms)}`;
       return w + (b.autopay && !nd ? " · autopay" : "");
@@ -3433,7 +3433,7 @@
     // "Expires in 5 days", "Expired 5 days ago" or "Paused"; then 👥 when it's shared. Edit is always there.
     const mEnd = T.fromYMD(T.parts(t).y, T.parts(t).m, T.daysInMonth(T.parts(t).y, T.parts(t).m));
     const mini = (b) => {
-      const sh = b.shared ? " · 👥" : "";
+      const sh = (b.notes ? ' · <span class="be-nt" aria-hidden="true">📝</span>' : "") + (b.shared ? " · 👥" : "");
       if (!(b.name || +b.amount)) return esc(sum(b)) + sh;
       if (T.billExpires(b) != null) return `<span class="exp${expGone(b) ? " gone" : ""}">${expHtml(b)}</span>${sh}`;
       const pz = pausedNow(b);
@@ -3468,15 +3468,21 @@
       return `<div class="bill-edit closed${open ? " expanded" : ""}${state ? " st-" + state : ""}${pz ? " paused" : ""}${gone ? " expired" : ""}" data-id="${esc(b.id)}">
       <div class="be-row sw-row${swU ? " sw-un" : ""}"${swR ? ` data-sw-r="${esc(swR)}"` : ""}${swU ? ' data-sw-un="1"' : ""}${rv ? ' data-sw-rv="1"' : ""} data-sw-l="${esc(b.id)}">
         <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${swU ? (revivedNow(b) ? `${UNDO} Undo` : `${UNX} Unpaid`) : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
-        <button type="button" class="be-tap sw-fg" data-exp="${esc(b.id)}" aria-expanded="${open}" aria-label="${open ? "Show less" : "Show more"} for ${esc(b.name || "bill")}">
+        <button type="button" class="be-tap sw-fg" data-exp="${esc(b.id)}" aria-expanded="${open}" aria-label="${open ? "Show less" : "Show more"} for ${esc(b.name || "bill")}${b.notes ? " (has notes)" : ""}">
           ${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}${open ? `<small>${esc(sum(b))}</small>` : `<small class="be-mini">${mini(b)}</small>`}</span>
           <span class="be-amt${amt ? "" : " none"}">${amt ? M(+b.amount) : "No amount"}</span>
           <span class="be-chev" aria-hidden="true">▾</span>
         </button>
-      </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${payBar(b)}<div class="be-acts"><button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">✏️ Edit</button><button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">🕘 History</button>${pz
+      </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${noteView(b)}${payBar(b)}<div class="be-acts"><button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">✏️ Edit</button><button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">🕘 History</button>${pz
         ? `<button type="button" class="btn small ghost be-pz" data-resume="${esc(b.id)}" aria-label="Turn ${esc(b.name || "the bill")} back on">${ico("play")}Turn on</button>`
         : `<button type="button" class="btn small ghost be-pz" data-pause="${esc(b.id)}" aria-label="Pause ${esc(b.name || "the bill")}">${ico("pause")}Pause</button>`}</div></div>` : ""}
     </div>`;
+    };
+    // Custom: "Repeats every [3] [weeks]", counting from the next due date above.
+    const everyRow = (b) => {
+      const e = T.billEvery(b), lim = T.EVERY_UNITS[e.unit];
+      return `<div class="be-every"><span>Repeats every</span><input type="number" data-f="every" min="${lim[0]}" max="${lim[1]}" step="1" inputmode="numeric" value="${e.n}" aria-label="How many ${e.unit}s" />
+        <select data-f="unit" aria-label="Days, weeks, months or years">${Object.keys(T.EVERY_UNITS).map((u) => `<option value="${u}"${u === e.unit ? " selected" : ""}>${e.n === 1 && u !== "day" ? u : u + "s"}</option>`).join("")}</select></div>`;
     };
     const editor = (b) => {
       const fq = b.freq || "month", nd = T.billNoDate(b), ms = T.billMonths(b), pz = T.billPause(b, t);
@@ -3501,6 +3507,7 @@
         <select data-f="freq" aria-label="How often">${T.BILL_FREQS.map((k) => `<option value="${k}"${fq === k ? " selected" : ""}>${FREQ_LABEL[k]}</option>`).join("")}</select>
         <span class="be-sub">${when(b)}</span>
       </div>
+      ${fq === "custom" ? everyRow(b) : ""}
       ${T.NODATE_FREQS.indexOf(fq) >= 0 ? `<label class="be-auto be-nodate"><input type="checkbox" data-f="noDate"${nd ? " checked" : ""} /> No set date <span class="muted small">(${fq === "once" ? "pay it whenever it comes up" : "pay it any day of the month"})</span></label>` : ""}
       ${months}
       <label class="be-cat"><span>Category <span class="muted small">(for Insights)</span></span><select data-f="cat" aria-label="Category">${[["", `Automatic: ${catName(T.spendCat(Object.assign({}, b, { cat: "" })))}`]].concat(T.SPEND_CATS.map((c) => [c.k, c.l])).map(([k, l]) => `<option value="${k}"${(T.SPEND_CATS.some((c) => c.k === b.cat) ? b.cat : "") === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
@@ -3518,6 +3525,7 @@
         ${T.balTypeOf(b) === "rent" ? "" : `<label>Credit limit <span class="muted small">(optional)</span><input type="number" data-f="limit" min="0" step="0.01" inputmode="decimal" placeholder="$0.00" value="${esc(b.limit == null ? "" : b.limit)}" /></label>`}
       </div>
       <p class="muted small be-balnote">${({ fixed: "Each payment you mark paid comes off the balance until it's paid off.", rent: "Each payment you mark paid comes off what's past due. Rent keeps coming every month, so there's no last payment date.", end: "Payments stop after the last payment date.", open: "Payments you mark paid come off the balance, and the payments keep going. Update the balance from your statement when you use the card." })[T.balTypeOf(b)]} The amount above is the payment due each time.</p>` : ""}
+      ${noteEditor(b)}
       <div class="be-share">${b.shared ? `👥 Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it.</span>`
         : `<button type="button" class="link-btn" data-share="${esc(b.id)}">👥 Share this bill</button>${upd(b) && b.name ? ` <span class="muted small">· ${upd(b)}</span>` : ""}`}</div>
       <div class="be-foot">
@@ -3528,10 +3536,12 @@
     };
     const bv = billsShown();
     bv.list = holdOrder(bv.list);
-    const rows = bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("");
+    const nTrash = T.billTrashList(S, Date.now()).length;
+    const trash = nTrash ? `<div class="bills-trash"><button type="button" class="link-btn" data-trash="1">🗑️ Recently Deleted (${nTrash})</button></div>` : "";
+    const rows = bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("") + (bv.list.length ? trash : "");
     const bar = $("billsBar");
     if (bar) { const h = bv.total >= 2 || bv.n || bv.v.sort !== "day" || bv.v.yearly !== "mix" ? billsBarHtml(bv) : ""; if (bar._h !== h) { bar._h = h; bar.innerHTML = h; } }
-    $("billsList").innerHTML = rows || (bv.total ? `<p class="bill-empty">${bv.iousOnly ? "Your bills are hidden while only Borrowed Funds is picked." : "No bills match your filters."} <button type="button" class="link-btn" data-bf="clear">Clear filters</button></p>` : `<p class="bill-empty">No bills yet.</p>`);
+    $("billsList").innerHTML = rows || (bv.total ? `<p class="bill-empty">${bv.iousOnly ? "Your bills are hidden while only Borrowed Funds is picked." : "No bills match your filters."} <button type="button" class="link-btn" data-bf="clear">Clear filters</button></p>` : `<p class="bill-empty">No bills yet.</p>`) + (bv.list.length ? "" : trash);
     const iou = $("iouCard"); if (iou) iou.classList.toggle("bf-hide", bv.n > 0 && bv.v.type.indexOf("ious") < 0);
   }
   function wireBills() {
@@ -3568,6 +3578,22 @@
       const row = e.target.closest(".bill-edit"); if (!row) return;
       const b = (S.bills || []).find((x) => x.id === row.dataset.id); if (!b) return;
       const f = e.target.dataset.f;
+      if (f === "notes") { if (e.type === "input") noteTyped(e.target, b, e.isComposing); return; }
+      if (f === "every" || f === "unit") {
+        const was = T.billEvery(b);
+        if (f === "unit") { if (e.type !== "change") return; b.unit = e.target.value; }
+        else {
+          const n = Math.round(+e.target.value);
+          if (e.type === "input" && (!(n >= 1) || T.billEvery(Object.assign({}, b, { every: n })).n !== n)) return; // still typing
+          b.every = n;
+        }
+        const ev = T.billEvery(b); b.every = ev.n; b.unit = ev.unit;
+        if (ev.n === was.n && ev.unit === was.unit && e.type === "input") return;
+        b.updated = Date.now(); S.updatedAt = Date.now(); save();
+        if (e.type === "change") renderBillsList();
+        renderBills();
+        return;
+      }
       if (f === "name") b.name = e.target.value.slice(0, 40);
       else if (f === "amount") b.amount = e.target.value === "" ? "" : Math.max(0, +e.target.value || 0);
       else if (f === "due") b.due = +e.target.value;
@@ -3613,7 +3639,9 @@
       else if (f === "freq") {
         if (e.type !== "change") return;
         b.freq = e.target.value;
-        if (["biweekly", "bimonth", "quarter", "half", "year", "once"].indexOf(b.freq) >= 0) b.start = billStartFor(b);
+        if (b.freq === "custom") { const ev = T.billEvery(Object.assign({ every: 4, unit: "week" }, b)); b.every = ev.n; b.unit = ev.unit; }
+        else { delete b.every; delete b.unit; }
+        if (["biweekly", "bimonth", "quarter", "half", "year", "once", "custom"].indexOf(b.freq) >= 0) b.start = billStartFor(b);
         if (b.freq === "twice" && !b.due2) b.due2 = (+b.due || 1) <= 15 ? (+b.due || 1) + 14 : (+b.due || 1) - 14;
         b.updated = Date.now();
         S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
@@ -3646,6 +3674,7 @@
     });
     $("billsList").addEventListener("input", edit);
     $("billsList").addEventListener("change", edit);
+    noteWire($("billsList"));
     $("billsList").addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || !e.target.dataset || !e.target.dataset.f) return;
       if (e.target.dataset.f === "name") { e.preventDefault(); const a = e.target.closest(".bill-edit").querySelector('[data-f="amount"]'); if (a) a.focus(); }
@@ -3653,6 +3682,13 @@
     });
     $("billsList").addEventListener("click", (e) => {
       if (e.target.closest("[data-bf]")) { bvClick(e); return; }
+      const nst = e.target.closest("[data-nst]");
+      if (nst) { noteStyleTap(nst); return; }
+      const nh = e.target.closest("[data-nhist]");
+      if (nh) { const b = (S.bills || []).find((x) => x.id === nh.dataset.nhist); if (b) noteHistModal(b); return; }
+      const nl = e.target.closest("[data-notelink]");
+      if (nl) { e.preventDefault(); const b = (S.bills || []).find((x) => x.id === nl.closest("[data-id]").dataset.id); noteLinkOpen(b, nl.href); return; }
+      if (e.target.closest("[data-trash]")) { trashModal(); return; }
       const mo = e.target.closest("[data-mo]");
       if (mo) { billMonthTap(mo); return; }
       const pzb = e.target.closest("[data-pause],[data-resume]");
@@ -3685,7 +3721,8 @@
       const rm = e.target.closest("[data-rm]"); if (!rm) return;
       const b = (S.bills || []).find((x) => x.id === rm.dataset.rm);
       if (b && b.shared) { sbRemoveModal(b); return; }
-      if (b && (b.name || b.amount) && !window.confirm(`Remove ${b.name || "this bill"}?`)) return;
+      if (b && (b.name || b.amount) && !window.confirm(`Remove ${b.name || "this bill"}? It stays in Recently Deleted for 30 days, in case you want it back.`)) return;
+      if (b) T.billTrashAdd(S, b, Date.now());
       S.bills = (S.bills || []).filter((x) => x.id !== rm.dataset.rm);
       if (billOpen === rm.dataset.rm) billOpen = null;
       changed(); renderBillsList(); renderBills();
@@ -3761,6 +3798,286 @@
       [{ label: `Open ${host}`, act: () => { closeModal(); window.open(link, "_blank", "noopener,noreferrer"); } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
     return mine;
   }
+  /* ---------- Bill notes ----------
+     Every bill can have notes: plain text with styles over it (bold, italic, underline, struck out, 5 highlight
+     colors) kept as ranges in b.notesFmt, when they were written and last changed (notesMade, notesAt), by who on
+     shared bills (notesBy), and the 10 versions before (notesHist). The editor is a contenteditable box; what's in it
+     is read back as text and ranges (noteRead), so no markup from the browser is ever saved. */
+  const NOTE_HL_NAMES = { hy: "yellow", hg: "green", hb: "blue", hp: "pink", ho: "orange" };
+  const NOTE_BLOCK = /^(DIV|P|LI|UL|OL|H[1-6]|BLOCKQUOTE|PRE)$/;
+  const noteMe = () => (U.msgMe ? msgName(U.msgMe) : "");
+  const noteWho = (by) => (by && by === noteMe() ? "you" : by || "someone");
+  // "today at 3:05 PM", "yesterday at 9:12 AM", "Dec 20 at 3:05 PM", "Dec 20, 2025 at 3:05 PM"
+  function noteWhen(ms) {
+    const d = new Date(ms), now = new Date(), y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    if (d.toDateString() === now.toDateString()) return `today at ${t}`;
+    if (d.toDateString() === y.toDateString()) return `yesterday at ${t}`;
+    return `${d.toLocaleDateString([], d.getFullYear() === now.getFullYear() ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" })} at ${t}`;
+  }
+  // "Written Dec 20 at 3:05 PM · edited today at 9:12 AM by sam"
+  function noteMetaHtml(b) {
+    if (!b.notes) return "";
+    const made = +b.notesMade > 0 ? +b.notesMade : 0, at = +b.notesAt > 0 ? +b.notesAt : made;
+    if (!made && !at) return "";
+    const by = b.shared && b.notesBy ? ` by <b>${esc(noteWho(b.notesBy))}</b>` : "";
+    if (made && at - made < 60e3) return `Written ${esc(noteWhen(made))}${by}`;
+    return `${made ? `Written ${esc(noteWhen(made))} · edited` : "Edited"} ${esc(noteWhen(at))}${by}`;
+  }
+  const noteMetaLine = (b) => {
+    const n = T.noteHist(b.notesHist).length;
+    return [noteMetaHtml(b), n ? `<button type="button" class="link-btn" data-nhist="${esc(b.id)}">🕘 Note history (${n})</button>` : ""].filter(Boolean).join(" · ");
+  };
+  function noteMetaUpdate(ed, b) {
+    const box = ed.closest(".be-notes"), x = box && box.querySelector(".note-meta");
+    if (!x) return;
+    const h = noteMetaLine(b);
+    if (x._h !== h) { x._h = h; x.innerHTML = h; }
+  }
+  // The note as HTML: a <div> for each line, styled pieces in spans, links tappable (not in the editor).
+  function noteSegHtml(g) {
+    const cls = ["b", "i", "u", "s"].filter((k) => g[k]).map((k) => "n-" + k).concat(g.hl ? ["n-" + g.hl] : []);
+    const h = cls.length ? `<span class="${cls.join(" ")}">${esc(g.text)}</span>` : esc(g.text);
+    return g.href ? `<a class="n-link" href="${esc(g.href)}" target="_blank" rel="noopener noreferrer" data-notelink="1">${h}</a>` : h;
+  }
+  function noteHtml(text, fmt, edit) {
+    const lines = [[]];
+    T.noteSegs(text, fmt, edit).forEach((g) => g.text.split("\n").forEach((part, i) => {
+      if (i) lines.push([]);
+      if (part) lines[lines.length - 1].push(Object.assign({}, g, { text: part }));
+    }));
+    if (lines.length === 1 && !lines[0].length) return "";
+    return lines.map((ln) => `<div>${ln.length ? ln.map(noteSegHtml).join("") : "<br>"}</div>`).join("");
+  }
+  // Shown when the bill is open in the list.
+  function noteView(b) {
+    if (!b.notes) return "";
+    const m = noteMetaHtml(b);
+    return `<div class="be-note"><div class="note-text">${noteHtml(b.notes, b.notesFmt)}</div>${m ? `<small class="muted">📝 ${m}</small>` : ""}</div>`;
+  }
+  // In the bill's editor: the style buttons, the note, when it was written and its history.
+  function noteEditor(b) {
+    const tools = [["b", "<b>B</b>", "Bold"], ["i", "<i>I</i>", "Italic"], ["u", "<u>U</u>", "Underline"], ["s", "<s>S</s>", "Strike out"]]
+      .map(([k, l, a]) => `<button type="button" class="nt nt-${k}" data-nst="${k}" aria-label="${a}" title="${a}">${l}</button>`).join("");
+    const colors = T.NOTE_HL.map((k) => `<button type="button" class="nt nt-hl nt-${k}" data-nst="${k}" aria-label="Highlight ${NOTE_HL_NAMES[k]}" title="Highlight ${NOTE_HL_NAMES[k]}"></button>`).join("")
+      + `<button type="button" class="nt nt-x" data-nst="x" aria-label="Take the styles off" title="Take the styles off">Clear</button>`;
+    return `<div class="be-notes"><span class="be-lbl">📝 Notes <span class="muted small">(optional: anything else to remember)</span></span>
+      <div class="note-tools" role="toolbar" aria-label="Text styles"><span class="nt-grp">${tools}</span><span class="nt-grp">${colors}</span></div>
+      <div class="note-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes for ${esc(b.name || "this bill")}" data-f="notes" data-ph="Who to call, what it covers, confirmation numbers…" spellcheck="true" autocapitalize="sentences">${noteHtml(b.notes, b.notesFmt, true)}</div>
+      <div class="note-meta muted small">${noteMetaLine(b)}</div>
+      <small class="muted note-tip">Select words, then tap a style. ${b.shared ? "Everyone it's shared with sees the notes and can change them. " : ""}Don't put passwords or full card numbers here.</small></div>`;
+  }
+  // What's in the editor, as text and style ranges (and where the selection is in that text, if it's in there).
+  // A <div> (or <p>) is a line; a <br> is a line break unless it's the last thing in its line (the browser's
+  // placeholder for an empty line). Styles come from our classes and from tags or styles a browser may add.
+  function noteRead(root) {
+    const sel = window.getSelection ? window.getSelection() : null;
+    const pts = sel && sel.rangeCount && root.contains(sel.anchorNode) && root.contains(sel.focusNode) ? [[sel.anchorNode, sel.anchorOffset], [sel.focusNode, sel.focusOffset]] : null;
+    const at = [null, null], fmt = [];
+    let text = "", need = false, started = false;
+    const mark = (node, off) => { if (pts) pts.forEach((p, k) => { if (at[k] == null && p[0] === node && p[1] === off) at[k] = text.length + (need ? 1 : 0); }); };
+    const deco = (cs) => String(cs.textDecorationLine || cs.textDecoration || "");
+    const styles = (el, st) => {
+      const o = Object.assign({}, st), c = el.classList, tg = el.tagName, cs = el.style || {};
+      if (c.contains("n-b") || tg === "B" || tg === "STRONG" || cs.fontWeight === "bold" || +cs.fontWeight >= 600) o.b = 1;
+      if (c.contains("n-i") || tg === "I" || tg === "EM" || cs.fontStyle === "italic") o.i = 1;
+      if (c.contains("n-u") || tg === "U" || /underline/.test(deco(cs))) o.u = 1;
+      if (c.contains("n-s") || tg === "S" || tg === "STRIKE" || tg === "DEL" || /line-through/.test(deco(cs))) o.s = 1;
+      T.NOTE_HL.forEach((k) => { if (c.contains("n-" + k)) o.hl = k; });
+      if (tg === "MARK" && !o.hl) o.hl = "hy";
+      return o;
+    };
+    const lastInLine = (n) => {
+      for (; n && n !== root; n = n.parentNode) {
+        for (let x = n.nextSibling; x; x = x.nextSibling) if (x.nodeType === 1 || (x.nodeType === 3 && x.nodeValue.replace(/\u200b/g, ""))) return false;
+        if (n.parentNode === root || NOTE_BLOCK.test(n.parentNode.tagName || "")) return true;
+      }
+      return true;
+    };
+    const walk = (node, st) => {
+      let i = 0;
+      for (let n = node.firstChild; n; n = n.nextSibling, i++) {
+        mark(node, i);
+        if (n.nodeType === 3) {
+          const v = n.nodeValue, clean = v.replace(/\u200b/g, "");
+          if (clean && need) { text += "\n"; need = false; }
+          if (pts) pts.forEach((p, k) => { if (at[k] == null && p[0] === n) at[k] = text.length + v.slice(0, p[1]).replace(/\u200b/g, "").length; });
+          if (!clean) continue;
+          const a = text.length;
+          text += clean; started = true;
+          ["b", "i", "u", "s"].forEach((k) => { if (st[k]) fmt.push([a, text.length, k]); });
+          if (st.hl) fmt.push([a, text.length, st.hl]);
+        } else if (n.nodeType === 1) {
+          if (n.tagName === "BR") {
+            if (need) { text += "\n"; need = false; }
+            if (!lastInLine(n)) text += "\n";
+            started = true;
+            continue;
+          }
+          const blk = NOTE_BLOCK.test(n.tagName);
+          if (blk) { if (started && (need || (text && text[text.length - 1] !== "\n"))) text += "\n"; need = false; started = true; }
+          walk(n, styles(n, st));
+          if (blk) need = true;
+        }
+      }
+      mark(node, i);
+    };
+    walk(root, {});
+    return { text, fmt, sel: at[0] != null && at[1] != null ? [Math.min(at[0], at[1]), Math.max(at[0], at[1])] : null };
+  }
+  // Select letters from..to of the note just drawn in the editor.
+  function noteSelect(ed, from, to) {
+    const pos = (p) => {
+      const lines = Array.from(ed.children);
+      let off = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const len = lines[i].textContent.length;
+        if (p <= off + len || i === lines.length - 1) {
+          let r = Math.max(0, p - off);
+          const w = document.createTreeWalker(lines[i], NodeFilter.SHOW_TEXT);
+          for (let t = w.nextNode(); t; t = w.nextNode()) { if (r <= t.nodeValue.length) return [t, r]; r -= t.nodeValue.length; }
+          return [lines[i], 0];
+        }
+        off += len + 1;
+      }
+      return [ed, 0];
+    };
+    const a = pos(from), z = pos(to), rg = document.createRange(), sel = window.getSelection();
+    rg.setStart(a[0], a[1]); rg.setEnd(z[0], z[1]);
+    sel.removeAllRanges(); sel.addRange(rg);
+  }
+  // Save a change to the notes (the history keeps the version before; see T.noteChange).
+  function noteSet(b, text, fmt, keep) {
+    if (!T.noteChange(b, text, fmt, Date.now(), b.shared ? noteMe() : "", keep)) return false;
+    if (keep && b.shared) noteKeep.add(b.id);
+    b.updated = Date.now(); S.updatedAt = Date.now(); save(); renderBills();
+    return true;
+  }
+  let noteSel = { ed: null, r: null }; // the last words selected in a note, for style buttons that take the focus
+  function noteTyped(ed, b, composing) {
+    const r = noteRead(ed), d = T.cleanNoteDoc(r.text, r.fmt);
+    noteSel = { ed: null, r: null };
+    if (!d.text && !composing && ed.innerHTML && !ed.textContent.replace(/[\s\u200b]/g, "")) ed.innerHTML = ""; // empty: show the hint again
+    if (r.text.trim().length > T.MAX_BILL_NOTES && !ed._capTold) { ed._capTold = 1; toast(`Notes can be up to ${T.MAX_BILL_NOTES.toLocaleString()} characters, so the end won't be kept.`); }
+    noteSet(b, d.text, d.fmt);
+    noteMetaUpdate(ed, b);
+  }
+  // A style button (or Ctrl+B, or the phone's own B / I / U menu): style the selected words, or take it off.
+  function noteApply(ed, style) {
+    const row = ed.closest(".bill-edit"), b = row && (S.bills || []).find((x) => x.id === row.dataset.id);
+    if (!b) return;
+    const r = noteRead(ed), sel = r.sel && r.sel[1] > r.sel[0] ? r.sel : noteSel.ed === ed ? noteSel.r : null;
+    const lead = r.text.length - r.text.replace(/^\s+/, "").length, d = T.cleanNoteDoc(r.text, r.fmt);
+    const from = sel ? Math.max(0, sel[0] - lead) : 0, to = sel ? Math.min(d.text.length, sel[1] - lead) : 0;
+    if (!(to > from)) { toast(d.text ? "Select some words first, then tap a style." : "Write a note first, then select words to style them."); return; }
+    const fmt = T.noteStyle(d.text, d.fmt, from, to, style);
+    noteSet(b, d.text, fmt);
+    ed.innerHTML = noteHtml(d.text, fmt, true);
+    try { ed.focus({ preventScroll: true }); noteSelect(ed, from, to); } catch (_) { /* the selection is only a nicety */ }
+    noteSel = { ed, r: [from, to] };
+    noteMetaUpdate(ed, b);
+  }
+  function noteStyleTap(btn) {
+    const box = btn.closest(".be-notes"), ed = box && box.querySelector(".note-ed");
+    if (ed) noteApply(ed, btn.dataset.nst);
+  }
+  function noteWire(box) {
+    const edOf = (e) => (e.target && e.target.closest ? e.target.closest(".note-ed") : null);
+    // Style buttons keep the words selected (they don't take the focus from the note).
+    const keep = (e) => { if (e.target.closest && e.target.closest("[data-nst]")) e.preventDefault(); };
+    box.addEventListener("pointerdown", keep);
+    box.addEventListener("mousedown", keep);
+    box.addEventListener("keydown", (e) => {
+      const ed = edOf(e); if (!ed || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase(), st = e.shiftKey ? (k === "x" ? "s" : null) : ({ b: "b", i: "i", u: "u" })[k];
+      if (st) { e.preventDefault(); noteApply(ed, st); }
+    });
+    box.addEventListener("beforeinput", (e) => {
+      const ed = edOf(e); if (!ed) return;
+      const fm = { formatBold: "b", formatItalic: "i", formatUnderline: "u", formatStrikeThrough: "s" }[e.inputType];
+      if (fm || /^format/.test(e.inputType || "")) { e.preventDefault(); if (fm) noteApply(ed, fm); return; }
+      if (!/^insert/.test(e.inputType || "") || /FromPaste|FromDrop/.test(e.inputType) || e.isComposing) return;
+      const add = /^insert(Paragraph|LineBreak)$/.test(e.inputType) ? 1 : String(e.data || "").length;
+      const r = noteRead(ed), cut = r.sel ? r.sel[1] - r.sel[0] : 0;
+      if (add && r.text.trim().length - cut + add > T.MAX_BILL_NOTES) { e.preventDefault(); toast(`Notes can be up to ${T.MAX_BILL_NOTES.toLocaleString()} characters.`); }
+    });
+    // Pasted in: just the text, no pictures or web page styles.
+    box.addEventListener("paste", (e) => {
+      const ed = edOf(e); if (!ed) return;
+      e.preventDefault();
+      const cd = e.clipboardData || window.clipboardData;
+      let t = String((cd && cd.getData("text/plain")) || "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "");
+      const r = noteRead(ed), room = T.MAX_BILL_NOTES - (r.text.trim().length - (r.sel ? r.sel[1] - r.sel[0] : 0));
+      if (t.length > room) { t = t.slice(0, Math.max(0, room)); toast(`Notes can be up to ${T.MAX_BILL_NOTES.toLocaleString()} characters, so only part of it fit.`); }
+      if (t) document.execCommand("insertText", false, t);
+    });
+    box.addEventListener("drop", (e) => { if (edOf(e)) e.preventDefault(); });
+  }
+  document.addEventListener("selectionchange", () => {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !sel.anchorNode) return;
+    const el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement, ed = el && el.closest ? el.closest(".note-ed") : null;
+    if (!ed) return; // left the note (a style button on some phones): keep the last words selected
+    const r = noteRead(ed).sel;
+    noteSel = r && r[1] > r[0] ? { ed, r } : { ed: null, r: null };
+  });
+  // Note history: the versions before, newest first. Putting one back keeps the current one in the history too.
+  function noteHistModal(b) {
+    const h = T.noteHist(b.notesHist), list = h.map((v, i) => [v, i]).reverse();
+    const now = b.notes ? `<div class="nh-item nh-now"><div class="nh-h"><b>Now</b>${noteMetaHtml(b) ? ` · ${noteMetaHtml(b)}` : ""}</div><div class="note-text">${noteHtml(b.notes, b.notesFmt, true)}</div></div>` : `<p class="muted small">There are no notes on this bill right now.</p>`;
+    openModal(`🕘 Note history: ${b.name || "Bill"}`, `<div class="nh-list">${now}${list.map(([v, i]) => `<div class="nh-item"><div class="nh-h">${esc(noteWhen(v.at).replace(/^./, (c) => c.toUpperCase()))}${b.shared && v.by ? ` · by <b>${esc(noteWho(v.by))}</b>` : ""}</div>
+        <div class="note-text">${noteHtml(v.notes, v.fmt, true)}</div><button type="button" class="btn small ghost" data-nhr="${i}">↩&#xFE0E; Put this one back</button></div>`).join("")}</div>
+      <p class="muted small">The last ${T.NOTE_HIST_MAX} versions are kept${b.shared ? ", the same for everyone on the bill" : ""}. A version is saved when someone else changes the notes, or after a couple of minutes.</p>`,
+      [{ label: "Close", act: closeModal }]);
+    $("modalBody").onclick = (e) => {
+      const x = e.target.closest("[data-nhr]"); if (!x) return;
+      const v = T.noteHist(b.notesHist)[+x.dataset.nhr]; if (!v) return;
+      noteSet(b, v.notes, v.fmt || [], true);
+      closeModal(); renderBillsList(); renderBills();
+      toast(`Put back the notes from ${noteWhen(v.at)}.`);
+    };
+  }
+  // A link in a note: say where it goes first (on a shared bill anyone on it can change the notes).
+  function noteLinkOpen(b, link) {
+    const host = linkHost(link);
+    openModal("Open this link?", `<p>This opens <b>${esc(host)}</b> in your browser.</p><p class="muted small link-full">${esc(link)}</p>
+      <p class="muted small">${b && b.shared ? "Anyone this bill is shared with can change its notes. " : ""}Only open it if it's the site you expect. Timely never asks for card numbers or passwords.</p>`,
+      [{ label: `Open ${host}`, act: () => { closeModal(); window.open(link, "_blank", "noopener,noreferrer"); } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+  }
+  // Sharing a bill: its notes go too and keep when they were written (not their earlier versions).
+  const sbShareFields = (b) => Object.assign(sbFields(b), b.notes && +b.notesMade > 0 ? { notesMade: +b.notesMade, notesAt: +b.notesAt || +b.notesMade } : {});
+  /* ---------- Recently Deleted ----------
+     Bills you remove (and shared ones deleted for everyone) stay 30 days in S.billsTrash, so they can be put back:
+     notes, history and paid marks included. A shared one comes back as your own bill. */
+  function trashModal() {
+    const now = Date.now(), list = T.billTrashList(S, now);
+    if (!list.length) { closeModal(); toast("Recently Deleted is empty."); renderBillsList(); return; }
+    const row = (x, i) => { const n = T.trashDaysLeft(x, now), b = x.bill; return `<div class="tr-item">${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}<small class="muted">${+b.amount > 0 ? `${M(+b.amount)} · ` : ""}Deleted ${esc(ago(x.at))}${x.shared ? " · was shared" : ""} · ${n} day${n === 1 ? "" : "s"} left</small></span>
+      <span class="tr-btns"><button type="button" class="btn small" data-trr="${i}" aria-label="Put back ${esc(b.name || "the bill")}">Put back</button><button type="button" class="btn small ghost" data-trd="${i}" aria-label="Delete ${esc(b.name || "the bill")} for good">Delete</button></span></div>`; };
+    openModal("🗑️ Recently Deleted", `<p class="muted small">Bills you remove stay here for ${T.TRASH_DAYS} days, then they're gone for good. Putting one back brings back its notes, history and paid marks.</p>
+      <div class="tr-list">${list.map(row).join("")}</div>`,
+      [{ label: "Empty it", cls: "danger", act: () => {
+        if (!window.confirm(`Delete ${list.length === 1 ? "this bill" : `all ${list.length} bills`} for good? This can't be undone.`)) return;
+        S.billsTrash = []; S.updatedAt = Date.now(); save(); closeModal(); renderBillsList(); toast("Recently Deleted is empty.");
+      } }, { label: "Close", act: closeModal }]);
+    $("modalBody").onclick = (e) => {
+      const btn = e.target.closest("[data-trr],[data-trd]"); if (!btn) return;
+      const cur = T.billTrashList(S, Date.now()), x = cur[+(btn.dataset.trr != null ? btn.dataset.trr : btn.dataset.trd)];
+      if (!x) return;
+      S.billsTrash = cur.filter((y) => y !== x);
+      if (btn.dataset.trr != null) {
+        const b = JSON.parse(JSON.stringify(x.bill));
+        if ((S.bills || []).some((y) => y.id === b.id)) b.id = "b" + Date.now().toString(36);
+        b.updated = Date.now();
+        S.bills = (S.bills || []).concat([b]);
+        histAdd(b, "put it back from Recently Deleted");
+        if (histShadow) histShadow.bills[b.id] = histFields(b);
+        toast(`Put back “${b.name || "the bill"}”.${x.shared ? " It's your own bill now (not shared)." : ""}`);
+      }
+      S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
+      if (T.billTrashList(S, Date.now()).length) trashModal(); else closeModal();
+    };
+  }
   // Tick (or un-tick) one bill for one month. key = "2026-12", payKey = the bill's id (monthly) or id@date.
   // Mark a bill paid or not. Un-marking the paid mark of a bill you just started again (within 5 minutes) undoes
   // the restart too: it returns "undone" then.
@@ -3796,11 +4113,11 @@
     if (f === "month") return `the ${ordN(+b.due || 1)}`;
     if (f === "twice") return `the ${ordN(+b.due || 1)} & ${ordN(+b.due2 || 15)}`;
     if (f === "check") return "every paycheck";
-    return `${FREQ_LABEL[f] ? FREQ_LABEL[f].toLowerCase() : f}${b.start ? ` from ${fmtD(T.dnum(b.start))}` : ""}`;
+    return `${f === "custom" ? T.everyWords(b) : FREQ_LABEL[f] ? FREQ_LABEL[f].toLowerCase() : f}${b.start ? ` from ${fmtD(T.dnum(b.start))}` : ""}`;
   };
   const histFields = (b) => ({ name: String(b.name || "").trim(), amount: b.amount === "" || b.amount == null ? null : Math.round(+b.amount * 100) / 100, due: dueWordsC(b),
     balance: T.hasBalance(b) ? Math.round(+b.balance * 100) / 100 : null, autopay: !!b.autopay, link: T.billLink(b.link) || "",
-    months: T.billMonths(b) ? T.monthWords(T.billMonths(b)) : "", pauses: JSON.stringify(T.billPauses(b)), expires: T.billExpires(b) != null ? b.expires : "" });
+    months: T.billMonths(b) ? T.monthWords(T.billMonths(b)) : "", pauses: JSON.stringify(T.billPauses(b)), expires: T.billExpires(b) != null ? b.expires : "", notes: JSON.stringify(T.cleanNoteDoc(b.notes, b.notesFmt)) });
   function histAdd(b, t) {
     const now = Date.now();
     b.hist = (b.hist || []).filter((x) => now - x.at < HIST_KEEP).concat([{ at: now, t }]).slice(-HIST_MAX);
@@ -3834,6 +4151,7 @@
       if (a.months !== n.months) histAdd(b, n.months ? `set it to be paid only in ${n.months}` : "set it to be paid every month");
       if (a.pauses !== n.pauses) { const pz = T.billPause(b, today()); histAdd(b, pz ? `paused it ${pz.to != null ? `${dayShort(pz.from)} to ${dayShort(pz.to)}` : `from ${dayShort(pz.from)}`}` : "turned it back on"); }
       if ((a.expires || "") !== (n.expires || "")) histAdd(b, n.expires ? `${a.expires ? "changed the day it expires to" : "cancelled it: it expires"} ${dayShort(T.dnum(n.expires))}` : "took off its expiration date");
+      if (a.notes != null && a.notes !== n.notes) { const was = JSON.parse(a.notes).text, is = JSON.parse(n.notes).text; histAdd(b, !is ? "removed the notes" : !was ? "added notes" : "changed the notes"); }
     });
     const tick = (x, on) => {
       const i = x.indexOf("|"), key = x.slice(0, i), pk = x.slice(i + 1), b = (S.bills || []).find((y) => y.id === pk.split("@")[0]);
@@ -4023,8 +4341,15 @@
     const ms = T.billMonths(b); if (ms) o.months = ms;
     const pz = T.billPauses(b); if (pz.length) o.pauses = pz.slice(-24);
     if (T.billExpires(b) != null) o.expires = b.expires;
+    const ev = T.billEvery(b); if (ev) { o.every = ev.n; o.unit = ev.unit; }
+    const nd = T.cleanNoteDoc(b.notes, b.notesFmt); if (nd.text) { o.notes = nd.text; if (nd.fmt.length) o.notesFmt = nd.fmt; }
     return o;
   };
+  // When the notes were written and changed, by who, and the versions before: the server keeps those for shared bills.
+  const NOTE_META = ["notesMade", "notesAt", "notesBy", "notesHist"];
+  const noteMetaFrom = (b, bill) => NOTE_META.forEach((k) => { if (bill && bill[k] !== undefined) b[k] = bill[k]; else delete b[k]; });
+  const SB_OPTIONAL = ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires", "every", "unit", "notes", "notesFmt"].concat(NOTE_META);
+  const noteKeep = new Set(); // shared bills whose older notes were just put back: the server keeps the version before too
   const sbSig = (b) => JSON.stringify(sbFields(b));
   const sbMeta = (r) => ({ id: r.id, version: r.version, updated: r.updated, by: r.by, group: r.group, with: r.with, snap: sbSig(r.bill) });
   const sbOk = () => !!(SERVER && U.msgMe && !U.adminAs);
@@ -4049,7 +4374,7 @@
         } else if (r.version > loc.shared.version) {
           const dirty = sbSig(loc) !== loc.shared.snap;
           if (dirty && billOpen === loc.id) continue; // you're editing it: your change goes up, then theirs is checked against it
-          ["due", "due2", "start", "icon", "link", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires"].forEach((k) => delete loc[k]);
+          ["icon", "link"].concat(SB_OPTIONAL).forEach((k) => delete loc[k]);
           Object.assign(loc, r.bill, { shared: sbMeta(r) });
           if (byOther) notes.push(`${msgName(r.by)} updated “${r.bill.name}”.`);
           ch = true;
@@ -4059,7 +4384,7 @@
         const now = S.bills.find((b) => b.shared && b.shared.id === r.id);
         if (now && paidReconcile(now, r)) ch = true;
       } else if (loc) {
-        if (r.status === "deleted") { S.bills.splice(i, 1); if (billOpen === loc.id) billOpen = null; if (byOther) notes.push(`${msgName(r.by)} deleted the shared bill “${loc.name}”.`); }
+        if (r.status === "deleted") { T.billTrashAdd(S, loc, Date.now()); S.bills.splice(i, 1); if (billOpen === loc.id) billOpen = null; if (byOther) notes.push(`${msgName(r.by)} deleted the shared bill “${loc.name}”. Your copy is in Recently Deleted for 30 days.`); }
         else { delete loc.shared; loc.updated = r.updated; if (byOther) notes.push(`${msgName(r.by)} stopped sharing “${loc.name}”. You still have your own copy.`); }
         ch = true;
       }
@@ -4149,11 +4474,12 @@
       const f = sbFields(b);
       if (!f.name || JSON.stringify(f) === b.shared.snap) continue;
       if (billOpen === b.id && !f.amount && b.amount === "") continue; // still typing the amount
-      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true });
-      if (r.ok && r.shared) { b.shared = sbMeta(r.shared); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); continue; }
+      const keepN = noteKeep.has(b.id);
+      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 2, noteKeep: keepN || undefined });
+      if (r.ok && r.shared) { noteKeep.delete(b.id); b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); continue; }
       if (r.conflict && r.shared) {
         if (r.shared.status === "live") {
-          ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires"].forEach((k) => delete b[k]);
+          SB_OPTIONAL.forEach((k) => delete b[k]); noteKeep.delete(b.id);
           Object.assign(b, r.shared.bill, { shared: sbMeta(r.shared) });
           toast(`${msgName(r.shared.by)} changed “${r.shared.bill.name}” just before you, so you're seeing their version. Make your change again if you still need it.`);
         } else sbApply([r.shared]);
@@ -4217,14 +4543,14 @@
         ${groups.length ? `<div class="muted small">${mutuals.length ? "Or with a group:" : "With a group:"}</div><div class="g-pick">${groups.map((g) => `<button type="button" data-sbg="${esc(g.id)}" aria-pressed="false">👥 ${esc(g.name)}</button>`).join("")}</div>` : ""}
         ${people.length ? `<div class="muted small">${groups.length || mutuals.length ? "Or people you message:" : "With people:"}</div>${pick(people)}` : ""}
         <label>${people.length || groups.length || mutuals.length ? "Anyone else" : "People"} <span class="muted small">(usernames or IDs, separated by commas)</span><input id="sbMore" type="text" autocomplete="off" autocapitalize="off" placeholder="sam, K7Q2MX" /></label>
-        <p class="muted small">Everyone you share it with sees it in their Bills and can change, delete or stop sharing it. Marking it paid marks it paid for everyone; reminders stay on each person's phone.</p>
+        <p class="muted small">Everyone you share it with sees it in their Bills and can change, delete or stop sharing it. Marking it paid marks it paid for everyone; reminders stay on each person's phone.${b.notes ? " Its notes are shared too (not their earlier versions)." : ""}</p>
       </div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Share", act: async () => {
         const g = $("modalBody").querySelector("[data-sbg].on");
         const to = qsa("#modalBody [data-sbp].on").map((x) => x.dataset.sbp).concat(msgSplit($("sbMore").value));
         if (!g && !to.length) { toast("Pick a group or someone to share it with."); return; }
-        const r = await mapi("bshare", Object.assign({ bill: sbFields(b) }, g ? { group: g.dataset.sbg } : { to }));
+        const r = await mapi("bshare", Object.assign({ bill: sbShareFields(b) }, g ? { group: g.dataset.sbg } : { to }));
         if (r.error) { toast(r.error); return; }
-        b.shared = sbMeta(r.shared); mutualAdd(mutualsFrom(r.shared)); mutualTouch(mutualsFrom(r.shared));
+        b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); mutualTouch(mutualsFrom(r.shared));
         S.updatedAt = Date.now(); save(); closeModal(); renderBillsList(); renderBills();
         toast(`Shared “${b.name}” with ${sbWith(b, true)}.`);
       } }]);
@@ -4241,10 +4567,10 @@
       const r = await mapi("bremove", { id: b.shared.id, version: b.shared.version, mode });
       if (r.conflict && r.shared) { closeModal(); toast(r.error || "Someone just changed this bill. Look it over, then try again."); sbApply([r.shared]); return; }
       if (r.error) { toast(r.error); return; }
-      if (mode === "delete") { S.bills = S.bills.filter((x) => x !== b); if (billOpen === b.id) billOpen = null; }
+      if (mode === "delete") { T.billTrashAdd(S, b, Date.now()); S.bills = S.bills.filter((x) => x !== b); if (billOpen === b.id) billOpen = null; }
       else { delete b.shared; b.updated = Date.now(); }
       S.updatedAt = Date.now(); save(); closeModal(); renderBillsList(); renderBills();
-      toast(mode === "delete" ? `Deleted “${b.name}” for everyone.` : `“${b.name}” isn't shared anymore. Everyone keeps their own copy.`);
+      toast(mode === "delete" ? `Deleted “${b.name}” for everyone. Your copy is in Recently Deleted for 30 days.` : `“${b.name}” isn't shared anymore. Everyone keeps their own copy.`);
     };
     openModal(`Remove “${b.name}”?`, `<p>This bill is shared with <b>${esc(sbWith(b, true))}</b>.</p><p class="muted small"><b>Delete for everyone</b> takes it out of everyone's Bills. <b>Stop sharing</b> keeps a private copy for each person, and changes stop syncing.</p>`,
       [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Stop sharing", cls: "ghost", act: () => go("unshare") }, { label: "Delete for everyone", cls: "danger", act: () => go("delete") }]);
@@ -6270,7 +6596,7 @@
     ["🧾 Deductions & taxes", [["deductions.k401Pct", "401(k)", "num", "%"], ["deductions.benefits", "Benefits per paycheck", "num", "$"], ["taxes.fedPct", "Federal tax", "num", "%"], ["taxes.statePct", "State tax", "num", "%"], ["taxes.ssPct", "Social Security", "num", "%"], ["taxes.medicarePct", "Medicare", "num", "%"], ["taxes.sdiPct", "State disability", "num", "%"]]],
     ["📈 Time off earning", [["accrual.uptPerHour", "UPT earned per hour worked", "num", "min"], ["accrual.uptCapMin", "UPT cap", "hrs"], ["accrual.flexWeekly", "Flexible PTO each week", "hrs"], ["accrual.standardWeekly", "Standard PTO each week", "hrs"], ["accrual.flexYearGrant", "Flexible PTO grant on Jan 1", "hrs"], ["accrual.flexCapMin", "Flexible PTO cap (0 = none)", "hrs"], ["accrual.standardCapMin", "Standard PTO cap (0 = none)", "hrs"]]],
   ];
-  const FREQ_NAMES = { month: "Every month", twice: "Twice a month", check: "Every paycheck", biweekly: "Every 2 weeks", bimonth: "Every 2 months", quarter: "Every 3 months", half: "Every 6 months", year: "Every year", once: "One time" };
+  const FREQ_NAMES = { month: "Every month", twice: "Twice a month", check: "Every paycheck", biweekly: "Every 2 weeks", bimonth: "Every 2 months", quarter: "Every 3 months", half: "Every 6 months", year: "Every year", once: "One time", custom: "Custom" };
   function setPath(o, path, v) { const k = path.split("."); let x = o; for (let i = 0; i < k.length - 1; i++) { if (!x[k[i]] || typeof x[k[i]] !== "object") x[k[i]] = {}; x = x[k[i]]; } x[k[k.length - 1]] = v; }
   function admField([path, label, type, unit], S0) {
     const v = getPath(S0, path), a = `data-ak="${path}" data-at="${Array.isArray(type) ? "pick" : type}"`;
@@ -6708,6 +7034,7 @@
         const bill = { name: x.name, amount: +x.amount || 0, note: b.dataset.billnote };
         if (nx != null) bill.date = T.dstr(nx); else if (x.due && !T.billNoDate(x)) bill.due = +x.due;
         if (x.freq) bill.freq = x.freq;
+        if (x.freq === "custom") { const ev = T.billEvery(x); bill.every = ev.n; bill.unit = ev.unit; }
         msgBill = bill;
         $("msgInput").value = window.TBAsk.billMsg(bill, bill.note); $("msgInput").focus();
         msgHelpRender($("msgBody")._msgs || []);
@@ -7402,17 +7729,17 @@
     if (!b) return out("I couldn't find that bill anymore.", [{ label: "Open bills", go: "bills" }]);
     if (n.type === "bshare") {
       if (!String(b.name || "").trim()) return out("Give the bill a name first.");
-      const r = await mapi("bshare", Object.assign({ bill: sbFields(b) }, n.group ? { group: n.group } : { to: n.to }));
+      const r = await mapi("bshare", Object.assign({ bill: sbShareFields(b) }, n.group ? { group: n.group } : { to: n.to }));
       if (r.error) return out(`I couldn't share <b>${esc(b.name)}</b>: ${esc(r.error)}`);
-      b.shared = sbMeta(r.shared); mutualAdd(mutualsFrom(r.shared)); mutualTouch(mutualsFrom(r.shared)); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
+      b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); mutualTouch(mutualsFrom(r.shared)); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
       return out(`✅ Shared <b>${esc(b.name)}</b> (${M(+b.amount || 0)}) with <b>${esc(sbWith(b, true))}</b>. It's in their Bills now, and anyone it's shared with can change, delete or stop sharing it. Marking it paid marks it paid for everyone; reminders stay on each person's phone.`, [{ label: "Open bills", go: "bills" }], ["Which bills are shared?"]);
     }
     if (n.type === "badd") {
       await sbPushAll();
-      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true });
+      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true, fields: 2 });
       if (r.error && !r.conflict) return out(`I couldn't share it: ${esc(r.error)}`);
       if (r.conflict) { sbApply([r.shared]); return out(`Someone just changed <b>${esc(b.name)}</b>. Try again in a moment.`); }
-      b.shared = sbMeta(r.shared); mutualAdd(mutualsFrom(r.shared)); save(); renderBillsList(); renderBills();
+      b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); save(); renderBillsList(); renderBills();
       return out(`✅ <b>${esc(b.name)}</b> is now shared with ${esc(sbWith(b, true))}.`, [{ label: "Open bills", go: "bills" }]);
     }
     if (n.type === "bremove") {
@@ -7422,7 +7749,7 @@
       if (r.conflict && r.shared) { sbApply([r.shared]); return out(esc(r.error || `Someone just changed ${b.name}. Look it over, then ask again.`), [{ label: "Open bills", go: "bills" }]); }
       if (r.error) return out(`I couldn't do that: ${esc(r.error)}`);
       const with_ = sbWith(b, true);
-      if (n.mode === "delete") { S.bills = S.bills.filter((x) => x !== b); if (billOpen === b.id) billOpen = null; }
+      if (n.mode === "delete") { T.billTrashAdd(S, b, Date.now()); S.bills = S.bills.filter((x) => x !== b); if (billOpen === b.id) billOpen = null; }
       else { delete b.shared; b.updated = Date.now(); }
       S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
       return out(n.mode === "delete" ? `🗑️ Deleted <b>${esc(b.name)}</b> for everyone (${esc(with_)} too).` : `✅ Stopped sharing <b>${esc(b.name)}</b>. You and ${esc(with_)} each keep your own copy, and changes don't sync anymore.`, [{ label: "Open bills", go: "bills" }]);
