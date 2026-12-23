@@ -4197,6 +4197,8 @@
       const have = new Set(NB.srv.map((x) => x.id));
       NB.srv = r.notes.filter((x) => !have.has(x.id)).concat(NB.srv).sort((a, c) => c.id - a.id);
       NB.top = Math.max(NB.top || 0, ...NB.srv.map((x) => x.id));
+      // Edit recaps the server replaced with a newer one (or took away because the edit was undone).
+      if (Array.isArray(r.bedit)) { const live = new Set(r.bedit); NB.srv = NB.srv.filter((x) => x.kind !== "bedit" || live.has(x.id)); NB.be = r.bedit.length; }
       NB.read = Math.max(NB.read || 0, r.read || 0);
       notesSave(); notesPaint();
     } catch (_) { /* offline */ } finally { notesBusy = false; }
@@ -4274,7 +4276,7 @@
     if (b) setTimeout(() => { billExp.clear(); billExp.add(b.id); renderBillsList(); setTimeout(() => { const el = document.querySelector(`#billsList [data-id="${b.id}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 50); }, 0);
     else if (ref.startsWith("b:")) toast("That bill isn't in your bills anymore.");
   }
-  const NOTE_ICON = { bill: "🧾", msg: "💬", rem: "⏰", due: "🗓️", admin: "📣", iou: "🤝" };
+  const NOTE_ICON = { bill: "🧾", bedit: "🧾", msg: "💬", rem: "⏰", due: "🗓️", admin: "📣", iou: "🤝" };
   // What was new when you opened the list stays under "New" until you open it again.
   let notesWas = null;
   function notesRender() {
@@ -4284,11 +4286,11 @@
       .concat(NB.loc.map((x) => ({ key: "l" + x.id, kind: x.kind, text: x.text, ref: x.ref, at: x.at, unread: !x.read || w.loc.has(x.id) }))).sort((a, c) => c.at - a.at).slice(0, 150);
     // Bill notifications show the bill's own icon (when it's still in your bills).
     const billOf = (ref) => !ref ? null : ref.startsWith("b:") ? (S.bills || []).find((y) => y.shared && y.shared.id === ref.slice(2)) : ref.startsWith("bill:") ? (S.bills || []).find((y) => y.id === ref.slice(5)) : null;
-    const icon = (x) => { const b = (x.kind === "bill" || x.kind === "due") && billOf(x.ref); return b ? billIconHtml(b, "nt") : `<span class="note-ic" aria-hidden="true">${NOTE_ICON[x.kind] || "🔔"}</span>`; };
+    const icon = (x) => { const b = (x.kind === "bill" || x.kind === "bedit" || x.kind === "due") && billOf(x.ref); return b ? billIconHtml(b, "nt") : `<span class="note-ic" aria-hidden="true">${NOTE_ICON[x.kind] || "🔔"}</span>`; };
     const row = (x) => `<button type="button" class="note-row${x.unread ? " new" : ""}" data-note="${esc(x.ref || "")}">${icon(x)}<span class="note-tx">${esc(String(x.text).replace(/^(🧾|✅|↩️|🗑️|⏰|🤝|👥)\s*/u, ""))}<small>${esc(ago(x.at))}</small></span></button>`;
     const fresh = all.filter((x) => x.unread), rest = all.filter((x) => !x.unread);
     el.innerHTML = all.length ? (fresh.length ? `<div class="note-h">New</div>${fresh.map(row).join("")}` : "") + (rest.length ? `<div class="note-h">${fresh.length ? "Earlier" : "Recent"}</div>${rest.map(row).join("")}` : "")
-      : `<p class="muted">No notifications yet. You'll get one when someone changes or pays a bill you share, adds you to a bill, messages you, when a reminder goes off, and 7, 3 and 1 days before a bill is due (and on the day).</p>`;
+      : `<p class="muted">No notifications yet. You'll get one when someone pays, adds or removes a bill you share, messages you, when a reminder goes off, and 7, 3 and 1 days before a bill is due (and on the day). Changes to a bill you share show up here too, as one recap, without buzzing your phone.</p>`;
   }
   // Everything in the list counts as seen once you've opened it.
   function notesSeen() {
@@ -6981,7 +6983,7 @@
       const r = await mapi("stamp");
       if (!r || !r.ok) return;
       if (r.icons !== undefined && r.icons !== (T.iconLib().v || 0)) await libFetch();
-      if (r.notes !== undefined && r.notes > (NB.top || 0)) await notesFetch();
+      if (r.notes !== undefined && (r.notes > (NB.top || 0) || (r.notesE !== undefined && r.notesE !== (NB.be || 0)))) await notesFetch();
       notesDue();
       if (!beat) { beat = r; return; } // just signed in: everything was loaded a moment ago
       const next = Object.assign({}, beat);
@@ -7245,7 +7247,7 @@
   const NOTIF_KINDS = [
     ["msg", "💬", "Messages", "When someone messages you"],
     ["group", "👥", "Group chats", "New messages in your groups"],
-    ["sbill", "🧾", "Shared bills", "When someone changes or pays a bill you share"],
+    ["sbill", "🧾", "Shared bills", "When a bill you share is paid, added or removed. Changes only show in 🔔"],
     ["iou", "🤝", "Borrowed Funds", "When an entry shared with you changes"],
     ["due", "📅", "Bill due dates", "7, 3 and 1 days before, and on the day, at noon"],
     ["rem", "⏰", "Reminders", "The ones you set with Timely"],

@@ -1,7 +1,7 @@
 /* Offline support. Network first, so a new version shows up right away; the saved copy is used when offline or when the site answers with an error. */
-const CACHE = "timebank-v12.03";
+const CACHE = "timebank-v12.04";
 const ASSETS = [
-  "./", "./index.html", "./css/styles.css?v=12.03", "./js/calc.js?v=12.03", "./js/ask.js?v=12.03", "./js/brands.js?v=12.03", "./js/bot.js?v=12.03", "./js/commute.js?v=12.03", "./js/fun.js?v=12.03", "./js/app.js?v=12.03",
+  "./", "./index.html", "./css/styles.css?v=12.04", "./js/calc.js?v=12.04", "./js/ask.js?v=12.04", "./js/brands.js?v=12.04", "./js/bot.js?v=12.04", "./js/commute.js?v=12.04", "./js/fun.js?v=12.04", "./js/app.js?v=12.04",
   "./fonts/nunito-latin.woff2", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
 ];
 
@@ -50,7 +50,7 @@ self.addEventListener("push", (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
   e.waitUntil(Promise.all([
     self.registration.showNotification(d.title || "Timely", {
-      body: d.body || "You have a reminder.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: d.id || "timely", renotify: true,
+      body: d.body || "You have a reminder.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: d.id || "timely", renotify: !d.quiet, silent: !!d.quiet,
     }),
   ]).then(() => badgeGet()).then(async (n) => {
     await badgeStore(n + 1);
