@@ -1022,6 +1022,8 @@ p.iou-sh { margin: 0 0 4px; }
 .ptabs:has(#tabNotes) .ptab { font-size: 12.5px; padding: 7px 4px; white-space: nowrap; }
 .notes-body { display: grid; gap: 6px; padding: 8px 2px; overflow-y: auto; }
 .note-h { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 6px 2px 0; }
+.note-h1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.note-h1 .note-clear { text-transform: none; letter-spacing: 0; font-size: 13px; padding: 8px 2px; margin: -8px 0; }
 .note-row { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 14px; border-radius: 12px; padding: 10px 12px; cursor: pointer; }
 .note-row.new { border-color: rgba(var(--acc-rgb), .7); background: rgba(var(--acc-rgb), .08); }
 .note-ic { font-size: 18px; line-height: 1.2; }

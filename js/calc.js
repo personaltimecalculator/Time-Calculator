@@ -1003,12 +1003,14 @@
   }
   // The notes changed to (text, fmt) at now, by who ("" on your own bills, a name on shared ones). The version
   // before goes into the history unless the same person was still at it (their last change was under 2 minutes
-  // ago); taking them all out, or keep (putting back an older version), always keeps it. False when nothing changed.
-  function noteChange(b, text, fmt, now, by, keep) {
+  // ago); taking them all out, or keep (putting back an older version), always keeps it. hold: none goes in now,
+  // because the app keeps the version from before you started and adds it once you're done (noteCommit).
+  // False when nothing changed.
+  function noteChange(b, text, fmt, now, by, keep, hold) {
     const d = cleanNoteDoc(text, fmt), old = cleanNoteDoc(b.notes, b.notesFmt);
     if (d.text === old.text && JSON.stringify(d.fmt) === JSON.stringify(old.fmt)) return false;
     const same = !keep && (b.notesBy || "") === (by || "") && now - (+b.notesAt || 0) < NOTE_MERGE_MS;
-    if (old.text && (!d.text || !same)) {
+    if (!hold && old.text && (!d.text || !same)) {
       const v = { at: +b.notesAt || +b.notesMade || now, notes: old.text };
       if (old.fmt.length) v.fmt = old.fmt;
       if (b.notesBy) v.by = b.notesBy;
@@ -1021,6 +1023,36 @@
       b.notesAt = now;
       if (by) b.notesBy = by; else delete b.notesBy;
     } else ["notes", "notesFmt", "notesMade", "notesAt", "notesBy"].forEach((k) => delete b[k]);
+    return true;
+  }
+  // The notes as they are, as one version for the history: null when there are none.
+  function noteVer(b) {
+    const d = cleanNoteDoc(b && b.notes, b && b.notesFmt);
+    if (!d.text) return null;
+    const v = { at: +b.notesAt || +b.notesMade || 0, notes: d.text };
+    if (d.fmt.length) v.fmt = d.fmt;
+    if (b.notesBy) v.by = b.notesBy;
+    if (+b.notesMade > 0) v.made = +b.notesMade;
+    return v;
+  }
+  // Done editing: the notes from before you started (base, from noteVer) go in the history, once, if they're
+  // different now, and the note keeps the day it was first written. Back to how they were: so are the dates.
+  // True when the history changed.
+  function noteCommit(b, base, now) {
+    if (!b || !base || !base.notes) return false;
+    const d = cleanNoteDoc(b.notes, b.notesFmt), o = cleanNoteDoc(base.notes, base.fmt);
+    if (!o.text) return false;
+    if (d.text === o.text && JSON.stringify(d.fmt) === JSON.stringify(o.fmt)) {
+      if (+base.at > 0) b.notesAt = +base.at;
+      if (+base.made > 0) b.notesMade = +base.made;
+      if (base.by) b.notesBy = base.by; else delete b.notesBy;
+      return false;
+    }
+    const v = { at: +base.at || +now, notes: o.text };
+    if (o.fmt.length) v.fmt = o.fmt;
+    if (base.by) v.by = base.by;
+    b.notesHist = noteHist(noteHist(b.notesHist).concat([v]));
+    if (d.text && +base.made > 0) b.notesMade = +base.made;
     return true;
   }
   /* ---------- Recently Deleted ----------
@@ -2419,7 +2451,7 @@
     shiftTimes, workedSplit, scheduledWorkMin, uptEarned, dayPlan, consecutiveRun,
     classifyDay, rateFor, payWeek, interpTax, loanAmountOn, loanPayoff, deductions, paydayFor, paycheck, nextPaycheckWeek, paychecksInRange,
     accrualOn, autoAdds, balCheckDue, projectRange, balAtShift, shiftBalances, laterFor, leaveSlots, callOffPlan, planCoverageLater, whenHave, billsMonth,
-    SPEND_CATS, spendCat, billTotals, billAdded, billMonthCheck, billStreak, payByMonth, goalPlan, paydaysBetween, billDates, billDatesAll, billNext, billOrder, billRevive, billSortDay, MONTH_FREQS, NODATE_FREQS, billMonths, billPauses, billNoDate, billPausedOn, billPause, billOff, billExpires, billExpiry, billGone, monthWords, BILL_ICONS, billIcon, iconLib, builtIcons, billLink, MAX_BILL_NOTES, NOTE_HL, NOTE_HIST_MAX, cleanNoteDoc, cleanBillNotes, noteLinks, noteSegs, noteStyle, noteHist, noteChange, TRASH_DAYS, billTrashList, billTrashAdd, trashDaysLeft, EVERY_UNITS, billEvery, everyWords, billPerMonth, billStatus, billBalance, hasBalance, balanceToSet, BAL_TYPES, balTypeOf, cashNow, BILL_FREQS, BILL_PER_MONTH,
+    SPEND_CATS, spendCat, billTotals, billAdded, billMonthCheck, billStreak, payByMonth, goalPlan, paydaysBetween, billDates, billDatesAll, billNext, billOrder, billRevive, billSortDay, MONTH_FREQS, NODATE_FREQS, billMonths, billPauses, billNoDate, billPausedOn, billPause, billOff, billExpires, billExpiry, billGone, monthWords, BILL_ICONS, billIcon, iconLib, builtIcons, billLink, MAX_BILL_NOTES, NOTE_HL, NOTE_HIST_MAX, cleanNoteDoc, cleanBillNotes, noteLinks, noteSegs, noteStyle, noteHist, noteChange, noteVer, noteCommit, TRASH_DAYS, billTrashList, billTrashAdd, trashDaysLeft, EVERY_UNITS, billEvery, everyWords, billPerMonth, billStatus, billBalance, hasBalance, balanceToSet, BAL_TYPES, balTypeOf, cashNow, BILL_FREQS, BILL_PER_MONTH,
     planCoverage, leavePlan, attendance,
     isHve, changeEvents, changeCheck, swapOptions,
     findDates, findTimes, findDuration,

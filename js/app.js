@@ -3311,12 +3311,16 @@
   let billOpen = null;
   const billExp = new Set(); // bills shown expanded in Your bills (this visit only) // the one bill whose editor is open; the rest show as "Name ($) · due"
   // Close the open editor: a bill left with no name and no amount is dropped.
+  // Done (or opening another bill, or leaving the bills list): the editing is over. That's when the note history
+  // gets the version from before, and when a shared bill's changes go to everyone, all at once.
   function closeBillEditor() {
     const b = (S.bills || []).find((x) => x.id === billOpen);
     billOpen = null;
+    if (b) noteDone(b);
     if (b && !String(b.name || "").trim() && (b.amount === "" || b.amount == null) && !b.notes) { S.bills = S.bills.filter((x) => x !== b); changed(); }
     else if (b && !String(b.name || "").trim()) { b.name = "Bill"; changed(); }
     if (b) save(); // writes down what changed while it was open
+    if (b && b.shared) sbQueue(0);
   }
   function renderBillsList() {
     const t = today();
@@ -3526,7 +3530,7 @@
       </div>
       <p class="muted small be-balnote">${({ fixed: "Each payment you mark paid comes off the balance until it's paid off.", rent: "Each payment you mark paid comes off what's past due. Rent keeps coming every month, so there's no last payment date.", end: "Payments stop after the last payment date.", open: "Payments you mark paid come off the balance, and the payments keep going. Update the balance from your statement when you use the card." })[T.balTypeOf(b)]} The amount above is the payment due each time.</p>` : ""}
       ${noteEditor(b)}
-      <div class="be-share">${b.shared ? `👥 Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it.</span>`
+      <div class="be-share">${b.shared ? `👥 Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it. They see your changes once you tap Done.</span>`
         : `<button type="button" class="link-btn" data-share="${esc(b.id)}">👥 Share this bill</button>${upd(b) && b.name ? ` <span class="muted small">· ${upd(b)}</span>` : ""}`}</div>
       <div class="be-foot">
         <button type="button" class="btn ghost be-rm" data-rm="${esc(b.id)}">${b.shared ? "Remove…" : "Remove"}</button>
@@ -3946,12 +3950,23 @@
     rg.setStart(a[0], a[1]); rg.setEnd(z[0], z[1]);
     sel.removeAllRanges(); sel.addRange(rg);
   }
-  // Save a change to the notes (the history keeps the version before; see T.noteChange).
+  // Save a change to the notes. The version from before you started goes in the note history once you're done
+  // (noteDone), however many changes you made. Until then it's kept on this phone (U.noteBase), so it isn't lost if
+  // the app closes first. keep: an older version put back, which goes in right away, after what was there.
   function noteSet(b, text, fmt, keep) {
-    if (!T.noteChange(b, text, fmt, Date.now(), b.shared ? noteMe() : "", keep)) return false;
+    U.noteBase = U.noteBase || {};
+    if (keep) noteDone(b);
+    else if (!Object.prototype.hasOwnProperty.call(U.noteBase, b.id)) U.noteBase[b.id] = T.noteVer(b);
+    if (!T.noteChange(b, text, fmt, Date.now(), b.shared ? noteMe() : "", keep, !keep)) return false;
     if (keep && b.shared) noteKeep.add(b.id);
     b.updated = Date.now(); S.updatedAt = Date.now(); save(); renderBills();
     return true;
+  }
+  function noteDone(b) {
+    if (!U.noteBase || !Object.prototype.hasOwnProperty.call(U.noteBase, b.id)) return;
+    const base = U.noteBase[b.id];
+    delete U.noteBase[b.id];
+    T.noteCommit(b, base, Date.now());
   }
   let noteSel = { ed: null, r: null }; // the last words selected in a note, for style buttons that take the focus
   function noteTyped(ed, b, composing) {
@@ -4197,8 +4212,8 @@
       const have = new Set(NB.srv.map((x) => x.id));
       NB.srv = r.notes.filter((x) => !have.has(x.id)).concat(NB.srv).sort((a, c) => c.id - a.id);
       NB.top = Math.max(NB.top || 0, ...NB.srv.map((x) => x.id));
-      // Edit recaps the server replaced with a newer one (or took away because the edit was undone).
-      if (Array.isArray(r.bedit)) { const live = new Set(r.bedit); NB.srv = NB.srv.filter((x) => x.kind !== "bedit" || live.has(x.id)); NB.be = r.bedit.length; }
+      // Ones the server doesn't have anymore: an edit recap replaced by a newer one, or ones cleared on your other device.
+      if (Array.isArray(r.live)) { const live = new Set(r.live); NB.srv = NB.srv.filter((x) => live.has(x.id)); NB.n = r.live.length; }
       NB.read = Math.max(NB.read || 0, r.read || 0);
       notesSave(); notesPaint();
     } catch (_) { /* offline */ } finally { notesBusy = false; }
@@ -4289,8 +4304,10 @@
     const icon = (x) => { const b = (x.kind === "bill" || x.kind === "bedit" || x.kind === "due") && billOf(x.ref); return b ? billIconHtml(b, "nt") : `<span class="note-ic" aria-hidden="true">${NOTE_ICON[x.kind] || "🔔"}</span>`; };
     const row = (x) => `<button type="button" class="note-row${x.unread ? " new" : ""}" data-note="${esc(x.ref || "")}">${icon(x)}<span class="note-tx">${esc(String(x.text).replace(/^(🧾|✅|↩️|🗑️|⏰|🤝|👥)\s*/u, ""))}<small>${esc(ago(x.at))}</small></span></button>`;
     const fresh = all.filter((x) => x.unread), rest = all.filter((x) => !x.unread);
-    el.innerHTML = all.length ? (fresh.length ? `<div class="note-h">New</div>${fresh.map(row).join("")}` : "") + (rest.length ? `<div class="note-h">${fresh.length ? "Earlier" : "Recent"}</div>${rest.map(row).join("")}` : "")
-      : `<p class="muted">No notifications yet. You'll get one when someone pays, adds or removes a bill you share, messages you, when a reminder goes off, and 7, 3 and 1 days before a bill is due (and on the day). Changes to a bill you share show up here too, as one recap, without buzzing your phone.</p>`;
+    // The first heading has Clear all on its right.
+    const head = (t, first) => `<div class="note-h${first ? " note-h1" : ""}"><span>${t}</span>${first && !U.adminAs ? '<button type="button" class="link-btn note-clear" id="notesClear">Clear all</button>' : ""}</div>`;
+    el.innerHTML = all.length ? (fresh.length ? `${head("New", true)}${fresh.map(row).join("")}` : "") + (rest.length ? `${head(fresh.length ? "Earlier" : "Recent", !fresh.length)}${rest.map(row).join("")}` : "")
+      : `<p class="muted">No notifications right now. You'll get one when someone pays, adds or removes a bill you share, messages you, when a reminder goes off, and 7, 3 and 1 days before a bill is due (and on the day). Changes to a bill you share show up here too, as one recap, without buzzing your phone.</p>`;
   }
   // Everything in the list counts as seen once you've opened it.
   function notesSeen() {
@@ -4298,6 +4315,29 @@
     if (top > (NB.read || 0)) { NB.read = top; if (sbOk()) mapi("notesread", { upto: top }); }
     NB.loc.forEach((x) => { x.read = true; });
     notesSave(); notesPaint(true);
+  }
+  // Clear all empties the list: your account's notifications (so your other device's list too) and this phone's own,
+  // like bills due soon. Bills, messages and reminders stay; cleared ones don't come back.
+  function notesClearAsk() {
+    const n = NB.srv.length + NB.loc.length;
+    if (!n) return;
+    openModal("Clear all notifications?", `<p>This empties your notifications list (${n}). Your bills, messages and reminders stay as they are.</p>`,
+      [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Clear all", cls: "danger", act: async () => { if (await notesClear()) closeModal(); } }]);
+  }
+  async function notesClear() {
+    const upto = Math.max(NB.top || 0, ...NB.srv.map((x) => x.id));
+    let left = 0;
+    if (NB.srv.length && sbOk()) {
+      try {
+        const r = await mapi("notesclear", { upto });
+        if (!r || !r.ok) throw new Error("not cleared");
+        left = r.left || 0;
+      } catch (_) { toast("Couldn't clear them. Check your connection and try again."); return false; }
+    }
+    NB.srv = []; NB.loc = []; NB.n = left; NB.read = Math.max(NB.read || 0, upto); notesWas = null;
+    notesSave(); notesPaint();
+    toast("Notifications cleared.");
+    return true;
   }
   function notesPaint(keepList) {
     const n = notesUnread(), tb = $("noteTabBadge");
@@ -4349,7 +4389,7 @@
   };
   // When the notes were written and changed, by who, and the versions before: the server keeps those for shared bills.
   const NOTE_META = ["notesMade", "notesAt", "notesBy", "notesHist"];
-  const noteMetaFrom = (b, bill) => NOTE_META.forEach((k) => { if (bill && bill[k] !== undefined) b[k] = bill[k]; else delete b[k]; });
+  const noteMetaFrom = (b, bill) => { NOTE_META.forEach((k) => { if (bill && bill[k] !== undefined) b[k] = bill[k]; else delete b[k]; }); if (U.noteBase) delete U.noteBase[b.id]; };
   const SB_OPTIONAL = ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires", "every", "unit", "notes", "notesFmt"].concat(NOTE_META);
   const noteKeep = new Set(); // shared bills whose older notes were just put back: the server keeps the version before too
   const sbSig = (b) => JSON.stringify(sbFields(b));
@@ -4375,9 +4415,10 @@
           ch = true;
         } else if (r.version > loc.shared.version) {
           const dirty = sbSig(loc) !== loc.shared.snap;
-          if (dirty && billOpen === loc.id) continue; // you're editing it: your change goes up, then theirs is checked against it
+          if (dirty && billOpen === loc.id) continue; // you're editing it: yours goes up when you're done, on top of theirs (sbMerge)
           ["icon", "link"].concat(SB_OPTIONAL).forEach((k) => delete loc[k]);
           Object.assign(loc, r.bill, { shared: sbMeta(r) });
+          if (U.noteBase) delete U.noteBase[loc.id]; // their notes now, not the ones you started from
           if (byOther) notes.push(`${msgName(r.by)} updated “${r.bill.name}”.`);
           ch = true;
         } else if (JSON.stringify([loc.shared.with, loc.shared.group]) !== JSON.stringify([r.with, r.group])) {
@@ -4469,32 +4510,46 @@
       await iouSync();
     } finally { sbBusy = false; }
   }
-  // Send any shared bill that changed here since the last sync.
+  // Send any shared bill that changed here since the last sync. Not the one open in the editor: it goes once you're
+  // done with it (closeBillEditor), as one change, so its history and everyone's 🔔 get one line, not one per pause
+  // in typing (commit tells the server so).
   async function sbPushAll() {
     for (const b of (S.bills || []).slice()) {
-      if (!b.shared) continue;
-      const f = sbFields(b);
-      if (!f.name || JSON.stringify(f) === b.shared.snap) continue;
-      if (billOpen === b.id && !f.amount && b.amount === "") continue; // still typing the amount
-      const keepN = noteKeep.has(b.id);
-      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 2, noteKeep: keepN || undefined });
-      if (r.ok && r.shared) { noteKeep.delete(b.id); b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); continue; }
-      if (r.conflict && r.shared) {
-        if (r.shared.status === "live") {
-          SB_OPTIONAL.forEach((k) => delete b[k]); noteKeep.delete(b.id);
-          Object.assign(b, r.shared.bill, { shared: sbMeta(r.shared) });
-          toast(`${msgName(r.shared.by)} changed “${r.shared.bill.name}” just before you, so you're seeing their version. Make your change again if you still need it.`);
-        } else sbApply([r.shared]);
-        save(); renderBillsList(); renderBills();
-      } else if (r.error && !/reach the server/.test(r.error)) toast(r.error);
+      for (let tries = 0; tries < 3 && b.shared && billOpen !== b.id; tries++) {
+        const f = sbFields(b);
+        if (!f.name || JSON.stringify(f) === b.shared.snap) break;
+        const keepN = noteKeep.has(b.id);
+        const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 2, commit: true, noteKeep: keepN || undefined });
+        if (r.ok && r.shared) { noteKeep.delete(b.id); b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); break; }
+        if (r.conflict && r.shared && r.shared.status === "live") { sbMerge(b, f, r.shared); save(); renderBillsList(); renderBills(); continue; }
+        if (r.conflict && r.shared) { sbApply([r.shared]); save(); renderBillsList(); renderBills(); } else if (r.error && !/reach the server/.test(r.error)) toast(r.error);
+        break;
+      }
     }
   }
-  // Shared bill changes go up 0.7 s after the last one (1.5 s while you're typing in its editor), so a quick undo
-  // sends nothing and the others don't get two notes. Going to the background sends them right away.
+  // Someone else changed the bill while yours was on its way: your changes go on top of theirs, then up again.
+  // Where you both changed the same thing, yours is kept (theirs is still in the bill's history and the note history).
+  const SB_TOGETHER = [["freq", "due", "due2", "start", "every", "unit", "noDate"], ["balance", "balAsOf", "balType", "balEnd", "limit"], ["notes", "notesFmt"]];
+  function sbMerge(b, f, r) {
+    let base = {};
+    try { base = JSON.parse(b.shared.snap || "{}") || {}; } catch (_) { /* nothing to compare with: all of yours is kept */ }
+    const theirs = sbFields(r.bill), mine = new Set(), same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    Object.keys(Object.assign({}, base, f)).forEach((k) => {
+      if (!same(f[k], base[k])) (SB_TOGETHER.find((g) => g.indexOf(k) >= 0) || [k]).forEach((x) => mine.add(x));
+    });
+    const both = [...mine].some((k) => !same(theirs[k], base[k]) && !same(theirs[k], f[k]));
+    const was = Object.assign({}, b);
+    ["icon", "link"].concat(SB_OPTIONAL).forEach((k) => delete b[k]);
+    Object.assign(b, r.bill, { shared: sbMeta(r) });
+    mine.forEach((k) => { if (was[k] === undefined) delete b[k]; else b[k] = was[k]; });
+    if (sbSig(b) !== b.shared.snap) toast(`${msgName(r.by)} changed “${r.bill.name}” too, just before you. ${both ? "You both changed the same thing, so yours was kept; theirs is in the bill's history." : "Both of your changes are kept."}`);
+  }
+  // Shared bill changes go up 0.7 s after the last one, so a quick undo sends nothing. The bill open in the editor
+  // waits until you're done with it. Going to the background sends the rest right away.
   function sbQueue(ms) {
     if (!sbOk() || !(S.bills || []).some((b) => b.shared)) return;
     clearTimeout(sbTimer);
-    sbTimer = setTimeout(sbFlush, ms != null ? ms : billOpen ? 1500 : 700);
+    sbTimer = setTimeout(sbFlush, ms != null ? ms : 700);
   }
   async function sbFlush() {
     clearTimeout(sbTimer); sbTimer = null;
@@ -6983,7 +7038,7 @@
       const r = await mapi("stamp");
       if (!r || !r.ok) return;
       if (r.icons !== undefined && r.icons !== (T.iconLib().v || 0)) await libFetch();
-      if (r.notes !== undefined && (r.notes > (NB.top || 0) || (r.notesE !== undefined && r.notesE !== (NB.be || 0)))) await notesFetch();
+      if (r.notes !== undefined && (r.notes > (NB.top || 0) || (r.notesN !== undefined && r.notesN !== (NB.n || 0)))) await notesFetch();
       notesDue();
       if (!beat) { beat = r; return; } // just signed in: everything was loaded a moment ago
       const next = Object.assign({}, beat);
@@ -7011,7 +7066,7 @@
     $("tabMsgs").addEventListener("click", () => openMessages());
     $("tabTimely").addEventListener("click", () => { showPane("timely"); msgSchedule(); });
     $("tabNotes").addEventListener("click", () => showPane("notes"));
-    $("notesBody").addEventListener("click", (e) => { const r = e.target.closest("[data-note]"); if (r) noteOpen(r.dataset.note); });
+    $("notesBody").addEventListener("click", (e) => { if (e.target.closest("#notesClear")) { notesClearAsk(); return; } const r = e.target.closest("[data-note]"); if (r) noteOpen(r.dataset.note); });
     // Quick replies and "share my week" fill the box; you still tap Send.
     $("msgChips").addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -7738,7 +7793,7 @@
     }
     if (n.type === "badd") {
       await sbPushAll();
-      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true, fields: 2 });
+      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true, fields: 2, commit: true });
       if (r.error && !r.conflict) return out(`I couldn't share it: ${esc(r.error)}`);
       if (r.conflict) { sbApply([r.shared]); return out(`Someone just changed <b>${esc(b.name)}</b>. Try again in a moment.`); }
       b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); save(); renderBillsList(); renderBills();
@@ -8221,7 +8276,7 @@
 
   /* ---------- navigation ---------- */
   function showTab(tab, sub, bsub) {
-    if (tab !== "bills" || (bsub && bsub !== "list")) billHold.ids.clear();
+    if (tab !== "bills" || (bsub && bsub !== "list")) { billHold.ids.clear(); if (billOpen) closeBillEditor(); } // leaving the bills: done editing
     // Plan and Earn live together under the Time tab; "time" opens whichever you used last.
     if (tab === "time") tab = U.timeSub === "earn" ? "earn" : "plan";
     // Bills has three parts (bills, insights, goals); the tab bar opens the one you used last.
@@ -8610,6 +8665,11 @@
   load();
   lookStart();
   fillIcons();
+  // Notes still being edited when the app last closed: that editing is over.
+  if (U.noteBase) {
+    Object.keys(U.noteBase).forEach((id) => { const b = (S.bills || []).find((x) => x.id === id); if (b) T.noteCommit(b, U.noteBase[id], Date.now()); });
+    delete U.noteBase; write(KEY_S, S); write(KEY_U, U);
+  }
   histTrack(true); // what the bills look like now; changes from here on are written in their history
   bindSettings();
   wireLists();
