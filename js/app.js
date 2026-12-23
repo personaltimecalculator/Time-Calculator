@@ -64,6 +64,33 @@
     pause: '<circle cx="12" cy="12" r="8.5"/><path class="a" d="M10 8.8v6.4M14 8.8v6.4"/>',
     play: '<circle cx="12" cy="12" r="8.5"/><path class="a" d="M10.2 8.6v6.8l5.4-3.4z"/>',
     tabs: '<rect x="3.5" y="14" width="17" height="6.5" rx="2.5"/><path d="M4 9.5h16M4 5.5h10"/><g class="a dot"><circle cx="8" cy="17.2" r="1.1"/><circle cx="12" cy="17.2" r="1.1"/><circle cx="16" cy="17.2" r="1.1"/></g>',
+    // The kinds of bills (drawn white on their colored square; calc.js BILL_ICONS names them in "s"), notifications and heads-ups.
+    cloud: '<path d="M7 17.8h10a3.75 3.75 0 0 0 .4-7.48A5.5 5.5 0 0 0 6.8 10.3 3.75 3.75 0 0 0 7 17.8z"/>',
+    car: '<path d="M5.6 10.5 7 6.6A2 2 0 0 1 8.9 5.2h6.2A2 2 0 0 1 17 6.6l1.4 3.9"/><rect x="3.5" y="10.5" width="17" height="6.5" rx="2.2"/><path d="M6.2 17v1.6a1 1 0 0 0 1 1h1.1a1 1 0 0 0 1-1V17M14.7 17v1.6a1 1 0 0 0 1 1h1.1a1 1 0 0 0 1-1V17"/><g class="a dot"><circle cx="7.4" cy="13.7" r="1.2"/><circle cx="16.6" cy="13.7" r="1.2"/></g>',
+    carins: '<path d="M3.9 13.6l.9-2.6a1.6 1.6 0 0 1 1.5-1.1h4.5a1.6 1.6 0 0 1 1.5 1.1l.9 2.6"/><rect x="2.5" y="13.6" width="12.6" height="4.8" rx="1.7"/><path d="M4.6 18.4v1.4M13 18.4v1.4"/><g class="dot"><circle cx="5.3" cy="16" r=".9"/><circle cx="12.3" cy="16" r=".9"/></g><path class="a" d="M18.2 3.3l3.3 1.3v2.9c0 2.2-1.4 3.9-3.3 4.6-1.9-.7-3.3-2.4-3.3-4.6V4.6z"/>',
+    home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.8 9.3V19a1.5 1.5 0 0 0 1.5 1.5h9.4a1.5 1.5 0 0 0 1.5-1.5V9.3"/><path class="a" d="M10 20.5v-4.6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4.6"/>',
+    wifi: '<path d="M3.9 9.1a11.5 11.5 0 0 1 16.2 0"/><path d="M6.7 11.9a7.5 7.5 0 0 1 10.6 0"/><path class="a" d="M9.5 14.7a3.5 3.5 0 0 1 5 0"/><circle class="dot" cx="12" cy="17.6" r="1.3"/>',
+    bulb: '<path d="M9.2 14.2c-1.6-1.1-2.7-2.9-2.7-5A5.5 5.5 0 0 1 17.5 9.2c0 2.1-1.1 3.9-2.7 5V16H9.2z"/><path d="M9.5 18.5h5M10.5 20.6h3"/><path class="a" d="M10.6 9.4 12 11l1.4-1.6M12 11v2.6"/>',
+    drop: '<path d="M12 3.5C9.4 7 6.5 10.2 6.5 14a5.5 5.5 0 0 0 11 0c0-3.8-2.9-7-5.5-10.5z"/><path class="a" d="M9.4 14.4a2.8 2.8 0 0 0 2.5 2.6"/>',
+    trash: '<path d="M4.5 7h15"/><path d="M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7l.8 11.6a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7"/><path class="a" d="M10.2 10.8v5.6M13.8 10.8v5.6"/>',
+    fuel: '<path d="M4.5 20.5v-15A1.5 1.5 0 0 1 6 4h6.5A1.5 1.5 0 0 1 14 5.5v15"/><path d="M3 20.5h12.5"/><path d="M14 9h1.6a1.4 1.4 0 0 1 1.4 1.4v5.1a1.5 1.5 0 0 0 3 0V8.2L17.8 6"/><rect class="a" x="7" y="7" width="4.5" height="3.6" rx=".8"/>',
+    cap: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6V16c1.5 1.4 3.5 2.2 5.5 2.2s4-.8 5.5-2.2v-4.4"/><path class="a" d="M21.5 9.5V15"/>',
+    bag: '<path d="M9.6 7.9 8.2 4.5h7.6l-1.4 3.4"/><path d="M9.6 7.9C6.3 9.8 4.5 12.9 4.5 15.7c0 2.8 2 4.8 4.8 4.8h5.4c2.8 0 4.8-2 4.8-4.8 0-2.8-1.8-5.9-5.1-7.8z"/><path d="M9.6 7.9h4.8"/><path class="a" d="M14 12.4c-.4-.6-1.1-.9-1.9-.9-1.1 0-1.9.6-1.9 1.4 0 1.9 3.9 1 3.9 3 0 .9-.9 1.5-2 1.5-.9 0-1.6-.4-2-1M12.1 10.2v1.2M12.1 17.4v1.2"/>',
+    heart: '<path d="M12 20.2C7 17 3.8 13.6 3.8 9.8A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8.2 2.2c0 3.8-3.2 7.2-8.2 10.4z"/><path class="a" d="M6.5 12.5h3l1.4-2.4 2.3 4.6 1.4-2.2h3"/>',
+    gym: '<rect x="5" y="7" width="3.2" height="10" rx="1.2"/><rect x="15.8" y="7" width="3.2" height="10" rx="1.2"/><path d="M3 10v4M21 10v4"/><path class="a" d="M8.2 12h7.6"/>',
+    bear: '<circle cx="12" cy="13.2" r="6.3"/><path d="M6.47 10.19a2.4 2.4 0 1 1 2.62-2.58M14.91 7.61a2.4 2.4 0 1 1 2.62 2.58"/><g class="dot"><circle cx="9.7" cy="12" r="1"/><circle cx="14.3" cy="12" r="1"/></g><ellipse class="a" cx="12" cy="15.6" rx="2.6" ry="2"/><circle class="a dot" cx="12" cy="15" r=".7"/>',
+    paw: '<path d="M7.6 16.6c0-2.6 2.1-4.9 4.4-4.9s4.4 2.3 4.4 4.9c0 1.6-1.2 2.6-2.5 2.6-.8 0-1.3-.4-1.9-.4s-1.1.4-1.9.4c-1.3 0-2.5-1-2.5-2.6z"/><g class="a"><ellipse cx="5.4" cy="11" rx="1.6" ry="2.1" transform="rotate(-18 5.4 11)"/><ellipse cx="9.3" cy="7" rx="1.7" ry="2.2" transform="rotate(-6 9.3 7)"/><ellipse cx="14.7" cy="7" rx="1.7" ry="2.2" transform="rotate(6 14.7 7)"/><ellipse cx="18.6" cy="11" rx="1.6" ry="2.1" transform="rotate(18 18.6 11)"/></g>',
+    cart: '<path d="M2.5 4h2.3l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L20.5 7.5H5.4"/><g class="a"><circle cx="9.3" cy="19.4" r="1.3"/><circle cx="17" cy="19.4" r="1.3"/></g>',
+    repeat: '<path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1a4 4 0 0 1 4-4h12"/><path class="a" d="M7 20.5l-3-3 3-3"/><path class="a" d="M20 12.5v1a4 4 0 0 1-4 4H4"/>',
+    box: '<path d="M3.5 7.6 12 3.5l8.5 4.1v8.8L12 20.5l-8.5-4.1z"/><path d="M3.5 7.6 12 11.7l8.5-4.1M12 11.7v8.8"/><path class="a" d="M7.75 5.55l8.5 4.1v3.2"/>',
+    piggy: '<path d="M4.5 12.5c0-3.4 3.3-5.9 7.6-5.9 1.3 0 2.6.2 3.7.7l2.7-1.6v3.1c.9.8 1.6 1.7 1.9 2.7h1.1v3.4h-1.4c-.5.9-1.2 1.6-2 2.2v2.4h-2.6v-1.4c-1 .3-2.1.4-3.4.4s-2.4-.1-3.4-.4v1.4H6.1v-2.6C4.9 16 4.5 14.3 4.5 12.5z"/><path d="M4.6 11.6c-1.2-.1-1.9-.8-1.9-1.7"/><path class="a" d="M10.3 9.3h3.4"/><circle class="dot" cx="16.6" cy="10.8" r=".9"/>',
+    alarm: '<circle cx="12" cy="13" r="7"/><path class="a" d="M12 9.5V13l2.4 1.6"/><path d="M3.6 6.4l2.9-2.9M20.4 6.4l-2.9-2.9M7.2 19.4 6 21M16.8 19.4 18 21"/>',
+    mega: '<path d="M4 10.2v3.6a1 1 0 0 0 1 1h2l7.5 4.2V5L7 9.2H5a1 1 0 0 0-1 1z"/><path d="M7 14.8l1.2 4.7h2.4l-1-4"/><path class="a" d="M17.5 9.5a3.5 3.5 0 0 1 0 5M19.8 7.2a6.8 6.8 0 0 1 0 9.6"/>',
+    alert: '<path d="M10.3 5.2a2 2 0 0 1 3.4 0l7.4 12.8a2 2 0 0 1-1.7 3H4.6a2 2 0 0 1-1.7-3z"/><path class="a" d="M12 10v4.2"/><circle class="a dot" cx="12" cy="17.2" r="1.1"/>',
+    note: '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="a" d="M8.5 12.5h7M8.5 16h4.5"/>',
+    history: '<path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.8V9h4.2"/><path class="a" d="M12 8.3V12l2.6 1.6"/>',
+    camera: '<path d="M4.5 8h2.6l1.5-2.5h6.8L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-9A1.5 1.5 0 0 1 4.5 8z"/><circle class="a" cx="12" cy="13.6" r="3.4"/>',
+    arrow: '<path class="a" d="M4.5 12h14M13.5 7l5 5-5 5"/>',
   };
   const ico = (name, cls) => `<svg class="hi${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   // Put the drawn icons in the page (anything with data-ic="name").
@@ -1410,7 +1437,7 @@
           const ref = `${esc(b.key)}|${esc(b.payKey)}`;
           return `<div class="td-bill sw-row" data-tdbill="${esc(b.id)}"${b.autopay ? "" : ` data-sw-r="${ref}"`} data-sw-l="${esc(b.id)}">
             <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${CHECK} Paid</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
-            <div class="sw-fg">${b.autopay ? `<span class="td-check auto" title="Autopay">${ico("swap")}</span>` : `<button type="button" class="td-check" data-tdpaid="${ref}" aria-label="Mark ${esc(b.name)} paid">${CHECK}</button>`}${billIconHtml(full, "xs")}<button type="button" class="td-bn" data-billgo="${esc(b.id)}"><b>${esc(b.name)}</b><small>${todayDue(b.dueDn, t)}${b.autopay ? " · autopay" : ""}</small></button>
+            <div class="sw-fg">${b.autopay ? `<span class="td-check auto" title="Autopay">${ico("repeat")}</span>` : `<button type="button" class="td-check" data-tdpaid="${ref}" aria-label="Mark ${esc(b.name)} paid">${CHECK}</button>`}${billIconHtml(full, "xs")}<button type="button" class="td-bn" data-billgo="${esc(b.id)}"><b>${esc(b.name)}</b><small>${todayDue(b.dueDn, t)}${b.autopay ? " · autopay" : ""}</small></button>
             <span class="td-amt">${M(+b.amount || 0)}</span></div></div>`;
         };
         // Coming up first (today, tomorrow, this week), then anything past due; long lists fold into "N more".
@@ -1432,7 +1459,7 @@
       tips: () => {
         const tips = alertsNow().filter((x) => !/^🕕|^💵 Payday/.test(x)).slice(0, 4);
         const v = voice(), nm = botName();
-        return tips.length ? `<div class="card td-card td-tips" data-td="tips"><div class="td-h"><h2>${timely("t-float")} ${esc(TB.line(v, "says", { bot: nm }))}</h2></div>${tips.map((x) => `<p>${esc(TB.flavor(v, x))}</p>`).join("")}
+        return tips.length ? `<div class="card td-card td-tips" data-td="tips"><div class="td-h"><h2>${timely("t-float")} ${esc(TB.line(v, "says", { bot: nm }))}</h2></div>${tips.map((x) => huLine(TB.flavor(v, x), "p")).join("")}
           <button type="button" class="td-link" data-go="ask">Ask ${esc(nm)} →</button></div>` : "";
       },
       quick: () => `<div class="td-quick" data-td="quick"><button type="button" data-go="addbill">${ico("plus")} Add a bill</button><button type="button" data-go="cal">${ico("calplus")} Mark a day</button><button type="button" data-go="plan">${ico("leave")} Leave early?</button><button type="button" data-go="earn">${ico("hourglass")} Time off</button></div>`,
@@ -1488,7 +1515,7 @@
     const out = [];
     const msgLine = !U.msgMe ? "Make an account to message people" : pk && pk.text ? `${pk.mine ? "You" : esc(pk.who)}: ${esc(pk.text)}` : "No messages yet";
     out.push(tile("messages", "chat", "Messages", mu, msgLine, U.msgMe && pk && pk.at ? ago(pk.at) : ""));
-    const noteLine = nt ? esc(String(nt.text).replace(/^(🧾|✅|↩️|🗑️|⏰)\s*/u, "")) : "You're all caught up";
+    const noteLine = nt ? esc(noteText(nt.text)) : "You're all caught up";
     out.push(tile("notes", "bell", "Notifications", nu, noteLine, nt ? ago(nt.at) : ""));
     if (sbOk() && iouOwn().length) { const it = iouTotals(), net = it.owed - it.owe; out.push(tile("bills", "coins", "Borrowed Funds", 0, `<b>${M(Math.abs(net))}</b> ${net >= 0 ? "owed to you" : "you owe"}`, "", " wide")); }
     return out.join("");
@@ -1741,8 +1768,9 @@
   }
   /* ---------- swipe a bill: right = paid, left = open it ----------
      Rows (.sw-row) hold .sw-bg (what shows underneath) and .sw-fg (the part that moves).
-     data-sw-r = "month|payKey" to mark paid, data-sw-l = the bill's id to open. Up and down still scrolls. */
-  function swipeRows(box, onRight, onLeft) {
+     data-sw-r = "month|payKey" to mark paid, data-sw-l = the bill's id to open. Up and down still scrolls.
+     Notifications use it too (right = delete, left = open); opt.tip = the U key that remembers you've swiped there. */
+  function swipeRows(box, onRight, onLeft, opt) {
     let sw = null, eat = false;
     const reset = (el) => { el.classList.remove("swiping", "sw-r", "sw-l"); const fg = qs(".sw-fg", el); if (fg) fg.style.transform = ""; };
     box.addEventListener("pointerdown", (e) => {
@@ -1784,7 +1812,7 @@
       if (!on) return;
       eat = true; setTimeout(() => { eat = false; }, 400);
       const goR = el.classList.contains("sw-r"), goL = el.classList.contains("sw-l");
-      if (goR || goL) { U.swipeTip = Math.max(2, +U.swipeTip || 0); }
+      if (goR || goL) { const k = (opt && opt.tip) || "swipeTip"; U[k] = Math.max(2, +U[k] || 0); }
       if (goR) { el.classList.remove("swiping", "sw-l"); const fg = qs(".sw-fg", el); if (fg) fg.style.transform = ""; onRight(el.dataset.swR, el); return; }
       reset(el);
       if (goL) onLeft(el.dataset.swL, el);
@@ -2325,7 +2353,8 @@
     if (sel != null) {
       const bl = byDay[sel] || [], g = pays[sel];
       h += `<div class="bc-day"><b>${esc(T.fmtDate(sel))}</b>${g && !g.prior ? ` · 💵 payday ≈ +${M(g.deposit)}` : T.weekday(sel) === +S.payroll.payday ? " · 💵 payday" : ""}`;
-      h += bl.length ? bl.map((b) => `<div class="bc-line"><span>${b.paid ? "✅" : b.dueDn < t ? "⚠️" : "🧾"} ${esc(b.name)}${b.shared ? " 👥" : ""}${b.autopay ? ' <span class="muted small">autopay</span>' : ""}</span><span>${M(b.amount)}</span></div>`).join("") : '<div class="muted small">No bills due this day.</div>';
+      const full = (b) => (S.bills || []).find((x) => x.id === b.id) || { name: b.name };
+      h += bl.length ? bl.map((b) => `<div class="bc-line"><span>${billIconHtml(full(b), "xs")}${esc(b.name)}${b.shared ? " " + ico("users", "mi-ic") : ""}${b.paid ? ` <span class="good">${ico("check", "mi-ic")}\u00a0paid</span>` : b.dueDn < t ? ` <span class="late">${ico("alert", "mi-ic")}\u00a0past due</span>` : ""}${b.autopay ? ' <span class="muted small">autopay</span>' : ""}</span><span>${M(b.amount)}</span></div>`).join("") : '<div class="muted small">No bills due this day.</div>';
       h += "</div>";
     } else h += '<p class="muted small bc-hint">Tap a day to see its bills. 💵 = payday · <span class="bc-key due"></span> due · <span class="bc-key paid"></span> paid · <span class="bc-key late"></span> past due</p>';
     box.innerHTML = h;
@@ -2780,9 +2809,14 @@
     return builtIconHtml(x.key, x.icon, cls);
   }
   // A built-in icon as it came (a logo, or an emoji or letters on a color).
+  // A drawn icon on a colored square (kinds of bills, notifications): white lines with a soft shine.
+  function drawnTile(name, bg, cls, fg) {
+    return `<span class="bicon drawn ${cls || ""}" style="background-color:${bg};color:${fg || "#fff"}" aria-hidden="true"><svg class="bi-s" viewBox="0 0 24 24">${ICONS[name] || ""}</svg></span>`;
+  }
   function builtIconHtml(key, i, cls) {
     const logo = window.TB_BRANDS && window.TB_BRANDS[key];
     if (logo) return `<span class="bicon logo ${cls || ""}" style="background:${logo.bg};color:${logo.fg}" aria-hidden="true"><svg viewBox="0 0 24 24" role="img"><path fill="currentColor" d="${logo.p}"/></svg></span>`;
+    if (i.s && ICONS[i.s]) return drawnTile(i.s, i.bg, cls, i.fg);
     return `<span class="bicon ${cls || ""}" style="background:${i.bg};color:${i.fg || "#fff"}" aria-hidden="true">${i.e ? `<span class="bi-e">${i.e}</span>` : `<span class="bi-t${i.t.length > 2 ? " long" : ""}">${esc(i.t)}</span>`}</span>`;
   }
   const BI_GROUPS = [["bill", "Bills"], ["stream", "Streaming & apps"], ["later", "Pay later"], ["card", "Cards & banks"], ["phone", "Phone & internet"], ["home", "Cars & home"]];
@@ -2823,7 +2857,7 @@
     }).join("");
     openModal(b ? `Icon for “${b.name || "this bill"}”` : "Bill icons", `<div class="bi-modal">
         ${b ? `<div class="bi-cur">${billIconHtml(b, "big")}<div><b>${chosen ? esc(label(cur)) : `Automatic: ${esc(label(cur))}`}</b><br><span class="muted small">${b.shared ? "Everyone this bill is shared with sees the same icon." : "Picked from the bill's name until you choose one."}</span></div></div>
-        <div class="btn-row"><label class="btn ghost small">📷 Use my own picture<input type="file" accept="image/*" id="biFile" hidden /></label>${chosen ? '<button type="button" class="btn ghost small" data-bik="">↺ Automatic</button>' : ""}</div>` : `<p class="muted small">Every icon people can pick for their bills. Tap one to change it, ＋ to add one, or Edit on a category.</p>`}
+        <div class="btn-row"><label class="btn ghost small">${ico("camera", "mi-ic")} Use my own picture<input type="file" accept="image/*" id="biFile" hidden /></label>${chosen ? '<button type="button" class="btn ghost small" data-bik="">↺ Automatic</button>' : ""}</div>` : `<p class="muted small">Every icon people can pick for their bills. Tap one to change it, ＋ to add one, or Edit on a category.</p>`}
         ${groups}
         ${adm ? `<div class="btn-row"><button type="button" class="btn ghost small" data-binewcat="1">＋ New category</button></div>${b ? "" : deletedHtml()}<p class="muted small">You're the Admin: icons and categories you add or change are saved to the server, for everyone. Tap ✎ on any icon, or Edit on a category, to change it. Built-in ones can always be reset.</p>` : ""}
         <p class="muted small">Logos from Simple Icons; each is its company's trademark. Companies without one there show their initials. For any other logo, save the picture to your phone, then tap <b>Use my own picture</b>.</p>
@@ -3432,17 +3466,17 @@
       if (link) btns.unshift(`<a class="be-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-paylink="${esc(b.id)}" aria-label="Pay ${esc(b.name || "the bill")} at ${esc(linkHost(link))}">🔗 Pay at ${esc(linkHost(link))} ↗</a>`);
       return btns.length ? `<div class="be-paybar">${btns.join("")}</div>` : "";
     };
-    const upd = (b) => b.shared ? `<span class="sb-tag">👥 ${esc(sbWith(b))}</span> · updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}`
+    const upd = (b) => b.shared ? `<span class="sb-tag">${ico("users", "mi-ic")} ${esc(sbWith(b))}</span> · updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}`
       : b.updated ? `Updated ${esc(ago(b.updated))}` : "";
     // Compact: icon, name, amount and one short line. Tap it for the rest (balance, paid, shared, the paid buttons).
     // The line is "Due the 12th · ✅ paid" (or unpaid, or past due), or for a cancelled or paused bill just
-    // "Expires in 5 days", "Expired 5 days ago" or "Paused"; then 👥 when it's shared. Edit is always there.
+    // "Expires in 5 days", "Expired 5 days ago" or "Paused"; then the shared mark when it's shared. Edit is always there.
     const mEnd = T.fromYMD(T.parts(t).y, T.parts(t).m, T.daysInMonth(T.parts(t).y, T.parts(t).m));
     // The status line: due day, then paid / unpaid / past due (an autopay bill with none of those says "autopay"),
-    // then 📝 and 👥. Too long for the row, it goes on to a second line, breaking only after a "·".
+    // then the notes and shared marks. Too long for the row, it goes on to a second line, breaking only after a "·".
     const mini = (b) => {
       const nb = (x) => x.replace(/ /g, "\u00a0"), sep = "\u00a0· ";
-      const ic = (b.notes ? '\u00a0<span class="be-nt" aria-hidden="true">📝</span>' : "") + (b.shared ? "\u00a0👥" : "");
+      const ic = (b.notes ? '\u00a0<span class="be-nt" aria-hidden="true">' + ico("note", "mi-ic") + "</span>" : "") + (b.shared ? '\u00a0<span class="be-sh" aria-hidden="true">' + ico("users", "mi-ic") + "</span>" : "");
       if (!(b.name || +b.amount)) return esc(sum(b)) + ic;
       if (T.billExpires(b) != null) return `<span class="exp${expGone(b) ? " gone" : ""}">${expHtml(b)}</span>${ic}`;
       const pz = pausedNow(b);
@@ -3454,7 +3488,7 @@
       if (s === "Monthly · no set date") s = "No set date";
       // Unpaid: one is still to pay this month (autopay ones pay themselves, so they say autopay).
       const owed = st.undated ? !!st.nextRef : b.freq !== "check" && !b.autopay && st.next != null && st.next <= mEnd;
-      const tag = st.overdue != null ? `<span class="late">${nb("⚠️ past due")}</span>` : st.state === "paid" ? `<span class="good">${nb("✅ paid")}</span>` : owed ? "unpaid" : auto ? "autopay" : "";
+      const tag = st.overdue != null ? `<span class="late">${ico("alert", "mi-ic")}${nb(" past due")}</span>` : st.state === "paid" ? `<span class="good">${ico("check", "mi-ic")}${nb(" paid")}</span>` : owed ? "unpaid" : auto ? "autopay" : "";
       return `${s.split(" · ").map((x) => esc(nb(x))).join(sep)}${tag ? sep + tag : ""}${ic}`;
     };
     // Swipe right flips it: an unpaid one is marked paid (the same one the Mark paid button would), a paid one
@@ -3543,8 +3577,8 @@
       <p class="muted small be-balnote">${({ fixed: "Each payment you mark paid comes off the balance until it's paid off.", rent: "Each payment you mark paid comes off what's past due. Rent keeps coming every month, so there's no last payment date.", end: "Payments stop after the last payment date.", open: "Payments you mark paid come off the balance, and the payments keep going. Update the balance from your statement when you use the card." })[T.balTypeOf(b)]} The amount above is the payment due each time.</p>` : ""}
       </div>
       ${noteEditor(b)}
-      <div class="be-share">${b.shared ? `👥 Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it. They see your changes once you tap Done.</span>`
-        : `<button type="button" class="link-btn" data-share="${esc(b.id)}">👥 Share this bill</button>${upd(b) && b.name ? ` <span class="muted small">· ${upd(b)}</span>` : ""}`}</div>
+      <div class="be-share">${b.shared ? `${ico("users", "mi-ic")} Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it. They see your changes once you tap Done.</span>`
+        : `<button type="button" class="link-btn" data-share="${esc(b.id)}">${ico("users", "mi-ic")} Share this bill</button>${upd(b) && b.name ? ` <span class="muted small">· ${upd(b)}</span>` : ""}`}</div>
       <div class="be-foot">
         <button type="button" class="btn ghost be-rm" data-rm="${esc(b.id)}">${b.shared ? "Remove…" : "Remove"}</button>
         <button type="button" class="btn be-done" data-done="${esc(b.id)}">Done</button>
@@ -3554,7 +3588,7 @@
     const bv = billsShown();
     bv.list = holdOrder(bv.list);
     const nTrash = T.billTrashList(S, Date.now()).length;
-    const trash = nTrash ? `<div class="bills-trash"><button type="button" class="link-btn" data-trash="1">🗑️ Recently Deleted (${nTrash})</button></div>` : "";
+    const trash = nTrash ? `<div class="bills-trash"><button type="button" class="link-btn" data-trash="1">${ico("trash", "mi-ic")} Recently Deleted (${nTrash})</button></div>` : "";
     const rows = bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("") + (bv.list.length ? trash : "");
     const bar = $("billsBar");
     if (bar) { const h = bv.total >= 2 || bv.n || bv.v.sort !== "day" || bv.v.yearly !== "mix" ? billsBarHtml(bv) : ""; if (bar._h !== h) { bar._h = h; bar.innerHTML = h; } }
@@ -3845,7 +3879,7 @@
   }
   const noteMetaLine = (b) => {
     const n = T.noteHist(b.notesHist).length;
-    return [noteMetaHtml(b), n ? `<button type="button" class="link-btn" data-nhist="${esc(b.id)}">🕘 Note history (${n})</button>` : ""].filter(Boolean).join(" · ");
+    return [noteMetaHtml(b), n ? `<button type="button" class="link-btn" data-nhist="${esc(b.id)}">${ico("history", "mi-ic")} Note history (${n})</button>` : ""].filter(Boolean).join(" · ");
   };
   function noteMetaUpdate(ed, b) {
     const box = ed.closest(".be-notes"), x = box && box.querySelector(".note-meta");
@@ -3872,7 +3906,7 @@
   function noteView(b) {
     if (!b.notes) return "";
     const m = noteMetaHtml(b);
-    return `<div class="be-note"><div class="note-text">${noteHtml(b.notes, b.notesFmt)}</div>${m ? `<small class="muted">📝 ${m}</small>` : ""}</div>`;
+    return `<div class="be-note"><div class="note-text">${noteHtml(b.notes, b.notesFmt)}</div>${m ? `<small class="muted">${ico("note", "mi-ic")} ${m}</small>` : ""}</div>`;
   }
   // In the bill's editor: the style buttons, the note, when it was written and its history.
   function noteEditor(b) {
@@ -3880,7 +3914,7 @@
       .map(([k, l, a]) => `<button type="button" class="nt nt-${k}" data-nst="${k}" aria-label="${a}" title="${a}">${l}</button>`).join("");
     const colors = T.NOTE_HL.map((k) => `<button type="button" class="nt nt-hl nt-${k}" data-nst="${k}" aria-label="Highlight ${NOTE_HL_NAMES[k]}" title="Highlight ${NOTE_HL_NAMES[k]}"></button>`).join("")
       + `<button type="button" class="nt nt-x" data-nst="x" aria-label="Take the styles off" title="Take the styles off">Clear</button>`;
-    return `<div class="be-notes${b.notes ? " ed-on" : ""}"><span class="be-lbl">📝 Notes <span class="muted small">(optional: anything else to remember)</span></span>
+    return `<div class="be-notes${b.notes ? " ed-on" : ""}"><span class="be-lbl">${ico("note", "mi-ic")} Notes <span class="muted small">(optional: anything else to remember)</span></span>
       <div class="note-tools" role="toolbar" aria-label="Text styles"><span class="nt-grp">${tools}</span><span class="nt-grp">${colors}</span></div>
       <div class="note-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes for ${esc(b.name || "this bill")}" data-f="notes" data-ph="Who to call, what it covers, confirmation numbers…" spellcheck="true" autocapitalize="sentences">${noteHtml(b.notes, b.notesFmt, true)}</div>
       <div class="note-meta muted small">${noteMetaLine(b)}</div>
@@ -4224,14 +4258,15 @@
     try {
       const r = await mapi("notes", { after: NB.top || 0 });
       if (!r || !r.ok) return;
-      const have = new Set(NB.srv.map((x) => x.id));
-      NB.srv = r.notes.filter((x) => !have.has(x.id)).concat(NB.srv).sort((a, c) => c.id - a.id);
+      const have = new Set(NB.srv.map((x) => x.id)), gone = new Set(NB.del || []);
+      NB.srv = r.notes.filter((x) => !have.has(x.id) && !gone.has(x.id)).concat(NB.srv).sort((a, c) => c.id - a.id);
       NB.top = Math.max(NB.top || 0, ...NB.srv.map((x) => x.id));
       // Ones the server doesn't have anymore: an edit recap replaced by a newer one, or ones cleared on your other device.
-      if (Array.isArray(r.live)) { const live = new Set(r.live); NB.srv = NB.srv.filter((x) => live.has(x.id)); NB.n = r.live.length; }
+      if (Array.isArray(r.live)) { const live = new Set(r.live); NB.srv = NB.srv.filter((x) => live.has(x.id)); NB.n = r.live.length; if (NB.del) NB.del = NB.del.filter((x) => live.has(x)); }
       NB.read = Math.max(NB.read || 0, r.read || 0);
       notesSave(); notesPaint();
     } catch (_) { /* offline */ } finally { notesBusy = false; }
+    if (NB.del && NB.del.length) notesDelSync();
   }
   function noteLocal(id, kind, text, ref) {
     if (NB.done[id]) return;
@@ -4274,9 +4309,10 @@
     });
     return out;
   }
-  function noteOpen(ref) {
+  // Open what a notification is about. at: when it came; a message's opens its chat at that message.
+  function noteOpen(ref, at) {
     if (!ref) return;
-    if (/^[#]|^g:/.test(ref)) { openMessages(ref); return; }
+    if (/^[#]|^g:/.test(ref)) { msgFocus = at ? { at, t: Date.now() } : null; openMessages(ref); return; }
     if (ref.startsWith("admin:")) {
       closeChat(); showTab("more", "admin"); window.scrollTo(0, 0);
       if (ref === "admin:problems") { admGoProb = true; setTimeout(admScrollProb, 400); }
@@ -4304,9 +4340,13 @@
     showTab("bills", null, "list");
     // After this tap finishes (a tap outside a bill closes the open one).
     if (b) setTimeout(() => { billExp.clear(); billExp.add(b.id); renderBillsList(); setTimeout(() => { const el = document.querySelector(`#billsList [data-id="${b.id}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 50); }, 0);
-    else if (ref.startsWith("b:")) toast("That bill isn't in your bills anymore.");
+    else toast("That bill isn't in your bills anymore.");
   }
-  const NOTE_ICON = { bill: "🧾", bedit: "🧾", msg: "💬", rem: "⏰", due: "🗓️", admin: "📣", iou: "🤝" };
+  // Each kind of notification: its drawing and color (bill ones show the bill's own icon while it's in your bills).
+  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"] };
+  // A notification's text without the emoji it starts with (its drawn icon is beside it).
+  function noteText(t) { return String(t).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF](?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u, ""); }
+  const noteIcon = (kind) => { const x = NOTE_ICON[kind] || ["bell", "#64748b"]; return drawnTile(x[0], x[1], "nt"); };
   // What was new when you opened the list stays under "New" until you open it again.
   let notesWas = null;
   function notesRender() {
@@ -4316,13 +4356,51 @@
       .concat(NB.loc.map((x) => ({ key: "l" + x.id, kind: x.kind, text: x.text, ref: x.ref, at: x.at, unread: !x.read || w.loc.has(x.id) }))).sort((a, c) => c.at - a.at).slice(0, 150);
     // Bill notifications show the bill's own icon (when it's still in your bills).
     const billOf = (ref) => !ref ? null : ref.startsWith("b:") ? (S.bills || []).find((y) => y.shared && y.shared.id === ref.slice(2)) : ref.startsWith("bill:") ? (S.bills || []).find((y) => y.id === ref.slice(5)) : null;
-    const icon = (x) => { const b = (x.kind === "bill" || x.kind === "bedit" || x.kind === "due") && billOf(x.ref); return b ? billIconHtml(b, "nt") : `<span class="note-ic" aria-hidden="true">${NOTE_ICON[x.kind] || "🔔"}</span>`; };
-    const row = (x) => `<button type="button" class="note-row${x.unread ? " new" : ""}" data-note="${esc(x.ref || "")}">${icon(x)}<span class="note-tx">${esc(String(x.text).replace(/^(🧾|✅|↩️|🗑️|⏰|🤝|👥)\s*/u, ""))}<small>${esc(ago(x.at))}</small></span></button>`;
+    const icon = (x) => { const b = (x.kind === "bill" || x.kind === "bedit" || x.kind === "due") && billOf(x.ref); return b ? billIconHtml(b, "nt") : noteIcon(x.kind); };
+    // Swipe left opens what it's about; swipe right deletes it (after you say so). Not while the Admin is looking at your account.
+    const own = !U.adminAs;
+    const row = (x) => {
+      const b = `<button type="button" class="note-row${x.ref || own ? " sw-fg" : ""}${x.unread ? " new" : ""}" data-note="${esc(x.ref || "")}" data-nat="${x.at}">${icon(x)}<span class="note-tx">${esc(noteText(x.text))}<small>${esc(ago(x.at))}</small></span></button>`;
+      if (!x.ref && !own) return b;
+      return `<div class="sw-row note-sw"${own ? ` data-sw-r="${esc(x.key)}"` : ""}${x.ref ? ` data-sw-l="${esc(x.ref)}"` : ""}><div class="sw-bg" aria-hidden="true"><span class="sw-del">${own ? ico("trash") + "Delete" : ""}</span><span class="sw-open">${x.ref ? "Open" + ico("arrow") : ""}</span></div>${b}</div>`;
+    };
+    const tip = all.length && own && !(+U.noteSwipe >= 2) ? '<p class="muted small note-tip">Swipe a notification left to open it, or right to delete it.</p>' : "";
     const fresh = all.filter((x) => x.unread), rest = all.filter((x) => !x.unread);
     // The first heading has Clear all on its right.
     const head = (t, first) => `<div class="note-h${first ? " note-h1" : ""}"><span>${t}</span>${first && !U.adminAs ? '<button type="button" class="link-btn note-clear" id="notesClear">Clear all</button>' : ""}</div>`;
-    el.innerHTML = all.length ? (fresh.length ? `${head("New", true)}${fresh.map(row).join("")}` : "") + (rest.length ? `${head(fresh.length ? "Earlier" : "Recent", !fresh.length)}${rest.map(row).join("")}` : "")
+    el.innerHTML = all.length ? (fresh.length ? `${head("New", true)}${fresh.map(row).join("")}` : "") + (rest.length ? `${head(fresh.length ? "Earlier" : "Recent", !fresh.length)}${rest.map(row).join("")}` : "") + tip
       : `<p class="muted">No notifications right now. You'll get one when someone pays, adds or removes a bill you share, messages you, when a reminder goes off, and 7, 3 and 1 days before a bill is due (and on the day). Changes to a bill you share show up here too, as one recap, without buzzing your phone.</p>`;
+  }
+  // Swipe right on a notification: ask, then delete it. Your account's ones go for your other device too; the bill,
+  // chat or entry it's about stays as it is.
+  function noteDelAsk(key, row) {
+    const x = key[0] === "s" ? NB.srv.find((n) => "s" + n.id === key) : NB.loc.find((n) => "l" + n.id === key);
+    if (!x) return;
+    openModal("Delete this notification?", `<p class="note-quote">${esc(noteText(x.text))}</p><p class="muted small">Only the notification goes. The bill, chat or entry it's about stays as it is.</p>`,
+      [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Delete", cls: "danger", act: () => { closeModal(); noteDel(key, row); } }]);
+  }
+  function noteDel(key, row) {
+    const go = () => {
+      if (key[0] === "s") {
+        const id = +key.slice(1);
+        NB.srv = NB.srv.filter((x) => x.id !== id);
+        NB.del = (NB.del || []).filter((x) => x !== id).concat(id).slice(-200);
+      } else NB.loc = NB.loc.filter((x) => "l" + x.id !== key);
+      notesSave(); notesPaint(true); notesRender(); notesDelSync();
+      toast("Notification deleted.");
+    };
+    // It slides away first (folding up the space it took).
+    if (row && row.isConnected && !noFx()) { row.style.height = row.offsetHeight + "px"; void row.offsetWidth; row.classList.add("sw-gone"); setTimeout(go, 300); } else go();
+  }
+  let notesDelBusy = false;
+  async function notesDelSync() {
+    const ids = (NB.del || []).slice(0, 50);
+    if (!ids.length || notesDelBusy || !sbOk()) return;
+    notesDelBusy = true;
+    try {
+      const r = await mapi("notesdel", { ids });
+      if (r && r.ok) { NB.del = (NB.del || []).filter((x) => ids.indexOf(x) < 0); notesSave(); }
+    } catch (_) { /* offline: tried again with the next check */ } finally { notesDelBusy = false; }
   }
   // Everything in the list counts as seen once you've opened it.
   function notesSeen() {
@@ -5126,8 +5204,8 @@
     const nHu = al.length + up.length, talked = (U.chat || []).some((m) => m.who === "me"), huFold = talked && nHu > 0 && !huOpen;
     $("headsUp").classList.toggle("folded", huFold);
     $("headsUp").innerHTML = huFold ? `<button type="button" class="hu-fold" data-hu="open" aria-expanded="false"><b>Heads up</b><span class="hu-n">${nHu} thing${nHu === 1 ? "" : "s"} to know</span><span class="hu-chev" aria-hidden="true">▾</span></button>`
-      : (talked && nHu ? `<button type="button" class="hu-x" data-hu="fold" aria-expanded="true" aria-label="Fold the heads-ups">▴</button>` : "") + (al.length ? `<b>Heads up</b>${al.map(esc).join("<br>")}` : "") +
-      (up.length ? `<b class="${al.length ? "rem-h" : ""}">⏰ Reminders</b>${up.map((r) => `<div class="rem-row"><span>${esc(r.text)} · <span class="muted">${esc(when(r.at))}</span></span><button type="button" class="rem-x" data-rmrem="${esc(r.id)}" aria-label="Delete reminder">✕</button></div>`).join("")}` : "");
+      : (talked && nHu ? `<button type="button" class="hu-x" data-hu="fold" aria-expanded="true" aria-label="Fold the heads-ups">▴</button>` : "") + (al.length ? `<b>Heads up</b>${al.map((x) => huLine(x)).join("")}` : "") +
+      (up.length ? `<b class="${al.length ? "rem-h" : ""}">Reminders</b>${up.map((r) => `<div class="rem-row">${ico("alarm", "hu-ic")}<span class="rem-tx">${esc(r.text)} · <span class="muted">${esc(when(r.at))}</span></span><button type="button" class="rem-x" data-rmrem="${esc(r.id)}" aria-label="Delete reminder">✕</button></div>`).join("")}` : "");
     $("headsUp").classList.toggle("hidden", !al.length && !up.length);
     $("askChips").innerHTML = chips().map((c) => `<button type="button" data-ask="${esc(c)}">${esc(c)}</button>`).join("");
     const chat = U.chat && U.chat.length ? U.chat : [{ who: "bot", html: window.TBAsk.help(callName(), S.bot) }];
@@ -6890,7 +6968,7 @@
         <div class="muted small">Share your username or ID so people can message you. Your username is also your name in the app. More account options are in <b>More → Settings</b>.</div>
       </details>
       <form class="new-chat" id="newChat"><input id="newChatIn" type="text" autocomplete="off" autocapitalize="off" placeholder="Username or ID to message" /><button class="btn" type="submit">Start</button></form>
-      <button type="button" class="btn ghost small new-group" id="newGroup">👥 New group chat</button>
+      <button type="button" class="btn ghost small new-group" id="newGroup">${ico("users", "mi-ic")} New group chat</button>
       <div class="chat-list" id="chatList"><p class="muted loading">Loading…</p></div>`;
     }
     await msgLoadList();
@@ -6957,6 +7035,7 @@
     if (p.repeat) $("remRepeat").value = p.repeat;
     setTimeout(() => { if (!p.text && $("remText")) $("remText").focus(); }, 50);
   }
+  let msgFocus = null;
   function msgRender(r, scroll) {
     const sig = JSON.stringify(r.messages) + "|" + JSON.stringify(r.reminders || []) + "|" + msgSel;
     if (sig === msgSig) return;
@@ -7004,6 +7083,14 @@
     }
     body._ck = ck; body._ids = new Set(r.messages.map((m) => m.id));
     if (scroll || atBottom) body.scrollTop = body.scrollHeight;
+    // Opened from a notification: show that message (it was sent the moment the notification was made).
+    const f = scroll ? msgFocus : null;
+    if (scroll) msgFocus = null;
+    if (f && Date.now() - f.t < 15e3) {
+      const m = r.messages.find((x) => x.at === f.at) || r.messages.filter((x) => x.at <= f.at + 2e3 && x.at >= f.at - 6e4).pop();
+      const el = m && body.querySelector(`[data-mid="${m.id}"]`);
+      if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("bub-flash"); setTimeout(() => el.classList.remove("bub-flash"), 1800); }
+    }
     msgHelpRender(r.messages);
   }
   // Timely reads the last message they sent you and helps: is it a swap, a cover, your schedule?
@@ -7087,7 +7174,9 @@
     $("tabMsgs").addEventListener("click", () => openMessages());
     $("tabTimely").addEventListener("click", () => { showPane("timely"); msgSchedule(); });
     $("tabNotes").addEventListener("click", () => showPane("notes"));
-    $("notesBody").addEventListener("click", (e) => { if (e.target.closest("#notesClear")) { notesClearAsk(); return; } const r = e.target.closest("[data-note]"); if (r) noteOpen(r.dataset.note); });
+    $("notesBody").addEventListener("click", (e) => { if (e.target.closest("#notesClear")) { notesClearAsk(); return; } const r = e.target.closest("[data-note]"); if (r) noteOpen(r.dataset.note, +r.dataset.nat); });
+    // Swipe a notification: right deletes it (asks first), left opens what it's about.
+    swipeRows($("notesBody"), (key, row) => noteDelAsk(key, row), (ref, row) => { const b = qs(".note-row", row); noteOpen(ref, b ? +b.dataset.nat : 0); }, { tip: "noteSwipe" });
     // Quick replies and "share my week" fill the box; you still tap Send.
     $("msgChips").addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -7264,6 +7353,14 @@
   }
 
   /* ---------- reminders, notifications and Timely's red badge ---------- */
+  // Heads-up lines start with an emoji (ask.js alerts): show the matching drawn icon in its place.
+  const HU_IC = { "🕕": "work", "💵": "cash", "🧾": "receipt", "🔄": "repeat", "🔔": "bell", "⏳": "hourglass", "➕": "plus", "⚠": "alert", "★": "calstar", "🔁": "swap", "⏰": "alarm" };
+  // Something to fix (past due, more than your pay, a cap, a last chance) gets the warning drawing, in orange.
+  function huLine(s, tag) {
+    const t = tag || "div", m = /^(🕕|💵|🧾|🔄|🔔|⏳|➕|⚠|★|🔁|⏰)\uFE0F?\s*/u.exec(String(s));
+    const warn = /marked paid|more than your|\bcap\b|last chance|past due|overdue/i.test(s), name = m ? (warn && m[1] === "🧾" ? "alert" : HU_IC[m[1]]) : "";
+    return `<${t} class="hu-ln${warn ? " hu-warn" : ""}">${m ? ico(name, "hu-ic") : '<span class="hu-ic"></span>'}<span>${esc(m ? s.slice(m[0].length) : s)}</span></${t}>`;
+  }
   function alertsNow() {
     try { return window.TBAsk.alerts({ S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now() }); } catch (_) { return []; }
   }

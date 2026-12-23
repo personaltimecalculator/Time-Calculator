@@ -2287,3 +2287,48 @@ button.adm-line:first-child { border-top: 0; }
 .td-quick button { flex-direction: column; justify-content: center; text-align: center; gap: 5px; padding: 10px 4px; font-size: 12.5px; line-height: 1.15; }
 /* Time → Earn: the date of "When will I have" on one line. */
 .hero-result .big-date { font-size: clamp(24px, 8vw, 34px); }
+
+/* 12.07: drawn icons in place of emoji, and swiping notifications. */
+/* A kind of bill (or notification): white lines on its colored square, with a soft shine. */
+.bicon .bi-s { width: 64%; height: 64%; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bicon .bi-s .dot, .bicon .bi-s .dot circle { fill: currentColor; stroke: none; }
+.bicon.drawn { background-image: linear-gradient(155deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .12)); }
+.bicon.big .bi-s { width: 58%; height: 58%; stroke-width: 1.8; }
+.bicon.xs .bi-s { width: 72%; height: 72%; stroke-width: 2.2; }
+.bub .bill-tag .bicon.xs .bi-s { width: 76%; height: 76%; stroke-width: 2.3; }
+/* Small one-color icons in a line of text (notes, shared, paid, past due). */
+.hi.mi-ic { width: 1.1em; height: 1.1em; vertical-align: -.2em; stroke-width: 2; }
+.hi.mi-ic .a { stroke: currentColor; }
+.hi.mi-ic .a.dot, .hi.mi-ic .a.dot circle { fill: currentColor; }
+.bc-line > span:first-child { min-width: 0; }
+/* Heads-up lines (Ask Timely, Today) and reminders: the drawing, then the words. */
+.hu-ln { display: flex; gap: 8px; align-items: flex-start; margin: 3px 0; }
+.hu-ln > span:last-child { flex: 1; min-width: 0; }
+.hu-ln .hu-ic { flex: none; width: 17px; height: 17px; margin-top: 2px; }
+.td-tips p.hu-ln { margin: 8px 0; }
+.hu-ln.hu-warn .hu-ic { color: var(--orange); }
+.hu-ln.hu-warn .hu-ic .a { stroke: currentColor; }
+.hu-ln.hu-warn .hu-ic .a.dot { fill: currentColor; }
+.rem-row .hu-ic { flex: none; width: 17px; height: 17px; }
+.rem-row .rem-tx { flex: 1; min-width: 0; }
+/* Notifications: swipe right to delete, left to open. */
+/* (the list scrolls: rows keep their full height instead of shrinking to fit) */
+.notes-body { grid-auto-rows: max-content; }
+.note-sw { border-radius: 12px; }
+.note-sw > .note-row { width: 100%; }
+.note-sw .sw-bg { background: linear-gradient(90deg, #dc2626 50%, var(--blue) 50%); }
+.note-sw .sw-bg .hi { width: 18px; height: 18px; }
+.note-sw .sw-bg .hi .a { stroke: currentColor; }
+.note-sw .sw-open { color: var(--on-acc); }
+.note-sw.sw-r .sw-del, .note-sw.sw-l .sw-open { transform: scale(1.12); }
+.note-sw.swiping > .note-row { background: var(--card-solid); }
+.note-sw.swiping > .note-row.new { background: linear-gradient(rgba(var(--acc-rgb), .08), rgba(var(--acc-rgb), .08)), var(--card-solid); }
+.note-sw.sw-gone { overflow: hidden; height: 0 !important; margin-top: -6px; opacity: 0; transition: height .25s ease .05s, margin .25s ease .05s, opacity .2s ease; }
+.note-sw.sw-gone .sw-fg { transform: translateX(105%) !important; transition: transform .22s ease-in; }
+.note-sw.sw-gone .sw-bg { opacity: 1; background: #dc2626; }
+.note-tip { text-align: center; margin: 6px 0 0; }
+.note-quote { margin: 0 0 8px; padding: 8px 10px; border-left: 3px solid var(--line); background: rgba(127, 127, 127, .08); border-radius: 8px; }
+/* The message a notification was about, when it opens the chat. */
+.bub.bub-flash, .msg-rem.bub-flash, .msg-event.bub-flash { animation: bub-flash 1.6s ease-out; }
+@keyframes bub-flash { 0%, 30% { box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .75); } 100% { box-shadow: 0 0 0 3px rgba(var(--acc-rgb), 0); } }
+@media (prefers-reduced-motion: reduce) { .note-sw.sw-gone, .note-sw.sw-gone .sw-fg { transition: none; } .bub.bub-flash { animation: none; outline: 2px solid rgba(var(--acc-rgb), .7); } }

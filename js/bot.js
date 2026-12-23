@@ -645,11 +645,10 @@
     if (!s || voice === "classic" || voice === "direct" || !VOICES[voice]) return s;
     const m = s.match(LEAD), lead = m ? m[1] : "", rest = s.slice(lead.length);
     if (voice === "chill") return lead + pick(["Just so you know, ", "No rush, but ", "Heads up, "], s) + lower1(rest);
-    if (voice === "hype") {
-      const bad = /past due|overdue|short|late|⚠/i.test(s);
-      return lead + pick(["Big news: ", "Okay, listen: ", "Real talk: "], s) + lower1(rest).replace(/\.$/, "!") + (bad ? "" : pick([" 🔥", " 💪", ""], s + "!"));
-    }
-    if (voice === "funny") return lead + pick(["Breaking news: ", "Fun fact: ", "Plot twist: ", "Not to alarm you, but "], s) + lower1(rest);
+    // Something to fix (past due, over the cap, last chance) doesn't get a cheer or a "Fun fact".
+    const bad = /past due|overdue|marked paid|more than your|last chance|\bcap\b|short|late|⚠/i.test(s);
+    if (voice === "hype") return lead + pick(["Big news: ", "Okay, listen: ", "Real talk: "], s) + lower1(rest).replace(/\.$/, "!") + (bad ? "" : pick([" 🔥", " 💪", ""], s + "!"));
+    if (voice === "funny") return lead + pick(bad ? ["Not to alarm you, but ", "Plot twist: ", "Small problem: "] : ["Breaking news: ", "Fun fact: ", "Plot twist: "], s) + lower1(rest);
     return s;
   }
   // Lines the helper says. v: voice; d: { name (yours), bot (its name), bill, month }.

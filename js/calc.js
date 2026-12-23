@@ -812,9 +812,10 @@
   // custom (every n days, weeks, months or years from start: see billEvery).
   const BILL_FREQS = ["month", "twice", "check", "biweekly", "bimonth", "quarter", "half", "year", "once", "custom"];
   const BILL_PER_MONTH = { month: 1, twice: 2, check: 52 / 12, biweekly: 26 / 12, bimonth: 1 / 2, quarter: 1 / 3, half: 1 / 6, year: 1 / 12, once: 0 };
-  // Bill icons. Kinds of bills show an emoji; companies show their logo (js/brands.js) where Simple Icons has one,
-  // else their initials on their colors (t). Anyone can add any other logo as their own picture. Picked from the bill's name unless you choose one (b.icon).
-  // k: key, l: label, g: group, e: emoji or t: text, bg/fg: colors, m: name match.
+  // Bill icons. Kinds of bills show a drawn icon (s: its name in app.js ICONS; e: the emoji, if it can't be drawn);
+  // companies show their logo (js/brands.js) where Simple Icons has one, else their initials on their colors (t).
+  // Anyone can add any other logo as their own picture. Picked from the bill's name unless you choose one (b.icon).
+  // k: key, l: label, g: group, s/e: drawing and emoji, or t: text, bg/fg: colors, m: name match.
   const BILL_ICONS = [
     // Streaming and apps
     { k: "netflix", l: "Netflix", g: "stream", t: "N", bg: "#000000", fg: "#e50914", m: /netflix/ },
@@ -828,7 +829,7 @@
     { k: "peacock", l: "Peacock", g: "stream", t: "P", bg: "#000000", fg: "#ffd23f", m: /peacock/ },
     { k: "spotify", l: "Spotify", g: "stream", t: "♫", bg: "#1db954", fg: "#000000", m: /spotify/ },
     { k: "applemusic", l: "Apple Music", g: "stream", t: "♪", bg: "#fa2d48", fg: "#ffffff", m: /apple music/ },
-    { k: "icloud", l: "iCloud / storage", g: "stream", e: "☁️", bg: "#3b82f6", m: /icloud|google one|dropbox|cloud storage/ },
+    { k: "icloud", l: "iCloud / storage", g: "stream", s: "cloud", e: "☁️", bg: "#3b82f6", m: /icloud|google one|dropbox|cloud storage/ },
     { k: "xbox", l: "Xbox", g: "stream", t: "X", bg: "#107c10", fg: "#ffffff", m: /xbox|game ?pass/ },
     { k: "playstation", l: "PlayStation", g: "stream", t: "PS", bg: "#003791", fg: "#ffffff", m: /playstation|\bps ?plus\b|\bpsn\b/ },
     { k: "fortnite", l: "Fortnite", g: "stream", t: "F", bg: "#1f2a5c", fg: "#ffffff", m: /fortnite|v-?bucks/ },
@@ -856,30 +857,30 @@
     { k: "tesla", l: "Tesla", g: "home", t: "T", bg: "#cc0000", fg: "#ffffff", m: /tesla/ },
     { k: "ring", l: "Ring", g: "home", t: "ring", bg: "#1c9ad6", fg: "#ffffff", m: /\bring\b/ },
     // Kinds of bills (checked after the companies above)
-    { k: "carins", l: "Car insurance", g: "bill", e: "🚙", bg: "#0f766e", m: /\b(car|auto|vehicle) ?insurance|geico|progressive|state ?farm|allstate/ },
-    { k: "insurance", l: "Insurance", g: "bill", e: "🛡️", bg: "#0f766e", m: /insurance|\bpolicy\b|lemonade/ },
-    { k: "car", l: "Car payment", g: "bill", e: "🚗", bg: "#dc2626", m: /\bcar\b|\bauto\b|vehicle|truck|toyota|honda|ford|nissan|tesla|carmax|westlake|santander/ },
-    { k: "rent", l: "Rent / mortgage", g: "bill", e: "🏠", bg: "#2563eb", m: /\brent\b|mortgage|landlord|apartment|\bhoa\b/ },
-    { k: "phone", l: "Phone bill", g: "bill", e: "📱", bg: "#7c3aed", m: /phone|\bcell\b|mobile|wireless|cricket|boost|visible/ },
-    { k: "internet", l: "Internet", g: "bill", e: "🌐", bg: "#0891b2", m: /internet|wi-?fi|broadband|fiber|\bcox\b/ },
-    { k: "light", l: "Light / electric", g: "bill", e: "💡", bg: "#ca8a04", m: /\blights?\b|electric|power|pg ?& ?e|\bsce\b|edison|energy/ },
-    { k: "water", l: "Water", g: "bill", e: "💧", bg: "#0284c7", m: /water|sewer/ },
-    { k: "trash", l: "Trash", g: "bill", e: "🗑️", bg: "#4b5563", m: /trash|garbage|waste|recycl/ },
-    { k: "gas", l: "Gas bill", g: "bill", e: "🔥", bg: "#ea580c", m: /\bgas\b/ },
-    { k: "fuel", l: "Fuel", g: "bill", e: "⛽", bg: "#b45309", m: /fuel|gasoline/ },
-    { k: "card", l: "Credit card", g: "bill", e: "💳", bg: "#1d4ed8", m: /credit|\bcard\b|\bvisa\b|mastercard|\bciti\b|synchrony|\bmerrick\b|\bmission lane\b|\bmilestone\b/ },
-    { k: "student", l: "Student loan", g: "bill", e: "🎓", bg: "#4338ca", m: /student|navient|nelnet|sallie|mohela|aidvantage/ },
-    { k: "loan", l: "Loan", g: "bill", e: "💰", bg: "#15803d", m: /\bloan\b|lending|lender|\bowe\b/ },
-    { k: "health", l: "Health / medical", g: "bill", e: "🏥", bg: "#db2777", m: /health|medical|dental|vision|doctor|hospital|pharmacy|therapy/ },
-    { k: "gym", l: "Gym", g: "bill", e: "🏋️", bg: "#9333ea", m: /\bgym\b|fitness/ },
-    { k: "kids", l: "Kids / childcare", g: "bill", e: "🧸", bg: "#f472b6", m: /daycare|child ?care|child support|babysit|school/ },
-    { k: "pet", l: "Pets", g: "bill", e: "🐾", bg: "#a16207", m: /\bpets?\b|\bvet\b|\bdog\b|\bcat\b|chewy/ },
-    { k: "groceries", l: "Groceries / food", g: "bill", e: "🛒", bg: "#16a34a", m: /grocer|food|costco|walmart|target/ },
-    { k: "sub", l: "Subscription", g: "bill", e: "🔁", bg: "#6366f1", m: /subscription|membership|\bplan\b|app store|google play/ },
-    { k: "storage", l: "Storage unit", g: "bill", e: "📦", bg: "#78716c", m: /storage/ },
-    { k: "savings", l: "Savings", g: "bill", e: "🐷", bg: "#f43f5e", m: /saving/ },
-    { k: "tax", l: "Taxes", g: "bill", e: "🏛️", bg: "#475569", m: /\btax/ },
-    { k: "bill", l: "Bill", g: "bill", e: "🧾", bg: "#334155", m: null },
+    { k: "carins", l: "Car insurance", g: "bill", s: "carins", e: "🚙", bg: "#0f766e", m: /\b(car|auto|vehicle) ?insurance|geico|progressive|state ?farm|allstate/ },
+    { k: "insurance", l: "Insurance", g: "bill", s: "shield", e: "🛡️", bg: "#0f766e", m: /insurance|\bpolicy\b|lemonade/ },
+    { k: "car", l: "Car payment", g: "bill", s: "car", e: "🚗", bg: "#dc2626", m: /\bcar\b|\bauto\b|vehicle|truck|toyota|honda|ford|nissan|tesla|carmax|westlake|santander/ },
+    { k: "rent", l: "Rent / mortgage", g: "bill", s: "home", e: "🏠", bg: "#2563eb", m: /\brent\b|mortgage|landlord|apartment|\bhoa\b/ },
+    { k: "phone", l: "Phone bill", g: "bill", s: "phone", e: "📱", bg: "#7c3aed", m: /phone|\bcell\b|mobile|wireless|cricket|boost|visible/ },
+    { k: "internet", l: "Internet", g: "bill", s: "wifi", e: "🌐", bg: "#0891b2", m: /internet|wi-?fi|broadband|fiber|\bcox\b/ },
+    { k: "light", l: "Light / electric", g: "bill", s: "bulb", e: "💡", bg: "#ca8a04", m: /\blights?\b|electric|power|pg ?& ?e|\bsce\b|edison|energy/ },
+    { k: "water", l: "Water", g: "bill", s: "drop", e: "💧", bg: "#0284c7", m: /water|sewer/ },
+    { k: "trash", l: "Trash", g: "bill", s: "trash", e: "🗑️", bg: "#4b5563", m: /trash|garbage|waste|recycl/ },
+    { k: "gas", l: "Gas bill", g: "bill", s: "flame", e: "🔥", bg: "#ea580c", m: /\bgas\b/ },
+    { k: "fuel", l: "Fuel", g: "bill", s: "fuel", e: "⛽", bg: "#b45309", m: /fuel|gasoline/ },
+    { k: "card", l: "Credit card", g: "bill", s: "card", e: "💳", bg: "#1d4ed8", m: /credit|\bcard\b|\bvisa\b|mastercard|\bciti\b|synchrony|\bmerrick\b|\bmission lane\b|\bmilestone\b/ },
+    { k: "student", l: "Student loan", g: "bill", s: "cap", e: "🎓", bg: "#4338ca", m: /student|navient|nelnet|sallie|mohela|aidvantage/ },
+    { k: "loan", l: "Loan", g: "bill", s: "bag", e: "💰", bg: "#15803d", m: /\bloan\b|lending|lender|\bowe\b/ },
+    { k: "health", l: "Health / medical", g: "bill", s: "heart", e: "🏥", bg: "#db2777", m: /health|medical|dental|vision|doctor|hospital|pharmacy|therapy/ },
+    { k: "gym", l: "Gym", g: "bill", s: "gym", e: "🏋️", bg: "#9333ea", m: /\bgym\b|fitness/ },
+    { k: "kids", l: "Kids / childcare", g: "bill", s: "bear", e: "🧸", bg: "#f472b6", m: /daycare|child ?care|child support|babysit|school/ },
+    { k: "pet", l: "Pets", g: "bill", s: "paw", e: "🐾", bg: "#a16207", m: /\bpets?\b|\bvet\b|\bdog\b|\bcat\b|chewy/ },
+    { k: "groceries", l: "Groceries / food", g: "bill", s: "cart", e: "🛒", bg: "#16a34a", m: /grocer|food|costco|walmart|target/ },
+    { k: "sub", l: "Subscription", g: "bill", s: "repeat", e: "🔁", bg: "#6366f1", m: /subscription|membership|\bplan\b|app store|google play/ },
+    { k: "storage", l: "Storage unit", g: "bill", s: "box", e: "📦", bg: "#78716c", m: /storage/ },
+    { k: "savings", l: "Savings", g: "bill", s: "piggy", e: "🐷", bg: "#f43f5e", m: /saving/ },
+    { k: "tax", l: "Taxes", g: "bill", s: "landmark", e: "🏛️", bg: "#475569", m: /\btax/ },
+    { k: "bill", l: "Bill", g: "bill", s: "receipt", e: "🧾", bg: "#334155", m: null },
   ];
   const BILL_ICON = Object.fromEntries(BILL_ICONS.map((x) => [x.k, x]));
   // A bill's pay link, made safe to open: "chase.com/pay" -> "https://chase.com/pay". Only web links; "" if it isn't one.
