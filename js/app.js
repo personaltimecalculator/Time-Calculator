@@ -827,21 +827,21 @@
     const kv = [];
     if (plan) {
       const bn = bal0;
-      kv.push([pd > today() ? "You'll have by then" : "You have", `UPT ${D(bn.upt)} · Flexible ${D(bn.flex)} · Standard ${D(bn.standard)}<br><b>Total ${D(bn.upt + bn.flex + bn.standard)}</b>${kparts.length ? `<br><small>Safeguards keep ${kparts.map((x) => `${D(+x[1])} ${x[0]}`).join(" · ")}</small>` : ""}`]);
-      if (later0 && (later0.flex + later0.standard)) kv.push(["Posts at 12:00 AM", `+${D(later0.flex)} Flexible · +${D(later0.standard)} Standard<br><small>Only for time after midnight</small>`]);
+      kv.push([pd > today() ? "You'll have by then" : "You have", `UPT ${DS(bn.upt)} · Flexible ${DS(bn.flex)} · Standard ${DS(bn.standard)}<br><b>Total ${DS(bn.upt + bn.flex + bn.standard)}</b>${kparts.length ? `<br><small>Safeguards keep ${kparts.map((x) => `${DS(+x[1])} ${x[0]}`).join(" · ")}</small>` : ""}`]);
+      if (later0 && (later0.flex + later0.standard)) kv.push(["Posts at 12:00 AM", `+${DS(later0.flex)} Flexible · +${DS(later0.standard)} Standard<br><small>Only for time after midnight</small>`]);
       const used = [["upt", "UPT", plan.upt], ["flex", "Flexible", plan.flex], ["std", "Standard", plan.standard]].filter((x) => x[2] > 0);
-      kv.push(["Uses", used.length ? used.map((x) => `<span class="dot ${x[0]}"></span>${D(x[2])} ${x[1]}`).join("<br>") : "Nothing", used.length ? "bad" : "good"]);
+      if (!(slots && slots.length) || !used.length) kv.push(["Uses", used.length ? used.map((x) => `<span class="dot ${x[0]}"></span>${DS(x[2])} ${x[1]}`).join("<br>") : "Nothing", used.length ? "bad" : "good"]);
       const lx = later0 || { flex: 0, standard: 0 };
       const earnedIn = callOff ? 0 : r.sameShiftUpt || 0;
       // PTO left past the safeguards while UPT is used: say why it can't get you out earlier.
       const spare = (p.useFlex ? Math.max(0, bn.flex + lx.flex - plan.flex - (+kp.flex || 0)) : 0) + (p.useStd ? Math.max(0, bn.standard + lx.standard - plan.standard - (+kp.standard || 0)) : 0);
       const why = !callOff && U.mode !== "desired" && r.ok && plan.upt > 0 && spare > 0 && r.exactEarliest >= r.target
         ? `<br><small>${D(spare)} of PTO is left: UPT only goes in 15-minute blocks${lx.flex + lx.standard ? " and PTO that posts at 12:00 AM only covers time after midnight" : ""}, so using it wouldn't get you out any earlier.</small>` : "";
-      kv.push(["Left after", `UPT ${D(Math.max(0, bn.upt + earnedIn - plan.upt))} · Flexible ${D(bn.flex + lx.flex - plan.flex)} · Standard ${D(bn.standard + lx.standard - plan.standard)}${why}`]);
+      kv.push(["Left after", `UPT ${DS(Math.max(0, bn.upt + earnedIn - plan.upt))} · Flexible ${DS(bn.flex + lx.flex - plan.flex)} · Standard ${DS(bn.standard + lx.standard - plan.standard)}${why}`]);
       if (plan.over) notes.push(`UPT rounds up to 15-minute blocks, so ${D(plan.over)} extra is charged.`);
     }
     const wk = callOff ? 0 : r.worked;
-    kv.push(["You'll work", callOff ? "Nothing (the shift is off)" : `${D(r.worked)} · earns ${D(r.earned)} UPT`]);
+    kv.push(["You'll work", callOff ? "Nothing (the shift is off)" : `${DS(r.worked)} · earns ${DS(r.earned)} UPT`]);
     if (rate) kv.push(["Pay", `${M((wk / 60) * (rate + diffRate()))} for time worked${plan && plan.flex + plan.standard ? ` + ${M(((plan.flex + plan.standard) / 60) * (rate + (S.pay.diffOnPto ? diffRate() : 0)))} PTO` : ""}`, "good"]);
     html += `<dl class="kv">${kv.map((x) => `<div><dt>${x[0]}</dt><dd class="${x[2] || ""}">${x[1]}</dd></div>`).join("")}</dl>`;
     if (r.lunchSafe) notes.push(`Your time runs out at ${C(r.lunchSafe.from)}, during lunch (${C(r.shift.ls)}–${C(r.shift.le)}). You'd clock back in at ${C(r.shift.le)}, so clock out at ${C(r.lunchSafe.to)} to be safe.`);
@@ -904,10 +904,10 @@
     // One small table: what you earn, and what you'll have at the end.
     const eb = r.endBal;
     html += `<table class="mini"><tr><th></th><th>You earn</th>${eb ? `<th>You'll have</th>` : ""}</tr>
-      <tr><td><span class="dot upt"></span>UPT</td><td class="gain">+${D(r.upt)}</td>${eb ? `<td>${D(eb.upt)}</td>` : ""}</tr>
-      <tr><td><span class="dot flex"></span>Flexible</td><td class="gain">+${D(r.flex)}</td>${eb ? `<td>${D(eb.flex)}</td>` : ""}</tr>
-      <tr><td><span class="dot std"></span>Standard</td><td class="gain">+${D(r.std)}</td>${eb ? `<td>${D(eb.std)}</td>` : ""}</tr>
-      <tr class="tot"><td>Total</td><td class="gain">+${D(r.upt + r.flex + r.std)}</td>${eb ? `<td></td>` : ""}</tr></table>`;
+      <tr><td><span class="dot upt"></span>UPT</td><td class="gain">+${DS(r.upt)}</td>${eb ? `<td>${DS(eb.upt)}</td>` : ""}</tr>
+      <tr><td><span class="dot flex"></span>Flexible</td><td class="gain">+${DS(r.flex)}</td>${eb ? `<td>${DS(eb.flex)}</td>` : ""}</tr>
+      <tr><td><span class="dot std"></span>Standard</td><td class="gain">+${DS(r.std)}</td>${eb ? `<td>${DS(eb.std)}</td>` : ""}</tr>
+      <tr class="tot"><td>Total</td><td class="gain">+${DS(r.upt + r.flex + r.std)}</td>${eb ? `<td></td>` : ""}</tr></table>`;
     if (r.uptUsed || r.flexUsed || r.stdUsed) html += `<p class="note">Planned use in this range: UPT ${D(r.uptUsed)}, Flexible ${D(r.flexUsed)}, Standard ${D(r.stdUsed)} (from the calendar).</p>`;
     if (r.endBal) html += `<p class="muted small">“You'll have” is your balance on ${fmtD(to, true)}${T.autoAdds(S) ? "" : ", counting what you'll earn from today on. Your balances themselves only change when you type them in"}.</p>`;
     else html += `<p class="note">This range is before your balances' date (${fmtD(r.asOf)}), so only earnings are shown.</p>`;
@@ -934,7 +934,7 @@
     const weeks = Math.max(0, Math.round((r.dn - today()) / 7));
     $("gResult").innerHTML = r.already
       ? `<div class="hero-result"><div class="kicker">${name}</div><div class="big">Already there</div><p>You have at least ${D(target)} now.</p></div>`
-      : `<div class="hero-result"><div class="kicker">You'll have ${D(target)} of ${name} on</div><div class="big">${fmtD(r.dn, true)}</div><p>About ${weeks} week${weeks === 1 ? "" : "s"} from now, if you don't use any first.</p></div>`;
+      : `<div class="hero-result"><div class="kicker">You'll have ${D(target)} of ${name} on</div><div class="big big-date">${fmtD(r.dn, true)}</div><p>About ${weeks} week${weeks === 1 ? "" : "s"} from now, if you don't use any first.</p></div>`;
   }
 
   /* ---------- pay ---------- */
@@ -1205,7 +1205,7 @@
     });
     return out.sort((a, b) => a.dueDn - b.dueDn);
   }
-  function todayDue(dn, t) { return dn < t ? `<span class="late">Past due · ${esc(T.fmtDate(dn, { noWeekday: true }))}</span>` : dn === t ? '<span class="late">Due today</span>' : dn === t + 1 ? "Due tomorrow" : `Due ${esc(T.fmtDate(dn))}`; }
+  function todayDue(dn, t) { return dn < t ? `<span class="late">Past due · ${esc(T.fmtDate(dn, { noWeekday: true }))}</span>` : dn === t ? '<span class="due-now">Due today</span>' : dn === t + 1 ? "Due tomorrow" : `Due ${esc(T.fmtDate(dn))}`; }
   // The cards on Today, in the order they come out of the box. Edit Today (per phone) can move or hide them.
   const TD_CARDS = [["balcheck", "Weekly balance check-in", "timer"], ["shift", "Your shift", "work"], ["weather", "Commute & weather", "sun"], ["pay", "Next paycheck", "cash"], ["week", "This week", "calendar"], ["bills", "Bills to pay", "receipt"],
     ["inbox", "Messages and notifications", "chat"], ["goals", "Savings and streak", "jar"], ["tips", "Heads-ups from your helper", "bot"], ["quick", "Shortcuts", "sparkle"]];
@@ -3309,6 +3309,7 @@
     });
   }
   let billOpen = null;
+  const beOpts = new Set(); // bills whose "More options" are open
   const billExp = new Set(); // bills shown expanded in Your bills (this visit only) // the one bill whose editor is open; the rest show as "Name ($) · due"
   // Close the open editor: a bill left with no name and no amount is dropped.
   // Done (or opening another bill, or leaving the bills list): the editing is over. That's when the note history
@@ -3324,6 +3325,7 @@
   }
   function renderBillsList() {
     const t = today();
+    if ($("billsHelp")) $("billsHelp").classList.toggle("hidden", (S.bills || []).length >= 3);
     const days = (sel) => Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${+sel === i + 1 ? " selected" : ""}>${ordN(i + 1)}</option>`).join("");
     const when = (b) => {
       const fq = b.freq || "month";
@@ -3436,17 +3438,24 @@
     // The line is "Due the 12th · ✅ paid" (or unpaid, or past due), or for a cancelled or paused bill just
     // "Expires in 5 days", "Expired 5 days ago" or "Paused"; then 👥 when it's shared. Edit is always there.
     const mEnd = T.fromYMD(T.parts(t).y, T.parts(t).m, T.daysInMonth(T.parts(t).y, T.parts(t).m));
+    // The status line: due day, then paid / unpaid / past due (an autopay bill with none of those says "autopay"),
+    // then 📝 and 👥. Too long for the row, it goes on to a second line, breaking only after a "·".
     const mini = (b) => {
-      const sh = (b.notes ? ' · <span class="be-nt" aria-hidden="true">📝</span>' : "") + (b.shared ? " · 👥" : "");
-      if (!(b.name || +b.amount)) return esc(sum(b)) + sh;
-      if (T.billExpires(b) != null) return `<span class="exp${expGone(b) ? " gone" : ""}">${expHtml(b)}</span>${sh}`;
+      const nb = (x) => x.replace(/ /g, "\u00a0"), sep = "\u00a0· ";
+      const ic = (b.notes ? '\u00a0<span class="be-nt" aria-hidden="true">📝</span>' : "") + (b.shared ? "\u00a0👥" : "");
+      if (!(b.name || +b.amount)) return esc(sum(b)) + ic;
+      if (T.billExpires(b) != null) return `<span class="exp${expGone(b) ? " gone" : ""}">${expHtml(b)}</span>${ic}`;
       const pz = pausedNow(b);
-      if (pz) return `<span class="pz">${ico("pause", "pz-ic")}${pz.to != null ? `Paused through ${esc(dayShort(pz.to))}` : "Paused"}</span>${sh}`;
+      if (pz) return `<span class="pz">${ico("pause", "pz-ic")}${pz.to != null ? `Paused through ${esc(dayShort(pz.to))}` : "Paused"}</span>${ic}`;
       const st = T.billStatus(b, S, t);
-      // Unpaid: one is still to pay this month (autopay ones pay themselves, so they just say autopay).
+      let s = sum(b);
+      const auto = / · autopay$/.test(s);
+      if (auto) s = s.slice(0, -" · autopay".length);
+      if (s === "Monthly · no set date") s = "No set date";
+      // Unpaid: one is still to pay this month (autopay ones pay themselves, so they say autopay).
       const owed = st.undated ? !!st.nextRef : b.freq !== "check" && !b.autopay && st.next != null && st.next <= mEnd;
-      const tag = st.overdue != null ? ` · <span class="late">⚠️ past due</span>` : st.state === "paid" ? ` · <span class="good">✅ paid</span>` : owed ? " · unpaid" : "";
-      return `${esc(sum(b))}${tag}${sh}`;
+      const tag = st.overdue != null ? `<span class="late">${nb("⚠️ past due")}</span>` : st.state === "paid" ? `<span class="good">${nb("✅ paid")}</span>` : owed ? "unpaid" : auto ? "autopay" : "";
+      return `${s.split(" · ").map((x) => esc(nb(x))).join(sep)}${tag ? sep + tag : ""}${ic}`;
     };
     // Swipe right flips it: an unpaid one is marked paid (the same one the Mark paid button would), a paid one
     // unpaid again (the same one Mark unpaid would). Left opens the editor.
@@ -3501,6 +3510,7 @@
         <label class="notif-switch be-expsw"><span><b>Cancel this bill</b><small class="muted">${exOn ? `It isn't due after the day it expires${b.shared ? ", for everyone it's shared with" : ""}.` : "Cancelled it? Pick the day it expires and it counts down."}</small></span><input type="checkbox" role="switch" data-f="expireOn"${exOn ? " checked" : ""} /><i aria-hidden="true"></i></label>
         ${exOn ? `<label class="be-expf"><span>Expires on</span><input type="date" data-f="expires" value="${esc(b.expires)}" aria-label="Day it expires" /></label>
         <small class="muted be-expnote" aria-live="polite">${expNote(b)}</small>` : ""}</div>`;
+      const optSet = [ms ? `${ms.length} of 12 months` : "", b.cat ? catName(b.cat) : "", pz ? (pz.from > t ? "pause set" : "paused") : "", exOn ? "cancelled" : "", b.link ? "pay link" : "", T.hasBalance(b) ? "balance to pay off" : ""].filter(Boolean);
       return `<div class="bill-edit open" data-id="${esc(b.id)}">
       <div class="be-top">
         <button type="button" class="be-icon" data-icon="${esc(b.id)}" aria-label="Change icon">${billIconHtml(b)}<span>Icon</span></button>
@@ -3513,9 +3523,11 @@
       </div>
       ${fq === "custom" ? everyRow(b) : ""}
       ${T.NODATE_FREQS.indexOf(fq) >= 0 ? `<label class="be-auto be-nodate"><input type="checkbox" data-f="noDate"${nd ? " checked" : ""} /> No set date <span class="muted small">(${fq === "once" ? "pay it whenever it comes up" : "pay it any day of the month"})</span></label>` : ""}
+      ${nd ? "" : `<label class="be-auto"><input type="checkbox" data-f="autopay"${b.autopay ? " checked" : ""} /> Autopay (counts as paid on the due date)</label>`}
+      <button type="button" class="be-optbtn" data-beopt="${esc(b.id)}" aria-expanded="${beOpts.has(b.id)}"><span><b>More options</b><small>${optSet.length ? esc(optSet.join(" · ")) : "Months, category, pause, cancel, pay link, balance"}</small></span><span class="be-chev" aria-hidden="true">▾</span></button>
+      <div class="be-opts${beOpts.has(b.id) ? "" : " hidden"}">
       ${months}
       <label class="be-cat"><span>Category <span class="muted small">(for Insights)</span></span><select data-f="cat" aria-label="Category">${[["", `Automatic: ${catName(T.spendCat(Object.assign({}, b, { cat: "" })))}`]].concat(T.SPEND_CATS.map((c) => [c.k, c.l])).map(([k, l]) => `<option value="${k}"${(T.SPEND_CATS.some((c) => c.k === b.cat) ? b.cat : "") === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
-      ${nd ? "" : `<label class="be-auto"><input type="checkbox" data-f="autopay"${b.autopay ? " checked" : ""} /> Autopay (counts as paid on the due date)</label>`}
       ${pause}
       ${expire}
       <label class="be-linkf"><span>Pay link <span class="muted small">(optional: the page where you pay it)</span></span>
@@ -3529,6 +3541,7 @@
         ${T.balTypeOf(b) === "rent" ? "" : `<label>Credit limit <span class="muted small">(optional)</span><input type="number" data-f="limit" min="0" step="0.01" inputmode="decimal" placeholder="$0.00" value="${esc(b.limit == null ? "" : b.limit)}" /></label>`}
       </div>
       <p class="muted small be-balnote">${({ fixed: "Each payment you mark paid comes off the balance until it's paid off.", rent: "Each payment you mark paid comes off what's past due. Rent keeps coming every month, so there's no last payment date.", end: "Payments stop after the last payment date.", open: "Payments you mark paid come off the balance, and the payments keep going. Update the balance from your statement when you use the card." })[T.balTypeOf(b)]} The amount above is the payment due each time.</p>` : ""}
+      </div>
       ${noteEditor(b)}
       <div class="be-share">${b.shared ? `👥 Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it. They see your changes once you tap Done.</span>`
         : `<button type="button" class="link-btn" data-share="${esc(b.id)}">👥 Share this bill</button>${upd(b) && b.name ? ` <span class="muted small">· ${upd(b)}</span>` : ""}`}</div>
@@ -3604,7 +3617,7 @@
       else if (f === "due2") b.due2 = +e.target.value;
       else if (f === "start") { if (e.target.value) b.start = e.target.value; }
       else if (f === "autopay") b.autopay = e.target.checked;
-      else if (f === "cat") { if (e.type !== "change") return; if (e.target.value) b.cat = e.target.value; else delete b.cat; }
+      else if (f === "cat") { if (e.type !== "change") return; if (e.target.value) b.cat = e.target.value; else delete b.cat; b.updated = Date.now(); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills(); return; } // redraw: "More options" names it
       else if (f === "link") {
         const v = e.target.value.trim().slice(0, 300);
         if (v) b.link = v; else delete b.link;
@@ -3697,6 +3710,8 @@
       if (mo) { billMonthTap(mo); return; }
       const pzb = e.target.closest("[data-pause],[data-resume]");
       if (pzb) { const b = (S.bills || []).find((x) => x.id === (pzb.dataset.pause || pzb.dataset.resume)); if (b) { if (pzb.dataset.pause) billPauseModal(b); else resumeBill(b); } return; }
+      const bo = e.target.closest("[data-beopt]");
+      if (bo) { const id = bo.dataset.beopt, on = !beOpts.has(id); if (on) beOpts.add(id); else beOpts.delete(id); bo.setAttribute("aria-expanded", on); const box = bo.nextElementSibling; if (box) box.classList.toggle("hidden", !on); return; }
       const ex = e.target.closest("[data-exp]");
       // One bill open at a time: opening one closes the others.
       if (ex) { const id = ex.dataset.exp, was = billExp.has(id); billExp.clear(); if (!was) billExp.add(id); renderBillsList(); return; }
@@ -3865,7 +3880,7 @@
       .map(([k, l, a]) => `<button type="button" class="nt nt-${k}" data-nst="${k}" aria-label="${a}" title="${a}">${l}</button>`).join("");
     const colors = T.NOTE_HL.map((k) => `<button type="button" class="nt nt-hl nt-${k}" data-nst="${k}" aria-label="Highlight ${NOTE_HL_NAMES[k]}" title="Highlight ${NOTE_HL_NAMES[k]}"></button>`).join("")
       + `<button type="button" class="nt nt-x" data-nst="x" aria-label="Take the styles off" title="Take the styles off">Clear</button>`;
-    return `<div class="be-notes"><span class="be-lbl">📝 Notes <span class="muted small">(optional: anything else to remember)</span></span>
+    return `<div class="be-notes${b.notes ? " ed-on" : ""}"><span class="be-lbl">📝 Notes <span class="muted small">(optional: anything else to remember)</span></span>
       <div class="note-tools" role="toolbar" aria-label="Text styles"><span class="nt-grp">${tools}</span><span class="nt-grp">${colors}</span></div>
       <div class="note-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes for ${esc(b.name || "this bill")}" data-f="notes" data-ph="Who to call, what it covers, confirmation numbers…" spellcheck="true" autocapitalize="sentences">${noteHtml(b.notes, b.notesFmt, true)}</div>
       <div class="note-meta muted small">${noteMetaLine(b)}</div>
@@ -4042,7 +4057,7 @@
     const now = b.notes ? `<div class="nh-item nh-now"><div class="nh-h"><b>Now</b>${noteMetaHtml(b) ? ` · ${noteMetaHtml(b)}` : ""}</div><div class="note-text">${noteHtml(b.notes, b.notesFmt, true)}</div></div>` : `<p class="muted small">There are no notes on this bill right now.</p>`;
     openModal(`🕘 Note history: ${b.name || "Bill"}`, `<div class="nh-list">${now}${list.map(([v, i]) => `<div class="nh-item"><div class="nh-h">${esc(noteWhen(v.at).replace(/^./, (c) => c.toUpperCase()))}${b.shared && v.by ? ` · by <b>${esc(noteWho(v.by))}</b>` : ""}</div>
         <div class="note-text">${noteHtml(v.notes, v.fmt, true)}</div><button type="button" class="btn small ghost" data-nhr="${i}">↩&#xFE0E; Put this one back</button></div>`).join("")}</div>
-      <p class="muted small">The last ${T.NOTE_HIST_MAX} versions are kept${b.shared ? ", the same for everyone on the bill" : ""}. A version is saved when someone else changes the notes, or after a couple of minutes.</p>`,
+      <p class="muted small">The last ${T.NOTE_HIST_MAX} versions are kept${b.shared ? ", the same for everyone on the bill" : ""}. A version is saved each time someone changes the notes and taps Done.</p>`,
       [{ label: "Close", act: closeModal }]);
     $("modalBody").onclick = (e) => {
       const x = e.target.closest("[data-nhr]"); if (!x) return;
@@ -5100,13 +5115,18 @@
     if (av) av.classList.add("talking");
     chatTyping = { id, html, body, acts, av };
   }
+  // Once you've asked something, the heads-ups fold into one line so the answers get the room (tap to open them).
+  let huOpen = false;
   function renderChat(typing) {
     finishChatTyping();
     let al = [];
     try { al = window.TBAsk.alerts({ S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now() }); } catch (_) { al = []; }
     const up = (S.reminders || []).filter((r) => !r.fired).sort((a, b) => a.at - b.at);
     const when = (ms) => new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-    $("headsUp").innerHTML = (al.length ? `<b>Heads up</b>${al.map(esc).join("<br>")}` : "") +
+    const nHu = al.length + up.length, talked = (U.chat || []).some((m) => m.who === "me"), huFold = talked && nHu > 0 && !huOpen;
+    $("headsUp").classList.toggle("folded", huFold);
+    $("headsUp").innerHTML = huFold ? `<button type="button" class="hu-fold" data-hu="open" aria-expanded="false"><b>Heads up</b><span class="hu-n">${nHu} thing${nHu === 1 ? "" : "s"} to know</span><span class="hu-chev" aria-hidden="true">▾</span></button>`
+      : (talked && nHu ? `<button type="button" class="hu-x" data-hu="fold" aria-expanded="true" aria-label="Fold the heads-ups">▴</button>` : "") + (al.length ? `<b>Heads up</b>${al.map(esc).join("<br>")}` : "") +
       (up.length ? `<b class="${al.length ? "rem-h" : ""}">⏰ Reminders</b>${up.map((r) => `<div class="rem-row"><span>${esc(r.text)} · <span class="muted">${esc(when(r.at))}</span></span><button type="button" class="rem-x" data-rmrem="${esc(r.id)}" aria-label="Delete reminder">✕</button></div>`).join("")}` : "");
     $("headsUp").classList.toggle("hidden", !al.length && !up.length);
     $("askChips").innerHTML = chips().map((c) => `<button type="button" data-ask="${esc(c)}">${esc(c)}</button>`).join("");
@@ -6862,12 +6882,13 @@
     $("msgInfo").classList.add("hidden");
     const me = U.msgMe || {};
     {
-      $("msgBody").innerHTML = `<div class="me-card">
+      $("msgBody").innerHTML = `<details class="me-card"${me.username ? "" : " open"}>
+        <summary class="me-sum">${avatarHtml(me, "sm")}<span class="me-nm"><b>${esc(me.username || "You")}</b> <span class="muted small">#${esc(me.id || "")}</span></span><span class="link-btn me-ed">Your profile <span class="me-chev" aria-hidden="true">▾</span></span></summary>
         <div class="row me-pic">${avatarHtml(me, "lg")}<div><b>${esc(me.username || "#" + (me.id || ""))}</b><br><button type="button" class="link-btn" id="avChange">${me.av ? "Change picture" : "📷 Add a picture"}</button></div></div>
         <div class="row"><span class="muted">Your ID</span><span class="tag" id="myTag">#${esc(me.id || "")}</span><button type="button" class="link-btn" id="copyId">Copy</button></div>
         <div class="row"><span class="muted">Username</span><input id="unameIn" type="text" maxlength="20" autocomplete="off" autocapitalize="off" placeholder="Pick one (optional)" value="${esc(me.username || "")}" /><button type="button" class="btn small" id="unameSave">Save</button></div>
         <div class="muted small">Share your username or ID so people can message you. Your username is also your name in the app. More account options are in <b>More → Settings</b>.</div>
-      </div>
+      </details>
       <form class="new-chat" id="newChat"><input id="newChatIn" type="text" autocomplete="off" autocapitalize="off" placeholder="Username or ID to message" /><button class="btn" type="submit">Start</button></form>
       <button type="button" class="btn ghost small new-group" id="newGroup">👥 New group chat</button>
       <div class="chat-list" id="chatList"><p class="muted loading">Loading…</p></div>`;
@@ -6888,7 +6909,7 @@
     msgSig = sig;
     msgPeople = r.chats.filter((c) => c.with).map((c) => c.with);
     el.innerHTML = r.chats.length ? r.chats.map((c) => `<button type="button" class="chat-row" data-with="${c.group ? `g:${esc(c.group.id)}` : `#${esc(c.with.id)}`}">
-        <span class="who">${c.group ? `${groupAv(c.group, "sm")}${esc(c.group.name)} <span class="muted small">${c.group.size}</span>` : `${avatarHtml(c.with, "sm")}${esc(msgName(c.with))}`}${c.unread ? `<span class="dot">${c.unread}</span>` : ""}</span><span class="when">${esc(msgWhen(c.last.at))}</span>
+        <span class="who">${c.group ? `${groupAv(c.group, "sm")}${esc(c.group.name)} <span class="muted small g-size">· ${c.group.size} ${c.group.size === 1 ? "person" : "people"}</span>` : `${avatarHtml(c.with, "sm")}${esc(msgName(c.with))}`}${c.unread ? `<span class="dot">${c.unread}</span>` : ""}</span><span class="when">${esc(msgWhen(c.last.at))}</span>
         <span class="last">${c.last.from === (U.msgMe || {}).id && !/^@|^#/.test(c.last.text) ? "You: " : ""}${esc(c.last.text || "No messages yet")}</span></button>`).join("")
       : '<p class="muted">No messages yet. Enter someone\'s username or ID above to start.</p>';
   }
@@ -7669,6 +7690,7 @@
     if (r.notify === "off") pushOff();
     if (r.notify) setTimeout(renderNotifCard, 1500);
     if (r.memo) U.memo = r.memo;
+    huOpen = false; // a new question folds the heads-ups again
     U.chat = (U.chat || []).concat([r.sendMsg ? { who: "me", text: r.sendMsg.text, to: r.sendMsg.name } : { who: "me", text: q }]);
     if (r.net) msg.html = "…";
     renderChat(true);
@@ -8548,6 +8570,8 @@
       else { notify("Timely", "🔔 This is what a notification looks like."); toast("Sent a test notification."); }
     });
     $("headsUp").addEventListener("click", (e) => {
+      const hu = e.target.closest("[data-hu]");
+      if (hu) { huOpen = hu.dataset.hu === "open"; renderChat(); return; }
       const x = e.target.closest("[data-rmrem]");
       if (!x) return;
       S.reminders = (S.reminders || []).filter((r) => r.id !== x.dataset.rmrem);
@@ -8705,6 +8729,8 @@
   /* A number box showing 0 empties when tapped, so typing replaces the 0. Left empty, it shows 0 again. */
   document.addEventListener("focusin", (e) => {
     const el = e.target;
+    const ne = el && el.closest && el.closest(".be-notes");
+    if (ne) ne.classList.add("ed-on");
     if (el instanceof HTMLInputElement && el.type === "number" && el.value !== "" && +el.value === 0) { el.value = ""; el.__zeroed = true; }
   });
   document.addEventListener("focusout", (e) => {
