@@ -9,6 +9,7 @@
   const KEY_S = "timebank-settings-v6", KEY_D = "timebank-days-v6", KEY_U = "timebank-ui-v6";
   // Line icons drawn to match the tab bar (one style everywhere). Parts with class "a" take the accent color.
   const ICONS = {
+    split: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12"/><path class="a" d="M12 12l6.3 5.7M12 12l-6.3 5.7"/>',
     user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/>',
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path class="a" d="M10 20.5a2 2 0 0 0 4 0"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="a" d="M8 14h3M8 17h6"/>',
@@ -1592,7 +1593,7 @@
     out.push(tile("messages", "chat", "Messages", mu, msgLine, U.msgMe && pk && pk.at ? ago(pk.at) : ""));
     const noteLine = nt ? esc(noteText(nt.text)) : "You're all caught up";
     out.push(tile("notes", "bell", "Notifications", nu, noteLine, nt ? ago(nt.at) : ""));
-    if (sbOk() && iouOwn().length) { const it = iouTotals(), net = it.owed - it.owe; out.push(tile("bills", "coins", "Borrowed Funds", 0, `<b>${M(Math.abs(net))}</b> ${net >= 0 ? "owed to you" : "you owe"}`, "", " wide")); }
+    if (sbOk() && (iouOwn().length || splitOwed().length)) { const it = iouTotals(), net = it.owed - it.owe; out.push(tile("bills", "coins", "Borrowed Funds", 0, `<b>${M(Math.abs(net))}</b> ${net >= 0 ? "owed to you" : "you owe"}`, "", " wide")); }
     return out.join("");
   }
   // Your savings jar (the one you added to last) and your on-time streak.
@@ -2711,7 +2712,7 @@
   }
   function jarCard(g) {
     const p = T.goalPlan(g, S, today());
-    return `<button type="button" class="jar-card${p.done ? " done" : ""}" data-goal="${esc(g.id)}">${jarSvg(p.pct, goalColor(g))}<b>${esc(g.name || "Savings")}</b><small>${M(p.saved)} of ${M(p.target)} · ${Math.round(p.pct * 100)}%</small>${p.done ? '<span class="jar-tag good">Reached!</span>' : p.per ? `<span class="jar-tag">${M(p.per)} each payday</span>` : p.late ? '<span class="jar-tag late">Past its date</span>' : ""}</button>`;
+    return `<button type="button" class="jar-card${p.done ? " done" : ""}${g.shared ? " shared" : ""}" data-goal="${esc(g.id)}"${g.shared ? ` aria-label="${esc(g.name || "Savings")}, shared with ${esc(jarWith(g, true))}"` : ""}>${g.shared ? `<span class="jar-sh" aria-hidden="true">${ico("users")}</span>` : ""}${jarSvg(p.pct, goalColor(g))}<b>${esc(g.name || "Savings")}</b><small>${M(p.saved)} of ${M(p.target)} · ${Math.round(p.pct * 100)}%</small>${p.done ? '<span class="jar-tag good">Reached!</span>' : p.per ? `<span class="jar-tag">${M(p.per)} each payday</span>` : p.late ? '<span class="jar-tag late">Past its date</span>' : ""}</button>`;
   }
   function streakHtml(sk) {
     const word = { ok: "every bill on time", late: "a bill was late or missed", open: "still going", none: "no bills" };
@@ -2737,33 +2738,68 @@
       <p class="fineprint">Goals and badges are saved with your account. Money in a goal is only a note for you: Timely never moves money.</p>`;
   }
   // One goal: add money (the jar fills and coins drop in), take some out, see what you added lately.
-  function goalSheet(id) {
-    const g = goalsAll().find((x) => x.id === id); if (!g) return;
+  let jarOpen = null; // the jar whose sheet is open
+  // Redraw the open jar's numbers and list (a shared jar changed on someone else's phone).
+  function jarSheetRedraw() {
+    if (!jarOpen || !modal || !qs("#modalBody .goal-sheet")) return;
+    const g = goalsAll().find((x) => x.id === jarOpen);
+    if (!g) { closeModal(); return; }
+    if (qs("#modalBody .goal-sheet")._redraw) qs("#modalBody .goal-sheet")._redraw();
+  }
+  function goalSheet(id, dir) {
+    let g = goalsAll().find((x) => x.id === id); if (!g) return;
+    const all = goalsAll(), at = all.indexOf(g), me = (U.msgMe || {}).id;
+    jarOpen = g.id;
+    // The jar as it is now (syncing can swap in a newer copy while this is open).
+    const fresh = () => { const x = goalsAll().find((y) => y.id === id); if (x) g = x; return g; };
     const info = () => {
+      fresh();
       const p = T.goalPlan(g, S, today());
       return `<div class="goal-num"><b data-odo="goal">${M(p.saved)}</b><span>of ${M(p.target)}${p.by != null ? ` by ${esc(T.fmtDate(p.by, { noWeekday: true, year: true }))}` : ""}</span></div>
         <div class="meter goal-meter" aria-hidden="true"><i style="width:${(p.pct * 100).toFixed(1)}%;background:${goalColor(g)}"></i></div>
         <p class="small goal-tip">${p.done ? "🎉 You did it! This jar is full." : p.per ? `Put away <b>${M(p.per)}</b> each payday (${p.checks} payday${p.checks === 1 ? "" : "s"} left) to get there by ${esc(T.fmtDate(p.by, { noWeekday: true }))}.` : p.late ? `The date passed with ${M(p.left)} to go. Pick a new date in Edit.` : `${M(p.left)} to go.`}</p>`;
     };
+    const who = (x) => (g.shared && x.by ? ` <span class="muted">· ${x.by.id === me ? "you" : esc(msgName(x.by))}</span>` : "");
     const logHtml = () => {
+      fresh();
       const log = (g.log || []).slice(-5).reverse();
-      return log.length ? `<ul class="goal-log">${log.map((x) => `<li><span>${x.amt >= 0 ? "Added" : "Took out"} <b>${M(Math.abs(x.amt))}</b></span><small>${esc(new Date(x.at).toLocaleDateString([], { month: "short", day: "numeric" }))}</small></li>`).join("")}</ul>` : "";
+      return log.length ? `<ul class="goal-log">${log.map((x) => `<li><span>${x.amt >= 0 ? "Added" : "Took out"} <b>${M(Math.abs(x.amt))}</b>${who(x)}</span><small>${esc(new Date(x.at).toLocaleDateString([], { month: "short", day: "numeric" }))}</small></li>`).join("")}</ul>` : "";
     };
     const p0 = T.goalPlan(g, S, today());
-    openModal(g.name || "Savings goal", `<div class="goal-sheet"><div class="goal-jar">${jarSvg(p0.pct, goalColor(g), "lg")}</div><div id="goalInfo">${info()}</div>
+    // 12.13: more than one jar: swipe the jar left or right (or tap the arrows or dots) for the next one.
+    const nav = all.length > 1 ? `<div class="jar-nav"><button type="button" class="jar-arw" data-jstep="-1" aria-label="Last jar: ${esc(all[(at - 1 + all.length) % all.length].name || "Savings")}">‹</button>
+        <div class="jar-dots" role="group" aria-label="Your jars">${all.map((x, i) => `<button type="button" class="jar-dot${i === at ? " on" : ""}" data-jgo="${esc(x.id)}" aria-label="${esc(x.name || "Savings")}"${i === at ? ' aria-current="true"' : ""}></button>`).join("")}</div>
+        <button type="button" class="jar-arw" data-jstep="1" aria-label="Next jar: ${esc(all[(at + 1) % all.length].name || "Savings")}">›</button></div>` : "";
+    const shLine = g.shared ? `<p class="small jar-shline">${ico("users", "mi-ic")} Shared with <b>${esc(jarWith(g, true))}</b>. Everyone on it can add money or take some out.</p>`
+      : sbOk() ? `<p class="small jar-shline"><button type="button" class="link-btn" data-jshare="1">${ico("users", "mi-ic")} Share this jar</button> <span class="muted">· save up together, like for a trip</span></p>` : "";
+    openModal(g.name || "Savings goal", `<div class="goal-sheet"><div class="goal-swipe${dir && !noFx() ? (dir > 0 ? " m-in-r" : " m-in-l") : ""}"><div class="goal-jar">${jarSvg(p0.pct, goalColor(g), "lg")}</div><div id="goalInfo">${info()}</div></div>${nav}${shLine}
       <div class="chips goal-quick">${[5, 10, 20, 50, 100].map((v) => `<button type="button" class="chip" data-gadd="${v}">+$${v}</button>`).join("")}</div>
       <div class="goal-amt"><input type="number" id="goalAmt" min="0" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount" /><button type="button" class="btn small" data-gact="add">Add</button><button type="button" class="btn small ghost" data-gact="take">Take out</button></div><div id="goalLog">${logHtml()}</div></div>`,
-      [{ label: "Done", act: closeModal }, { label: "Edit goal", cls: "ghost", act: () => goalEdit(g.id) }], () => { renderGoals(); if (U.tab === "today") renderToday(); });
+      [{ label: "Done", act: closeModal }, { label: "Edit goal", cls: "ghost", act: () => goalEdit(g.id) }], () => { jarOpen = null; renderGoals(); if (U.tab === "today") renderToday(); });
     const box = qs("#modalBody .goal-sheet");
+    const step = (d) => { const n = goalsAll(); if (n.length < 2) return; const i = n.findIndex((x) => x.id === g.id); goalSheet(n[(i + d + n.length) % n.length].id, d); };
+    swipeMonths(qs("#modalBody .goal-swipe"), step);
+    box._redraw = () => {
+      fresh();
+      const p = T.goalPlan(g, S, today()), fill = qs("#modalBody .jar-fill");
+      if (fill) { fill.classList.toggle("empty", !(p.pct > 0)); fill.style.transform = `translateY(${jarLevel(p.pct)}px)`; }
+      if ($("goalInfo")) withOdo($("goalInfo"), () => { $("goalInfo").innerHTML = info(); });
+      if ($("goalLog")) $("goalLog").innerHTML = logHtml();
+      if ($("modalTitle")) $("modalTitle").textContent = g.name || "Savings goal";
+    };
     const move = (amt) => {
+      fresh();
       const before = T.goalPlan(g, S, today());
       amt = Math.round(amt * 100) / 100;
       if (amt < 0) amt = -Math.min(-amt, before.saved);
       if (!amt) { toast(before.saved ? "Enter an amount first." : "There's nothing in this jar yet."); return; }
       g.saved = Math.round((before.saved + amt) * 100) / 100;
-      g.log = (g.log || []).concat([{ at: Date.now(), amt }]).slice(-60);
+      // 12.13: a shared jar's money goes to the server too (ck: so a retry doesn't count it twice).
+      const ck = g.shared ? Math.random().toString(36).slice(2, 12) : null;
+      g.log = (g.log || []).concat([Object.assign({ at: Date.now(), amt }, ck ? { ck, by: U.msgMe } : {})]).slice(-60);
       g.updated = Date.now();
       changed();
+      if (ck) jarMoveSend(g, amt, ck);
       const p = T.goalPlan(g, S, today());
       const fill = qs("#modalBody .jar-fill");
       if (fill) { fill.classList.toggle("empty", !(p.pct > 0)); fill.style.transform = `translateY(${jarLevel(p.pct)}px)`; }
@@ -2777,10 +2813,17 @@
     box.addEventListener("click", (e) => {
       const q = e.target.closest("[data-gadd]");
       if (q) { move(+q.dataset.gadd); return; }
+      const js = e.target.closest("[data-jstep]");
+      if (js) { step(+js.dataset.jstep); return; }
+      const jg = e.target.closest("[data-jgo]");
+      if (jg) { if (jg.dataset.jgo !== g.id) goalSheet(jg.dataset.jgo, goalsAll().findIndex((x) => x.id === jg.dataset.jgo) > at ? 1 : -1); return; }
+      if (e.target.closest("[data-jshare]")) { jarShareModal(g); return; }
       const a = e.target.closest("[data-gact]");
       if (a) { const v = +$("goalAmt").value || 0; if (!(v > 0)) { toast("Enter an amount first."); $("goalAmt").focus(); return; } move(a.dataset.gact === "take" ? -v : v); }
     });
     $("goalAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const v = +e.target.value || 0; if (v > 0) move(v); } });
+    // The arrow keys go to the next or last jar too (not while typing an amount).
+    box.addEventListener("keydown", (e) => { if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); } });
   }
   // Numbers that roll like an odometer when they change (balances, paychecks, totals). Screen readers get the new number.
   function odoRoll(el, from, to) {
@@ -2828,12 +2871,42 @@
     const g0 = id ? goalsAll().find((x) => x.id === id) : null;
     const g = Object.assign({ name: "", target: "", saved: "", by: "", color: JAR_COLORS[goalsAll().length % JAR_COLORS.length] }, g0 || {});
     let color = goalColor(g);
-    const keep = () => {
-      const name = $("goalName").value.trim().slice(0, 30), target = Math.round((+$("goalTarget").value || 0) * 100) / 100, saved = Math.max(0, Math.round((+$("goalSaved").value || 0) * 100) / 100), by = $("goalBy").value || "";
-      const err = !name ? "Give it a name, like “Trip” or “New phone”." : !(target > 0) ? "Enter how much you want to save." : "";
+    const sh = !!(g0 && g0.shared);
+    let orig = sh ? jarFields(g0) : null; // what the form started from: after a clash, what you changed goes on top of the newest copy
+    const keep = async () => {
+      // The goal as it is now (syncing can swap in a newer copy while this is open).
+      const g1 = id ? goalsAll().find((x) => x.id === id) : null;
+      if (id && !g1) { closeModal(); toast("That goal isn't here anymore."); return; }
+      const name = $("goalName").value.trim().slice(0, 30), target = Math.round((+$("goalTarget").value || 0) * 100) / 100, saved = sh ? +g1.saved || 0 : Math.max(0, Math.round((+$("goalSaved").value || 0) * 100) / 100), by = $("goalBy").value || "";
+      const err = !name ? "Give it a name, like “Trip” or “New phone”." : !(target > 0) ? "Enter how much you want to save." : target >= 1e7 ? "That goal is too big." : "";
       if (err) { $("goalErr").textContent = err; $("goalErr").classList.remove("hidden"); return; }
+      if (sh && g1.shared) {
+        // A shared jar: everyone sees the change, so it goes to the server first.
+        const r = await mapi("jupdate", { id: g1.shared.id, version: g1.shared.version, jar: jarFields({ name, target, by, color }) });
+        if (r.conflict && r.shared) {
+          jarApply([r.shared], true);
+          if (r.shared.status !== "live") { closeModal(); return; }
+          // What you didn't change takes the newest values, so Save again keeps their change and yours.
+          const nw = jarFields(r.shared.jar);
+          if (name === orig.name) $("goalName").value = nw.name;
+          if (target === orig.target) $("goalTarget").value = nw.target;
+          if (by === (orig.by || "")) $("goalBy").value = nw.by || "";
+          if (String(color || "").toLowerCase() === (orig.color || "") && nw.color) {
+            color = nw.color;
+            qsa("#goalColors [data-gcolor]").forEach((x) => { const on = x.dataset.gcolor.toLowerCase() === color; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+          }
+          orig = nw;
+          $("goalErr").textContent = "Someone just changed this jar. Their change is in now: tap Save again to add yours."; $("goalErr").classList.remove("hidden");
+          return;
+        }
+        if (r.error) { $("goalErr").textContent = /reach the server/.test(r.error) ? "You're offline. Try again when you're back online." : r.error; $("goalErr").classList.remove("hidden"); if (r.gone) jarSync(); return; }
+        jarTake(g1, r.shared); S.updatedAt = Date.now(); save(); closeModal(); renderGoals();
+        toast("Goal saved. Everyone on it sees the change.");
+        return;
+      }
       S.goals = goalsAll();
-      if (g0) {
+      if (g1) {
+        const g0 = g1;
         if (saved !== Math.round((+g0.saved || 0) * 100) / 100) g0.log = (g0.log || []).concat([{ at: Date.now(), amt: Math.round((saved - (+g0.saved || 0)) * 100) / 100 }]).slice(-60);
         Object.assign(g0, { name, target, saved, by, color, updated: Date.now() });
       } else S.goals.push({ id: "g" + Date.now().toString(36), name, target, saved, by, color, made: Date.now(), updated: Date.now(), log: saved ? [{ at: Date.now(), amt: saved }] : [] });
@@ -2845,6 +2918,8 @@
       if (!g0) setTimeout(() => { const c = qs(`#goalsBody [data-goal="${gid}"]`); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); c.classList.add("pop-in"); } }, 120);
     };
     const del = () => {
+      const g1 = goalsAll().find((x) => x.id === id) || g0;
+      if (g1.shared) { jarRemoveModal(g1); return; }
       if (!window.confirm(`Delete the ${g0.name || "savings"} goal? What you saved in it is only a note, so no money moves.`)) return;
       S.goals = goalsAll().filter((x) => x.id !== g0.id);
       changed(); closeModal(); toast("Goal deleted.");
@@ -2852,11 +2927,12 @@
     openModal(g0 ? "Edit goal" : "New savings goal", `<div class="goal-form">
       <label class="field"><span>What are you saving for?</span><input id="goalName" type="text" maxlength="30" placeholder="Like: Trip, new phone, emergency fund" value="${esc(g.name)}" /></label>
       <div class="grid2"><label class="field"><span>Goal ($)</span><input id="goalTarget" type="number" min="1" step="1" inputmode="decimal" placeholder="1000" value="${esc(g.target)}" /></label>
-      <label class="field"><span>${g0 ? "In the jar now ($)" : "Already saved ($)"}</span><input id="goalSaved" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${g0 ? esc(g.saved) : ""}" /></label></div>
+      ${sh ? `<div class="field"><span>In the jar now</span><b class="goal-now">${M(+g.saved || 0)}</b><small class="muted">Add money or take some out on the jar.</small></div>` : `<label class="field"><span>${g0 ? "In the jar now ($)" : "Already saved ($)"}</span><input id="goalSaved" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${g0 ? esc(g.saved) : ""}" /></label>`}</div>
+      ${sh ? `<p class="muted small">${ico("users", "mi-ic")} Shared with <b>${esc(jarWith(g0, true))}</b>: they see your changes.</p>` : ""}
       <label class="field"><span>By when? <span class="muted small">(optional: shows how much to put away each payday)</span></span><input id="goalBy" type="date" value="${esc(g.by || "")}" /></label>
       <p class="q">Jar color</p><div class="swatches" id="goalColors">${JAR_COLORS.map((c) => `<button type="button" class="sw${c === color ? " on" : ""}" data-gcolor="${c}" style="--c:${c}" aria-label="Jar color" aria-pressed="${c === color}"></button>`).join("")}</div>
       <p class="wiz-err hidden" id="goalErr"></p></div>`,
-      [{ label: g0 ? "Save" : "Make goal", act: keep }].concat(g0 ? [{ label: "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Cancel", cls: "ghost", act: closeModal }]));
+      [{ label: g0 ? "Save" : "Make goal", act: keep }].concat(g0 ? [{ label: sh ? "Remove…" : "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Cancel", cls: "ghost", act: closeModal }]));
     $("goalColors").addEventListener("click", (e) => {
       const b = e.target.closest("[data-gcolor]"); if (!b) return;
       color = b.dataset.gcolor;
@@ -3501,6 +3577,30 @@
     openModal(`Cancel the ${nm} trial?`, `<p>It ends ${esc(fmtD(tr - 1))} and won't come due${b.shared ? " for anyone it's shared with" : ""}.</p><p class="muted small">This only changes Timely. Cancel it with ${esc(nm)} too, so you aren't charged.</p>`,
       [{ label: "Keep the trial", cls: "ghost", act: closeModal }, { label: "Cancel trial", cls: "danger", act: () => { closeModal(); go(); } }]);
   }
+  // 12.13: the first month a new split counts for: this month's bill, unless it's paid already (then next month's).
+  function splitFromFor(b) {
+    const t = today(), p = T.parts(t), key = `${p.y}-${String(p.m).padStart(2, "0")}`;
+    const paidNow = ((S.billsPaid || {})[key] || []).some((pk) => pk === b.id || pk.indexOf(b.id + "@") === 0);
+    if (!paidNow) return key;
+    const n = T.parts(T.addMonths(t, 1));
+    return `${n.y}-${String(n.m).padStart(2, "0")}`;
+  }
+  function splitNote(b) {
+    const sp = T.billSplit(b);
+    if (!sp) return "";
+    const ppl = sbPeople(b), me = (U.msgMe || {}).id, amt = Math.round((+b.amount || 0) * 100) / 100, bits = [];
+    if (sp.how === "set" && amt > 0) {
+      const d = Math.round((ppl.reduce((t, p) => t + (+(sp.parts || {})[p.id] || 0), 0) - amt) * 100) / 100;
+      bits.push(Math.abs(d) < 0.005 ? `Adds up to the ${M(amt)} bill.` : `<span class="late">That's ${d < 0 ? `${M(-d)} short of` : `${M(d)} more than`} the ${M(amt)} bill.</span>`);
+    }
+    const payer = ppl.find((p) => p.id === sp.payer);
+    bits.push(payer ? (payer.id === me ? "You pay the bill, and the others pay you back." : `${esc(msgName(payer))} pays the bill, and the others pay them back.`) : "It's paid once everyone's part is.");
+    if (sp.from) {
+      const [y, m] = sp.from.split("-").map(Number), cur = T.parts(today());
+      bits.push(y === cur.y && m === cur.m ? "Starts with this month's bill." : `Starts with the ${T.MONTHS_LONG[m - 1]}${y !== cur.y ? " " + y : ""} bill.`);
+    }
+    return bits.join(" ");
+  }
   function renderBillsList() {
     const t = today();
     if ($("billsHelp")) $("billsHelp").classList.toggle("hidden", (S.bills || []).length >= 3);
@@ -3543,6 +3643,21 @@
     };
     // "Last paid Dec 17 · Next bill Jan 1" (or a warning when this month's is past due and not ticked).
     const monthOf = (key) => T.MONTHS_LONG[+key.slice(5, 7) - 1];
+    // 12.13: a split bill's parts for one of its paid marks (ref: { key, payKey }): { sp, t, ids, shares, me, mine,
+    // payer (who pays the bill itself), whole (who marked the whole bill paid), paid: id -> part paid }.
+    const splitAt = (b, ref) => {
+      const sp = T.billSplit(b), me = (U.msgMe || {}).id, ppl = sbPeople(b);
+      if (!sp || !ref || !me || !b.shared || ppl.length < 2) return null;
+      const t = ref.key + "|" + ref.payKey.slice(b.id.length);
+      if (!T.splitOn(sp, t)) return null;
+      const ids = ppl.map((p) => p.id), shares = T.splitShares(sp, ids, T.billAmountAt(b, t)), m = (U.sbMarks || {})[b.shared.id] || { w: {}, p: {} };
+      const whole = t in m.w ? m.w[t] : null, paid = {};
+      ids.forEach((id) => { paid[id] = (t + "|" + id) in m.p || (whole != null && id === whole); });
+      return { sp, t, ids, ppl, shares, me, mine: shares[me] || 0, payer: sp.payer, whole, paid, iPay: sp.payer === me };
+    };
+    const splitWho = (x, id) => (id === x.me ? "you" : msgName(x.ppl.find((p) => p.id === id) || { id }));
+    // Who still owes the one who paid the whole bill: [{ id, amt }].
+    const splitOwing = (x) => (x.whole ? x.ids.filter((id) => id !== x.whole && x.shares[id] > 0 && !x.paid[id]).map((id) => ({ id, amt: x.shares[id] })) : []);
     const paidLine = (b) => {
       if (!b.name && (b.amount === "" || b.amount == null)) return "";
       const st = T.billStatus(b, S, t);
@@ -3591,6 +3706,18 @@
       if (tr == null || tr <= t || T.billExpires(b) != null) return "";
       if (b.trialKept) { const f = T.billNext(b, tr, S); return `${ico("gift", "mi-ic")} Keeping it after the free trial: the first charge is <b>${esc(dayShort(f != null ? f : tr))}</b>.`; }
       return `${ico("gift", "mi-ic")} <b>Free trial</b> until ${esc(dayShort(tr))}${+b.amount > 0 ? `, then ${M(+b.amount)}` : ""}. Keep it or cancel it before then.`;
+    };
+    // 12.13: "Split evenly: you $40.00 · Blake $40.00. You pay the bill." and, for this one, who's paid their part.
+    const splitLine = (b) => {
+      const st = T.billStatus(b, S, t), x = splitAt(b, st.state === "paid" ? st.lastRef : st.overdueRef || st.nextRef || st.lastRef);
+      if (!x) return "";
+      const parts = x.ids.map((id) => `${esc(splitWho(x, id))} <b>${M(x.shares[id])}</b>`).join(" · ");
+      const pays = x.payer ? `${x.iPay ? "You pay" : `${esc(splitWho(x, x.payer))} pays`} the bill.` : "Everyone pays their own part.";
+      const ref = st.state === "paid" ? st.lastRef : st.overdueRef || st.nextRef || st.lastRef, when = esc(paidLabel(b, ref.key, ref.payKey));
+      const owing = splitOwing(x), each = x.ids.filter((id) => x.shares[id] > 0 && id !== x.payer);
+      const now = x.whole && owing.length ? owing.map((o) => `${esc(splitWho(x, o.id))} ${o.id === x.me ? "owe" : "owes"} ${esc(splitWho(x, x.whole))} ${M(o.amt)}`).join(" · ")
+        : each.length ? each.map((id) => `${esc(splitWho(x, id))}${x.paid[id] ? " ✅" : ": not yet"}`).join(" · ") : "";
+      return `${ico("split", "mi-ic")} Split ${x.sp.how === "even" ? "evenly" : "by set amounts"}: ${parts}. ${pays}${now ? `<br><span class="muted">${when}: ${now}</span>` : ""}`;
     };
     const priceLine = (b) => {
       const pc = T.billPriceChange(b, t);
@@ -3655,7 +3782,11 @@
       // Unpaid: one is still to pay this month (autopay ones pay themselves, so they say autopay).
       const owed = st.undated ? !!st.nextRef : b.freq !== "check" && !b.autopay && st.next != null && st.next <= mEnd;
       const tag = st.overdue != null ? `<span class="late">${ico("alert", "mi-ic")}${nb(" past due")}</span>` : st.state === "paid" ? `<span class="good">${ico("check", "mi-ic")}${nb(" paid")}</span>` : owed ? "unpaid" : auto ? "autopay" : "";
-      return `${s.split(" · ").map((x) => esc(nb(x))).join(sep)}${pl ? sep + esc(nb(`${pl.made} of ${pl.n} paid`)) : ""}${tag ? sep + tag : ""}${ic}`;
+      const sx = splitAt(b, st.state === "paid" ? st.lastRef : st.overdueRef || st.nextRef || st.lastRef);
+      // Your part shows as the amount (see closed()); what the others owe you goes after paid.
+      let spl = "";
+      if (sx && sx.iPay && st.state === "paid") { const ow = splitOwing(sx).filter(() => sx.whole === sx.me); if (ow.length) spl = sep + `<span class="spo">${esc(nb(ow.length === 1 ? `${splitWho(sx, ow[0].id)} owes you ${M(ow[0].amt)}` : `${ow.length} owe you ${M(ow.reduce((t, o) => t + o.amt, 0))}`))}</span>`; }
+      return `${s.split(" · ").map((x) => esc(nb(x))).join(sep)}${pl ? sep + esc(nb(`${pl.made} of ${pl.n} paid`)) : ""}${tag ? sep + tag : ""}${spl}${ic}`;
     };
     // Swipe right flips it: an unpaid one is marked paid (the same one the Mark paid button would), a paid one
     // unpaid again (the same one Mark unpaid would). Left opens the editor.
@@ -3674,9 +3805,11 @@
       return st.state === "paid" && st.lastRef ? `${st.lastRef.key}|${st.lastRef.payKey}` : "";
     };
     const closed = (b) => {
-      const open = billExp.has(b.id), more = [["be-trial", trialLine(b)], ["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-price", priceLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
+      const open = billExp.has(b.id), more = [["be-trial", trialLine(b)], ["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-price", priceLine(b)], ["be-split", splitLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
       const yr = S.yearlyCost ? T.billYearly(b, S, t) : null;
-      const pz = pausedNow(b), gone = expGone(b), st0 = !pz && (b.name || +b.amount) ? T.billStatus(b, S, t).state : "";
+      const pz = pausedNow(b), gone = expGone(b), stx = !pz && (b.name || +b.amount) ? T.billStatus(b, S, t) : null, st0 = stx ? stx.state : "";
+      // 12.13: a split bill you don't pay shows your part, "of" the whole bill.
+      const sxa = stx && b.shared ? splitAt(b, stx.state === "paid" ? stx.lastRef : stx.overdueRef || stx.nextRef || stx.lastRef) : null, part = sxa && !sxa.iPay ? sxa.mine : null;
       const state = gone && st0 !== "late" ? "" : st0;
       const rv = canRevive(b), swU = rv ? "" : unswipeRef(b), swR = rv ? `rv|${b.id}` : swU || swipeRef(b), amt = +b.amount > 0;
       return `<div class="bill-edit closed${open ? " expanded" : ""}${state ? " st-" + state : ""}${pz ? " paused" : ""}${gone ? " expired" : ""}" data-id="${esc(b.id)}">
@@ -3684,7 +3817,7 @@
         <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${swU ? (revivedNow(b) ? `${UNDO} Undo` : `${UNX} Unpaid`) : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
         <button type="button" class="be-tap sw-fg" data-exp="${esc(b.id)}" aria-expanded="${open}" aria-label="${open ? "Show less" : "Show more"} for ${esc(b.name || "bill")}${b.notes ? " (has notes)" : ""}">
           ${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}${open ? `<small>${esc(sum(b))}</small>` : `<small class="be-mini">${mini(b)}</small>`}</span>
-          <span class="be-amt${amt ? "" : " none"}">${amt ? M(+b.amount) : "No amount"}${yr != null ? `<small class="be-yr">${MY(yr)}/yr</small>` : ""}</span>
+          <span class="be-amt${amt ? "" : " none"}">${amt ? (part != null ? `${M(part)}<small class="be-yr be-of">of ${M(+b.amount)}</small>` : M(+b.amount)) : "No amount"}${yr != null ? `<small class="be-yr">${MY(yr)}/yr</small>` : ""}</span>
           <span class="be-chev" aria-hidden="true">▾</span>
         </button>
       </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${noteView(b)}${payBar(b)}<div class="be-acts"><button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">✏️ Edit</button><button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">🕘 History</button>${pz
@@ -3697,6 +3830,23 @@
       const e = T.billEvery(b), lim = T.EVERY_UNITS[e.unit];
       return `<div class="be-every"><span>Repeats every</span><input type="number" data-f="every" min="${lim[0]}" max="${lim[1]}" step="1" inputmode="numeric" value="${e.n}" aria-label="How many ${e.unit}s" />
         <select data-f="unit" aria-label="Days, weeks, months or years">${Object.keys(T.EVERY_UNITS).map((u) => `<option value="${u}"${u === e.unit ? " selected" : ""}>${e.n === 1 && u !== "day" ? u : u + "s"}</option>`).join("")}</select></div>`;
+    };
+    // 12.13: split a shared bill: evenly or a set amount each, and who pays the bill itself (or everyone their own part).
+    const splitBox = (b) => {
+      const ppl = sbPeople(b);
+      if (!b.shared || ppl.length < 2 || (b.freq || "month") === "check") return "";
+      const sp = T.billSplit(b), me = (U.msgMe || {}).id, on = !!sp;
+      const name = (p) => (p.id === me ? "You" : esc(msgName(p)));
+      const rows = on ? ppl.map((p) => sp.how === "set"
+        ? `<label class="be-sprow"><span>${avatarHtml(p, "xs")}${name(p)}</span><input type="number" data-f="splitPart" data-u="${esc(p.id)}" min="0" step="0.01" inputmode="decimal" placeholder="$0.00" value="${sp.parts && sp.parts[p.id] != null ? esc(sp.parts[p.id]) : ""}" aria-label="${p.id === me ? "Your part" : `${esc(msgName(p))}'s part`}" /></label>`
+        : `<div class="be-sprow"><span>${avatarHtml(p, "xs")}${name(p)}</span><b>${M(T.splitShares(sp, ppl.map((x) => x.id), +b.amount || 0)[p.id] || 0)}</b></div>`).join("") : "";
+      return `<div class="be-splitbox${on ? " on" : ""}">
+        <label class="notif-switch be-splitsw"><span><b>${ico("split", "mi-ic")} Split it</b><small class="muted">${on ? "Each person marks their own part paid. Anything not paid back shows in Borrowed Funds." : "Share the cost: evenly, or a set amount each."}</small></span><input type="checkbox" role="switch" data-f="splitOn"${on ? " checked" : ""} /></label>
+        ${on ? `<div class="seg wide be-sphow" role="group" aria-label="How it's split"><button type="button" data-splithow="even" class="${sp.how === "even" ? "active" : ""}" aria-pressed="${sp.how === "even"}">Evenly</button><button type="button" data-splithow="set" class="${sp.how === "set" ? "active" : ""}" aria-pressed="${sp.how === "set"}">Set amounts</button></div>
+        <label class="be-sppay"><span>Who pays the bill</span><select data-f="splitPayer" aria-label="Who pays the bill">${ppl.map((p) => `<option value="${esc(p.id)}"${sp.payer === p.id ? " selected" : ""}>${name(p)}</option>`).join("")}<option value=""${sp.payer ? "" : " selected"}>Everyone pays their own part</option></select></label>
+        <div class="be-sprows">${rows}</div>
+        <small class="muted be-splitnote" aria-live="polite">${splitNote(b)}</small>` : ""}
+      </div>`;
     };
     const editor = (b) => {
       const fq = b.freq || "month", nd = T.billNoDate(b), ms = T.billMonths(b), pz = T.billPause(b, t);
@@ -3759,6 +3909,7 @@
       ${noteEditor(b)}
       <div class="be-share">${b.shared ? `${ico("users", "mi-ic")} Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it. They see your changes once you tap Done.</span>`
         : `<button type="button" class="link-btn" data-share="${esc(b.id)}">${ico("users", "mi-ic")} Share this bill</button>${upd(b) && b.name ? ` <span class="muted small">· ${upd(b)}</span>` : ""}`}</div>
+      ${splitBox(b)}
       <div class="be-foot">
         <button type="button" class="btn ghost be-rm" data-rm="${esc(b.id)}">${b.shared ? "Remove…" : "Remove"}</button>
         <button type="button" class="btn be-done" data-done="${esc(b.id)}">Done</button>
@@ -3867,6 +4018,23 @@
         const sw = document.querySelector(`#billsList .bill-edit.open [data-f="${f}"]`); if (sw) sw.focus();
         return;
       }
+      else if (f === "splitPart") {
+        const sp = T.billSplit(b);
+        if (!sp || sp.how !== "set") return;
+        const v = e.target.value, u = e.target.dataset.u;
+        sp.parts = sp.parts || {};
+        if (v === "" || !(+v >= 0)) delete sp.parts[u]; else sp.parts[u] = Math.round(+v * 100) / 100;
+        b.split = sp;
+        const n = row.querySelector(".be-splitnote"); if (n) n.innerHTML = splitNote(b);
+      }
+      else if (f === "splitOn" || f === "splitPayer") {
+        if (e.type !== "change") return;
+        if (f === "splitOn") { if (e.target.checked) b.split = { how: "even", payer: (U.msgMe || {}).id || "", from: splitFromFor(b) }; else delete b.split; }
+        else { const sp = T.billSplit(b); if (!sp) return; sp.payer = e.target.value; b.split = sp; }
+        b.updated = Date.now(); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
+        const sw = document.querySelector(`#billsList .bill-edit.open [data-f="${f}"]`); if (sw) sw.focus();
+        return;
+      }
       else if (f === "due") b.due = +e.target.value;
       else if (f === "due2") b.due2 = +e.target.value;
       else if (f === "start") { if (e.target.value) b.start = e.target.value; }
@@ -3924,6 +4092,12 @@
     $("iouBody").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".iou-main[role=button]")) { e.preventDefault(); e.target.click(); } });
     $("iouBody").addEventListener("click", (e) => {
       if (e.target.closest("[data-iou-acct]")) { openMessages(); return; }
+      const spd = e.target.closest("[data-spaid]");
+      if (spd) {
+        const x = splitOwed().find((y) => y.id === spd.dataset.spaid), b = x && (S.bills || []).find((y) => y.id === x.billId);
+        if (b && b.shared) { buzz(12); sbPartMark(b, x.tick, x.user, true); toast(x.dir === "owes_me" ? `Marked ${msgName(x.with)}'s part of “${b.name}” paid. 🤝` : `Marked your part of “${b.name}” paid. 🤝`); }
+        return;
+      }
       const b = e.target.closest("[data-iact]");
       if (!b) { const r = e.target.closest(".iou-row.tap"); if (r) { iouOpenId = iouOpenId === r.dataset.iou ? null : r.dataset.iou; renderIous(); } return; }
       if (b.dataset.iact === "add") { iouAddModal(); return; }
@@ -3995,6 +4169,17 @@
       if (ic) { const b = (S.bills || []).find((x) => x.id === ic.dataset.icon); if (b) billIconModal(b); return; }
       const sh = e.target.closest("[data-share]");
       if (sh) { const b = (S.bills || []).find((x) => x.id === sh.dataset.share); if (b) sbShareModal(b); return; }
+      // 12.13: split evenly or by set amounts (set amounts start from the even ones).
+      const shw = e.target.closest("[data-splithow]");
+      if (shw) {
+        const row = shw.closest(".bill-edit"), b = row && (S.bills || []).find((x) => x.id === row.dataset.id), sp = b && T.billSplit(b);
+        if (!sp || sp.how === shw.dataset.splithow) return;
+        sp.how = shw.dataset.splithow;
+        if (sp.how === "set") sp.parts = T.splitShares({ how: "even", payer: sp.payer }, sbPeople(b).map((p) => p.id), +b.amount || 0); else delete sp.parts;
+        b.split = sp; b.updated = Date.now(); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
+        const nb = document.querySelector(`#billsList .bill-edit.open [data-splithow="${sp.how}"]`); if (nb) nb.focus();
+        return;
+      }
       const rm = e.target.closest("[data-rm]"); if (!rm) return;
       const b = (S.bills || []).find((x) => x.id === rm.dataset.rm);
       if (b && b.shared) { sbRemoveModal(b); return; }
@@ -4450,7 +4635,8 @@
       if (!b) return;
       const label = paidLabel(b, key, pk);
       // A shared bill: paid for everyone. The server keeps it, writes it in the bill's history and tells the others.
-      if (b.shared) { if (sbOk()) sbPaidSend(b, key, pk, label, on); }
+      // 12.13: a split month is your own part (unless you're the one who pays the bill itself).
+      if (b.shared) { if (sbOk()) { const sp = T.billSplit(b), t = key + "|" + tickOf(b, pk); sbPaidSend(b, key, pk, label, on, !!(sp && T.splitOn(sp, t) && sp.payer !== (U.msgMe || {}).id)); } }
       else histAdd(b, `marked the ${label} bill ${on ? "paid" : "unpaid"}`);
     };
     paid.forEach((x) => { if (!old.paid.has(x)) tick(x, true); });
@@ -4568,6 +4754,15 @@
       if (ref === "admin:problems") { admGoProb = true; setTimeout(admScrollProb, 400); }
       return;
     }
+    // 12.13: a shared jar: open it (get the newest jars first if it isn't here yet, like one just shared with you).
+    if (ref.startsWith("j:")) {
+      closeChat(); showTab("bills", null, "goals");
+      const id = ref.slice(2).replace(/[^A-Za-z0-9]/g, ""), find = () => goalsAll().find((g) => g.shared && g.shared.id === id);
+      const go = () => { const g = find(); if (g) goalSheet(g.id); else toast("That jar isn't shared with you anymore."); };
+      if (find() || !sbOk()) setTimeout(go, 60);
+      else Promise.race([jarSync().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(go);
+      return;
+    }
     // Borrowed Funds: show the entry (get the newest list first if it isn't here yet, like one just shared with you).
     if (ref.startsWith("i:")) {
       closeChat(); showTab("bills", null, "list");
@@ -4593,7 +4788,7 @@
     else toast("That bill isn't in your bills anymore.");
   }
   // Each kind of notification: its drawing and color (bill ones show the bill's own icon while it's in your bills).
-  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"] };
+  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"], jar: ["jar", "#0d9488"], jmove: ["jar", "#0f766e"], jedit: ["pencil", "#0f766e"] };
   // A notification's text without the emoji it starts with (its drawn icon is beside it).
   function noteText(t) { return String(t).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF](?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u, ""); }
   const noteIcon = (kind) => { const x = NOTE_ICON[kind] || ["bell", "#64748b"]; return drawnTile(x[0], x[1], "nt"); };
@@ -4729,6 +4924,7 @@
     if (T.billExpires(b) != null) o.expires = b.expires;
     const tr = T.billTrial(b); if (tr != null) { o.trial = T.dstr(tr); if (b.trialKept) o.trialKept = true; }
     const was = T.billWas(b); if (was.length) o.was = was;
+    const sp = T.billSplit(b); if (sp) o.split = sp;
     const ev = T.billEvery(b); if (ev) { o.every = ev.n; o.unit = ev.unit; }
     const nd = T.cleanNoteDoc(b.notes, b.notesFmt); if (nd.text) { o.notes = nd.text; if (nd.fmt.length) o.notesFmt = nd.fmt; }
     return o;
@@ -4736,15 +4932,19 @@
   // When the notes were written and changed, by who, and the versions before: the server keeps those for shared bills.
   const NOTE_META = ["notesMade", "notesAt", "notesBy", "notesHist"];
   const noteMetaFrom = (b, bill) => { NOTE_META.forEach((k) => { if (bill && bill[k] !== undefined) b[k] = bill[k]; else delete b[k]; }); if (U.noteBase) delete U.noteBase[b.id]; };
-  const SB_OPTIONAL = ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires", "every", "unit", "notes", "notesFmt", "planN", "trial", "trialKept", "was"].concat(NOTE_META);
+  const SB_OPTIONAL = ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires", "every", "unit", "notes", "notesFmt", "planN", "trial", "trialKept", "was", "split"].concat(NOTE_META);
   const noteKeep = new Set(); // shared bills whose older notes were just put back: the server keeps the version before too
   const sbSig = (b) => JSON.stringify(sbFields(b));
   const sbMeta = (r) => ({ id: r.id, version: r.version, updated: r.updated, by: r.by, group: r.group, with: r.with, snap: sbSig(r.bill) });
   const sbOk = () => !!(SERVER && U.msgMe && !U.adminAs);
+  T.splitAs(() => (U.adminAs ? null : (U.msgMe || {}).id || null));
+  const sbPeople = (b) => (b && b.shared && Array.isArray(b.shared.with) ? b.shared.with : []).filter((p) => p && p.id);
   let sbAt = 0, sbBusy = false, sbTimer = null;
   // Take the server's copy of each shared bill: new ones are added, changes copied in, deleted ones removed,
   // unshared ones (or ones you were taken off) become your own private bill.
-  function sbApply(list) {
+  // partial: only these bills (the server's copy of one, after a clash), so the others aren't taken as gone.
+  function sbApply(list, partial) {
+    list = (list || []).filter(Boolean);
     const me = (U.msgMe || {}).id, notes = [];
     let ch = false;
     S.bills = S.bills || [];
@@ -4774,12 +4974,12 @@
         if (now && paidReconcile(now, r)) ch = true;
       } else if (loc) {
         if (r.status === "deleted") { T.billTrashAdd(S, loc, Date.now()); S.bills.splice(i, 1); if (billOpen === loc.id) billOpen = null; if (byOther) notes.push(`${msgName(r.by)} deleted the shared bill “${loc.name}”. Your copy is in Recently Deleted for 30 days.`); }
-        else { delete loc.shared; loc.updated = r.updated; if (byOther) notes.push(`${msgName(r.by)} stopped sharing “${loc.name}”. You still have your own copy.`); }
+        else { delete loc.shared; delete loc.split; delete loc.paidAs; loc.updated = r.updated; if (byOther) notes.push(`${msgName(r.by)} stopped sharing “${loc.name}”. You still have your own copy.`); }
         ch = true;
       }
     }
     // Shared bills the server no longer lists for you (you left the group or were removed): keep a private copy.
-    S.bills.forEach((b) => { if (b.shared && !seen.has(b.shared.id)) { delete b.shared; b.updated = Date.now(); ch = true; notes.push(`“${b.name}” isn't shared with you anymore. You still have your own copy.`); } });
+    if (!partial) S.bills.forEach((b) => { if (b.shared && !seen.has(b.shared.id)) { delete b.shared; delete b.split; delete b.paidAs; b.updated = Date.now(); ch = true; notes.push(`“${b.name}” isn't shared with you anymore. You still have your own copy.`); } });
     if (ch) { S.updatedAt = Date.now(); save(); renderBillsList(); renderBills(); if (U.tab === "cal") renderActive(); }
     if (notes.length) toast(notes.slice(0, 2).join(" "));
   }
@@ -4793,21 +4993,48 @@
     Object.keys(S.billsPaid || {}).forEach((k) => (S.billsPaid[k] || []).forEach((pk) => { if (pk === b.id || pk.indexOf(b.id + "@") === 0) out.set(k + "|" + tickOf(b, pk), [k, pk]); }));
     return out;
   }
-  // Make this phone's paid marks for a shared bill match the server's (r: { id, paid: [{ t, by, at }], paidV }).
+  // 12.13: a split bill's paid marks for its split months, as the server has them: the whole bill's (w: tick -> who
+  // marked it) and each person's part (p: "tick|person" -> who marked it). Kept on this phone only (U.sbMarks), for
+  // Borrowed Funds and the bill's status. true when they changed.
+  function sbMarksKeep(b, r) {
+    const sp = T.billSplit(b), id = r.id || (b.shared && b.shared.id);
+    if (!id) return false;
+    U.sbMarks = U.sbMarks || {};
+    const was = JSON.stringify(U.sbMarks[id] || null), old = U.sbMarks[id];
+    if (!sp) delete U.sbMarks[id];
+    else {
+      const w = {}, p = {};
+      r.paid.forEach((x) => { if (T.splitOn(sp, x.t)) w[x.t] = (x.by && x.by.id) || ""; });
+      if (Array.isArray(r.parts)) r.parts.forEach((x) => { if (T.splitOn(sp, x.t)) p[x.t + "|" + x.u] = (x.by && x.by.id) || ""; });
+      U.sbMarks[id] = { w, p: Array.isArray(r.parts) ? p : (old && old.p) || {} };
+    }
+    return was !== JSON.stringify(U.sbMarks[id] || null);
+  }
+  let sbDrawT = null;
+  const sbRedraw = () => { clearTimeout(sbDrawT); sbDrawT = setTimeout(() => { if (billOpen == null) renderBillsList(); renderIous(); if (U.tab === "today") renderActive(); }, 0); };
+  // Make this phone's paid marks for a shared bill match the server's (r: { id, paid: [{ t, by, at }], parts, paidV }).
   // The first time, marks made here before are kept and sent up (merged), so nobody loses theirs.
+  // 12.13: in a split bill's months, your paid mark is your own part: paid when your part is (or you paid the whole
+  // bill, or you're the one who pays it and someone did). A change to the split, or to who you are, reads them again.
   function paidReconcile(b, r) {
     if (!Array.isArray(r.paid) || U.adminAs) return false; // an older server
-    const me = (U.msgMe || {}).id, mine = paidTicks(b), srv = new Map(r.paid.map((x) => [x.t, x]));
+    const me = (U.msgMe || {}).id, mine = paidTicks(b), sp = T.billSplit(b);
+    if (sbMarksKeep(b, r)) { write(KEY_U, U); sbRedraw(); }
+    const as = sp ? JSON.stringify([sp, me || ""]) : "";
     const first = b.paidV == null;
-    if (!first && b.paidV === r.paidV) return false;
+    if (!first && b.paidV === r.paidV && (b.paidAs || "") === as) return false;
+    const srv = new Map();
+    r.paid.forEach((x) => { if (!sp || !T.splitOn(sp, x.t) || sp.payer === me || (x.by && x.by.id === me)) srv.set(x.t, x); });
+    if (sp) (r.parts || []).forEach((x) => { if (x.u === me && T.splitOn(sp, x.t) && !srv.has(x.t)) srv.set(x.t, Object.assign({}, x, { part: true })); });
     let ch = false;
     S.billsPaid = S.billsPaid || {}; S.billsPaidOn = S.billsPaidOn || {}; S.billsPaidBy = S.billsPaidBy || {};
-    const oldest = r.paid.length >= 60 ? r.paid[r.paid.length - 1].t : "";
+    const o1 = r.paid.length >= 60 ? r.paid[r.paid.length - 1].t : "", parts = r.parts || [], o2 = parts.length >= 400 ? parts[parts.length - 1].t : "";
+    const oldest = o1 > o2 ? o1 : o2;
     const shadow = (k, pk, on) => { if (histShadow) { if (on) histShadow.paid.add(k + "|" + pk); else histShadow.paid.delete(k + "|" + pk); } };
     srv.forEach((x, t) => {
       if (sbPending.has(r.id + "|" + t)) return;
       const k = t.slice(0, t.indexOf("|")), pk = b.id + t.slice(t.indexOf("|") + 1);
-      const by = x.by && x.by.id !== me ? msgName(x.by) : null;
+      const by = !x.part && x.by && x.by.id !== me ? msgName(x.by) : null;
       if (by) S.billsPaidBy[`${k}|${pk}`] = by; else delete S.billsPaidBy[`${k}|${pk}`];
       if (mine.has(t)) return;
       S.billsPaid[k] = (S.billsPaid[k] || []).concat([pk]);
@@ -4818,23 +5045,25 @@
     const extra = [];
     mine.forEach(([k, pk], t) => {
       if (srv.has(t) || sbPending.has(r.id + "|" + t) || (oldest && t < oldest)) return;
-      if (first) { extra.push(t); return; }
+      if (first && !(sp && T.splitOn(sp, t))) { extra.push(t); return; }
       S.billsPaid[k] = (S.billsPaid[k] || []).filter((x) => x !== pk);
       delete S.billsPaidOn[`${k}|${pk}`]; delete S.billsPaidBy[`${k}|${pk}`];
       shadow(k, pk, false); ch = true;
     });
     b.paidV = r.paidV;
+    if (as) b.paidAs = as; else delete b.paidAs;
     if (first && extra.length) mapi("bpaidmerge", { id: r.id, ticks: extra }).then((x) => { if (x && x.ok) b.paidV = x.paidV; });
     return ch;
   }
   // Paid / unpaid on a shared bill. Marked and unmarked quickly (undo), the two go up in order, and the server's
   // answer to the first is skipped (the second one's answer settles it), so it can't put the old mark back.
-  function sbPaidSend(b, key, pk, label, on) {
+  // part: just your own part of a split bill.
+  function sbPaidSend(b, key, pk, label, on, part) {
     const t = key + "|" + tickOf(b, pk), id = b.shared.id, pend = id + "|" + t, mine = { on };
     sbPending.set(pend, mine);
     delete (S.billsPaidBy || {})[`${key}|${pk}`];
     const send = async () => {
-      const r = await mapi("bpaid", { id, tick: t, label, paid: on });
+      const r = await mapi(part ? "bpart" : "bpaid", { id, tick: t, label, paid: on });
       if (sbPending.get(pend) !== mine) return; // changed again since: the newer send's answer counts
       sbPending.delete(pend);
       const loc = (S.bills || []).find((x) => x.shared && x.shared.id === id);
@@ -4846,6 +5075,27 @@
     run.then(() => { if (sbPaidQ.get(id) === run) sbPaidQ.delete(id); }, () => {});
     return run;
   }
+  // 12.13: mark one person's part of a split bill paid or unpaid (yours too). Shown right away; put back if it can't go.
+  async function sbPartMark(b, t, user, on) {
+    const id = b.shared.id, m = (U.sbMarks || {})[id], me = (U.msgMe || {}).id, key = t + "|" + user;
+    if (user === me) {
+      // Your own part: the same as swiping the bill (your paid mark), so it goes up like one.
+      const k = t.slice(0, 7), pk = b.id + t.slice(t.indexOf("|") + 1);
+      S.billsPaid = S.billsPaid || {};
+      const has = (S.billsPaid[k] || []).indexOf(pk) >= 0;
+      if (has === on) return;
+      S.billsPaid[k] = on ? (S.billsPaid[k] || []).concat([pk]) : (S.billsPaid[k] || []).filter((x) => x !== pk);
+      if (on) S.billsPaidOn[`${k}|${pk}`] = T.dstr(today()); else delete (S.billsPaidOn || {})[`${k}|${pk}`];
+      changed(); renderBillsList(); renderBills(); renderIous();
+      return;
+    }
+    const was = m && (key in m.p) ? m.p[key] : undefined;
+    if (m) { if (on) m.p[key] = me; else delete m.p[key]; write(KEY_U, U); renderBillsList(); renderIous(); if (U.tab === "today") renderActive(); }
+    const r = await mapi("bpart", { id, tick: t, user, label: paidLabel(b, t.slice(0, 7), b.id + t.slice(t.indexOf("|") + 1)), paid: on });
+    if (r && r.ok && Array.isArray(r.paid)) { if (paidReconcile(b, Object.assign({ id }, r))) { save(); renderBills(); } renderBillsList(); renderIous(); return; }
+    if (m) { if (was === undefined) delete m.p[key]; else m.p[key] = was; write(KEY_U, U); renderBillsList(); renderIous(); }
+    toast(r && r.error ? (/reach the server/.test(r.error) ? "You're offline, so that didn't go through. Try again when you're back online." : r.error) : "That didn't go through. Try again.");
+  }
   async function sbSync(minGap) {
     if (!sbOk() || sbBusy || Date.now() - sbAt < (minGap == null ? 30e3 : minGap)) return;
     sbBusy = true; sbAt = Date.now();
@@ -4854,6 +5104,7 @@
       const r = await mapi("bills");
       if (r.ok && !U.adminAs) sbApply(r.bills);
       await iouSync();
+      await jarSync();
     } finally { sbBusy = false; }
   }
   // Send any shared bill that changed here since the last sync. Not the one open in the editor: it goes once you're
@@ -4865,10 +5116,10 @@
         const f = sbFields(b);
         if (!f.name || JSON.stringify(f) === b.shared.snap) break;
         const keepN = noteKeep.has(b.id);
-        const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 3, commit: true, noteKeep: keepN || undefined });
-        if (r.ok && r.shared) { noteKeep.delete(b.id); b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); break; }
+        const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 4, commit: true, noteKeep: keepN || undefined });
+        if (r.ok && r.shared) { noteKeep.delete(b.id); b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); paidReconcile(b, r.shared); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); break; }
         if (r.conflict && r.shared && r.shared.status === "live") { sbMerge(b, f, r.shared); save(); renderBillsList(); renderBills(); continue; }
-        if (r.conflict && r.shared) { sbApply([r.shared]); save(); renderBillsList(); renderBills(); } else if (r.error && !/reach the server/.test(r.error)) toast(r.error);
+        if (r.conflict && r.shared) { sbApply([r.shared], true); save(); renderBillsList(); renderBills(); } else if (r.error && !/reach the server/.test(r.error)) toast(r.error);
         break;
       }
     }
@@ -4933,29 +5184,25 @@
     }).catch(() => {});
     await Promise.race([get, new Promise((r) => setTimeout(r, 2500))]);
   }
-  async function sbShareModal(b) {
-    if (!sbOk()) { toast(U.adminAs ? "Exit the person you're logged in as first." : "To share bills you need an account. Open Messages to make one."); return; }
-    if (!String(b.name || "").trim()) { toast("Give the bill a name first."); return; }
+  // Pick who to share something with: your mutuals, a group, people you message, or usernames and IDs.
+  // send({ group } or { to: [...] }) shares it; true when it went.
+  async function sharePickModal(title, note, send) {
     const [c] = await Promise.all([mapi("chats"), mutualsFresh()]);
     if (c.error) { toast(c.error); return; }
     const groups = c.chats.filter((x) => x.group).map((x) => x.group), mutuals = (S.mutuals || []).filter((m) => m.id !== (U.msgMe || {}).id);
     const people = c.chats.filter((x) => x.with && !mutuals.some((m) => m.id === x.with.id)).map((x) => x.with);
     const pick = (list) => `<div class="g-pick">${list.map((p) => `<button type="button" data-sbp="#${esc(p.id)}" aria-pressed="false">${avatarHtml(p, "xs")}${esc(msgName(p))}</button>`).join("")}</div>`;
-    openModal(`Share “${b.name}”`, `<div class="group-form">
+    openModal(title, `<div class="group-form">
         ${mutuals.length ? `<div class="muted small">🤝 Your mutuals (you've shared bills before):</div>${pick(mutuals)}` : ""}
         ${groups.length ? `<div class="muted small">${mutuals.length ? "Or with a group:" : "With a group:"}</div><div class="g-pick">${groups.map((g) => `<button type="button" data-sbg="${esc(g.id)}" aria-pressed="false">👥 ${esc(g.name)}</button>`).join("")}</div>` : ""}
         ${people.length ? `<div class="muted small">${groups.length || mutuals.length ? "Or people you message:" : "With people:"}</div>${pick(people)}` : ""}
         <label>${people.length || groups.length || mutuals.length ? "Anyone else" : "People"} <span class="muted small">(usernames or IDs, separated by commas)</span><input id="sbMore" type="text" autocomplete="off" autocapitalize="off" placeholder="sam, K7Q2MX" /></label>
-        <p class="muted small">Everyone you share it with sees it in their Bills and can change, delete or stop sharing it. Marking it paid marks it paid for everyone; reminders stay on each person's phone.${b.notes ? " Its notes are shared too (not their earlier versions)." : ""}</p>
+        <p class="muted small">${note}</p>
       </div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Share", act: async () => {
         const g = $("modalBody").querySelector("[data-sbg].on");
         const to = qsa("#modalBody [data-sbp].on").map((x) => x.dataset.sbp).concat(msgSplit($("sbMore").value));
         if (!g && !to.length) { toast("Pick a group or someone to share it with."); return; }
-        const r = await mapi("bshare", Object.assign({ bill: sbShareFields(b) }, g ? { group: g.dataset.sbg } : { to }));
-        if (r.error) { toast(r.error); return; }
-        b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); mutualTouch(mutualsFrom(r.shared));
-        S.updatedAt = Date.now(); save(); closeModal(); renderBillsList(); renderBills();
-        toast(`Shared “${b.name}” with ${sbWith(b, true)}.`);
+        await send(g ? { group: g.dataset.sbg } : { to });
       } }]);
     $("modalBody").onclick = (e) => {
       const t = e.target.closest("[data-sbg],[data-sbp]"); if (!t) return;
@@ -4964,18 +5211,143 @@
       t.classList.toggle("on"); t.setAttribute("aria-pressed", t.classList.contains("on"));
     };
   }
+  async function sbShareModal(b) {
+    if (!sbOk()) { toast(U.adminAs ? "Exit the person you're logged in as first." : "To share bills you need an account. Open Messages to make one."); return; }
+    if (!String(b.name || "").trim()) { toast("Give the bill a name first."); return; }
+    await sharePickModal(`Share “${b.name}”`, `Everyone you share it with sees it in their Bills and can change, delete or stop sharing it. Marking it paid marks it paid for everyone; reminders stay on each person's phone. To split the cost, open it once it's shared and turn on <b>Split it</b>.${b.notes ? " Its notes are shared too (not their earlier versions)." : ""}`, async (who) => {
+      const r = await mapi("bshare", Object.assign({ bill: sbShareFields(b) }, who));
+      if (r.error) { toast(r.error); return; }
+      b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); mutualTouch(mutualsFrom(r.shared));
+      S.updatedAt = Date.now(); save(); closeModal(); renderBillsList(); renderBills();
+      toast(`Shared “${b.name}” with ${sbWith(b, true)}.`);
+    });
+  }
   function sbRemoveModal(b) {
     const go = async (mode) => {
       await sbPushAll();
       const r = await mapi("bremove", { id: b.shared.id, version: b.shared.version, mode });
-      if (r.conflict && r.shared) { closeModal(); toast(r.error || "Someone just changed this bill. Look it over, then try again."); sbApply([r.shared]); return; }
+      if (r.conflict && r.shared) { closeModal(); toast(r.error || "Someone just changed this bill. Look it over, then try again."); sbApply([r.shared], true); return; }
       if (r.error) { toast(r.error); return; }
       if (mode === "delete") { T.billTrashAdd(S, b, Date.now()); S.bills = S.bills.filter((x) => x !== b); if (billOpen === b.id) billOpen = null; }
-      else { delete b.shared; b.updated = Date.now(); }
+      else { delete b.shared; delete b.split; delete b.paidAs; b.updated = Date.now(); }
       S.updatedAt = Date.now(); save(); closeModal(); renderBillsList(); renderBills();
       toast(mode === "delete" ? `Deleted “${b.name}” for everyone. Your copy is in Recently Deleted for 30 days.` : `“${b.name}” isn't shared anymore. Everyone keeps their own copy.`);
     };
     openModal(`Remove “${b.name}”?`, `<p>This bill is shared with <b>${esc(sbWith(b, true))}</b>.</p><p class="muted small"><b>Delete for everyone</b> takes it out of everyone's Bills. <b>Stop sharing</b> keeps a private copy for each person, and changes stop syncing.</p>`,
+      [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Stop sharing", cls: "ghost", act: () => go("unshare") }, { label: "Delete for everyone", cls: "danger", act: () => go("delete") }]);
+  }
+
+  /* ---------- 12.13: shared savings jars ---------- */
+  // A shared jar is a goal with shared: { id, version, by, group, with, movesV, status, updated, snap }. The server keeps
+  // how much is in it and each bit of money put in or taken out (with who did it), so everyone on it sees the same jar.
+  // Anyone on it can add money, take some out, change it, delete it, or stop sharing it (everyone keeps their own copy).
+  const okJarC = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+  const jarFields = (g) => {
+    const o = { name: String(g.name || "").replace(/\s+/g, " ").trim().slice(0, 30), target: Math.round((+g.target || 0) * 100) / 100 };
+    if (g.by && T.dnum(g.by) != null) o.by = g.by;
+    if (okJarC(g.color)) o.color = g.color.toLowerCase();
+    return o;
+  };
+  const jarMeta = (r) => ({ id: r.id, version: r.version, by: r.by, group: r.group, with: r.with, movesV: r.movesV, status: r.status, updated: r.updated, snap: JSON.stringify(jarFields(r.jar)) });
+  const jarLog = (r) => (r.moves || []).slice().reverse().map((m) => ({ at: m.at, amt: m.amt, by: m.by }));
+  const jarPend = new Map(); // shared id -> money moves on their way to the server (their copy waits for those)
+  const jarWith = (g, full) => {
+    const sh = g.shared, me = (U.msgMe || {}).id;
+    if (!sh) return "";
+    if (sh.group) return sh.group.name;
+    const others = (sh.with || []).filter((p) => p.id !== me).map(msgName);
+    return full || others.length <= 2 ? others.join(", ") || "no one else" : `${others.slice(0, 2).join(", ")} +${others.length - 2}`;
+  };
+  // The server's copy of a shared jar, into this phone's goal (not the amount while a move of yours is on its way).
+  function jarTake(g, r) {
+    g.name = r.jar.name; g.target = r.jar.target;
+    if (r.jar.by) g.by = r.jar.by; else delete g.by;
+    if (r.jar.color) g.color = r.jar.color;
+    if (!jarPend.has(r.id)) { g.saved = r.saved; g.log = jarLog(r); }
+    g.shared = jarMeta(r); g.updated = r.updated;
+  }
+  // partial: only these jars (one sent back after a clash), so the others aren't taken as gone.
+  function jarApply(list, partial) {
+    const me = (U.msgMe || {}).id, notes = [];
+    let ch = false;
+    S.goals = goalsAll();
+    const seen = new Set();
+    for (const r of (list || []).filter(Boolean)) {
+      seen.add(r.id);
+      const loc = S.goals.find((g) => g.shared && g.shared.id === r.id), byOther = r.by && r.by.id !== me;
+      if (r.status === "live") {
+        if (r.with && mutualAdd(r.group ? [] : r.with)) ch = true;
+        if (!loc) {
+          const g = { id: "gs" + r.id.toLowerCase(), made: Date.now(), color: JAR_COLORS[S.goals.length % JAR_COLORS.length] };
+          jarTake(g, r); S.goals.push(g); ch = true;
+          if (byOther && r.version === 1) notes.push(`${msgName(r.by)} shared the savings jar “${r.jar.name}” with you.`);
+          continue;
+        }
+        const was = JSON.stringify([jarFields(loc), loc.saved, loc.shared]);
+        if (r.version !== loc.shared.version || r.movesV !== loc.shared.movesV || JSON.stringify([r.with, r.group]) !== JSON.stringify([loc.shared.with, loc.shared.group])) jarTake(loc, r);
+        if (was !== JSON.stringify([jarFields(loc), loc.saved, loc.shared])) ch = true;
+      } else if (loc) {
+        if (r.status === "deleted") { S.goals = S.goals.filter((g) => g !== loc); if (byOther) notes.push(`${msgName(r.by)} deleted the shared savings jar “${loc.name}”.`); }
+        else { delete loc.shared; loc.saved = r.saved; loc.updated = Date.now(); if (byOther) notes.push(`${msgName(r.by)} stopped sharing the savings jar “${loc.name}”. You still have your own copy.`); }
+        ch = true;
+      }
+    }
+    // Shared jars the server no longer lists for you (you left the group or were taken off): your own copy now.
+    if (!partial) S.goals.forEach((g) => { if (g.shared && !seen.has(g.shared.id)) { delete g.shared; g.updated = Date.now(); ch = true; notes.push(`The savings jar “${g.name}” isn't shared with you anymore. You still have your own copy.`); } });
+    if (ch) { S.updatedAt = Date.now(); save(); renderGoals(); if (U.tab === "today") renderActive(); jarSheetRedraw(); }
+    if (notes.length) toast(notes.slice(0, 2).join(" "));
+  }
+  async function jarSync() {
+    if (!sbOk() || U.adminAs) return;
+    const r = await mapi("jars");
+    if (r && r.ok && Array.isArray(r.jars)) jarApply(r.jars);
+  }
+  // Money in (amt > 0) or out of a shared jar. The jar already shows it; if the server doesn't take it, it comes back out.
+  async function jarMoveSend(g, amt, ck) {
+    const id = g.shared.id;
+    jarPend.set(id, (jarPend.get(id) || 0) + 1);
+    let r = null;
+    try { r = await mapi("jmove", { id, amount: amt, ck }); } catch (_) { r = null; }
+    const left = (jarPend.get(id) || 1) - 1;
+    if (left > 0) jarPend.set(id, left); else jarPend.delete(id);
+    const loc = goalsAll().find((x) => x.shared && x.shared.id === id) || g;
+    if (r && r.ok) {
+      if (!jarPend.has(id)) { loc.saved = r.saved; loc.log = jarLog(r); }
+      if (loc.shared) loc.shared.movesV = r.movesV;
+      S.updatedAt = Date.now(); save(); jarSheetRedraw(); renderGoals();
+      return true;
+    }
+    loc.log = (loc.log || []).filter((x) => x.ck !== ck);
+    if (r && typeof r.saved === "number" && !jarPend.has(id)) { loc.saved = r.saved; if (r.moves) loc.log = jarLog(r); }
+    else loc.saved = Math.max(0, Math.round(((+loc.saved || 0) - amt) * 100) / 100);
+    S.updatedAt = Date.now(); save(); jarSheetRedraw(); renderGoals();
+    if (r && r.gone) jarSync();
+    toast(r && r.error ? (/reach the server/.test(r.error) ? "You're offline, so that didn't go in the jar. Try again when you're back online." : r.error) : "That didn't go through. Try again.");
+    return false;
+  }
+  async function jarShareModal(g) {
+    if (!sbOk()) { toast(U.adminAs ? "Exit the person you're logged in as first." : "To share a jar you need an account. Open Messages to make one."); return; }
+    await sharePickModal(`Share “${g.name}”`, "Everyone you share it with sees it in their Goals and can add money, take some out, change it, delete it or stop sharing it. The money in it is only a note: Timely never moves any.", async (who) => {
+      const r = await mapi("jshare", Object.assign({ jar: jarFields(g), saved: Math.round((+g.saved || 0) * 100) / 100 }, who));
+      if (r.error) { toast(r.error); return; }
+      g.shared = jarMeta(r.shared); g.saved = r.shared.saved; g.log = jarLog(r.shared);
+      if (!r.shared.group) { mutualAdd(r.shared.with); mutualTouch(r.shared.with); }
+      S.updatedAt = Date.now(); save(); renderGoals();
+      toast(`Shared “${g.name}” with ${jarWith(g, true)}.`);
+      goalSheet(g.id);
+    });
+  }
+  function jarRemoveModal(g) {
+    const go = async (mode) => {
+      const r = await mapi("jremove", { id: g.shared.id, version: g.shared.version, mode });
+      if (r.conflict && r.shared) { closeModal(); toast(r.error || "Someone just changed this jar. Look it over, then try again."); jarApply([r.shared], true); return; }
+      if (r.error && !r.gone) { toast(r.error); return; }
+      if (mode === "delete") S.goals = goalsAll().filter((x) => x !== g);
+      else { delete g.shared; g.updated = Date.now(); }
+      S.updatedAt = Date.now(); save(); closeModal(); renderGoals(); if (U.tab === "today") renderActive();
+      toast(mode === "delete" ? `Deleted the jar “${g.name}” for everyone.` : `“${g.name}” isn't shared anymore. Everyone keeps their own copy.`);
+    };
+    openModal(`Remove “${g.name}”?`, `<p>This jar is shared with <b>${esc(jarWith(g, true))}</b>.</p><p class="muted small"><b>Delete for everyone</b> takes it out of everyone's Goals. <b>Stop sharing</b> keeps a copy for each person, with what's in it now, and it stops syncing.</p>`,
       [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Stop sharing", cls: "ghost", act: () => go("unshare") }, { label: "Delete for everyone", cls: "danger", act: () => go("delete") }]);
   }
 
@@ -4985,12 +5357,36 @@
   const iouMine = (id) => !!(id && U.msgMe && id === U.msgMe.id);
   const iouPeople = (x) => [x.with, x.from, x.to, x.sharedBy, x.by].concat(x.shared || [], x.people || []).filter(Boolean);
   const iouBy = (x, id) => (iouMine(id) ? "you" : msgName(iouPeople(x).find((p) => p.id === id) || { id }));
+  // 12.13: what's owed for split bills. Someone paid the whole bill (the bill's paid mark is theirs) and someone else on
+  // it hasn't paid their part: they owe them that part. Only the ones between you and someone else, newest first.
+  // Worked out from the bills' paid marks, so it clears itself once that part is marked paid.
+  function splitOwed() {
+    const me = (U.msgMe || {}).id, out = [];
+    if (!me || !SERVER || U.adminAs) return out;
+    (S.bills || []).forEach((b) => {
+      const sp = T.billSplit(b), m = b.shared && (U.sbMarks || {})[b.shared.id];
+      if (!sp || !m) return;
+      const ppl = sbPeople(b), ids = ppl.map((p) => p.id);
+      Object.keys(m.w).forEach((t) => {
+        const P = m.w[t];
+        if (!P || ids.indexOf(P) < 0 || !T.splitOn(sp, t)) return;
+        const shares = T.splitShares(sp, ids, T.billAmountAt(b, t));
+        ids.forEach((X) => {
+          if (X === P || !(shares[X] > 0) || (t + "|" + X) in m.p || (P !== me && X !== me)) return;
+          const other = ppl.find((p) => p.id === (P === me ? X : P));
+          out.push({ id: `sp:${b.shared.id}:${t}:${X}`, split: true, billId: b.id, tick: t, user: X, dir: P === me ? "owes_me" : "i_owe", with: other, amount: shares[X], original: shares[X],
+            note: `${b.name} (${paidLabel(b, t.slice(0, 7), b.id + t.slice(t.indexOf("|") + 1))})`, status: "open", updated: (b.shared && b.shared.updated) || 0 });
+        });
+      });
+    });
+    return out.sort((a, c) => (a.tick < c.tick ? 1 : a.tick > c.tick ? -1 : 0));
+  }
   const iouOwn = () => (U.ious || []).filter((x) => x.dir !== "view");
   const iouSeen = () => (U.ious || []).filter((x) => x.dir === "view" && x.status !== "deleted");
   const iouOpen = () => iouOwn().filter((x) => x.status === "open");
   const iouTotals = () => {
     let owed = 0, owe = 0;
-    iouOpen().forEach((x) => { if (x.dir === "owes_me") owed += x.amount; else owe += x.amount; });
+    iouOpen().concat(splitOwed()).forEach((x) => { if (x.dir === "owes_me") owed += x.amount; else owe += x.amount; });
     return { owed: Math.round(owed * 100) / 100, owe: Math.round(owe * 100) / 100 };
   };
   const iouLine = (x) => {
@@ -5050,8 +5446,16 @@
         <span class="be-upd">${paidPart(x)}Shared by ${esc(iouBy(x, x.sharedBy && x.sharedBy.id))} · updated ${ago(x.updated)}</span>
         ${opn(x) ? '<div class="iou-btns"><button type="button" class="btn small ghost" data-iact="view">Details</button><button type="button" class="btn small ghost" data-iact="leave">Stop seeing it</button></div>' : ""}
       </div>`;
+    const sps = splitOwed();
+    const srow = (x) => `<div class="iou-row split" data-spo="${esc(x.id)}">
+        <div class="iou-main">${avatarHtml(x.with, "sm")}<span>${iouLine(x)} <span class="muted">· ${esc(x.note)}</span></span>
+          <b class="iou-amt ${x.dir === "owes_me" ? "good" : "bad"}">${M(x.amount)}</b></div>
+        <div class="iou-btns"><button type="button" class="btn small" data-spaid="${esc(x.id)}" aria-label="${x.dir === "owes_me" ? `Mark ${esc(msgName(x.with))}'s part paid` : "Mark your part paid"}: ${esc(x.note)}">${ico("check", "mi-ic")} ${x.dir === "owes_me" ? "They paid me" : "I paid it"}</button></div>
+      </div>`;
+    const spBox = sps.length ? `<div class="iou-split"><h3 class="iou-h">${ico("split", "h-ic")} From split bills</h3>${sps.slice(0, 30).map(srow).join("")}</div>` : "";
     box.innerHTML = `<div class="iou-tot"><div><span class="muted small">People owe you</span><b class="good">${M(t.owed)}</b></div><div><span class="muted small">You owe</span><b class="bad">${M(t.owe)}</b></div></div>
-      ${open.length ? open.map(row).join("") : `<p class="bill-empty">Nothing open. Add it here when someone spots you, or you spot them.</p>`}
+      ${spBox}
+      ${open.length ? open.map(row).join("") : sps.length ? "" : `<p class="bill-empty">Nothing open. Add it here when someone spots you, or you spot them.</p>`}
       ${done.length ? `<details class="iou-done"><summary>Settled (${done.length})</summary>${done.slice(0, 30).map(row).join("")}</details>` : ""}
       <div class="btn-row"><button class="btn" type="button" data-iact="add">+ Add to Borrowed Funds</button></div>
       ${seen.length ? `<div class="iou-seen"><h3 class="iou-h">${ico("users", "h-ic")} Shared with you</h3>
@@ -6319,11 +6723,14 @@
     if (!ic) { pill.classList.add("off"); return; }
     const br = bar.getBoundingClientRect(), r = ic.getBoundingClientRect();
     if (!r.width) return;
+    // The icon's own size around its center, so the highlight fits it even while it bounces (a scale) as the app opens.
+    const cs = getComputedStyle(ic), px = (v) => parseFloat(v) || 0;
+    const w = px(cs.width) + px(cs.paddingLeft) + px(cs.paddingRight) || r.width, h = px(cs.height) + px(cs.paddingTop) + px(cs.paddingBottom) || r.height;
     const first = pill.classList.contains("off") || jump || noFx();
     if (first) pill.classList.add("jump");
     pill.classList.remove("off");
-    pill.style.width = r.width + "px"; pill.style.height = r.height + "px";
-    pill.style.transform = `translate(${r.left - br.left}px, ${r.top - br.top}px)`;
+    pill.style.width = w + "px"; pill.style.height = h + "px";
+    pill.style.transform = `translate(${r.left + r.width / 2 - br.left - w / 2}px, ${r.top + r.height / 2 - br.top - h / 2}px)`;
     if (first) { void pill.offsetWidth; pill.classList.remove("jump"); }
   }
   function tabBounce() {
@@ -8080,7 +8487,7 @@
     if (JSON.stringify(was || null) !== JSON.stringify(U.msgPeek)) write(KEY_U, U);
     todayCounts();
   }
-  const socialCtx = () => ({ me: SERVER && U.msgMe && !U.adminAs ? U.msgMe : null, groups: U.msgGroups || [], people: U.msgPeople || [], mutuals: SERVER && U.msgMe && !U.adminAs ? (S.mutuals || []) : [], ious: SERVER && U.msgMe && !U.adminAs ? iouOwn() : null });
+  const socialCtx = () => ({ me: SERVER && U.msgMe && !U.adminAs ? U.msgMe : null, groups: U.msgGroups || [], people: U.msgPeople || [], mutuals: SERVER && U.msgMe && !U.adminAs ? (S.mutuals || []) : [], ious: SERVER && U.msgMe && !U.adminAs ? iouOwn() : null, splitIous: SERVER && U.msgMe && !U.adminAs ? splitOwed() : [] });
   async function msgShowList() {
     // The list is redrawn as "Loading…" below, so forget the last list: the next load must fill it in.
     msgView = "list"; msgWith = null; msgSel = null; msgSig = "";
@@ -8561,6 +8968,7 @@
     ["group", "👥", "Group chats", "New messages in your groups"],
     ["sbill", "🧾", "Shared bills", "When a bill you share is paid, added or removed. Changes only show in 🔔"],
     ["sevent", "📅", "Shared events", "When someone shares an event with you, or deletes one. Changes only show in 🔔"],
+    ["sjar", "🫙", "Shared savings jars", "When someone shares a jar with you, fills one or deletes one. Money in and out only shows in 🔔"],
     ["iou", "🤝", "Borrowed Funds", "When an entry shared with you changes"],
     ["due", "📅", "Bill due dates", "7, 3 and 1 days before, and on the day, at noon"],
     ["rem", "⏰", "Reminders", "The ones you set with Timely"],
@@ -9056,9 +9464,9 @@
     }
     if (n.type === "badd") {
       await sbPushAll();
-      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true, fields: 3, commit: true });
+      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true, fields: 4, commit: true });
       if (r.error && !r.conflict) return out(`I couldn't share it: ${esc(r.error)}`);
-      if (r.conflict) { sbApply([r.shared]); return out(`Someone just changed <b>${esc(b.name)}</b>. Try again in a moment.`); }
+      if (r.conflict) { sbApply([r.shared], true); return out(`Someone just changed <b>${esc(b.name)}</b>. Try again in a moment.`); }
       b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); save(); renderBillsList(); renderBills();
       return out(`✅ <b>${esc(b.name)}</b> is now shared with ${esc(sbWith(b, true))}.`, [{ label: "Open bills", go: "bills" }]);
     }
@@ -9066,7 +9474,7 @@
       if (!b.shared) return out(`<b>${esc(b.name)}</b> isn't shared anymore.`);
       await sbPushAll();
       const r = await mapi("bremove", { id: b.shared.id, version: b.shared.version, mode: n.mode });
-      if (r.conflict && r.shared) { sbApply([r.shared]); return out(esc(r.error || `Someone just changed ${b.name}. Look it over, then ask again.`), [{ label: "Open bills", go: "bills" }]); }
+      if (r.conflict && r.shared) { sbApply([r.shared], true); return out(esc(r.error || `Someone just changed ${b.name}. Look it over, then ask again.`), [{ label: "Open bills", go: "bills" }]); }
       if (r.error) return out(`I couldn't do that: ${esc(r.error)}`);
       const with_ = sbWith(b, true);
       if (n.mode === "delete") { T.billTrashAdd(S, b, Date.now()); S.bills = S.bills.filter((x) => x !== b); if (billOpen === b.id) billOpen = null; }

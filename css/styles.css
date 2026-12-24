@@ -298,12 +298,14 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .ask-form input { flex: 1; }
 
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(6, 1fr);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center;
   background: rgba(var(--bg-rgb), .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
 }
 body[data-theme="light"] .tabbar { background: rgba(255, 255, 255, .94); }
 .tabbar button { border: 0; background: none; display: grid; justify-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+/* 12.13: the tabs that show share the bar evenly and stay centered, however many are hidden */
+.tabbar > button { flex: 1 1 0; min-width: 0; max-width: 124px; }
 .tabbar button span { font-size: 19px; filter: grayscale(.6); }
 .tabbar button.active { color: var(--blue); }
 .tabbar button.active span { filter: none; }
@@ -2467,6 +2469,23 @@ body[data-theme="light"] .bill-edit .be-mini .tri { color: #7e22ce; }
 .bill-edit .be-planbox, .bill-edit .be-trialbox { margin-top: 10px; padding: 4px 10px 8px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; }
 .bill-edit .be-planbox.on { border-style: solid; border-color: rgba(var(--acc-rgb), .55); background: rgba(var(--acc-rgb), .07); }
 .bill-edit .be-trialbox.on { border-style: solid; border-color: rgba(168, 85, 247, .55); background: rgba(168, 85, 247, .07); }
+/* 12.13: split a shared bill */
+.bill-edit .be-splitbox { margin-top: 10px; padding: 4px 10px 8px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; }
+.bill-edit .be-splitbox.on { border-style: solid; border-color: rgba(20, 184, 166, .55); background: rgba(20, 184, 166, .07); }
+.be-splitsw b { font-size: 14px; color: var(--text); display: inline-flex; align-items: center; gap: 5px; }
+.be-splitsw small { font-size: 12px; line-height: 1.35; }
+.bill-edit .be-sphow { margin: 6px 0 8px; }
+.bill-edit .be-sppay { display: flex; flex-direction: column; gap: 4px; color: var(--muted); margin-bottom: 6px; }
+.bill-edit .be-sppay select { width: 100%; }
+.bill-edit .be-sprows { display: grid; gap: 6px; margin: 4px 0 6px; }
+.bill-edit .be-sprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; color: var(--text); }
+.bill-edit .be-sprow > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bill-edit .be-sprow input { width: 110px; flex: none; }
+.bill-edit .be-splitnote { display: block; line-height: 1.4; }
+.be-more .be-split { line-height: 1.45; }
+.be-mini .spo { color: var(--good, #10b981); font-weight: 700; }
+.iou-split { margin: 6px 0 10px; }
+.iou-split .iou-row.split .iou-btns { display: flex; }
 .be-plansw b, .be-trialsw b { font-size: 14px; color: var(--text); }
 .be-plansw small, .be-trialsw small { font-size: 12px; line-height: 1.35; }
 .be-trialsw input:checked + i { background: #a855f7; }
@@ -2538,3 +2557,15 @@ body[data-theme="light"] .bill-edit .be-mini .tri { color: #7e22ce; }
 #tabsBody .notif-switch { margin-top: 10px; }
 #tabsBody .btn-row { margin-top: 8px; }
 .et-btn:disabled { opacity: .35; cursor: default; }
+/* 12.13: shared savings jars, and moving between jars */
+.jar-card { position: relative; }
+.jar-card .jar-sh { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(13, 148, 136, .14); color: #0d9488; }
+.jar-card .jar-sh svg { width: 15px; height: 15px; }
+.goal-swipe { touch-action: pan-y; }
+.jar-nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0 8px; }
+.jar-nav .jar-arw { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.jar-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 70%; }
+.jar-dots .jar-dot { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: var(--line); }
+.jar-dots .jar-dot.on { background: var(--blue); width: 18px; border-radius: 99px; }
+.jar-shline { margin: 0 0 8px; text-align: center; }
+.goal-form .goal-now { font-size: 18px; }

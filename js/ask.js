@@ -4667,6 +4667,9 @@
     const who = iouPerson(ctx, lo), list = ctx.ious && ctx.ious.filter((x) => x.dir !== "view"), online = !!(ctx.me && list);
     const need = () => R(NEED_ACCT, { actions: [{ label: "Open messages", go: "messages" }] });
     const open = (list || []).filter((x) => x.status === "open");
+    // 12.13: what's owed for split bills (a part someone hasn't paid back) counts in the answers. Those are marked
+    // paid on the bill or in Borrowed Funds, not by asking.
+    const splits = ctx.splitIous || [], openQ = open.concat(splits);
     const isQ = /^(how|what|who|does|do|did|is|are|am|any|show|list|see|tell)\b|\?\s*$/.test(lo);
     const iouWord = /\bi\.?o\.?u\.?s?\b|\bborrowed funds?\b/.test(lo);
     const amt = iouAmt(lo);
@@ -4674,7 +4677,7 @@
     const note = noteM && !/^\$?\d/.test(noteM[1]) ? noteM[1].replace(/\s*\$\s?\d[\d,.]*\s*/g, " ").trim().slice(0, 80) : "";
     const totals = () => {
       let owed = 0, owe = 0;
-      open.forEach((x) => { if (x.dir === "owes_me") owed += x.amount; else owe += x.amount; });
+      openQ.forEach((x) => { if (x.dir === "owes_me") owed += x.amount; else owe += x.amount; });
       return { owed, owe };
     };
     // Questions: "who owes me?", "how much does sam owe me", "do I owe anyone?", "my IOUs", "my borrowed funds".
@@ -4683,7 +4686,7 @@
     if (askAll || askWho) {
       if (!online) return need();
       if (askWho) {
-        const mine = open.filter((x) => iouIs(x, who));
+        const mine = openQ.filter((x) => iouIs(x, who));
         if (!mine.length) return R(`Nothing's open with <b>${esc(bare(who))}</b> in Borrowed Funds. Add it like “${esc(bare(who))} owes me $20 for pizza”.`, { actions: [IOU_BTN] });
         let net = 0; mine.forEach((x) => { net += x.dir === "owes_me" ? x.amount : -x.amount; });
         const lines = mine.map((x) => `• ${iouSay(x)} <span class="muted">(updated ${agoText(x.updated, ctx.now)} by ${x.by && ctx.me && x.by.id === ctx.me.id ? "you" : esc(whoName(x.by))})</span>`).join("<br>");
@@ -4691,8 +4694,8 @@
         return R(`${lines}${sum}`, { actions: [IOU_BTN], chips: [`Settle up with ${bare(who)}`] });
       }
       const tt = totals();
-      if (!open.length) return R("Nothing's open in Borrowed Funds. 🙌 Add it like “sam owes me $20 for pizza” or “I owe kim $15”.", { actions: [IOU_BTN] });
-      const owesMe = open.filter((x) => x.dir === "owes_me"), iOwe = open.filter((x) => x.dir === "i_owe");
+      if (!openQ.length) return R("Nothing's open in Borrowed Funds. 🙌 Add it like “sam owes me $20 for pizza” or “I owe kim $15”.", { actions: [IOU_BTN] });
+      const owesMe = openQ.filter((x) => x.dir === "owes_me"), iOwe = openQ.filter((x) => x.dir === "i_owe");
       let h = `<b>People owe you ${M(tt.owed)}</b> · <b>you owe ${M(tt.owe)}</b>.`;
       if (owesMe.length) h += `<br>Owed to you: ${owesMe.slice(0, 6).map((x) => `${esc(whoName(x.with))} ${M(x.amount)}${x.note ? ` (${esc(x.note)})` : ""}`).join(", ")}${owesMe.length > 6 ? "…" : ""}.`;
       if (iOwe.length) h += `<br>You owe: ${iOwe.slice(0, 6).map((x) => `${esc(whoName(x.with))} ${M(x.amount)}${x.note ? ` (${esc(x.note)})` : ""}`).join(", ")}${iOwe.length > 6 ? "…" : ""}.`;
@@ -4719,6 +4722,8 @@
       const dir = theyPaid ? "owes_me" : "i_owe";
       if (!online) return iPaid ? null : need();
       let mine = open.filter((x) => iouIs(x, who) && x.dir === dir);
+      const sp = splits.filter((x) => iouIs(x, who) && x.dir === dir);
+      if (!mine.length && sp.length) return R(`${sp.slice(0, 3).map((x) => iouSay(x)).join("; ")}. That's for a split bill: tap <b>${dir === "owes_me" ? "They paid me" : "I paid it"}</b> on it in <b>Bills → Borrowed Funds</b> (or mark it paid on the bill).`, { actions: [IOU_BTN] });
       if (!mine.length) {
         if (iPaid && !/[@#]/.test(o)) return null; // "I paid rent": not borrowed money
         return R(dir === "owes_me" ? `I don't see anything open in Borrowed Funds where <b>${esc(bare(who))}</b> owes you.` : `I don't see anything open in Borrowed Funds where you owe <b>${esc(bare(who))}</b>.`, { actions: [IOU_BTN] });

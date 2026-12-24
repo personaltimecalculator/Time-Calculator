@@ -1655,11 +1655,66 @@
     const sum = (f) => round2(list.filter(f).reduce((t, x) => t + x.perMonth, 0));
     return { list, perMonth: sum(() => true), up: list.filter((x) => x.diff > 0).length, down: list.filter((x) => x.diff < 0).length };
   }
+  // 12.13: a shared bill split between the people on it: { how, payer, from, parts }. how: "even" (shared out
+  // evenly) or "set" (parts: a set amount each, by person). payer: who pays the bill itself ("": everyone pays their
+  // own part). from: the first month it's split ("YYYY-MM"). The same rules as the server's (messages.js).
+  const SPLIT_HOW = ["even", "set"];
+  const isUid = (v) => typeof v === "string" && /^[A-Z0-9]{6}$/.test(v);
+  function billSplit(b) {
+    const sp = b && b.split;
+    if (!sp || typeof sp !== "object" || SPLIT_HOW.indexOf(sp.how) < 0) return null;
+    const out = { how: sp.how, payer: isUid(sp.payer) ? sp.payer : "" };
+    if (typeof sp.from === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.from)) out.from = sp.from;
+    if (sp.how === "set") {
+      const parts = {};
+      if (sp.parts && typeof sp.parts === "object" && !Array.isArray(sp.parts)) Object.keys(sp.parts).filter(isUid).sort().slice(0, 12).forEach((k) => {
+        const v = +sp.parts[k];
+        if (Number.isFinite(v) && v >= 0 && v < 1e6) parts[k] = Math.round(v * 100) / 100;
+      });
+      out.parts = parts;
+    }
+    return out;
+  }
+  // Is a paid mark's month ("2026-12|…", or a month key) split? From its first month on.
+  const splitOn = (sp, tick) => !!(sp && (!sp.from || String(tick).slice(0, 7) >= sp.from));
+  // Each person's part. Even: the amount shared out, any cents left over going first to whoever pays it, then by ID.
+  // Set: each person's own amount (0 for anyone without one).
+  function splitShares(sp, ids, amount) {
+    const out = {}, list = [...new Set(ids || [])].sort();
+    if (!sp || !list.length) return out;
+    if (sp.how === "set") { list.forEach((id) => { out[id] = Math.round((+(sp.parts || {})[id] || 0) * 100) / 100; }); return out; }
+    const cents = Math.max(0, Math.round((+amount || 0) * 100)), base = Math.floor(cents / list.length);
+    let left = cents - base * list.length;
+    const order = list.indexOf(sp.payer) > 0 ? [sp.payer].concat(list.filter((id) => id !== sp.payer)) : list;
+    order.forEach((id) => { out[id] = (base + (left > 0 ? 1 : 0)) / 100; if (left > 0) left--; });
+    return out;
+  }
+  // Who has a part to pay: everyone with an amount (everyone, when the bill has no amount yet).
+  const splitNeed = (shares, ids) => { const n = ids.filter((id) => (shares[id] || 0) > 0); return n.length ? n : ids.slice(); };
+  // What the bill cost for a paid mark's month ("2026-12|" on its due day, or "2026-12|@2026-12-04"): its price then.
+  function billAmountAt(b, tick) {
+    const t = String(tick), y = +t.slice(0, 4), m = +t.slice(5, 7);
+    const at = t.indexOf("@") > 0 ? t.slice(t.indexOf("@") + 1) : `${t.slice(0, 7)}-${pad(Math.max(1, Math.min(daysInMonth(y, m), Math.floor(+b.due) || 1)))}`;
+    for (const x of billWas(b)) if (at < x.until) return x.amt;
+    return round2(+b.amount || 0);
+  }
+  // The people on a shared bill (their IDs), and who's using the app (set once by the app: a function that returns it).
+  const splitIds = (b) => (b && b.shared && Array.isArray(b.shared.with) ? b.shared.with.map((p) => p && p.id).filter(Boolean) : []);
+  let splitMe = () => null;
+  function splitAs(f) { splitMe = typeof f === "function" ? f : () => f || null; }
+  // What a split bill costs you in a month: your part. Not when you pay the bill itself (you pay all of it, and the
+  // others pay you back), before it was split, or for a balance being paid down.
+  function billMine(b, amt, key) {
+    const sp = billSplit(b), me = splitMe();
+    if (!sp || !me || !b.shared || sp.payer === me || hasBalance(b) || (key && !splitOn(sp, key))) return amt;
+    const ids = splitIds(b);
+    return ids.indexOf(me) < 0 ? amt : splitShares(sp, ids, amt)[me] || 0;
+  }
   // What a bill costs in a year at its price now ($15 a month is $180). Months it isn't paid in don't count. A payment
   // plan or a balance being paid off counts only what's left to pay in the next 12 months (a credit line or past-due
   // rent counts its payments). None for one-time, cancelled or expired bills, or ones with no amount.
   function billYearly(b, s, today) {
-    const amt = round2(+b.amount || 0);
+    const amt = billMine(b, round2(+b.amount || 0));
     if (!(amt > 0) || (b.freq || "month") === "once" || billExpires(b) != null) return null;
     const x = hasBalance(b) ? billBalance(b, s, today) : null;
     if (x && !x.open) { const v = round2(x.schedule.filter((p) => p.dueDn < today + 365).reduce((t, p) => t + p.amount, 0)); return v > 0 ? v : null; }
@@ -1701,7 +1756,7 @@
     const bills = [];
     const tMonth = today != null ? fromYMD(parts(today).y, parts(today).m, 1) : null;
     (s.bills || []).forEach((b) => {
-      const amt = round2(+b.amount || 0);
+      const amt = billMine(b, round2(+b.amount || 0), key);
       if (!amt && !b.name) return;
       // A balance being paid down: unpaid payments from this month on come from its schedule, and stop once it's paid off.
       const bal = today != null && hasBalance(b) ? billBalance(b, s, today) : null;
@@ -2684,6 +2739,7 @@
     shiftTimes, workedSplit, scheduledWorkMin, uptEarned, dayPlan, consecutiveRun,
     classifyDay, rateFor, payWeek, interpTax, loanAmountOn, loanPayoff, deductions, paydayFor, paycheck, nextPaycheckWeek, paychecksInRange,
     accrualOn, autoAdds, balCheckDue, projectRange, balAtShift, shiftBalances, laterFor, leaveSlots, callOffPlan, planCoverageLater, whenHave, billsMonth,
+    SPLIT_HOW, billSplit, splitOn, splitShares, splitNeed, billAmountAt, splitIds, splitAs, billMine,
     SPEND_CATS, spendCat, billTotals, billAdded, billMonthCheck, billStreak, payByMonth, goalPlan, paydaysBetween, billDates, billDatesAll, billNext, billOrder, billRevive, billSortDay, MONTH_FREQS, NODATE_FREQS, billMonths, billPauses, billNoDate, billPausedOn, billPause, billOff, billExpires, billExpiry, billGone, monthWords, BILL_ICONS, billIcon, iconLib, builtIcons, billLink, MAX_BILL_NOTES, NOTE_HL, NOTE_HIST_MAX, cleanNoteDoc, cleanBillNotes, noteLinks, noteSegs, noteStyle, noteHist, noteChange, noteVer, noteCommit, TRASH_DAYS, billTrashList, billTrashAdd, trashDaysLeft, EVERY_UNITS, billEvery, everyWords, billPerMonth, billStatus, billBalance, hasBalance, balanceToSet, BAL_TYPES, balTypeOf, MAX_PLAN, billPlan, planSet, billTrial, trialOn, trialSet, MAX_WAS, billWas, priceChanged, billPriceChange, priceChanges, billYearly, billsYearly, cashNow, BILL_FREQS, BILL_PER_MONTH,
     planCoverage, leavePlan, attendance,
     isHve, changeEvents, changeCheck, swapOptions,
