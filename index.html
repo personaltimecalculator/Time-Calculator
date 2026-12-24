@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.09" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.09" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.10" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.10" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -204,6 +204,11 @@
 
     <!-- ============ CALENDAR ============ -->
     <section id="tab-cal" class="tab active" aria-label="Calendar">
+      <div class="seg wide cal-seg" role="tablist" aria-label="Calendar">
+        <button type="button" role="tab" data-cview="work" class="active" aria-selected="true"><span data-ic="work"></span>Work</button>
+        <button type="button" role="tab" data-cview="personal" aria-selected="false"><span data-ic="heart"></span>Personal</button>
+      </div>
+      <div id="calWork" data-cv="work">
       <div class="card cal-card">
         <div class="cal-head">
           <button type="button" class="icon-btn" id="calPrev" aria-label="Previous month">‹</button>
@@ -237,6 +242,21 @@
         <div id="rResult" class="result"></div>
       </details>
       <div class="card" id="calMonthSum"></div>
+      </div>
+      <div id="calPersonal" data-cv="personal" class="hidden">
+        <div class="card pcal-card">
+          <div class="cal-head">
+            <button type="button" class="icon-btn" id="pcalPrev" aria-label="Previous month">‹</button>
+            <h2 id="pcalTitle">Month</h2>
+            <button type="button" class="icon-btn" id="pcalNext" aria-label="Next month">›</button>
+          </div>
+          <div class="pcal-filt" id="pcalFilt" role="group" aria-label="Show on the calendar"></div>
+          <div class="cal-grid cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-grid pcal-grid" id="pcalGrid"></div>
+          <div class="pcal-day" id="pcalDay"></div>
+        </div>
+        <div class="card pcal-soon" id="pcalSoon"></div>
+      </div>
     </section>
 
     <!-- ============ BILLS ============ -->
@@ -639,12 +659,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.09"></script>
-  <script src="./js/ask.js?v=12.09"></script>
-  <script src="./js/brands.js?v=12.09"></script>
-  <script src="./js/bot.js?v=12.09"></script>
-  <script src="./js/commute.js?v=12.09"></script>
-  <script src="./js/fun.js?v=12.09"></script>
-  <script src="./js/app.js?v=12.09"></script>
+  <script src="./js/calc.js?v=12.10"></script>
+  <script src="./js/ask.js?v=12.10"></script>
+  <script src="./js/brands.js?v=12.10"></script>
+  <script src="./js/bot.js?v=12.10"></script>
+  <script src="./js/commute.js?v=12.10"></script>
+  <script src="./js/fun.js?v=12.10"></script>
+  <script src="./js/app.js?v=12.10"></script>
 </body>
 </html>

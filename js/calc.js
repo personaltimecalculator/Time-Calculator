@@ -138,6 +138,114 @@
     return holidaysForYear(y, s).concat(holidaysForYear(y + 1, s)).find((h) => h.dn >= fromDn) || null;
   }
 
+  /* ---------- personal calendar (12.10) ---------- */
+  // Easter Sunday (the Gregorian rule, worked out here so nothing is fetched).
+  function easterDay(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const n = h + l - 7 * m + 114;
+    return fromYMD(y, Math.floor(n / 31), (n % 31) + 1);
+  }
+  // Holidays and other days people plan around, for the Personal calendar. The Work calendar keeps its own paid holidays.
+  const PERSONAL_HOLIDAYS = [
+    ["newyear", "New Year's Day", (y) => fromYMD(y, 1, 1)],
+    ["mlk", "Martin Luther King Jr. Day", (y) => nthWeekday(y, 1, 1, 3)],
+    ["valentine", "Valentine's Day", (y) => fromYMD(y, 2, 14)],
+    ["presidents", "Presidents' Day", (y) => nthWeekday(y, 2, 1, 3)],
+    ["dst", "Daylight saving time starts", (y) => nthWeekday(y, 3, 0, 2)],
+    ["stpatrick", "St. Patrick's Day", (y) => fromYMD(y, 3, 17)],
+    ["easter", "Easter", easterDay],
+    ["cinco", "Cinco de Mayo", (y) => fromYMD(y, 5, 5)],
+    ["mother", "Mother's Day", (y) => nthWeekday(y, 5, 0, 2)],
+    ["memorial", "Memorial Day", (y) => lastWeekday(y, 5, 1)],
+    ["father", "Father's Day", (y) => nthWeekday(y, 6, 0, 3)],
+    ["juneteenth", "Juneteenth", (y) => fromYMD(y, 6, 19)],
+    ["independence", "Independence Day", (y) => fromYMD(y, 7, 4)],
+    ["labor", "Labor Day", (y) => nthWeekday(y, 9, 1, 1)],
+    ["columbus", "Columbus Day / Indigenous Peoples' Day", (y) => nthWeekday(y, 10, 1, 2)],
+    ["halloween", "Halloween", (y) => fromYMD(y, 10, 31)],
+    ["dstend", "Daylight saving time ends", (y) => nthWeekday(y, 11, 0, 1)],
+    ["veterans", "Veterans Day", (y) => fromYMD(y, 11, 11)],
+    ["thanksgiving", "Thanksgiving", (y) => nthWeekday(y, 11, 4, 4)],
+    ["xmaseve", "Christmas Eve", (y) => fromYMD(y, 12, 24)],
+    ["christmas", "Christmas Day", (y) => fromYMD(y, 12, 25)],
+    ["nye", "New Year's Eve", (y) => fromYMD(y, 12, 31)],
+  ];
+  function personalHolidays(y) {
+    return PERSONAL_HOLIDAYS.map((h) => ({ id: h[0], name: h[1], dn: h[2](y) })).sort((a, b) => a.dn - b.dn);
+  }
+  // Personal events and birthdays live in s.events. An event: { id, kind: "event" | "bday", title, date, end?,
+  // allDay, start?, endTime?, repeat, until?, skip?, color, alert?, countdown?, notes?, age? }. A birthday repeats
+  // every year and lasts all day; its date's year is the year they were born when age is on.
+  const EV_REPEATS = ["none", "day", "week", "2week", "month", "year"];
+  const MAX_EVENTS = 300, MAX_EV_TITLE = 80, MAX_EV_NOTES = 500;
+  const evRepeat = (ev) => (ev && ev.kind === "bday" ? "year" : EV_REPEATS.indexOf(ev && ev.repeat) >= 0 ? ev.repeat : "none");
+  const evAllDay = (ev) => !!(ev && (ev.kind === "bday" || ev.allDay || parseTime(ev.start) == null));
+  // How many days after its first day an event ends (0 = the same day). Only all-day events run over several days.
+  function evLength(ev) {
+    const a = dnum(ev && ev.date), b = dnum(ev && ev.end);
+    return a == null || b == null || !evAllDay(ev) || ev.kind === "bday" ? 0 : Math.max(0, Math.min(366, b - a));
+  }
+  // The days each time of an event starts, for the times that overlap from..to (day numbers, both ends included),
+  // soonest first; max: stop after that many. A month step from the 29th to 31st lands on the last day of shorter
+  // months, and a Feb 29 birthday is on Feb 28 in other years.
+  function evStarts(ev, from, to, max) {
+    const d0 = dnum(ev && ev.date);
+    if (d0 == null || to < from) return [];
+    const len = evLength(ev), rep = evRepeat(ev), lim = max || 1e4;
+    const u = dnum(ev.until), until = rep !== "none" && u != null ? u : Infinity;
+    const skip = Array.isArray(ev.skip) ? ev.skip : [];
+    const out = [];
+    const add = (s) => { if (s >= d0 && s <= until && s + len >= from && s <= to && skip.indexOf(dstr(s)) < 0) out.push(s); return out.length >= lim; };
+    const lo = Math.max(d0, from - len);
+    if (rep === "none") add(d0);
+    else if (rep === "day" || rep === "week" || rep === "2week") {
+      const step = rep === "day" ? 1 : rep === "week" ? 7 : 14;
+      for (let s = d0 + Math.max(0, Math.ceil((lo - d0) / step)) * step; s <= to && s <= until; s += step) if (add(s)) break;
+    } else if (rep === "month") {
+      const p0 = parts(d0), pl = parts(lo), pt = parts(to);
+      for (let y = pl.y, m = pl.m; y < pt.y || (y === pt.y && m <= pt.m); m === 12 ? (y++, m = 1) : m++) {
+        if (add(fromYMD(y, m, Math.min(p0.d, daysInMonth(y, m))))) break;
+      }
+    } else if (rep === "year") {
+      const p0 = parts(d0);
+      for (let y = parts(lo).y; y <= parts(to).y; y++) if (add(fromYMD(y, p0.m, Math.min(p0.d, daysInMonth(y, p0.m))))) break;
+    }
+    return out;
+  }
+  // The next time an event is on, from day dn (one already going on that day counts), within about a year and a
+  // half; null when it's over.
+  function evNext(ev, dn) {
+    const s = evStarts(ev, dn, dn + 550, 1);
+    return s.length ? s[0] : null;
+  }
+  // When the alert for the time an event starts on day dn goes off (ms, on the phone's clock), or null.
+  // alert = minutes before it starts; all-day events and birthdays ring at 9 AM, alert / 1440 days before.
+  function evAlertAt(ev, dn) {
+    if (!ev || ev.alert == null || ev.alert === "" || !(+ev.alert >= 0)) return null;
+    const a = Math.round(+ev.alert), days = Math.floor(a / 1440);
+    if (evAllDay(ev)) return localMs(dn - days, 9 * 60);
+    const st = parseTime(ev.start);
+    return st == null ? null : localMs(dn - days, st - (a % 1440));
+  }
+  // A clean copy of what was saved, so a bad or old entry can't break the calendar.
+  function cleanEvent(ev) {
+    if (!ev || typeof ev !== "object" || dnum(ev.date) == null) return null;
+    const kind = ev.kind === "bday" ? "bday" : "event", allDay = kind === "bday" || !!ev.allDay;
+    const out = { id: String(ev.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24) || "e" + hashOf(ev).split(":")[0], kind,
+      title: String(ev.title || "").slice(0, MAX_EV_TITLE), date: dstr(dnum(ev.date)), allDay, repeat: kind === "bday" ? "year" : evRepeat(ev), color: String(ev.color || "").slice(0, 9) };
+    if (!allDay && parseTime(ev.start) != null) { out.start = timeStr(parseTime(ev.start)); if (parseTime(ev.endTime) != null) out.endTime = timeStr(parseTime(ev.endTime)); } else out.allDay = true;
+    if (out.allDay && kind === "event" && dnum(ev.end) != null && dnum(ev.end) > dnum(out.date)) out.end = dstr(Math.min(dnum(ev.end), dnum(out.date) + 366));
+    if (out.repeat !== "none" && kind === "event" && dnum(ev.until) != null) out.until = dstr(dnum(ev.until));
+    if (Array.isArray(ev.skip)) { const sk = ev.skip.filter((x) => dnum(x) != null).map((x) => dstr(dnum(x))).slice(-60); if (sk.length) out.skip = sk; }
+    if (ev.alert != null && ev.alert !== "" && +ev.alert >= 0 && +ev.alert <= 20160) out.alert = Math.round(+ev.alert);
+    if (ev.countdown) out.countdown = true;
+    if (kind === "bday" && ev.age) out.age = true;
+    if (ev.notes) out.notes = String(ev.notes).slice(0, MAX_EV_NOTES);
+    ["made", "updated"].forEach((k) => { if (+ev[k] > 0) out[k] = +ev[k]; });
+    return out;
+  }
+
   /* ---------- settings ---------- */
   function defaultSettings() {
     return {
@@ -182,7 +290,7 @@
       // Monthly bills: { id, name, amount, due: day of month (1–31), freq: "month" | "check" (every paycheck) }
       bills: [], billsPaid: {}, billsLate: {},
       // Timely reminders: { id, at (ms), text, fired }. notify: show phone notifications.
-      reminders: [], notify: false,
+      reminders: [], events: [], countHol: [], notify: false,
       // Which notifications come to the phone, and quiet hours (blank times: picked from the shift type).
       notifPrefs: { off: [], lead: 60, lowUpt: 240, payAmt: false, quiet: { on: false, from: "", to: "", rem: true } },
     };
@@ -2448,6 +2556,7 @@
     pad, round2, clamp, parseTime, timeStr, fmtClock, fmtDur, fmtHours, money, normalizeAfter, overlap, roundUpBlock,
     fromYMD, dnum, parts, dstr, weekday, weekStartOf, todayNum, daysInMonth, addMonths, fmtDate, localMs,
     holidaysForYear, holidayName, nextHoliday,
+    easterDay, PERSONAL_HOLIDAYS, personalHolidays, EV_REPEATS, MAX_EVENTS, MAX_EV_TITLE, MAX_EV_NOTES, evRepeat, evAllDay, evLength, evStarts, evNext, evAlertAt, cleanEvent,
     defaultSettings, TAX_EST, taxPct, taxRange, withDefaults, merge,
     shiftTimes, workedSplit, scheduledWorkMin, uptEarned, dayPlan, consecutiveRun,
     classifyDay, rateFor, payWeek, interpTax, loanAmountOn, loanPayoff, deductions, paydayFor, paycheck, nextPaycheckWeek, paychecksInRange,

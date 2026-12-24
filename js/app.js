@@ -48,6 +48,7 @@
     users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.9-3.3 3.3-4.8 6-4.8s5.1 1.5 6 4.8"/><path class="a" d="M15.5 5.6a3.1 3.1 0 0 1 0 5.8M17.5 14.9c1.6.6 2.8 2 3.4 4.6"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path class="a" d="M12 14.5v2.5"/>',
     check: '<path class="a" d="M5 12.5l4.2 4.2L19 7"/>',
+    cake: '<path d="M5 20.5v-6.2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6.2"/><path d="M3.5 20.5h17"/><path d="M5 16c1.2 0 1.2.9 2.3.9s1.2-.9 2.4-.9 1.2.9 2.3.9 1.2-.9 2.3-.9 1.2.9 2.4.9 1.1-.9 2.3-.9"/><path class="a" d="M12 12.3V9.2"/><path class="a" d="M12 7.2c-.95-.8-.95-1.9 0-3.1.95 1.2.95 2.3 0 3.1z"/>',
     gift: '<rect x="4" y="9" width="16" height="11.5" rx="2"/><path d="M3 9h18M12 9v11.5"/><path class="a" d="M12 9c-1-3.5-5-4.2-5-1.6C7 9 12 9 12 9zm0 0c1-3.5 5-4.2 5-1.6C17 9 12 9 12 9z"/>',
     pencil: '<path d="M15.5 4.5l4 4L9 19H5v-4z"/><path class="a" d="M13 7l4 4"/>',
     grip: '<g class="dot"><circle cx="9" cy="6.5" r="1.3"/><circle cx="15" cy="6.5" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="17.5" r="1.3"/><circle cx="15" cy="17.5" r="1.3"/></g>',
@@ -1237,7 +1238,7 @@
   }
   function todayDue(dn, t) { return dn < t ? `<span class="late">Past due · ${esc(T.fmtDate(dn, { noWeekday: true }))}</span>` : dn === t ? '<span class="due-now">Due today</span>' : dn === t + 1 ? "Due tomorrow" : `Due ${esc(T.fmtDate(dn))}`; }
   // The cards on Today, in the order they come out of the box. Edit Today (per phone) can move or hide them.
-  const TD_CARDS = [["balcheck", "Weekly balance check-in", "timer"], ["shift", "Your shift", "work"], ["weather", "Commute & weather", "sun"], ["pay", "Next paycheck", "cash"], ["week", "This week", "calendar"], ["bills", "Bills to pay", "receipt"],
+  const TD_CARDS = [["balcheck", "Weekly balance check-in", "timer"], ["shift", "Your shift", "work"], ["weather", "Commute & weather", "sun"], ["pay", "Next paycheck", "cash"], ["week", "This week", "calendar"], ["count", "Countdowns", "hourglass"], ["bills", "Bills to pay", "receipt"],
     ["inbox", "Messages and notifications", "chat"], ["goals", "Savings and streak", "jar"], ["tips", "Heads-ups from your helper", "bot"], ["quick", "Shortcuts", "sparkle"]];
   function tdOrder() {
     const ids = TD_CARDS.map((c) => c[0]);
@@ -1434,6 +1435,7 @@
       shift: () => `<div class="card td-card" data-td="shift">${todayShift(t, now)}</div>`,
       weather: () => wxCard(t, now),
       balcheck: () => balCheckCard(t),
+      count: () => countCard(t),
       // Paycheck: the ring fills up through the pay week and is full on payday.
       pay: () => {
         if (!(+S.pay.base > 0)) return "";
@@ -1656,6 +1658,8 @@
       if (bc) { if (bc.dataset.bc === "ok") { setBalances({}); changed(); toast("Thanks! I'll ask again next week."); } else balCheckEdit(); return; }
       const wz = e.target.closest("[data-wiz]");
       if (wz) { wizard(+wz.dataset.wiz, true); return; }
+      const pj = e.target.closest("[data-pjump]");
+      if (pj) { pcalJump(+pj.dataset.pjump, "top"); return; }
       const g = e.target.closest("[data-go]"); if (!g) return;
       const go = g.dataset.go;
       if (go === "edit") { editTodayModal(); return; }
@@ -1664,7 +1668,9 @@
       if (go === "notes") { openChat(); showPane("notes"); return; }
       if (go === "ask") { openChat(); showPane("timely"); return; }
       if (go === "addbill") { showTab("bills", null, "list"); setTimeout(() => $("billAdd").click(), 60); return; }
-      if (go === "markday") { showTab("cal"); window.scrollTo(0, 0); setTimeout(() => openSheet(today()), 60); return; }
+      if (go === "markday") { U.calView = "work"; showTab("cal"); window.scrollTo(0, 0); setTimeout(() => openSheet(today()), 60); return; }
+      if (go === "pcal") { pcalJump(null, "top"); return; }
+      if (go === "cal") U.calView = "work";
       if (go === "bills" || go === "goals" || go === "insights") { showTab("bills", null, go === "bills" ? "list" : go); window.scrollTo(0, 0); return; }
       showTab(go); window.scrollTo(0, 0);
     });
@@ -1885,7 +1891,7 @@
       { sel: ".balance-strip", tab: "today", t: `Thanks${nm ? ", " + esc(nm) : ""}! Here's a quick tour, one stop per tab. These are your balances: <b>UPT</b>, <b>Flexible</b> and <b>Standard PTO</b>. Tap one to update it. Below them is <b>Today</b>: your shift, bills due (tap ✓ to mark one paid) and anything new.` },
       { sel: "#pResult .hero-result", tab: "plan", t: "<b>Time</b> has two parts. <b>Plan</b> shows the earliest you can leave, or if you can leave at a certain time, and what it uses. <b>Earn</b> shows how much UPT and PTO you'll build up." },
       { sel: "#nextPayCard", tab: "pay", t: "<b>Pay</b> estimates each paycheck: gross, taxes and take-home, and which bills it pays. After payday, add your pay stub and I'll learn your real numbers." },
-      { sel: "#tab-cal .cal-card", tab: "cal", t: "Your <b>Calendar</b>. Tap any day to mark VET, MET, PTO or a call-out. Below it, check if you can <b>swap</b> or <b>cover</b> a shift." },
+      { sel: "#tab-cal .cal-card", tab: "cal", t: "Your <b>Calendar</b>. In <b>Work</b>, tap any day to mark VET, MET, PTO or a call-out, and check if you can <b>swap</b> or <b>cover</b> a shift. <b>Personal</b> is for your own plans, birthdays and holidays." },
       { sel: "#billsEditCard", tab: "bills", t: "<b>Bills</b>: add what you pay, and swipe one right to mark it paid. <b>By paycheck</b> shows which check pays each bill. <b>Borrowed Funds</b>, <b>Insights</b> and <b>Goals</b> are here too." },
       { sel: "#moreNav", tab: "more", t: "<b>More</b> has the rules and your <b>Settings</b>: your schedule, pay, backup, themes and how I look." },
       { sel: "#askFab", tab: "today", t: `And that's me! Tap me any time to ask something, like “Can I leave at 2 AM?”. The 💬 and 🔔 at the top are your messages and notifications. You're all set${nm ? ", " + esc(nm) : ""}! 🎉`, last: true },
@@ -1925,6 +1931,7 @@
   function startTour() {
     if (window.TBFun) window.TBFun.stop();
     closeChat(); hideBubble();
+    U.calView = "work"; // the tour's Calendar stop is the Work calendar
     if (!$("tour")) {
       const el = document.createElement("div");
       el.id = "tour"; el.className = "tour hidden";
@@ -4375,6 +4382,7 @@
   function noteOpen(ref, at) {
     if (!ref) return;
     if (/^[#]|^g:/.test(ref)) { msgFocus = at ? { at, t: Date.now() } : null; openMessages(ref); return; }
+    if (ref.startsWith("pcal:")) { closeChat(); pcalJump(T.dnum(ref.slice(5)), "top"); return; }
     if (ref.startsWith("admin:")) {
       closeChat(); showTab("more", "admin"); window.scrollTo(0, 0);
       if (ref === "admin:problems") { admGoProb = true; setTimeout(admScrollProb, 400); }
@@ -4405,7 +4413,7 @@
     else toast("That bill isn't in your bills anymore.");
   }
   // Each kind of notification: its drawing and color (bill ones show the bill's own icon while it's in your bills).
-  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"] };
+  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"] };
   // A notification's text without the emoji it starts with (its drawn icon is beside it).
   function noteText(t) { return String(t).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF](?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u, ""); }
   const noteIcon = (kind) => { const x = NOTE_ICON[kind] || ["bell", "#64748b"]; return drawnTile(x[0], x[1], "nt"); };
@@ -5010,6 +5018,8 @@
   }
 
   function renderCalendar() {
+    paintCalView();
+    if (calView() === "personal") { renderPersonal(); return; }
     const t = today();
     if (U.calMonth == null) { const p = T.parts(t); U.calMonth = T.dstr(T.fromYMD(p.y, p.m, 1)); }
     const first = T.dnum(U.calMonth);
@@ -5050,6 +5060,320 @@
       </dl>
       ${counts.vet || counts.metot || counts.met ? `<p class="note">VET: ${counts.vet || 0} · MET Overtime: ${counts.metot || 0} · MET: ${counts.met || 0}</p>` : ""}
       ${r.holidays.length ? `<p class="note">★ ${r.holidays.map((h) => `${esc(h.name)} (${fmtD(h.dn)})`).join(", ")}</p>` : ""}`;
+  }
+
+
+  /* ---------- Personal calendar (12.10) ----------
+     Work is the calendar above: shifts, time off and paydays. Personal holds your own plans: events (one time or
+     repeating, all day or at set times, with an alert if you like), birthdays, holidays and, when that's on, your
+     bills. Events are saved with your settings (S.events), so they reach your other phone; what's shown is per phone. */
+  const EV_COLORS = [["#3b82f6", "Blue"], ["#10b981", "Green"], ["#f59e0b", "Amber"], ["#ef4444", "Red"], ["#a78bfa", "Purple"], ["#f472b6", "Pink"], ["#14b8a6", "Teal"], ["#64748b", "Gray"]];
+  const HOL_COLOR = "#eab308", BDAY_COLOR = "#ec4899", BILL_COLOR = "#f97316";
+  const PCAL_LAYERS = [["bday", "Birthdays", BDAY_COLOR], ["hol", "Holidays", HOL_COLOR], ["bill", "Bills", BILL_COLOR]];
+  const EV_REPEAT_LABEL = { none: "Never", day: "Every day", week: "Every week", "2week": "Every 2 weeks", month: "Every month", year: "Every year" };
+  const EV_ALERTS = {
+    timed: [["", "None"], [0, "When it starts"], [5, "5 minutes before"], [15, "15 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [120, "2 hours before"], [1440, "1 day before"], [2880, "2 days before"], [10080, "1 week before"]],
+    day: [["", "None"], [0, "On the day (9 AM)"], [1440, "1 day before (9 AM)"], [2880, "2 days before (9 AM)"], [10080, "1 week before (9 AM)"]],
+  };
+  const calView = () => (U.calView === "personal" ? "personal" : "work");
+  const pcalOn = (k) => k === "ev" || (Array.isArray(U.pcalHide) ? U.pcalHide : []).indexOf(k) < 0;
+  const evAll = () => (Array.isArray(S.events) ? S.events : []).filter((e) => e && e.id && T.dnum(e.date) != null);
+  const evColor = (ev) => (ev.kind === "bday" ? BDAY_COLOR : TB.okHex(ev.color) ? ev.color : EV_COLORS[0][0]);
+  const daysWord = (n) => (n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`);
+  let pcalSel = null;
+  // "Sam's birthday", or "Sam turns 30" when the year they were born is known.
+  function evTitle(ev, s) {
+    if (ev.kind !== "bday") return ev.title || "Event";
+    const nm = ev.title || "Someone", age = T.parts(s).y - T.parts(T.dnum(ev.date)).y;
+    return ev.age && age > 0 ? `${nm} turns ${age}` : `${nm}'s birthday`;
+  }
+  // "6:00 PM – 8:00 PM", "6:00 PM", "All day", or "Dec 30 – Jan 2" for days in a row.
+  function evWhen(ev, s) {
+    if (!T.evAllDay(ev)) { const a = T.parseTime(ev.start), b = T.parseTime(ev.endTime); return b == null ? C(a) : `${C(a)} – ${C(b)}`; }
+    const len = T.evLength(ev);
+    return len ? `${T.fmtDate(s, { noWeekday: true })} – ${T.fmtDate(s + len, { noWeekday: true })}` : "All day";
+  }
+  // What the Personal calendar shows from day a to day b: { dn, s (the day it started), kind, title, color, time
+  // (minutes, or null for all day), ev | hol | bill }. Bills come from the month starting on `first`.
+  function pcalItems(a, b, first) {
+    const out = [], wantEv = pcalOn("ev"), wantBd = pcalOn("bday");
+    if (wantEv || wantBd) evAll().forEach((ev) => {
+      const k = ev.kind === "bday" ? "bday" : "ev";
+      if (k === "ev" ? !wantEv : !wantBd) return;
+      const len = T.evLength(ev), time = T.evAllDay(ev) ? null : T.parseTime(ev.start);
+      T.evStarts(ev, a, b).forEach((s) => {
+        for (let dn = Math.max(s, a); dn <= Math.min(s + len, b); dn++) out.push({ dn, s, kind: k, ev, title: evTitle(ev, s), color: evColor(ev), time });
+      });
+    });
+    if (pcalOn("hol")) for (let y = T.parts(a).y; y <= T.parts(b).y; y++) T.personalHolidays(y).forEach((h) => { if (h.dn >= a && h.dn <= b) out.push({ dn: h.dn, s: h.dn, kind: "hol", hol: h, title: h.name, color: HOL_COLOR, time: null }); });
+    if (pcalOn("bill") && first != null) {
+      const p = T.parts(first);
+      let r = null;
+      try { r = T.billsMonth(p.y, p.m, S, DAYS, today(), U.anytime); } catch (_) { r = null; }
+      ((r && r.bills) || []).forEach((bl) => { if (!bl.perCheck && !bl.undated && bl.dueDn >= a && bl.dueDn <= b) out.push({ dn: bl.dueDn, s: bl.dueDn, kind: "bill", bill: bl, title: bl.name, color: BILL_COLOR, time: null }); });
+    }
+    const ord = { hol: 0, bday: 1, ev: 2, bill: 3 }, tm = (x) => (x.time == null ? -1 : x.time);
+    return out.sort((x, y) => x.dn - y.dn || tm(x) - tm(y) || ord[x.kind] - ord[y.kind]);
+  }
+  function paintCalView() {
+    const v = calView();
+    qsa("#tab-cal [data-cv]").forEach((el) => el.classList.toggle("hidden", el.dataset.cv !== v));
+    qsa(".cal-seg button").forEach((x) => { const on = x.dataset.cview === v; x.classList.toggle("active", on); x.setAttribute("aria-selected", on); });
+  }
+  function pcalMonthDn() {
+    let first = T.dnum(U.pcalMonth);
+    if (first == null) { const p = T.parts(today()); first = T.fromYMD(p.y, p.m, 1); U.pcalMonth = T.dstr(first); }
+    return first;
+  }
+  function renderPersonal() {
+    const t = today(), first = pcalMonthDn(), fp = T.parts(first), last = first + T.daysInMonth(fp.y, fp.m) - 1;
+    let sel = T.dnum(U.pcalDay);
+    if (sel == null || sel < first || sel > last) sel = t >= first && t <= last ? t : first;
+    pcalSel = sel;
+    $("pcalTitle").textContent = `${T.MONTHS_LONG[fp.m - 1]} ${fp.y}`;
+    $("pcalFilt").innerHTML = PCAL_LAYERS.map((l) => `<button type="button" data-layer="${l[0]}" aria-pressed="${pcalOn(l[0])}" style="--c:${l[2]}"><i class="pf-key k-${l[0]}"></i>${l[1]}</button>`).join("");
+    const start = T.weekStartOf(first, 0), end = last + (6 - T.weekday(last)), byDay = {};
+    pcalItems(start, end, first).forEach((x) => { (byDay[x.dn] = byDay[x.dn] || []).push(x); });
+    let h = "";
+    for (let dn = start; dn <= end; dn++) {
+      const list = byDay[dn] || [], out = dn < first || dn > last;
+      const cls = ["pc-cell", out ? "out" : "", dn === t ? "today" : "", dn === sel ? "sel" : "", dn < t ? "past" : ""].filter(Boolean).join(" ");
+      const dots = list.slice(0, 3).map((x) => `<i class="pc-dot k-${x.kind}" style="--c:${x.color}"></i>`).join("") + (list.length > 3 ? `<i class="pc-more">+${list.length - 3}</i>` : "");
+      const label = `${T.fmtDate(dn, { year: true })}${dn === t ? ", today" : ""}${list.length ? `: ${list.map((x) => x.title).join(", ")}` : ""}`;
+      h += `<button type="button" class="${cls}" data-pday="${dn}" aria-label="${esc(label)}" aria-pressed="${dn === sel}"><span class="pc-n">${T.parts(dn).d}</span><span class="pc-dots">${dots}</span></button>`;
+    }
+    $("pcalGrid").innerHTML = h;
+    renderPcalDay(sel, byDay[sel] || []);
+    renderPcalSoon(t);
+  }
+  function pcalRow(x) {
+    const t = today(), ic = (n, say) => `<span class="pd-flag">${ico(n, "pd-ic")}<span class="sr-only">${say}</span></span>`;
+    let sub = "", attr = "";
+    if (x.ev) {
+      const ev = x.ev, rep = T.evRepeat(ev);
+      sub = (x.kind === "bday" ? "Birthday" : esc(evWhen(ev, x.s))) +
+        (x.kind === "ev" && rep !== "none" ? ` · ${ico("repeat", "pd-ic")}${esc(EV_REPEAT_LABEL[rep].toLowerCase())}` : "") +
+        (ev.notes ? ` · ${esc(String(ev.notes).split("\n")[0].slice(0, 40))}` : "") +
+        (ev.alert != null ? ic("alarm", ", alert on") : "") + (ev.countdown ? ic("hourglass", ", counting down on Today") : "");
+      attr = `data-pev="${esc(ev.id)}" data-pon="${x.s}"`;
+    } else if (x.hol) {
+      sub = `Holiday${(S.countHol || []).indexOf(x.hol.id) >= 0 ? ic("hourglass", ", counting down on Today") : ""}`;
+      attr = `data-phol="${esc(x.hol.id)}" data-pon="${x.dn}"`;
+    } else if (x.bill) {
+      const b = x.bill;
+      sub = `Bill · ${b.noAmt ? "no amount" : M(b.amount)} · ${b.paid ? '<span class="good">paid</span>' : b.dueDn < t ? '<span class="late">past due</span>' : "due"}${b.autopay ? " · autopay" : ""}`;
+      attr = `data-pbill="${esc(b.id)}"`;
+    }
+    return `<button type="button" class="pd-row k-${x.kind}" style="--c:${x.color}" ${attr}><span class="pd-bar" aria-hidden="true"></span><span class="pd-main"><b>${esc(x.title)}</b><small>${sub}</small></span></button>`;
+  }
+  function renderPcalDay(dn, list) {
+    const t = today();
+    $("pcalDay").innerHTML = `<div class="pd-h"><b>${esc(T.fmtDate(dn, { year: T.parts(dn).y !== T.parts(t).y }))}</b>${dn === t ? '<span class="pd-today">Today</span>' : '<button type="button" class="td-link" data-pgo="today">Back to today</button>'}</div>` +
+      (list.length ? list.map(pcalRow).join("") : `<p class="muted small pd-empty">Nothing planned${dn < t ? "" : " yet"}.</p>`) +
+      `<div class="pd-add"><button type="button" class="btn small" data-padd="event">${ico("plus")} Event</button><button type="button" class="btn ghost small" data-padd="bday">${ico("cake")} Birthday</button></div>`;
+  }
+  // The next few things coming up (no bills: Today and the Bills tab show those).
+  function pcalSoonList(t, n) {
+    const out = [];
+    evAll().forEach((ev) => {
+      const k = ev.kind === "bday" ? "bday" : "ev";
+      if (!pcalOn(k)) return;
+      let s = T.evNext(ev, t);
+      if (s === t && !T.evAllDay(ev)) { const st = T.parseTime(ev.start), en = T.parseTime(ev.endTime), end = en != null && en > st ? en : st + 60; if (T.localMs(t, end) < Date.now()) s = T.evNext(ev, t + 1); }
+      if (s != null && s <= t + 120) out.push({ dn: Math.max(s, t), kind: k, title: evTitle(ev, s), color: evColor(ev), time: T.evAllDay(ev) || s < t ? null : T.parseTime(ev.start) });
+    });
+    if (pcalOn("hol")) { const y = T.parts(t).y; T.personalHolidays(y).concat(T.personalHolidays(y + 1)).forEach((h) => { if (h.dn >= t && h.dn <= t + 60) out.push({ dn: h.dn, kind: "hol", title: h.name, color: HOL_COLOR, time: null }); }); }
+    const tm = (x) => (x.time == null ? -1 : x.time);
+    return out.sort((a, b) => a.dn - b.dn || tm(a) - tm(b)).slice(0, n);
+  }
+  function renderPcalSoon(t) {
+    const list = pcalSoonList(t, 6);
+    $("pcalSoon").innerHTML = `<h2>${ico("hourglass", "h-ic")} Coming up</h2>` + (list.length
+      ? list.map((x) => `<button type="button" class="ps-row" data-pjump="${x.dn}" data-pscroll="1"><span class="ps-when">${daysWord(x.dn - t)}</span><i class="pc-dot k-${x.kind}" style="--c:${x.color}"></i><span class="ps-main"><b>${esc(x.title)}</b><small>${esc(T.fmtDate(x.dn))}${x.time != null ? ` · ${esc(C(x.time))}` : ""}</small></span></button>`).join("")
+      : `<p class="muted small">Nothing in the next few weeks. Pick a day above, then tap <b>Event</b>.</p>`);
+  }
+  // Show the Personal calendar at day dn (today when null). scroll: "top" from another tab, "day" to the day's list.
+  function pcalJump(dn, scroll) {
+    if (dn == null || !isFinite(dn)) dn = today();
+    const p = T.parts(dn);
+    U.calView = "personal"; U.pcalMonth = T.dstr(T.fromYMD(p.y, p.m, 1)); U.pcalDay = T.dstr(dn); save();
+    if (U.tab !== "cal") { showTab("cal"); window.scrollTo(0, 0); return; }
+    renderCalendar();
+    if (scroll === "top") window.scrollTo(0, 0);
+    else if (scroll === "day") setTimeout(() => { const el = qs(".pcal-card"); if (el) el.scrollIntoView({ block: "start", behavior: noFx() ? "auto" : "smooth" }); }, 30);
+  }
+  // Add or change an event (kind "event") or a birthday ("bday"). dn: the day picked; on: the day of the one tapped
+  // (for deleting just that one of a repeating event).
+  function evEdit(id, dn, kind, on) {
+    const e0 = id ? evAll().find((x) => x.id === id) : null;
+    if (id && !e0) { toast("That one isn't on your calendar anymore."); return; }
+    const bd = (e0 ? e0.kind : kind) === "bday", t = today(), day = dn != null && isFinite(dn) ? dn : t;
+    const nextH = new Date().getHours() + 1, st0 = day === t && nextH <= 22 ? nextH * 60 : 9 * 60;
+    const e = Object.assign({ title: "", date: T.dstr(day), allDay: bd, start: T.timeStr(st0), endTime: T.timeStr(st0 + 60), repeat: bd ? "year" : "none",
+      color: EV_COLORS[evAll().filter((x) => x.kind !== "bday").length % EV_COLORS.length][0], alert: bd ? 0 : null }, e0 || {});
+    if (e0) { e.alert = e0.alert != null ? e0.alert : null; if (!T.evAllDay(e0) && !e0.endTime) e.endTime = ""; }
+    let color = evColor(e), allDay = bd || T.evAllDay(e);
+    const opts = (list, v) => list.map((o) => `<option value="${o[0]}"${String(o[0]) === String(v == null ? "" : v) ? " selected" : ""}>${o[1]}</option>`).join("");
+    const html = `<div class="ev-form">
+      <label class="field"><span>${bd ? "Whose birthday?" : "What's happening?"}</span><input id="evTitle" type="text" maxlength="${T.MAX_EV_TITLE}" autocomplete="off" placeholder="${bd ? "Their name" : "Like: Dinner with Sam, dentist, trip"}" value="${esc(e.title)}" /></label>
+      ${bd ? "" : `<label class="chip-check ev-check"><input type="checkbox" id="evAllDay"${allDay ? " checked" : ""} /> All day</label>`}
+      <div class="grid2"><label class="field"><span id="evDateLbl">${bd ? "Birthday" : allDay ? "Starts" : "Date"}</span><input id="evDate" type="date" value="${esc(e.date)}" /></label>
+        ${bd ? "" : `<label class="field" id="evEndWrap"><span>Ends</span><input id="evEnd" type="date" value="${esc(e.end || e.date)}" /></label>`}</div>
+      ${bd ? `<label class="chip-check ev-check"><input type="checkbox" id="evAge"${e.age ? " checked" : ""} /> Show the age they turn (from the year above)</label>` : `
+      <div class="grid2" id="evTimes"><label class="field"><span>Starts at</span><input id="evStart" type="time" value="${esc(e.start || "")}" /></label><label class="field"><span>Ends at <span class="muted small">(optional)</span></span><input id="evEndT" type="time" value="${esc(e.endTime || "")}" /></label></div>
+      <div class="grid2"><label class="field"><span>Repeat</span><select id="evRepeat">${opts(T.EV_REPEATS.map((r) => [r, EV_REPEAT_LABEL[r]]), T.evRepeat(e))}</select></label>
+        <label class="field" id="evUntilWrap"><span>Until <span class="muted small">(optional)</span></span><input id="evUntil" type="date" value="${esc(e.until || "")}" /></label></div>`}
+      <label class="field"><span>Alert</span><select id="evAlert">${opts(EV_ALERTS[allDay ? "day" : "timed"], e.alert)}</select></label>
+      <p class="muted small hidden" id="evAlertNote"></p>
+      <label class="chip-check ev-check"><input type="checkbox" id="evCount"${e.countdown ? " checked" : ""} /> Count down to it on Today</label>
+      ${bd ? "" : `<p class="q">Color</p><div class="swatches" id="evColors">${EV_COLORS.map((c) => `<button type="button" class="sw${c[0] === color ? " on" : ""}" data-ecolor="${c[0]}" style="--c:${c[0]}" aria-label="${c[1]}" aria-pressed="${c[0] === color}"></button>`).join("")}</div>`}
+      <label class="field"><span>Notes <span class="muted small">(optional)</span></span><textarea id="evNotes" rows="2" maxlength="${T.MAX_EV_NOTES}">${esc(e.notes || "")}</textarea></label>
+      <p class="wiz-err hidden" id="evErr"></p></div>`;
+    const keep = () => {
+      const err = (m) => { $("evErr").textContent = m; $("evErr").classList.remove("hidden"); };
+      const title = $("evTitle").value.trim(), date = $("evDate").value, d0 = T.dnum(date);
+      if (!title) return err(bd ? "Enter their name." : "Give it a name, like “Dinner with Sam”.");
+      if (d0 == null) return err("Pick a date.");
+      const ev = { id: e0 ? e0.id : "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: bd ? "bday" : "event", title, date, allDay,
+        color: bd ? "" : color, notes: $("evNotes").value.trim(), countdown: $("evCount").checked, made: e0 && e0.made ? e0.made : Date.now(), updated: Date.now() };
+      if (!bd) {
+        ev.repeat = $("evRepeat").value;
+        if (allDay) {
+          const en = T.dnum($("evEnd").value);
+          if (en != null && en < d0) return err("It ends before it starts. Check the dates.");
+          if (en != null && en > d0) ev.end = T.dstr(en);
+        } else {
+          if (T.parseTime($("evStart").value) == null) return err("Pick when it starts, or tick All day.");
+          ev.start = $("evStart").value;
+          if ($("evEndT").value) ev.endTime = $("evEndT").value;
+        }
+        const un = T.dnum($("evUntil").value);
+        if (ev.repeat !== "none" && un != null) { if (un < d0) return err("“Until” is before it starts."); ev.until = T.dstr(un); }
+        if (e0 && e0.skip && e0.date === date && T.evRepeat(e0) === ev.repeat) ev.skip = e0.skip;
+      } else if ($("evAge").checked) ev.age = true;
+      if ($("evAlert").value !== "") ev.alert = +$("evAlert").value;
+      const clean = T.cleanEvent(ev), rest = evAll().filter((x) => x.id !== clean.id);
+      if (!e0 && rest.length >= T.MAX_EVENTS) return err(`You have ${T.MAX_EVENTS} events and birthdays, the most Timely keeps. Delete a few old ones first.`);
+      S.events = rest.concat([clean]);
+      const show = bd ? T.evNext(clean, t) : d0, p = T.parts(show);
+      U.calView = "personal"; U.pcalMonth = T.dstr(T.fromYMD(p.y, p.m, 1)); U.pcalDay = T.dstr(show);
+      closeModal(); changed();
+      toast(e0 ? "Saved." : bd ? `${title}'s birthday is on your calendar. 🎂` : `${title} is on your calendar.`);
+      if (clean.alert != null) setTimeout(notifPrompt, 900);
+    };
+    const drop = (msg) => { S.events = evAll().filter((x) => x.id !== e0.id); closeModal(); changed(); toast(msg); };
+    const del = () => {
+      if (!bd && T.evRepeat(e0) !== "none" && on != null && isFinite(on)) {
+        openModal("Delete this event?", `<p>“${esc(e0.title)}” repeats. Delete only the one on ${esc(T.fmtDate(on))}, or all of them?</p>`, [
+          { label: "Only this one", act: () => { e0.skip = (Array.isArray(e0.skip) ? e0.skip : []).concat([T.dstr(on)]).slice(-60); e0.updated = Date.now(); closeModal(); changed(); toast(`Deleted the one on ${T.fmtDate(on)}.`); } },
+          { label: "All of them", cls: "danger", act: () => drop("Event deleted.") },
+          { label: "Cancel", cls: "ghost", act: () => evEdit(id, dn, kind, on) }]);
+        return;
+      }
+      openModal(bd ? "Delete this birthday?" : "Delete this event?", `<p>${esc(bd ? `${e0.title}'s birthday` : `“${e0.title}”`)} comes off your calendar${e0.countdown ? " and Today" : ""}.</p>`,
+        [{ label: "Cancel", cls: "ghost", act: () => evEdit(id, dn, kind, on) }, { label: "Delete", cls: "danger", act: () => drop(bd ? "Birthday deleted." : "Event deleted.") }]);
+    };
+    openModal(e0 ? (bd ? "Edit birthday" : "Edit event") : bd ? "New birthday" : "New event", html,
+      [{ label: e0 ? "Save" : bd ? "Add birthday" : "Add event", act: keep }].concat(e0 ? [{ label: "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Cancel", cls: "ghost", act: closeModal }]));
+    const alertNote = () => {
+      const on2 = $("evAlert").value !== "", ok = S.notify && canNotify() && Notification.permission === "granted" && U.push;
+      $("evAlertNote").textContent = "Turn on notifications in More → Settings to get this alert when Timely is closed. It always shows in the 🔔 list.";
+      $("evAlertNote").classList.toggle("hidden", !on2 || ok);
+    };
+    const paint = () => {
+      allDay = $("evAllDay").checked;
+      $("evTimes").classList.toggle("hidden", allDay);
+      $("evEndWrap").classList.toggle("hidden", !allDay);
+      $("evDateLbl").textContent = allDay ? "Starts" : "Date";
+      $("evUntilWrap").classList.toggle("hidden", $("evRepeat").value === "none");
+      const cur = $("evAlert").value, list = EV_ALERTS[allDay ? "day" : "timed"];
+      $("evAlert").innerHTML = opts(list, list.some((o) => String(o[0]) === cur) ? cur : cur === "" ? "" : 0);
+    };
+    if (!bd) {
+      $("evAllDay").addEventListener("change", () => { paint(); alertNote(); });
+      $("evRepeat").addEventListener("change", paint);
+      $("evDate").addEventListener("change", () => { const a = T.dnum($("evDate").value), b = T.dnum($("evEnd").value); if (a != null && (b == null || b < a)) $("evEnd").value = $("evDate").value; });
+      $("evColors").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-ecolor]"); if (!b) return;
+        color = b.dataset.ecolor;
+        qsa("#evColors .sw").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      });
+      paint();
+    }
+    $("evAlert").addEventListener("change", alertNote); alertNote();
+    if (!e0) setTimeout(() => { if ($("evTitle")) $("evTitle").focus(); }, 60);
+  }
+  // A holiday: when it is, and a countdown on Today if you want one.
+  function holModal(id, dn) {
+    const t = today(), h = T.personalHolidays(T.parts(dn).y).find((x) => x.id === id);
+    if (!h) return;
+    const pinned = (Array.isArray(S.countHol) ? S.countHol : []).indexOf(id) >= 0, n = h.dn - t;
+    openModal(h.name, `<p class="center"><b>${esc(T.fmtDate(h.dn, { year: true }))}</b><br><span class="muted">${n < 0 ? `${-n} day${n === -1 ? "" : "s"} ago` : esc(daysWord(n))}</span></p>`, [
+      { label: pinned ? "Stop the countdown" : "Count down on Today", act: () => {
+        const list = (Array.isArray(S.countHol) ? S.countHol : []).filter((x) => x !== id);
+        S.countHol = pinned ? list : list.concat([id]);
+        closeModal(); changed(); toast(pinned ? "Countdown taken off Today." : `Counting down to ${h.name} on Today.`);
+      } },
+      { label: "Close", cls: "ghost", act: closeModal }]);
+  }
+  // Countdowns on Today: events and birthdays marked "Count down", and holidays picked for it, soonest first.
+  function countList(t) {
+    const out = [];
+    evAll().forEach((ev) => { if (!ev.countdown) return; const s = T.evNext(ev, t); if (s != null) out.push({ dn: s, title: evTitle(ev, s), color: evColor(ev) }); });
+    const y = T.parts(t).y, hol = T.personalHolidays(y).concat(T.personalHolidays(y + 1));
+    (Array.isArray(S.countHol) ? S.countHol : []).forEach((id) => { const h = hol.find((x) => x.id === id && x.dn >= t); if (h) out.push({ dn: h.dn, title: h.name, color: HOL_COLOR }); });
+    return out.sort((a, b) => a.dn - b.dn);
+  }
+  function countCard(t) {
+    const list = countList(t).slice(0, 4);
+    if (!list.length) return "";
+    return `<div class="card td-card td-count" data-td="count"><div class="td-h"><h2>${ico("hourglass", "h-ic")} Countdowns</h2><button type="button" class="td-link" data-go="pcal">Calendar →</button></div>` +
+      list.map((x) => {
+        const n = x.dn - t;
+        return `<button type="button" class="cd-row" data-pjump="${Math.max(x.dn, t)}" style="--c:${x.color}"><span class="cd-n">${n <= 0 ? `<b class="cd-now">${n < 0 ? "Now" : "Today"}</b>` : `<b>${n}</b><small>day${n === 1 ? "" : "s"}</small>`}</span>` +
+          `<span class="cd-main"><b>${esc(x.title)}</b><small>${esc(T.fmtDate(x.dn, { year: T.parts(x.dn).y !== T.parts(t).y }))}</small></span></button>`;
+      }).join("") + "</div>";
+  }
+  // Event and birthday alerts going off after fromMs, up to toMs, soonest first: { id, at, dn, ev, title, text }.
+  // One set before the event was last saved doesn't count (it was already past).
+  function evAlerts(fromMs, toMs) {
+    const out = [], a = T.todayNum(new Date(fromMs)), b = T.todayNum(new Date(toMs)) + 15;
+    evAll().forEach((ev) => {
+      if (ev.alert == null) return;
+      T.evStarts(ev, a, b).forEach((s) => {
+        const at = T.evAlertAt(ev, s);
+        if (at == null || at <= fromMs || at > toMs || (+ev.updated && at < +ev.updated)) return;
+        const id = ("ev" + ev.id + T.dstr(s).replace(/-/g, "") + "a" + ev.alert).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
+        out.push({ id: id.length >= 8 ? id : (id + "________").slice(0, 8), at, dn: s, ev, title: (ev.kind === "bday" ? "🎂 " : "📅 ") + evTitle(ev, s), text: evAlertText(ev, s, at) });
+      });
+    });
+    return out.sort((x, y) => x.at - y.at);
+  }
+  function evAlertText(ev, s, at) {
+    const n = s - T.todayNum(new Date(at)), day = n === 0 ? "Today" : n === 1 ? "Tomorrow" : T.fmtDate(s);
+    if (T.evAllDay(ev)) return ev.kind === "bday" ? day : `${day}${T.evLength(ev) ? `, until ${T.fmtDate(s + T.evLength(ev))}` : ", all day"}`;
+    return `${day} at ${evWhen(ev, s)}`;
+  }
+  // Sent to the server with your reminders, so they come even when Timely is closed (the next 30 days, 40 at most).
+  function evPushList() {
+    const now = Date.now();
+    return evAlerts(now - 60e3, now + 30 * 864e5).slice(0, 40).map((r) => ({ id: r.id, at: r.at, text: r.text, kind: "rem", title: r.title.slice(0, 60) }));
+  }
+  // While Timely is open: alerts go in the 🔔 list (once each), and pop up when the server isn't sending them.
+  let evChkAt = 0;
+  function checkEvAlerts() {
+    const now = Date.now();
+    if (now - evChkAt < 15e3 || U.adminAs) return;
+    evChkAt = now;
+    if (!evAll().length) return;
+    let fresh = null;
+    evAlerts(now - 12 * 36e5, now).forEach((r) => {
+      const nid = "ev:" + r.id;
+      if (NB.done[nid]) return;
+      noteLocal(nid, "ev", `${r.title.replace(/^\S+ /, "")}: ${r.text}`, "pcal:" + T.dstr(r.dn));
+      if (now - r.at < 10 * 60e3) { fresh = r; if (!U.push) notify(r.title, r.text, "rem"); }
+    });
+    if (fresh) { showBubble(`${fresh.title.replace(/^\S+ /, "")}: ${fresh.text}`, 9000); updateBadge(); }
   }
 
   /* ---------- day sheet ---------- */
@@ -7600,13 +7924,13 @@
   function pushList() {
     const p = np();
     return (S.reminders || []).map((r) => ({ id: r.id, at: r.at, text: r.text, kind: "rem", title: "⏰ Reminder" }))
-      .concat(p.off.includes("due") ? [] : billPushList().map((r) => Object.assign({ kind: "due", title: "🧾 Bill due" }, r)), headsUpList())
+      .concat(p.off.includes("due") ? [] : billPushList().map((r) => Object.assign({ kind: "due", title: "🧾 Bill due" }, r)), headsUpList(), evPushList())
       .sort((a, b) => a.at - b.at).slice(0, 100);
   }
   let syncTimer = null, syncSig = null;
   function queueSync(force) {
     if (!canPush() || !U.push || U.adminAs) return;
-    const sig = JSON.stringify([pushList().map((r) => [r.id, r.at, r.text]), prefsForServer()]);
+    const sig = JSON.stringify([pushList().map((r) => [r.id, r.at, r.text, r.title]), prefsForServer()]);
     if (!force && sig === syncSig) return;
     syncSig = sig;
     clearTimeout(syncTimer);
@@ -7750,6 +8074,7 @@
   }
   // Reminders go off here, about once a second.
   function checkReminders() {
+    checkEvAlerts();
     if (U.adminAs) return; // their reminders aren't for the Admin's phone
     const now = Date.now();
     const due = (S.reminders || []).filter((r) => !r.fired && r.at <= now);
@@ -8113,12 +8438,14 @@
       if (a.stub) { setTimeout(() => openStub(null), 150); return; }
       if (a.sel) { setTimeout(() => { const el = $(a.sel); if (el && el.offsetParent) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); return; }
     } else if (a.go === "cal") {
+      U.calView = "work";
       if (a.date != null) { const p = T.parts(a.date); U.calMonth = T.dstr(T.fromYMD(p.y, p.m, 1)); }
       showTab("cal");
       if (a.date != null) openSheet(a.date);
     } else if (a.go === "rules") {
       if (a.date != null) { U.rDate = T.dstr(a.date); U.rStart = null; }
       if (a.kind) U.rKind = a.kind;
+      U.calView = "work";
       showTab("cal");
       $("changeCard").open = true; setTimeout(() => $("changeCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       return;
@@ -8755,6 +9082,34 @@
     $("calNext").addEventListener("click", () => { calStep(1); monthIn($("calGrid"), 1); });
     $("calGrid").addEventListener("click", (e) => { if (Date.now() - ($("calGrid")._noClick || 0) < 450) return; const c = e.target.closest("[data-dn]"); if (c) openSheet(+c.dataset.dn); });
     swipeMonths($("calGrid"), calStep);
+    // Work | Personal, and the Personal calendar
+    qsa(".cal-seg button").forEach((b) => b.addEventListener("click", () => { if (calView() === b.dataset.cview) return; U.calView = b.dataset.cview; save(); renderCalendar(); }));
+    const pcalStep = (d) => { U.pcalMonth = T.dstr(T.addMonths(pcalMonthDn(), d)); U.pcalDay = null; save(); renderPersonal(); };
+    $("pcalPrev").addEventListener("click", () => { pcalStep(-1); monthIn($("pcalGrid"), -1); });
+    $("pcalNext").addEventListener("click", () => { pcalStep(1); monthIn($("pcalGrid"), 1); });
+    swipeMonths($("pcalGrid"), pcalStep);
+    $("pcalGrid").addEventListener("click", (e) => {
+      if (Date.now() - ($("pcalGrid")._noClick || 0) < 450) return;
+      const c = e.target.closest("[data-pday]"); if (!c) return;
+      const dn = +c.dataset.pday, first = pcalMonthDn(), fp = T.parts(first), last = first + T.daysInMonth(fp.y, fp.m) - 1;
+      U.pcalDay = T.dstr(dn);
+      if (dn < first || dn > last) { const p = T.parts(dn); U.pcalMonth = T.dstr(T.fromYMD(p.y, p.m, 1)); save(); renderPersonal(); monthIn($("pcalGrid"), dn > last ? 1 : -1); return; }
+      save(); renderPersonal();
+    });
+    $("pcalFilt").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-layer]"); if (!b) return;
+      const k = b.dataset.layer, hide = (Array.isArray(U.pcalHide) ? U.pcalHide : []).filter((x) => x !== k);
+      if (pcalOn(k)) hide.push(k);
+      U.pcalHide = hide; save(); renderPersonal();
+    });
+    $("calPersonal").addEventListener("click", (e) => {
+      const j = e.target.closest("[data-pjump]"); if (j) { pcalJump(+j.dataset.pjump, j.dataset.pscroll ? "day" : null); return; }
+      if (e.target.closest("[data-pgo]")) { pcalJump(null); return; }
+      const ad = e.target.closest("[data-padd]"); if (ad) { evEdit(null, pcalSel, ad.dataset.padd === "bday" ? "bday" : "event"); return; }
+      const ev = e.target.closest("[data-pev]"); if (ev) { evEdit(ev.dataset.pev, +ev.dataset.pon, null, +ev.dataset.pon); return; }
+      const ho = e.target.closest("[data-phol]"); if (ho) { holModal(ho.dataset.phol, +ho.dataset.pon); return; }
+      const bl = e.target.closest("[data-pbill]"); if (bl) noteOpen("bill:" + bl.dataset.pbill);
+    });
     $("typePick").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setSheetType(b.dataset.type, false); });
     ["dStart", "dEnd", "dKind", "dMeal", "dEvent", "dNote"].forEach((id) => $(id).addEventListener("input", sheetSummary));
     $("dSave").addEventListener("click", saveSheet);
