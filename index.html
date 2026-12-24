@@ -12,14 +12,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.08" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.08" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.09" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.09" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
     <div class="hdr-left">
       <h1 id="hdrTitle">Timely</h1>
       <div class="hdr-date" id="hdrDate"></div>
+      <p class="hdr-slim" id="hdrSlim" role="heading" aria-level="1"></p>
     </div>
     <div class="top-actions">
       <button id="bellBtn" class="icon-btn" type="button" aria-label="Notifications"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="msg-badge hidden" id="bellBadge"></span></button>
@@ -149,7 +150,7 @@
           <button type="button" data-range="year">Year</button>
           <button type="button" data-range="custom">Custom</button>
         </div>
-        <div class="grid2">
+        <div class="grid2 hidden" id="eDates">
           <label class="field"><span>From</span><input id="eFrom" type="date" /></label>
           <label class="field"><span>To</span><input id="eTo" type="date" /></label>
         </div>
@@ -188,21 +189,15 @@
         </details>
       </div>
       <div class="card tax-card hidden" id="taxCard"></div>
-      <div class="card pay-chart-card hidden" id="payChartCard"></div>
-      <div class="card">
-        <div class="card-head"><h2>Pay over a range</h2></div>
-        <div class="seg wide" data-range-for="pay">
-          <button type="button" data-range="week">Week</button>
-          <button type="button" data-range="month" class="active">Month</button>
-          <button type="button" data-range="3m">3 Months</button>
-          <button type="button" data-range="year">Year</button>
-          <button type="button" data-range="custom">Custom</button>
-        </div>
-        <div class="grid2">
-          <label class="field"><span>Paydays from</span><input id="rFrom" type="date" /></label>
-          <label class="field"><span>To</span><input id="rTo" type="date" /></label>
-        </div>
-        <div id="payRange"></div>
+      <div class="card pay-chart-card hidden" id="payChartCard">
+        <div id="payChartBody"></div>
+        <details class="sub-fold" id="payRangeFold"><summary>Pick your own dates</summary>
+          <div class="grid2">
+            <label class="field"><span>Paydays from</span><input id="rFrom" type="date" /></label>
+            <label class="field"><span>To</span><input id="rTo" type="date" /></label>
+          </div>
+          <div id="payRange"></div>
+        </details>
       </div>
       <p class="fineprint">Estimates only. Taxes are worked out from the tax brackets; your pay stub is the final word.</p>
     </section>
@@ -228,8 +223,8 @@
         </div>
         <p class="muted small">Tap a day to change it. Bills have their own calendar in the Bills tab.</p>
       </div>
-      <div class="card" id="changeCard">
-        <div class="card-head"><h2>Can I swap or cover a shift?</h2></div>
+      <details class="card setup" id="changeCard">
+        <summary><h2><span class="sec-ic" data-ic="swap"></span>Can I swap or cover a shift?</h2><small class="set-sub">See the deadline for any shift</small></summary>
         <p class="muted small">Pick a shift to see if you can swap it or post it for cover, and the deadline. Full rules are in More → Rules.</p>
         <div class="grid2">
           <label class="field"><span>Shift date</span><input id="rDate" type="date" /></label>
@@ -240,7 +235,7 @@
           <button type="button" data-kind="cover">Post for cover</button>
         </div>
         <div id="rResult" class="result"></div>
-      </div>
+      </details>
       <div class="card" id="calMonthSum"></div>
     </section>
 
@@ -252,21 +247,22 @@
         <button type="button" role="tab" data-bsub="goals" aria-selected="false"><span data-ic="jar"></span>Goals</button>
       </div>
       <div class="card" id="billsEditCard" data-bp="list">
-        <div class="card-head"><h2>Your bills</h2></div>
+        <div class="card-head"><h2>Your bills</h2><div class="seg mini bl-view" role="tablist" aria-label="Show your bills"><button type="button" role="tab" data-blview="list">List</button><button type="button" role="tab" data-blview="check">By paycheck</button></div></div>
         <p class="muted small" id="billsHelp">Add what you pay, how often (monthly, every paycheck, every 2 weeks, yearly…) and when it's due. The amount and due date can be left blank. Tick Autopay for bills that pay themselves. Or just tell Timely, like “add rent $900 due the 1st”.</p>
-        <div id="billsBar"></div>
-        <div id="billsList"></div>
-        <div class="btn-row"><button class="btn" type="button" id="billAdd">+ Add a bill</button></div>
+        <div id="blList">
+          <div id="billsBar"></div>
+          <div id="billsList"></div>
+          <div class="btn-row"><button class="btn" type="button" id="billAdd">+ Add a bill</button></div>
+        </div>
+        <div id="billsCard" class="hidden">
+          <div class="bc-head"><b id="billsTitle">Monthly bills</b><div class="pager"><button type="button" id="billsCalBtn" class="cal-toggle" aria-pressed="false" aria-label="Show calendar">📅</button><button type="button" id="billsPrev" aria-label="Previous month">‹</button><button type="button" id="billsNext" aria-label="Next month">›</button></div></div>
+          <div id="billsCal" class="bills-cal hidden"></div>
+          <div id="billsSummary"></div>
+        </div>
       </div>
       <div class="card" id="iouCard" data-bp="list">
         <div class="card-head"><h2>Borrowed Funds</h2></div>
         <div id="iouBody"></div>
-      </div>
-      <div class="card" id="billsCard" data-bp="list">
-        <div class="card-head"><h2 id="billsTitle">Monthly bills</h2><div class="pager"><button type="button" id="billsCalBtn" class="cal-toggle" aria-pressed="false" aria-label="Show calendar">📅</button><button type="button" id="billsPrev" aria-label="Previous month">‹</button><button type="button" id="billsNext" aria-label="Next month">›</button></div></div>
-        <p class="muted small">Upcoming paychecks, the bills each one pays, and what's left. Past paychecks aren't shown; amounts are estimates from the Pay tab.</p>
-        <div id="billsCal" class="bills-cal hidden"></div>
-        <div id="billsSummary"></div>
       </div>
       <div id="insBody" data-bp="insights" class="hidden"></div>
       <div id="goalsBody" data-bp="goals" class="hidden"></div>
@@ -278,7 +274,6 @@
       <div class="seg wide sub" id="moreNav">
         <button type="button" data-sub="rules" class="active">Rules</button>
         <button type="button" data-sub="setup">Settings</button>
-        <button type="button" data-sub="backup">Backup</button>
         <button type="button" data-sub="admin" id="moreAdminBtn" class="hidden"><span data-ic="shield"></span>Admin</button>
       </div>
 
@@ -515,6 +510,24 @@
           <div id="hveList"></div>
           <button type="button" class="link-btn" id="addHve">+ Add event dates</button>
         </details>
+        <details class="card setup" id="setBackup">
+          <summary><h2><span class="sec-ic" data-ic="cloud"></span>Backup &amp; data</h2><small class="set-sub" id="subBackup"></small></summary>
+          <p class="muted" id="bkNote">Your data is stored only on this device until you have an account. iPhone Safari can clear saved data for sites you haven't opened in a while, so export a backup now and then.</p>
+          <div class="btn-row">
+            <button class="btn" type="button" id="exportBtn">Export backup</button>
+            <label class="btn ghost">Import backup<input id="importFile" type="file" accept="application/json,.json" hidden /></label>
+          </div>
+          <details class="sub-fold" id="xferFold">
+            <summary id="xferHead">Other ways to move your data</summary>
+            <p class="muted small" id="xferNote">Move everything to the Home Screen app or another device. Copy your data code here, then paste it on the other one. The code holds your settings, balances and calendar, so only share it with yourself.</p>
+            <div class="btn-row"><button class="btn" type="button" id="copyCode">Copy my data</button></div>
+            <textarea id="codeOut" class="code-box hidden" readonly rows="4" aria-label="Your data code"></textarea>
+            <label class="field full"><span>Paste a data code</span><textarea id="codeIn" class="code-box" rows="3" placeholder="TC1-…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
+            <p class="wiz-err hidden" id="codeErr"></p>
+            <div class="btn-row"><button class="btn ghost" type="button" id="pasteCode">Load this data</button></div>
+          </details>
+          <button class="btn danger" type="button" id="resetBtn">Erase everything on this device</button>
+        </details>
         <button class="btn block" type="button" id="finishSetup">Done</button>
         <div class="card app-card">
           <h2>App</h2>
@@ -526,30 +539,9 @@
         </div>
       </div>
 
-      <!-- Backup -->
       <!-- Admin (admins only; locked with the admin PIN) -->
       <div class="sub-panel hidden" id="sub-admin"><div id="adminPanel"></div></div>
 
-      <div class="sub-panel hidden" id="sub-backup">
-        <div class="card">
-          <h2>Backup &amp; restore</h2>
-          <p class="muted" id="bkNote">Your data is stored only on this device until you have an account. iPhone Safari can clear saved data for sites you haven't opened in a while, so export a backup now and then.</p>
-          <div class="btn-row">
-            <button class="btn" type="button" id="exportBtn">Export backup</button>
-            <label class="btn ghost">Import backup<input id="importFile" type="file" accept="application/json,.json" hidden /></label>
-          </div>
-          <hr />
-          <h3 id="xferHead">Copy &amp; paste your data</h3>
-          <p class="muted small" id="xferNote">Move everything to the Home Screen app or another device. Copy your data code here, then paste it on the other one. The code holds your settings, balances and calendar, so only share it with yourself.</p>
-          <div class="btn-row"><button class="btn" type="button" id="copyCode">Copy my data</button></div>
-          <textarea id="codeOut" class="code-box hidden" readonly rows="4" aria-label="Your data code"></textarea>
-          <label class="field full"><span>Paste a data code</span><textarea id="codeIn" class="code-box" rows="3" placeholder="TC1-…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
-          <p class="wiz-err hidden" id="codeErr"></p>
-          <div class="btn-row"><button class="btn ghost" type="button" id="pasteCode">Load this data</button></div>
-          <hr />
-          <button class="btn danger" type="button" id="resetBtn">Erase everything on this device</button>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -647,12 +639,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.08"></script>
-  <script src="./js/ask.js?v=12.08"></script>
-  <script src="./js/brands.js?v=12.08"></script>
-  <script src="./js/bot.js?v=12.08"></script>
-  <script src="./js/commute.js?v=12.08"></script>
-  <script src="./js/fun.js?v=12.08"></script>
-  <script src="./js/app.js?v=12.08"></script>
+  <script src="./js/calc.js?v=12.09"></script>
+  <script src="./js/ask.js?v=12.09"></script>
+  <script src="./js/brands.js?v=12.09"></script>
+  <script src="./js/bot.js?v=12.09"></script>
+  <script src="./js/commute.js?v=12.09"></script>
+  <script src="./js/fun.js?v=12.09"></script>
+  <script src="./js/app.js?v=12.09"></script>
 </body>
 </html>

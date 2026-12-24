@@ -2332,3 +2332,60 @@ button.adm-line:first-child { border-top: 0; }
 .bub.bub-flash, .msg-rem.bub-flash, .msg-event.bub-flash { animation: bub-flash 1.6s ease-out; }
 @keyframes bub-flash { 0%, 30% { box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .75); } 100% { box-shadow: 0 0 0 3px rgba(var(--acc-rgb), 0); } }
 @media (prefers-reduced-motion: reduce) { .note-sw.sw-gone, .note-sw.sw-gone .sw-fg { transition: none; } .bub.bub-flash { animation: none; outline: 2px solid rgba(var(--acc-rgb), .7); } }
+
+/* ================= 12.09: simpler screens ================= */
+/* Calendar, Pay, Bills and More: a slim title bar; the greeting, date and balances stay on Today and Time. */
+.hdr-slim { display: none; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.slim-hdr .hdr-slim { display: block; }
+body.slim-hdr #hdrTitle, body.slim-hdr .hdr-date { display: none; }
+body.slim-hdr .balance-strip, body.slim-hdr #lastUpdated, body.slim-hdr #capWarn { display: none; }
+body.slim-hdr .topbar { padding-bottom: 6px; }
+/* A small fold inside a Settings section ("Other ways to move your data"). */
+.sub-fold { margin: 12px 0; font-size: 14px; }
+.sub-fold > summary { color: var(--blue); font-weight: 700; cursor: pointer; list-style: none; padding: 4px 0; }
+.sub-fold > summary::-webkit-details-marker { display: none; }
+.sub-fold > summary::before { content: "▸ "; }
+.sub-fold[open] > summary::before { content: "▾ "; }
+.sub-fold[open] > summary { margin-bottom: 6px; }
+#setBackup .btn.danger { margin-top: 6px; }
+/* Bills: List | By paycheck */
+#billsEditCard > .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.seg.mini.bl-view { margin: 0; }
+.seg.mini.bl-view button { padding: 6px 12px; font-size: 13px; }
+#billsCard .bc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
+#billsCard .bc-head b { font-size: 16px; }
+.bl-tip { margin: 0 0 8px; }
+/* Pay: the picked month's paychecks under the chart, and a table that fits a phone (checks and hours under the month). */
+.pc-month { margin: 8px 0 4px; }
+.pc-month details.paycheck { margin-top: 6px; }
+.table.pay-nums td small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.table.pay-nums td:nth-child(n+2), .table.pay-nums th:nth-child(n+2) { text-align: right; white-space: nowrap; }
+#payRangeFold { margin: 14px 0 2px; }
+#payRangeFold .grid2 { margin-top: 6px; }
+/* Time → Plan: the day chips in one row you can swipe sideways. */
+.day-quick { position: relative; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-left: -2px; padding: 2px; }
+.day-quick::-webkit-scrollbar { display: none; }
+.day-quick .chip { flex: none; white-space: nowrap; }
+/* Today: three shortcuts (while "Leave early?" steps aside) share the row three across. */
+.td-quick.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Borrowed Funds: tap an entry for its actions. */
+.iou-row.tap .iou-main { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.iou-row.tap { padding-left: 6px; padding-right: 6px; margin: 0 -6px; }
+.iou-row.tap.open { background: var(--card2); }
+.iou-row.tap .iou-btns { gap: 8px; margin-top: 8px; }
+.iou-row.tap .iou-btns .btn.small { padding: 7px 12px; }
+/* Timely's button tucked halfway past the side of the screen (12.09); it slides back out when touched. */
+.ask-fab { transition: translate .3s ease, scale .3s ease, opacity .3s ease, margin .35s cubic-bezier(.3, 1.2, .5, 1); }
+.ask-fab.tucked { opacity: .92; }
+.ask-fab.no-slide { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .ask-fab { transition: none; } }
+body[data-motion="off"] .ask-fab { transition: none; }
+/* Today: Finish setting up */
+.td-more-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.td-more-row:first-of-type { border-top: 0; }
+.td-more-row .td-ic { width: 38px; height: 38px; border-radius: 12px; }
+.td-more-row .tm-txt { flex: 1; min-width: 0; }
+.td-more-row .tm-txt b { display: block; font-size: 15px; }
+.td-more-row .tm-txt small { display: block; color: var(--muted); font-size: 12.5px; }
+.td-more-row .go { color: var(--muted); font-size: 20px; }
+.td-more-row:active { opacity: .7; }

@@ -502,6 +502,7 @@
     const kq = S.safeguard || {}, kt = [["UPT", kq.upt], ["Flexible", kq.flex], ["Standard", kq.standard]].filter((x) => +x[1] > 0);
     set("subSafeguard", kt.length ? `Keep ${kt.map((x) => `${x[0]} ${DS(+x[1])}`).join(" · ")}` : "Off");
     set("subPay", +S.pay.base > 0 ? `${M(+S.pay.base)} an hour` : "No pay rate yet");
+    set("subBackup", me && me.id ? "Saved with your account · weekly backups" : "Only on this device");
   }
   function renderSetupValues(except) {
     setupSubs();
@@ -666,7 +667,7 @@
     const hn = hl.textContent.length;
     hl.classList.toggle("len-m", hn > 13 && hn <= 19); hl.classList.toggle("len-l", hn > 19);
     paintHeadPic();
-    if ($("miniTitle")) $("miniTitle").textContent = $("hdrTitle").textContent;
+    slimHdr();
     const hd = $("hdrDate"), dt = new Date();
     hd.textContent = dt.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
     // On a narrow screen (or with big text) "Fri, Dec 18" fits on one line where "Friday, December 18" wouldn't.
@@ -689,16 +690,11 @@
     $("capWarn").textContent = warn;
     $("capWarn").classList.toggle("hidden", !warn);
     $("setupBanner").classList.toggle("hidden", !!S.setupDone);
-    const lu = $("lastUpdated");
-    if (S.updatedAt) {
-      const t = new Date(S.updatedAt), now = new Date();
-      const time = t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-      const sameDay = (a, b) => a.toDateString() === b.toDateString();
-      const yest = new Date(now); yest.setDate(now.getDate() - 1);
-      const day = sameDay(t, now) ? "today" : sameDay(t, yest) ? "yesterday" : t.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: t.getFullYear() === now.getFullYear() ? undefined : "numeric" });
-      lu.textContent = `Last updated ${day} at ${time}`;
-    }
-    lu.classList.toggle("hidden", !S.updatedAt);
+    if ($("finishSetup")) $("finishSetup").classList.toggle("hidden", !!S.setupDone); // Settings saves on its own once setup is done
+    // 12.09: only when the balances are more than a week old (the tiles show them; the date matters once it's stale).
+    const lu = $("lastUpdated"), asOf = S.balances.asOf ? T.dnum(S.balances.asOf) : null, age = asOf == null ? 0 : today() - asOf;
+    lu.textContent = age > 7 ? `Balances last set ${fmtD(asOf, true)}, ${age} days ago. Tap one to update it.` : "";
+    lu.classList.toggle("hidden", age <= 7);
   }
 
   /* ---------- plan ---------- */
@@ -724,6 +720,8 @@
     $("pDayQuick").innerHTML = chip("today", "Today", pd === today() && !dayPicking)
       + quick.map((dn) => chip(T.dstr(dn), `${T.WEEKDAYS[T.weekday(dn)]} ${T.parts(dn).d}`, dn === pd && !dayPicking)).join("")
       + chip("other", other ? `📅 ${T.fmtDate(pd, { noWeekday: true })}` : "📅 Other", other || dayPicking);
+    const row = $("pDayQuick"), on = qs(".chip.on", row);
+    if (on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, on.offsetLeft - 16);
   }
   // What the planner counts, in one line: only what's on ("● UPT ● Flexible ● Standard · +UPT earned").
   // Edit opens every option; what you turn off stays hidden until you tap Edit again.
@@ -764,7 +762,8 @@
   }
   // A shift as a bar: work, lunch, and the time off it uses (or the time that's charged), with pins for when you leave or punch.
   const SB_NAMES = { work: "Work", lunch: "Lunch", upt: "UPT", flex: "Flexible PTO", std: "Standard PTO", grace: "Grace (nothing needed)", miss: "Charged as UPT" };
-  function shiftBar(a, z, segs, pins, label) {
+  // keyHide: kinds left out of the color key (the Plan's "What to put in" list names the time-off colors).
+  function shiftBar(a, z, segs, pins, label, keyHide) {
     const len = z - a; if (!(len > 0)) return "";
     const x = (m) => Math.max(0, Math.min(100, ((m - a) / len) * 100)), used = [];
     const bars = segs.filter((g) => g[2] > g[1]).map((g) => { if (used.indexOf(g[0]) < 0) used.push(g[0]); return `<i class="sb-${g[0]}" style="left:${x(g[1]).toFixed(2)}%;width:${(x(g[2]) - x(g[1])).toFixed(2)}%"></i>`; }).join("");
@@ -773,7 +772,7 @@
     const order = ["work", "lunch", "upt", "flex", "std", "grace", "miss"];
     return `<div class="sbar-wrap" role="img" aria-label="${esc(label)}"><div class="sbar${(pins || []).length ? " pinned" : ""}"><div class="sb-track">${bars}${mid > a && mid < z ? `<span class="sb-mid" style="left:${x(mid).toFixed(2)}%"></span>` : ""}</div>${(pins || []).map(pin).join("")}</div>
       <div class="sb-ends"><span>${C(a)}</span>${mid > a && mid < z && x(mid) > 18 && x(mid) < 82 ? `<span class="sb-midl" style="left:${x(mid).toFixed(2)}%">12 AM</span>` : ""}<span>${C(z)}</span></div>
-      <div class="sb-key">${order.filter((k) => used.indexOf(k) >= 0).map((k) => `<span><i class="sb-${k}"></i>${SB_NAMES[k]}</span>`).join("")}</div></div>`;
+      ${(() => { const ks = order.filter((k) => used.indexOf(k) >= 0 && (keyHide || []).indexOf(k) < 0); return ks.length ? `<div class="sb-key">${ks.map((k) => `<span><i class="sb-${k}"></i>${SB_NAMES[k]}</span>`).join("")}</div>` : ""; })()}</div>`;
   }
   function planBarHtml(r, slots, offAll) {
     const sh = r.shift; if (!sh) return "";
@@ -797,7 +796,7 @@
     sl.forEach((g) => segs.push([g.kind === "standard" ? "std" : g.kind, g.from, g.to]));
     const NM = { upt: "UPT", flex: "Flexible PTO", standard: "Standard PTO" };
     const label = `Your shift, ${C(a)} to ${C(z)}: ${offAll ? "all of it off" : `work until ${C(leave)}`}${sl.length ? ", then " + sl.map((g) => `${NM[g.kind]} ${C(g.from)} to ${C(g.to)}`).join(", ") : ""}.`;
-    return shiftBar(a, z, segs, offAll || leave >= z ? [] : [{ at: leave, label: `Leave ${C(leave)}` }], label);
+    return shiftBar(a, z, segs, offAll || leave >= z ? [] : [{ at: leave, label: `Leave ${C(leave)}` }], label, sl.length ? ["upt", "flex", "std"] : null);
   }
   function attBarHtml(r) {
     if (r.ain == null || r.aout == null || !(r.aout > r.ain)) return "";
@@ -854,7 +853,10 @@
     const kv = [];
     if (plan) {
       const bn = bal0;
-      kv.push([pd > today() ? "You'll have by then" : "You have", `UPT ${DS(bn.upt)} · Flexible ${DS(bn.flex)} · Standard ${DS(bn.standard)}<br><b>Total ${DS(bn.upt + bn.flex + bn.standard)}</b>${kparts.length ? `<br><small>Safeguards keep ${kparts.map((x) => `${DS(+x[1])} ${x[0]}`).join(" · ")}</small>` : ""}`]);
+      // 12.09: today's balances are in the tiles up top; a later day shows what you'll have by then.
+      const kSafe = kparts.length ? `Safeguards keep ${kparts.map((x) => `${DS(+x[1])} ${x[0]}`).join(" · ")}` : "";
+      if (pd > today()) kv.push(["You'll have by then", `UPT ${DS(bn.upt)} · Flexible ${DS(bn.flex)} · Standard ${DS(bn.standard)}<br><b>Total ${DS(bn.upt + bn.flex + bn.standard)}</b>${kSafe ? `<br><small>${kSafe}</small>` : ""}`]);
+      else if (kSafe) kv.push(["Safeguards", kSafe]);
       if (later0 && (later0.flex + later0.standard)) kv.push(["Posts at 12:00 AM", `+${DS(later0.flex)} Flexible · +${DS(later0.standard)} Standard<br><small>Only for time after midnight</small>`]);
       const used = [["upt", "UPT", plan.upt], ["flex", "Flexible", plan.flex], ["std", "Standard", plan.standard]].filter((x) => x[2] > 0);
       if (!(slots && slots.length) || !used.length) kv.push(["Uses", used.length ? used.map((x) => `<span class="dot ${x[0]}"></span>${DS(x[2])} ${x[1]}`).join("<br>") : "Nothing", used.length ? "bad" : "good"]);
@@ -925,6 +927,7 @@
     const [from, to] = ensureRange("earnRange", "eFrom", "eTo");
     $("eFrom").value = U.eFrom; $("eTo").value = U.eTo;
     qsa('[data-range-for="earn"] button').forEach((b) => b.classList.toggle("active", b.dataset.range === U.earnRange));
+    $("eDates").classList.toggle("hidden", U.earnRange !== "custom"); // 12.09: the dates are written out below for the others
     if (to < from) { $("eResult").innerHTML = `<p class="note warn">The end date is before the start date.</p>`; return; }
     const r = T.projectRange(from, to, S, DAYS, today(), true);
     let html = `<p class="muted small">${fmtD(from, true)} – ${fmtD(to, true)} · <b>${r.shifts} shift${r.shifts === 1 ? "" : "s"}</b> · ${D(r.worked)} worked</p>`;
@@ -1245,10 +1248,15 @@
   }
   // Commute & weather and Next paycheck start hidden; Edit Today turns them on. A layout saved before
   // version 2 of this list hides them once, then keeps whatever the person picks.
-  const TD_OFF = ["weather", "pay"], TD_V = 2;
+  // Cards off for someone new. TD_ADDED: which ones each layout version turned off, so a saved layout only
+  // hides the newer ones once (12.09 v3: Messages and notifications, which repeats the 🔔 and 💬 counts up top).
+  const TD_OFF = ["weather", "pay", "inbox"], TD_V = 3, TD_ADDED = [[2, ["weather", "pay"]], [3, ["inbox"]]];
   const tdHide = () => (L.today && Array.isArray(L.today.hide) ? L.today.hide : TD_OFF).slice();
   const tdHidden = (id) => tdHide().indexOf(id) >= 0;
-  if (L.today && L.today.v !== TD_V) { L.today = Object.assign({}, L.today, { hide: tdHide().filter((x) => TD_OFF.indexOf(x) < 0).concat(TD_OFF), v: TD_V }); saveLook(); }
+  if (L.today && L.today.v !== TD_V) {
+    const was = +L.today.v || 1, add = TD_ADDED.filter((x) => x[0] > was).reduce((t, x) => t.concat(x[1]), []);
+    L.today = Object.assign({}, L.today, { hide: tdHide().filter((x) => add.indexOf(x) < 0).concat(add), v: TD_V }); saveLook();
+  }
   /* ---------- Weather for your shift ----------
      From Open-Meteo (free, no account). The place is kept on this phone only (U.wx, never synced),
      rounded to about 1 km; the forecast is saved for 30 minutes. */
@@ -1381,6 +1389,22 @@
         { label: w ? "Turn off" : "Hide this card", cls: "ghost", act: hideWeather }]);
     const c = $("wxCity"); if (c) c.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); wxSearch(); } });
   }
+  /* ---------- 12.09: "Finish setting up" (Today) ----------
+     After the short setup (S.setupMore), the parts that can wait, one row each, until they're done or you tap Not now. */
+  function setupMoreDone(step) {
+    if (!S.setupMore) return;
+    const d = (S.setupMore.done || []).filter((x) => x !== step).concat([step]);
+    S.setupMore = Object.assign({}, S.setupMore, { done: d }); changed();
+  }
+  function setupMoreCard() {
+    const m = S.setupMore; if (!m || m.hide || !S.setupDone) return "";
+    const dd = S.deductions || {}, has = { 4: +dd.k401Pct > 0 || +dd.benefits > 0 || (dd.loans || []).length > 0 };
+    const left = WIZ_MORE.filter((x) => (m.done || []).indexOf(x[0]) < 0 && !has[x[0]]);
+    if (!left.length) return "";
+    return `<div class="card td-card td-more" data-td="setupmore"><div class="td-h"><h2>${ico("sparkle", "h-ic")} Finish setting up</h2><button type="button" class="td-link" data-go="setupmore-hide">Not now</button></div>
+      <p class="td-sub">These make your paycheck estimates closer. Each takes about a minute.</p>
+      ${left.map(([k, name, sub, ic]) => `<button type="button" class="td-more-row" data-wiz="${k}"><span class="td-ic">${ico(ic)}</span><span class="tm-txt"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`).join("")}</div>`;
+  }
   /* ---------- Weekly balance check-in ----------
      Timely doesn't add what you earn, so once a week (after PTO posts) Today asks if the balances still match the work app. */
   function balCheckCard(t) {
@@ -1457,14 +1481,21 @@
       goals: () => todayGoalHtml(t),
       // The helper's heads-ups (the shift and payday are already shown above), in its own voice.
       tips: () => {
-        const tips = alertsNow().filter((x) => !/^🕕|^💵 Payday/.test(x)).slice(0, 4);
+        // 12.09: the Bills card lists what's due, so bill lines aren't repeated here (the "more than your paychecks" one stays).
+        const billsUp = !tdHidden("bills");
+        const tips = alertsNow().filter((x) => !/^🕕|^💵 Payday/.test(x) && !(billsUp && /^(🧾|🔄|🔔)/.test(x) && !/more than your paychecks/.test(x))).slice(0, 4);
         const v = voice(), nm = botName();
         return tips.length ? `<div class="card td-card td-tips" data-td="tips"><div class="td-h"><h2>${timely("t-float")} ${esc(TB.line(v, "says", { bot: nm }))}</h2></div>${tips.map((x) => huLine(TB.flavor(v, x), "p")).join("")}
           <button type="button" class="td-link" data-go="ask">Ask ${esc(nm)} →</button></div>` : "";
       },
-      quick: () => `<div class="td-quick" data-td="quick"><button type="button" data-go="addbill">${ico("plus")} Add a bill</button><button type="button" data-go="cal">${ico("calplus")} Mark a day</button><button type="button" data-go="plan">${ico("leave")} Leave early?</button><button type="button" data-go="earn">${ico("hourglass")} Time off</button></div>`,
+      // 12.09: "Mark a day" opens today's day; "Leave early?" steps aside while the shift card asks "Can I leave early?".
+      quick: () => {
+        const onNow = !tdHidden("shift") && [shiftSpan(t - 1), shiftSpan(t)].some((x) => x && x.start <= now && now < x.end);
+        return `<div class="td-quick${onNow ? " n3" : ""}" data-td="quick"><button type="button" data-go="addbill">${ico("plus")} Add a bill</button><button type="button" data-go="markday">${ico("calplus")} Mark a day</button>${onNow ? "" : `<button type="button" data-go="plan">${ico("leave")} Leave early?</button>`}<button type="button" data-go="earn">${ico("hourglass")} What I'll earn</button></div>`;
+      },
     };
     const cards = tdOrder().filter((id) => !tdHidden(id)).map((id) => { try { return parts[id] ? parts[id]() : ""; } catch (e) { return ""; } }).filter(Boolean);
+    const more = setupMoreCard(); if (more) cards.unshift(more);
     withOdo(el, () => { el.innerHTML = cards.join("") + `<button type="button" class="td-edit" data-go="edit">${ico("pencil")} Edit Today</button>`; });
     if (todayAnim) { todayAnim = false; countUp(el); }
     if (payday) paydayFx(t);
@@ -1623,13 +1654,17 @@
       if (e.target.closest("[data-wx]")) { wxSetup(); return; }
       const bc = e.target.closest("[data-bc]");
       if (bc) { if (bc.dataset.bc === "ok") { setBalances({}); changed(); toast("Thanks! I'll ask again next week."); } else balCheckEdit(); return; }
+      const wz = e.target.closest("[data-wiz]");
+      if (wz) { wizard(+wz.dataset.wiz, true); return; }
       const g = e.target.closest("[data-go]"); if (!g) return;
       const go = g.dataset.go;
       if (go === "edit") { editTodayModal(); return; }
+      if (go === "setupmore-hide") { S.setupMore = Object.assign({}, S.setupMore, { hide: true }); changed(); toast("You can set these up any time in More → Settings."); return; }
       if (go === "messages") { openMessages(); return; }
       if (go === "notes") { openChat(); showPane("notes"); return; }
       if (go === "ask") { openChat(); showPane("timely"); return; }
       if (go === "addbill") { showTab("bills", null, "list"); setTimeout(() => $("billAdd").click(), 60); return; }
+      if (go === "markday") { showTab("cal"); window.scrollTo(0, 0); setTimeout(() => openSheet(today()), 60); return; }
       if (go === "bills" || go === "goals" || go === "insights") { showTab("bills", null, go === "bills" ? "list" : go); window.scrollTo(0, 0); return; }
       showTab(go); window.scrollTo(0, 0);
     });
@@ -1843,24 +1878,17 @@
 
   /* ---------- guided tour (Timely shows new users around) ---------- */
   let tourStep = -1;
+  // 12.09: one stop per tab (it was 15), then Timely's button.
   function tourSteps() {
     const nm = String(S.name || "").trim();
     return [
-      { tab: "today", t: `Thanks${nm ? ", " + esc(nm) : ""}! Now let me show you around. It takes about a minute.` },
-      { sel: "#tab-today", tab: "today", t: "This is <b>Today</b>, where the app opens: your shift, next paycheck, this week so far, bills due (tap ✓ to mark one paid), and anything new. Tap <b>Edit Today</b> at the bottom to move or hide cards." },
-      { sel: ".balance-strip", tab: "cal", t: "These are your balances: <b>UPT</b>, <b>Flexible PTO</b> and <b>Standard PTO</b>. They change when you type them in or use time on your calendar. Tap one to update it." },
-      { sel: "#tab-cal .cal-card", tab: "cal", t: "This is your <b>Calendar</b>. Tap any day to mark VET, MET, PTO or a call-out." },
-      { sel: "#changeCard", tab: "cal", t: "Right below it, check if you can <b>swap</b> a shift or post it for <b>cover</b>, and the deadline." },
-      { sel: "#pResult .hero-result", tab: "plan", t: "<b>Time</b> has two parts. <b>Plan</b>, the Leave planner, shows the earliest you can leave, or if you can leave at a certain time, and what it uses." },
-      { sel: "#tab-earn .card", tab: "earn", t: "<b>Earn</b> (also under <b>Time</b>) shows how much UPT and PTO you'll build up, and when you'll reach a goal." },
-      { sel: "#nextPayCard", tab: "pay", t: "<b>Pay</b> estimates each paycheck: gross, taxes and take-home, and which bills it pays. After payday, add your pay stub to see how close it was. Further down: your tax brackets, refund check and take-home by month." },
-      { sel: "#billsEditCard", tab: "bills", t: "<b>Bills</b>: add what you pay here (the amount and due date are optional). <b>Filter</b> and sort them up top. Tap a bill to see its pay link and history, <b>Pause</b> it or <b>Edit</b> it, like picking the months you pay. <b>Insights</b> shows where your money goes, and <b>Goals</b> has savings jars and badges." },
-      { sel: "#billsCard", tab: "bills", t: "Below that, see which paycheck covers each bill and what's left. Tick a bill when it's paid." },
-      { sel: "#iouCard", tab: "bills", t: "<b>Borrowed Funds</b> keeps track of money between you and a friend, like “Alex owes me $20”. <b>Share</b> an entry so others can see it." },
-      { sel: "#msgBtn", tab: "bills", t: "<b>Messages</b>: chat with people by their username, make group chats and send them a bill. The 🔔 next to it opens your <b>Notifications</b>." },
-      { sel: "#moreNav", tab: "more", t: "<b>More</b> has the rules, Backup and your Settings: themes, colors, the tab bar and how I look." },
-      { sel: "#askFab", tab: "cal", t: "And that's me! Tap me any time to ask something, like “Can I leave at 2 AM?”, or to read your <b>Messages</b> and <b>Notifications</b>: bills due soon, changes to shared bills and reminders. You can also drag me anywhere." },
-      { tab: "today", t: `You're all set${nm ? ", " + esc(nm) : ""}! Happy planning. 🎉`, last: true },
+      { sel: ".balance-strip", tab: "today", t: `Thanks${nm ? ", " + esc(nm) : ""}! Here's a quick tour, one stop per tab. These are your balances: <b>UPT</b>, <b>Flexible</b> and <b>Standard PTO</b>. Tap one to update it. Below them is <b>Today</b>: your shift, bills due (tap ✓ to mark one paid) and anything new.` },
+      { sel: "#pResult .hero-result", tab: "plan", t: "<b>Time</b> has two parts. <b>Plan</b> shows the earliest you can leave, or if you can leave at a certain time, and what it uses. <b>Earn</b> shows how much UPT and PTO you'll build up." },
+      { sel: "#nextPayCard", tab: "pay", t: "<b>Pay</b> estimates each paycheck: gross, taxes and take-home, and which bills it pays. After payday, add your pay stub and I'll learn your real numbers." },
+      { sel: "#tab-cal .cal-card", tab: "cal", t: "Your <b>Calendar</b>. Tap any day to mark VET, MET, PTO or a call-out. Below it, check if you can <b>swap</b> or <b>cover</b> a shift." },
+      { sel: "#billsEditCard", tab: "bills", t: "<b>Bills</b>: add what you pay, and swipe one right to mark it paid. <b>By paycheck</b> shows which check pays each bill. <b>Borrowed Funds</b>, <b>Insights</b> and <b>Goals</b> are here too." },
+      { sel: "#moreNav", tab: "more", t: "<b>More</b> has the rules and your <b>Settings</b>: your schedule, pay, backup, themes and how I look." },
+      { sel: "#askFab", tab: "today", t: `And that's me! Tap me any time to ask something, like “Can I leave at 2 AM?”. The 💬 and 🔔 at the top are your messages and notifications. You're all set${nm ? ", " + esc(nm) : ""}! 🎉`, last: true },
     ];
   }
   // Type a message like Timely is writing it (HTML tags appear at once, letters one by one).
@@ -1912,6 +1940,7 @@
       window.addEventListener("resize", () => { if (tourStep >= 0) placeTour(); });
     }
     $("tour").classList.remove("hidden");
+    fabTuck(false);
     showTourStep(0);
   }
   function endTour() {
@@ -1920,6 +1949,7 @@
     if ($("tour")) $("tour").classList.add("hidden");
     S.toured = true; save();
     showTab("today"); window.scrollTo(0, 0); // the tour always ends on Today
+    fabTuckSoon(4000);
     if (!S.homeTip && !isInstalled()) setTimeout(homeScreenTip, 500);
     const f = $("askFab"); f.classList.remove("t-wave"); void f.offsetWidth; f.classList.add("t-wave");
   }
@@ -2018,6 +2048,7 @@
     const depo = S.deductions.anytime && any && started ? Math.max(0, net - any) : null;
     const upt = w.rows.reduce((t, r) => t + (r.p.working ? T.uptEarned(r.p.worked.total, S) : 0), 0);
     const canStub = pc.payDn - 2 <= today();
+    payStubShown = canStub && !real; // 12.09: then the Taxes card doesn't show a second "Add pay stub" button
     const sub = depo != null ? `Take-home after the ${M(any)} Anytime Pay you took` : real ? `From your pay stub · ${stubDiffText(net - estNet)}` : `Take-home, about ${netRange(net)}`;
     // One big number (what lands in your account), then a short plain list.
     $("payOne").innerHTML = `<div class="hero-result pay-hero"><div class="kicker">${when} · ${md}, ${pd.getUTCFullYear()}${real ? ` · <span class="stub-tag">${ico("check", "in-ic")}stub</span>` : ""}</div><div class="big" data-odo="pay" data-count="${Math.round((depo != null ? depo : net) * 100) / 100}" data-fmt="money">${M(depo != null ? depo : net)}</div>
@@ -2114,6 +2145,7 @@
     const f = (v) => (x.money ? M(v) : `${v}%`);
     return `${esc(x.label)}: your stub says <b>${f(x.to)}</b>, Settings has ${f(x.now)}.`;
   }
+  let payStubShown = false;
   function renderTaxCard() {
     const el = $("taxCard");
     if (!el) return;
@@ -2152,7 +2184,7 @@
       ${learnLine}
       ${sug.length ? `<div class="tax-sugs">${sug.map((x, i) => `<div class="tax-sug"><span>💡 ${sugText(x)}</span><button type="button" class="btn small" data-sug="${i}">Use it</button></div>`).join("")}</div>` : ""}
       <div class="stub-list">${list}</div>
-      <div class="stub-btns">${stubs.length > 4 ? `<button type="button" class="link-btn" data-stubs-all>${U.stubsAll ? "Show fewer" : `See all ${stubs.length} stubs`}</button>` : ""}<button type="button" class="btn small" data-stub-add="">📄 Add a pay stub</button></div>
+      <div class="stub-btns">${stubs.length > 4 ? `<button type="button" class="link-btn" data-stubs-all>${U.stubsAll ? "Show fewer" : `See all ${stubs.length} stubs`}</button>` : ""}${payStubShown ? "" : '<button type="button" class="btn small" data-stub-add="">📄 Add a pay stub</button>'}</div>
       <div class="refund"><div class="refund-h"><b>🧮 ${yr} refund check</b><span class="muted small">${rc.ytdFrom ? `from your ${esc(fmtD(T.dnum(rc.ytdFrom)))} stub` : "rough"}</span></div>
         <div class="refund-row"><span>Federal</span>${back(rc.fedBack)}</div><div class="refund-row"><span>California</span>${back(rc.stateBack)}</div>
         <details class="why"><summary>How Timely worked it out</summary>
@@ -2280,15 +2312,19 @@
     const detail = r.checks ? `<b>${esc(name)}:</b> ${M(r.net)} take-home from ${r.checks} paycheck${r.checks === 1 ? "" : "s"}, ${D(r.worked)} worked, ${M(r.gross)} before taxes.${r.ahead && r.paid ? ` ${M(r.ahead)} of it is still to come.` : r.ahead ? " These are estimates from your schedule." : ""}`
       : `<b>${esc(name)}:</b> no paychecks.`;
     const yr = mode === "year" ? months.reduce((t, m) => t + m.net, 0) : 0;
-    el.innerHTML = `<div class="card-head"><h2>${ico("chart", "h-ic")} Take-home by month</h2></div>
+    // 12.09: the picked month's paychecks, right under the chart (this was "Pay over a range").
+    const mFirst = T.fromYMD(r.y, r.m, 1), checks = r.checks ? T.paychecksInRange(mFirst, mFirst + T.daysInMonth(r.y, r.m) - 1, S, DAYS, today()) : [];
+    $("payChartBody").innerHTML = `<div class="card-head"><h2>${ico("chart", "h-ic")} Take-home by month</h2></div>
       <div class="seg wide pay-chart-seg"><button type="button" data-pcs="6m" class="${mode === "6m" ? "active" : ""}">6 months</button><button type="button" data-pcs="year" class="${mode === "year" ? "active" : ""}">${tp.y}</button></div>
       ${mode === "year" ? `<p class="pay-yr"><b data-odo>${M(yr)}</b> <span class="muted small">take-home in ${tp.y}, with estimates for what's still to come</span></p>` : ""}
       <div class="ch-legend"><span><i class="p-paid"></i>Paid</span><span><i class="p-est"></i>Estimate</span>${avg ? '<span><i class="ref"></i>Average</span>' : ""}</div>
       <div class="ch-wrap" data-chart="pay">${colChart(cols, { sel, label: `Take-home by month: ${months.map((m) => `${T.MONTHS_LONG[m.m - 1]} ${M(m.net)}`).join(", ")}`, ref: avg ? { v: avg, label: `Avg ${kMoney(avg)}` } : null })}</div>
       <p class="small ch-detail">${detail}</p>
-      <details class="ins-table"><summary>See the numbers</summary><div class="table-wrap"><table class="table"><tr><th>Month</th><th>Checks</th><th>Hours</th><th>Before taxes</th><th>Take-home</th></tr>${months.map((m, i) => `<tr${i === sel ? ' class="on"' : ""}><td>${T.MONTHS[m.m - 1]} ${m.y}</td><td>${m.checks}</td><td>${D(m.worked)}</td><td>${M(m.gross)}</td><td>${M(m.net)}${m.ahead ? "*" : ""}</td></tr>`).join("")}</table></div><p class="muted small">* includes estimates for paychecks still to come.</p></details>`;
+      ${checks.length ? `<div class="pc-month">${payRows(checks)}</div>` : ""}
+      <details class="ins-table"><summary>See the numbers</summary><div class="table-wrap"><table class="table pay-nums"><tr><th>Month</th><th>Before taxes</th><th>Take-home</th></tr>${months.map((m, i) => `<tr${i === sel ? ' class="on"' : ""}><td>${T.MONTHS[m.m - 1]} ${m.y}<small>${m.checks} check${m.checks === 1 ? "" : "s"} · ${D(m.worked)}</small></td><td>${M(m.gross)}</td><td>${M(m.net)}${m.ahead ? "*" : ""}</td></tr>`).join("")}</table></div><p class="muted small">* includes estimates for paychecks still to come.</p></details>`;
   }
   function wirePayChart() {
+    $("payRangeFold").addEventListener("toggle", () => { if ($("payRangeFold").open) renderPayRange(); });
     $("payChartCard").addEventListener("click", (e) => {
       const sg = e.target.closest("[data-pcs]");
       if (sg) { if (U.payChart !== sg.dataset.pcs) { U.payChart = sg.dataset.pcs; U.payMonth = null; save(); withOdo($("payChartCard"), renderPayChart); } return; }
@@ -2298,10 +2334,15 @@
     $("payOne").addEventListener("click", (e) => { if (e.target.closest('[data-bgo="list"]')) { showTab("bills", null, "list"); window.scrollTo(0, 0); } });
     wireTaxCard();
   }
+  // One fold per paycheck: gross → take-home, opening to its pay stub or the estimate.
+  const payRows = (list) => list.map((p) => {
+    const st = p.real ? T.stubForWeek(S, p.ws) : null, G = p.real ? p.real.gross : p.week.gross, N = p.real ? p.real.net : p.ded.net;
+    return `<details class="paycheck"><summary><span>${fmtD(p.payDn)}${st ? ` <span class="stub-tag">stub</span>` : ""}</span><span><span class="c-gross">${M(G)}</span> → <b class="c-net">${M(N)}</b></span></summary>${st ? stubCompareHtml(st, p) : payTable(p)}</details>`;
+  }).join("");
   function renderPayRange() {
+    if (!$("payRangeFold").open) return; // worked out only once you open "Pick your own dates"
     const [from, to] = ensureRange("payRange", "rFrom", "rTo");
     $("rFrom").value = U.rFrom; $("rTo").value = U.rTo;
-    qsa('[data-range-for="pay"] button').forEach((b) => b.classList.toggle("active", b.dataset.range === U.payRange));
     if (to < from) { $("payRange").innerHTML = `<p class="note warn">The end date is before the start date.</p>`; return; }
     const list = T.paychecksInRange(from, to, S, DAYS, today());
     const sum = (f) => list.reduce((t, p) => t + f(p), 0);
@@ -2310,8 +2351,7 @@
     const gross = sum(G), net = sum(N), taxes = sum((p) => (p.real ? p.real.taxes : p.ded.taxes)), hrs = sum((p) => p.week.worked);
     $("payRange").innerHTML = `<p class="muted small">${list.length ? `${list.length} paycheck${list.length === 1 ? "" : "s"}` : "No paychecks"} with a payday from ${fmtD(from, true)} to ${fmtD(to, true)}</p>
       <div class="stats">${stat("Gross", M(gross), "gain")}${stat("After deductions", `${M(net)}<small class="range">About ${netRange(net)}</small>`, "good")}${stat("Taxes", M(taxes), "bad")}${stat("Hours worked", D(hrs))}</div>
-      ${list.map((p) => { const st = p.real ? T.stubForWeek(S, p.ws) : null;
-        return `<details class="paycheck"><summary><span>${fmtD(p.payDn)}${st ? ` <span class="stub-tag">stub</span>` : ""}</span><span><span class="c-gross">${M(G(p))}</span> → <b class="c-net">${M(N(p))}</b></span></summary>${st ? stubCompareHtml(st, p) : payTable(p)}</details>`; }).join("")}`;
+      ${payRows(list)}`;
   }
 
   /* ---------- calendar ---------- */
@@ -2359,7 +2399,17 @@
     } else h += '<p class="muted small bc-hint">Tap a day to see its bills. 💵 = payday · <span class="bc-key due"></span> due · <span class="bc-key paid"></span> paid · <span class="bc-key late"></span> past due</p>';
     box.innerHTML = h;
   }
+  // 12.09: "Your bills" shows the list, or the same bills grouped by the paycheck that pays them.
+  const blView = () => (U.blView === "check" ? "check" : "list");
+  function paintBlView() {
+    const v = blView();
+    if ($("blList")) $("blList").classList.toggle("hidden", v !== "list");
+    if ($("billsCard")) $("billsCard").classList.toggle("hidden", v !== "check");
+    qsa(".bl-view button").forEach((x) => { const on = x.dataset.blview === v; x.classList.toggle("active", on); x.setAttribute("aria-selected", on); });
+  }
   function renderBills() {
+    paintBlView();
+    if (blView() !== "check") return; // nothing to work out while the list is showing
     const first = billsMonthDn(), p = T.parts(first), tp = T.parts(today());
     const isNow = p.y === tp.y && p.m === tp.m;
     $("billsTitle").textContent = `${T.MONTHS_LONG[p.m - 1]} ${p.y} bills`;
@@ -2374,7 +2424,7 @@
     const neg = (v) => `${v < 0 ? "−" : ""}${M(Math.abs(v))}`;
     const line = (b) => `<label class="bill-line${b.paid ? " paid" : ""}"><input type="checkbox" data-paid="${esc(b.payKey)}"${b.paid ? " checked" : ""} aria-label="Paid: ${esc(b.name)}" /><span class="nm">${billIconHtml((S.bills || []).find((x) => x.id === b.id) || b, "xs")}${esc(b.name)}<small>${b.undated ? (b.freq === "once" ? "One time · no set date" : "No set date") : b.perCheck ? "Every paycheck" : `Due ${fmtD(b.dueDn)}${b.freq && b.freq !== "month" ? ` · ${FREQ_LABEL[b.freq].toLowerCase()}` : ""}`}${b.autopay ? ` · <span class="auto">autopay</span>` : ""}${b.late ? ` · <span class="late">late${b.fee ? `, +${M(b.fee)} fee` : ""}</span>` : !b.paid && !b.perCheck && !b.undated && b.dueDn < today() ? ` · <span class="late">past due</span>` : ""}${b.remind != null && !b.undated ? ` · 🔔 ${b.remind ? `${b.remind}d before` : "on the day"}` : ""}${b.shared ? ` · 👥 updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}` : ""}${b.final ? ` · <span class="good">🎉 last payment</span>` : ""}</small></span><span class="amt${b.noAmt ? " none" : ""}">${b.noAmt ? "No amount" : `−${M(b.amount)}`}</span></label>`;
     let h = `<div class="bill-sum"><div class="good"><span>Paychecks ahead</span><strong>${M(r.coming)}</strong></div><div class="bad"><span>Still to pay</span><strong>${M(r.owe)}</strong></div><div class="${r.leftAhead >= 0 ? "gain" : "bad"}"><span>Left over</span><strong>${neg(r.leftAhead)}</strong></div></div>`;
-    if (r.total) h += `<p class="muted small">${T.MONTHS_LONG[p.m - 1]} bills: ${M(r.total)}${r.paidTotal ? ` · Paid: ${M(r.paidTotal)}` : ""}. Paychecks are estimates.${U.swipeTip ? "" : " <b>Tip:</b> swipe a bill right to mark it paid. Swipe it again to mark it unpaid."}</p>`;
+    if (r.total) h += `<p class="muted small">${T.MONTHS_LONG[p.m - 1]} bills: ${M(r.total)}${r.paidTotal ? ` · Paid: ${M(r.paidTotal)}` : ""}. Paychecks are estimates from the Pay tab; past ones aren't shown.</p>`;
     // Bills whose paycheck already came (or that come before any paycheck): pay them from what you have now.
     const dueNow = r.early.filter((b) => !b.paid), donePaid = r.early.filter((b) => b.paid);
     if (dueNow.length) h += `<div class="bill-check now"><header><b>Due before payday</b><span class="amt bad">−${M(r.earlyOwe)}</span></header>${dueNow.map(line).join("")}<div class="bill-left"><span class="muted small">Pay these from the money you have now.</span><span></span></div></div>`;
@@ -3218,7 +3268,8 @@
      Borrowed Funds aren't bills: picking it keeps the Borrowed Funds card on screen, and with only it picked the bills step aside. */
   const BV_SHOW = [["soon", "Due soon"], ["unpaid", "Not paid"], ["paid", "Paid"], ["late", "Past due"]];
   const BV_TYPE = [["autopay", "Autopay"], ["shared", "Shared"], ["ious", "Borrowed Funds"], ["paused", "Paused"], ["nodate", "No set date"], ["noamt", "No amount"], ["balance", "Paying off"], ["cancelled", "Cancelled"]];
-  const BV_SORT = [["day", "Due date"], ["next", "Due next"], ["name", "Name (A–Z)"], ["amtHi", "Amount: high to low"], ["amtLo", "Amount: low to high"], ["new", "Newest first"]];
+  // 12.09: one "Due date" sort, soonest first (it was two: by day of the month, and "Due next"; a saved "next" reads as it).
+  const BV_SORT = [["day", "Due date"], ["name", "Name (A–Z)"], ["amtHi", "Amount: high to low"], ["amtLo", "Amount: low to high"], ["new", "Newest first"]];
   const BV_YEARLY = [["mix", "Mixed in"], ["top", "On top"], ["bottom", "At the bottom"]];
   function billsView() {
     const v = U.billsView && typeof U.billsView === "object" ? U.billsView : {};
@@ -3277,8 +3328,7 @@
     const born = (b) => { const m = /^b([0-9a-z]{6,})$/.exec(String(b.id || "")), ms = m ? parseInt(m[1], 36) : 0; if (ms > 1.5e12 && ms < 4.1e12) return ms; const d = T.billAdded(b, S); return d != null ? d * 864e5 : 0; };
     const far = (x) => (x == null ? 1e9 : x);
     const cmp = {
-      day: () => 0,
-      next: (a, c) => far(fact(a).next) - far(fact(c).next),
+      day: (a, c) => far(fact(a).next) - far(fact(c).next),
       name: (a, c) => String(a.name).trim().localeCompare(String(c.name).trim(), undefined, { sensitivity: "base", numeric: true }),
       amtHi: (a, c) => (amt(a) == null) - (amt(c) == null) || (amt(c) || 0) - (amt(a) || 0),
       amtLo: (a, c) => (amt(a) == null) - (amt(c) == null) || (amt(a) || 0) - (amt(c) || 0),
@@ -3314,14 +3364,17 @@
       const cats = T.SPEND_CATS.map((c) => c.k).filter((k) => bills.some((b) => T.spendCat(b) === k) || v.cat.indexOf(k) >= 0);
       const types = BV_TYPE.filter(([k]) => k !== "ious" || sbOk() || (U.ious || []).length || v.type.indexOf(k) >= 0);
       const opt = (g, k, l) => { const on = v[g].indexOf(k) >= 0; return `<button type="button" class="bf-opt${on ? " on" : ""}" data-bft="${g}:${esc(k)}" aria-pressed="${on}">${esc(l)}</button>`; };
+      const moreOn = v.type.length + v.cat.length + (v.yearly !== "mix" ? 1 : 0);
       const one = (g, list, l) => `<div class="bf-opts one" role="radiogroup" aria-label="${l}">${list.map(([k, x]) => `<button type="button" class="bf-opt${v[g] === k ? " on" : ""}" data-bfr="${g}:${k}" role="radio" aria-checked="${v[g] === k}">${esc(x)}</button>`).join("")}</div>`;
       return `<p class="muted small">Pick as many as you like. A bill shows when it matches one of your picks in each group.</p>
         <h3 class="bf-h">Show</h3><div class="bf-opts">${BV_SHOW.map(([k, l]) => opt("show", k, l)).join("")}</div>
-        <h3 class="bf-h">Kind</h3><div class="bf-opts">${types.map(([k, l]) => opt("type", k, l)).join("")}</div>
         ${freqs.length > 1 ? `<h3 class="bf-h">How often</h3><div class="bf-opts">${freqs.map((k) => opt("freq", k, FREQ_LABEL[k])).join("")}</div>` : ""}
-        ${cats.length > 1 ? `<h3 class="bf-h">Category</h3><div class="bf-opts">${cats.map((k) => opt("cat", k, catName(k))).join("")}</div>` : ""}
         <h3 class="bf-h">Sort by</h3>${one("sort", BV_SORT, "Sort by")}
-        <h3 class="bf-h">Yearly bills</h3>${one("yearly", BV_YEARLY, "Yearly bills")}
+        <details class="sub-fold bf-more"${moreOn ? " open" : ""}><summary>More filters${moreOn ? ` (${moreOn} on)` : ""}</summary>
+          <h3 class="bf-h">Kind</h3><div class="bf-opts">${types.map(([k, l]) => opt("type", k, l)).join("")}</div>
+          ${cats.length > 1 ? `<h3 class="bf-h">Category</h3><div class="bf-opts">${cats.map((k) => opt("cat", k, catName(k))).join("")}</div>` : ""}
+          <h3 class="bf-h">Yearly bills</h3>${one("yearly", BV_YEARLY, "Yearly bills")}
+        </details>
         <p class="bf-live" aria-live="polite"></p>`;
     };
     const live = () => { const el = qs("#bfSheet .bf-live"); if (el) el.textContent = bvCountLine(billsShown()); };
@@ -3589,7 +3642,9 @@
     bv.list = holdOrder(bv.list);
     const nTrash = T.billTrashList(S, Date.now()).length;
     const trash = nTrash ? `<div class="bills-trash"><button type="button" class="link-btn" data-trash="1">${ico("trash", "mi-ic")} Recently Deleted (${nTrash})</button></div>` : "";
-    const rows = bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("") + (bv.list.length ? trash : "");
+    // 12.09: the swipe tip shows once, here, until the first swipe (Today's goes away then too).
+    const tip = !billOpen && !(U.swipeTip >= 2) && bv.list.some((b) => !b.autopay && +b.amount > 0) ? '<p class="muted small sw-tip bl-tip">Tip: swipe a bill right to mark it paid, or left to open it.</p>' : "";
+    const rows = (bv.list.length ? tip : "") + bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("") + (bv.list.length ? trash : "");
     const bar = $("billsBar");
     if (bar) { const h = bv.total >= 2 || bv.n || bv.v.sort !== "day" || bv.v.yearly !== "mix" ? billsBarHtml(bv) : ""; if (bar._h !== h) { bar._h = h; bar.innerHTML = h; } }
     $("billsList").innerHTML = rows || (bv.total ? `<p class="bill-empty">${bv.iousOnly ? "Your bills are hidden while only Borrowed Funds is picked." : "No bills match your filters."} <button type="button" class="link-btn" data-bf="clear">Clear filters</button></p>` : `<p class="bill-empty">No bills yet.</p>`) + (bv.list.length ? "" : trash);
@@ -3606,6 +3661,11 @@
     };
     $("billsBar").addEventListener("click", bvClick);
     $("billsBar").addEventListener("change", (e) => { if (!e.target.matches("[data-bfsort]")) return; const v = billsView(); v.sort = e.target.value; bvSave(v); renderBillsList(); });
+    qsa(".bl-view button").forEach((x) => x.addEventListener("click", () => {
+      if (blView() === x.dataset.blview) return;
+      if (billOpen) closeBillEditor();
+      U.blView = x.dataset.blview; save(); renderBillsList(); renderBills();
+    }));
     $("billsCalBtn").addEventListener("click", () => { U.billsCal = !U.billsCal; billsCalDay = null; save(); renderBills(); });
     swipeMonths($("billsCal"), (d) => { const was = billsMonthDn(); U.billsMonth = T.dstr(T.addMonths(was, d)); save(); renderBills(); });
     $("billsCal").addEventListener("click", (e) => {
@@ -3701,9 +3761,11 @@
       b.updated = Date.now();
       S.updatedAt = Date.now(); save(); renderBills(); // keep the editor (and its focus) as is
     };
+    $("iouBody").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".iou-main[role=button]")) { e.preventDefault(); e.target.click(); } });
     $("iouBody").addEventListener("click", (e) => {
       if (e.target.closest("[data-iou-acct]")) { openMessages(); return; }
-      const b = e.target.closest("[data-iact]"); if (!b) return;
+      const b = e.target.closest("[data-iact]");
+      if (!b) { const r = e.target.closest(".iou-row.tap"); if (r) { iouOpenId = iouOpenId === r.dataset.iou ? null : r.dataset.iou; renderIous(); } return; }
       if (b.dataset.iact === "add") { iouAddModal(); return; }
       const x = (U.ious || []).find((y) => y.id === b.closest("[data-iou]").dataset.iou); if (!x) return;
       if (b.dataset.iact === "pay") iouPayModal(x);
@@ -4770,6 +4832,7 @@
     if (U.tab === "bills") renderIous();
     if (notes.length) toast(notes.slice(0, 2).join(" "));
   }
+  let iouOpenId = null;
   function renderIous() {
     const box = $("iouBody"); if (!box) return;
     if (!sbOk()) {
@@ -4779,20 +4842,22 @@
     }
     const own = iouOwn(), open = iouOpen(), done = own.filter((x) => x.status === "settled"), seen = iouSeen(), t = iouTotals();
     const paidPart = (x) => (x.status === "settled" ? "Settled · " : x.amount < x.original ? `${M(x.original - x.amount)} of ${M(x.original)} paid · ` : "");
-    const row = (x) => `<div class="iou-row${x.status === "settled" ? " settled" : ""}" data-iou="${esc(x.id)}">
-        <div class="iou-main">${avatarHtml(x.with, "sm")}<span>${iouLine(x)}${x.note ? ` <span class="muted">· ${esc(x.note)}</span>` : ""}</span>
+    // 12.09: tap an entry to see what you can do with it (one entry open at a time).
+    const opn = (x) => iouOpenId === x.id;
+    const row = (x) => `<div class="iou-row tap${x.status === "settled" ? " settled" : ""}${opn(x) ? " open" : ""}" data-iou="${esc(x.id)}">
+        <div class="iou-main" role="button" tabindex="0" aria-expanded="${opn(x)}">${avatarHtml(x.with, "sm")}<span>${iouLine(x)}${x.note ? ` <span class="muted">· ${esc(x.note)}</span>` : ""}</span>
           <b class="iou-amt ${x.dir === "owes_me" ? "good" : "bad"}">${M(iouAmtNow(x))}</b></div>
         <span class="be-upd">${paidPart(x)}Updated ${ago(x.updated)} by ${esc(iouBy(x, x.by && x.by.id))}</span>
         ${(x.shared || []).length ? `<span class="iou-sh">${ico("users", "iou-sh-ic")}Shared with ${esc(iouSharedWith(x))}</span>` : ""}
-        <div class="iou-btns">${x.status === "open"
-          ? `<button type="button" class="link-btn" data-iact="pay">Paid some</button><button type="button" class="link-btn" data-iact="settle">✓ Settled</button>`
-          : `<button type="button" class="link-btn" data-iact="reopen">↩ Reopen</button>`}<button type="button" class="link-btn" data-iact="share">Share</button><button type="button" class="link-btn" data-iact="edit">Edit</button></div>
+        ${opn(x) ? `<div class="iou-btns">${x.status === "open"
+          ? `<button type="button" class="btn small" data-iact="pay">Paid some</button><button type="button" class="btn small ghost" data-iact="settle">✓ Settled</button>`
+          : `<button type="button" class="btn small ghost" data-iact="reopen">↩ Reopen</button>`}<button type="button" class="btn small ghost" data-iact="share">Share</button><button type="button" class="btn small ghost" data-iact="edit">Edit</button></div>` : ""}
       </div>`;
-    const vrow = (x) => `<div class="iou-row view${x.status === "settled" ? " settled" : ""}" data-iou="${esc(x.id)}">
-        <div class="iou-main">${avatarHtml(x.from, "sm")}<span>${iouLine(x)}${x.note ? ` <span class="muted">· ${esc(x.note)}</span>` : ""}</span>
+    const vrow = (x) => `<div class="iou-row view tap${x.status === "settled" ? " settled" : ""}${opn(x) ? " open" : ""}" data-iou="${esc(x.id)}">
+        <div class="iou-main" role="button" tabindex="0" aria-expanded="${opn(x)}">${avatarHtml(x.from, "sm")}<span>${iouLine(x)}${x.note ? ` <span class="muted">· ${esc(x.note)}</span>` : ""}</span>
           <b class="iou-amt">${M(iouAmtNow(x))}</b></div>
         <span class="be-upd">${paidPart(x)}Shared by ${esc(iouBy(x, x.sharedBy && x.sharedBy.id))} · updated ${ago(x.updated)}</span>
-        <div class="iou-btns"><button type="button" class="link-btn" data-iact="view">Details</button><button type="button" class="link-btn" data-iact="leave">Stop seeing it</button></div>
+        ${opn(x) ? '<div class="iou-btns"><button type="button" class="btn small ghost" data-iact="view">Details</button><button type="button" class="btn small ghost" data-iact="leave">Stop seeing it</button></div>' : ""}
       </div>`;
     box.innerHTML = `<div class="iou-tot"><div><span class="muted small">People owe you</span><b class="good">${M(t.owed)}</b></div><div><span class="muted small">You owe</span><b class="bad">${M(t.owe)}</b></div></div>
       ${open.length ? open.map(row).join("") : `<p class="bill-empty">Nothing open. Add it here when someone spots you, or you spot them.</p>`}
@@ -5234,7 +5299,7 @@
       ? `<ol><li>Tap the <b>Share</b> button <span class="kbd">⬆︎</span> at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>`
       : `<ol><li>Tap the browser menu <span class="kbd">⋮</span>.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Add</b>.</li></ol>`;
     openModal("Keep me on your Home Screen", `<div class="tip-head">${timely("t-float")}<p>Add me to your Home Screen so I open like an app. It also keeps your saved info safe: ${ios ? "Safari" : "some browsers"} can clear data from websites you don't open for a while.</p></div>${steps}
-      <p class="muted small">The Home Screen app keeps its own saved info. To bring this setup over, go to More → Backup, tap <b>Copy my data</b>, then paste the code when the Home Screen app opens.</p>`,
+      <p class="muted small">The Home Screen app keeps its own saved info. To bring this setup over, go to More → Settings → <b>Backup &amp; data</b> → Other ways, tap <b>Copy my data</b>, then paste the code when the Home Screen app opens.</p>`,
     [{ label: "Got it", act: () => { S.homeTip = true; save(); closeModal(); } }], () => { S.homeTip = true; save(); });
   }
 
@@ -5271,7 +5336,25 @@
     $("chatPop").classList.add("hidden");
     document.body.classList.remove("chat-open");
     markSeen();
+    fabTuckSoon();
   }
+
+  /* ---------- 12.09: Timely's button tucks halfway off the nearest side when you're not using it ----------
+     so it doesn't cover the amounts at the edge of a row. Touching it (or Timely saying something) brings it out.
+     It moves with its margins, since the iOS fix (fixPinnedBars) uses its translate. Off in Studio → the button. */
+  let fabTuckT = 0;
+  function fabTuck(on) {
+    const f = $("askFab"); if (!f) return;
+    clearTimeout(fabTuckT);
+    if (on && (L.fab.tuck === false || f.classList.contains("dragging") || !$("tBubble").classList.contains("hidden") || ($("tour") && !$("tour").classList.contains("hidden")))) on = false;
+    if (!on) { if (f.classList.contains("tucked")) { f.classList.remove("tucked"); f.style.marginLeft = f.style.marginRight = ""; } return; }
+    if (f.classList.contains("tucked")) return;
+    const r = f.getBoundingClientRect(); if (!r.width) return;
+    const mid = r.left + r.width / 2, dx = Math.round(mid > window.innerWidth / 2 ? window.innerWidth - mid : -mid);
+    f.classList.add("tucked");
+    f.style.marginLeft = dx + "px"; f.style.marginRight = -dx + "px";
+  }
+  const fabTuckSoon = (ms) => { clearTimeout(fabTuckT); if (L.fab.tuck !== false) fabTuckT = setTimeout(() => fabTuck(true), ms || 2500); };
 
   /* ---------- Timely's button: drag him anywhere on screen ---------- */
   let fabDragged = false;
@@ -5292,6 +5375,8 @@
     const f = $("askFab");
     let start = null;
     f.addEventListener("pointerdown", (e) => {
+      // Out it comes, at once: a drag then starts from where he really is, with no slide or jump under the finger.
+      if (f.classList.contains("tucked")) { f.classList.add("no-slide"); fabTuck(false); void f.offsetWidth; f.classList.remove("no-slide"); } else fabTuck(false);
       if (window.TBFun) window.TBFun.stop(); // a tap ends a silly moment
       const r = f.getBoundingClientRect();
       start = { x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false };
@@ -5323,11 +5408,13 @@
       }
       f.classList.remove("dragging");
       start = null;
+      fabTuckSoon(4000);
     };
     f.addEventListener("pointerup", end);
     f.addEventListener("pointercancel", end);
-    window.addEventListener("resize", placeFab);
+    window.addEventListener("resize", () => { fabTuck(false); placeFab(); fabTuckSoon(); });
     placeFab();
+    fabTuckSoon(3000);
   }
   /* ---------- the tab bar's highlight slides to the tab you pick ---------- */
   let pillTab = null;
@@ -5736,13 +5823,14 @@
       [{ label: "Try again", act: retry }, { label: "Continue without an account", cls: "ghost", act: () => { closeModal(); then(); } }], null, true);
   }
   function welcomeCreate(then) {
-    openModal("Create account", welcomeBot("Enter the invite code the Admin gave you. Pick a username too if you like: people can message you by it or by your User ID.") +
+    openModal("Create account", welcomeBot("Enter the invite code the Admin gave you, and what I should call you. That's your username too: people can message you by it.") +
       `<label class="field"><span>Invite code</span><input id="wcInv" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" /></label>
-      <label class="field"><span>Username (optional)</span><input id="wcUser" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="like sam_22" /></label>
+      <label class="field"><span>Your name (your username)</span><input id="wcUser" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="like sam_22" /></label>
       <p class="muted small">3–20 letters, numbers, _ . or -. Not case sensitive. You can change it later.</p><p class="wiz-err hidden" id="wcErr"></p>`,
       [{ label: "Create account", act: async () => {
         const v = $("wcUser").value.trim().replace(/^@/, ""), inv = $("wcInv").value.trim();
         if (!inv) { $("wcErr").textContent = "Enter your invite code. Ask the Admin for one."; $("wcErr").classList.remove("hidden"); $("wcInv").focus(); return; }
+        if (!v) { $("wcErr").textContent = "Enter your name. It's your username too, so 3–20 letters or numbers, no spaces."; $("wcErr").classList.remove("hidden"); $("wcUser").focus(); return; }
         const r = await mapi("me", Object.assign({ create: true, invite: inv }, v ? { username: v } : {}));
         if (r.error) {
           if (r.status === 503 || !r.status) { welcomeFail(then, r.error, () => welcomeCreate(then)); return; }
@@ -6158,6 +6246,7 @@
         <div><span class="muted small">Show it</span><div class="seg wide look-seg">${[["always", "Always"], ["scroll", "Hide when scrolling"], ["hidden", "Hidden"]].map(([k, l]) => `<button type="button" data-fabopt="show" data-v="${k}" class="${L.fab.show === k ? "active" : ""}" aria-pressed="${L.fab.show === k}">${l}</button>`).join("")}</div></div>
       </div>
       <label class="notif-switch"><span><b>Circle behind ${esc(nm)}</b><small class="muted">Turn it off to show just ${esc(nm)}, with no colored circle</small></span><input type="checkbox" id="fabRing" role="switch"${L.fab.ring !== false ? " checked" : ""} /><i aria-hidden="true"></i></label>
+      <label class="notif-switch"><span><b>Tuck ${esc(nm)} in at the edge</b><small class="muted">When you're not using the button, half of it hides past the side of the screen so it doesn't cover anything. Tap it to bring it out.</small></span><input type="checkbox" id="fabTuckOn" role="switch"${L.fab.tuck !== false ? " checked" : ""} /><i aria-hidden="true"></i></label>
       <p class="muted small">${L.fab.show === "hidden" ? `With the button hidden, open ${esc(nm)} from the bell at the top or “Ask ${esc(nm)}” on Today. ` : "Drag the button to move it anywhere. "}The button settings are saved on this phone; the rest follows your account.</p>
       <div class="btn-row"><button type="button" class="btn small ghost" id="botReset">Reset to Timely</button></div>`;
     botStage();
@@ -6178,7 +6267,7 @@
       if (f) {
         const fab = Object.assign({}, L.fab, { [f.dataset.fabopt]: f.dataset.v });
         if (f.dataset.fabopt === "side") { U.fab = null; save(); }
-        setLook({ fab }); placeFab(); renderBotCard();
+        fabTuck(false); setLook({ fab }); placeFab(); renderBotCard(); fabTuckSoon();
         return;
       }
       const t = e.target.closest("[data-fun]");
@@ -6211,6 +6300,7 @@
       if (id === "botFun") { setBot({ silly: e.target.checked }); if (e.target.checked) toast(`Silly moments on. Tap “Try one” to see them now.`); return; }
       if (id === "botFidget") { setBot({ fidget: e.target.checked }); return; }
       if (id === "fabRing") { setLook({ fab: Object.assign({}, L.fab, { ring: e.target.checked }) }); renderBotCard(); return; }
+      if (id === "fabTuckOn") { setLook({ fab: Object.assign({}, L.fab, { tuck: e.target.checked }) }); if (e.target.checked) fabTuckSoon(); else fabTuck(false); return; }
       if (id === "botBdayM" || id === "botBdayD") {
         const m = +$("botBdayM").value, d = +$("botBdayD").value;
         setBot({ bday: m && d ? `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : "" }, true);
@@ -6298,7 +6388,7 @@
       } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
   }
   // Sign this device out: save the latest data, leave the account, and start fresh (the look and site code stay).
-  // all: "Erase everything on this device" (More → Backup), which also clears this device's look and the access code.
+  // all: "Erase everything on this device" (Settings → Backup & data), which also clears this device's look and the access code.
   function signOutHere(all) {
     const wayBack = (U.msgPk || 0) > 0 || U.hasCode !== false, who = U.msgMe ? ` (<b>${esc(uname() || "#" + U.msgMe.id)}</b>)` : "";
     openModal(all ? "Erase this device?" : "Sign out of this device?", welcomeBot(all ? `This device signs out of your account${who} and erases everything on it, including the access code. Your data stays safe in your account.` : `Your data stays in your account${who}. This device goes back to a fresh start.`) +
@@ -7615,6 +7705,8 @@
   function renderNotifPrefs() {
     const el = $("notifPrefs"); if (!el) return;
     const p = np(), on = !!S.notify && canNotify() && Notification.permission === "granted";
+    // 12.09: while phone notifications are off, just say what turning them on gives you (no greyed switches).
+    if (!on) { el.innerHTML = '<p class="muted small np-offnote">Once they\'re on, you pick what you get (bills, your shift, paydays, messages and more) and can set quiet hours.</p>'; return; }
     const opt = (v, label, cur) => `<option value="${v}"${+cur === v ? " selected" : ""}>${label}</option>`;
     const row = ([k, ic, name, sub]) => {
       if (k === "prob" && !U.isAdmin) return "";
@@ -7626,8 +7718,8 @@
         <input type="checkbox" role="switch" data-kind="${k}"${want ? " checked" : ""} /><i aria-hidden="true"></i></label>${extra}</div>`;
     };
     const q = p.quiet;
-    el.innerHTML = `<div class="acct-h2">Notify me about</div>${on ? "" : '<p class="muted small">Turn on phone notifications above first. You can pick what you want now.</p>'}
-      <div class="np-list${on ? "" : " dim"}">${NOTIF_KINDS.map(row).join("")}</div>
+    el.innerHTML = `<div class="acct-h2">Notify me about</div>
+      <div class="np-list">${NOTIF_KINDS.map(row).join("")}</div>
       <div class="acct-h2">Quiet hours</div>
       <div class="np-row${q.on ? "" : " off"}"><label class="np-main"><span class="np-ic" aria-hidden="true">🌙</span><span class="np-txt"><b>Quiet hours</b><small>Notifications wait, then come as one summary when quiet hours end</small></span>
         <input type="checkbox" role="switch" data-np="quietOn"${q.on ? " checked" : ""} /><i aria-hidden="true"></i></label>
@@ -7697,7 +7789,7 @@
   function showBubble(msg, ms) {
     if (modal || chatOpen() || ($("tour") && !$("tour").classList.contains("hidden"))) return false;
     $("tBubbleText").textContent = msg;
-    const b = $("tBubble"); b.classList.remove("hidden", "out");
+    const b = $("tBubble"); fabTuck(false); b.classList.remove("hidden", "out");
     placeBubble();
     const f = $("askFab"); f.classList.remove("t-wave"); void f.offsetWidth; f.classList.add("t-wave");
     const ms2 = 1400 + Math.min(2200, msg.length * 25);
@@ -7721,7 +7813,7 @@
     const b = $("tBubble");
     if (!b || b.classList.contains("hidden")) return;
     b.classList.add("out");
-    setTimeout(() => b.classList.add("hidden"), 250);
+    setTimeout(() => { b.classList.add("hidden"); fabTuckSoon(); }, 250);
   }
 
   // The chat as plain text, to paste into a message or note.
@@ -8028,11 +8120,10 @@
       if (a.date != null) { U.rDate = T.dstr(a.date); U.rStart = null; }
       if (a.kind) U.rKind = a.kind;
       showTab("cal");
-      setTimeout(() => $("changeCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      $("changeCard").open = true; setTimeout(() => $("changeCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       return;
     } else if (a.go === "tour") { startTour(); return; } else if (a.go === "morerules") { showTab("more", "rules"); window.scrollTo(0, 0); return; } else if (a.go === "bills") { showTab("bills", null, a.sub || "list"); window.scrollTo(0, 0); if (a.sel) setTimeout(() => { const el = $(a.sel); if (el && el.offsetParent) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); return; } else if (a.go === "backup") {
-      showTab("more", "backup");
-      setTimeout(() => $("xferHead").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      openBackup(true);
       return;
     } else if (a.go === "admin") { showTab("more", U.isAdmin ? "admin" : "setup"); window.scrollTo(0, 0); return;
     } else if (a.go === "setup") {
@@ -8200,18 +8291,6 @@
     if (onDone) onDone();
     return true;
   }
-  // Paste screen used from the first setup question ("Already set up somewhere else?").
-  function pasteScreen() {
-    openModal("Paste your data", `<div class="wiz-bot">${timely("t-float")}<div class="msg bot">Set up already in Safari or on another phone? Open <b>More → Backup</b> there, tap <b>Copy my data</b>, then paste the code here.</div></div>
-      <label class="field"><span>Data code</span><textarea id="wCode" class="code-box" rows="5" placeholder="TC1-…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
-      <p class="wiz-err hidden" id="wCodeErr"></p>`,
-    [{ label: "Load my data", act: async () => {
-      try {
-        await pasteCode($("wCode").value, () => { closeModal(); if (S.setupDone) setTimeout(checkRequired, 250); else wizard(0); });
-      } catch (err) { $("wCodeErr").textContent = err.message; $("wCodeErr").classList.remove("hidden"); }
-    } }, { label: "Back", cls: "ghost", act: () => wizard(0) }], null, !S.setupDone);
-    setTimeout(() => $("wCode").focus(), 60);
-  }
 
   /* ---------- access code (asked once per device, before anything else) ---------- */
   // Only a light gate: the code is stored as a short hash, and once entered the device remembers it.
@@ -8250,8 +8329,16 @@
     });
   }
 
-  function wizard(step) {
-    step = step || 0;
+  // 12.09: someone new answers only what Timely needs to start: their name (when there's no username to use), work days
+  // and shift, balances, and pay rate. Deductions, Paydays & taxes and the look are on Today's "Finish setting up"
+  // card, each on its own (wizard(4 | 5 | 6, true)).
+  const WIZ_MORE = [[4, "Deductions & loan", "401(k), benefits or a loan", "receipt"], [5, "Paydays & taxes", "Payday and how you file", "cash"], [6, "Your look", "Colors and your helper", "palette"]];
+  const wizFlow = () => (uname() ? [1, 2, 3, 7] : [0, 1, 2, 3, 7]);
+  function wizard(step, only) {
+    const flow = only ? [step] : wizFlow();
+    if (step == null || flow.indexOf(step) < 0) step = flow[0];
+    if (step === 1 && !only && !String(S.name || "").trim() && uname()) { S.name = uname(); save(); }
+    const pos = flow.indexOf(step), next = flow[pos + 1], prev = flow[pos - 1];
     const sc = S.schedule, P = S.pay, Dd = S.deductions, X = S.taxes;
     const loan = (Dd.loans || [])[0] || {};
     const num = (id, label, val, attrs) => `<label class="field"><span>${label}</span><input id="${id}" type="number" inputmode="decimal" ${attrs || 'min="0" step="0.01"'} value="${val === "" || val == null ? "" : esc(val)}" /></label>`;
@@ -8261,9 +8348,8 @@
       () => `<label class="field"><span>Your name (required)</span><input id="wName" type="text" maxlength="30" autocomplete="given-name" value="${esc(uname() || S.name || "")}"${uname() ? " readonly" : ""} /></label>${uname() ? '<p class="muted small">Your name is your username. You can change it later in More → Settings → Account.</p>' : ""}
         <p class="wiz-err hidden" id="wNameErr">Please enter your name to continue.</p>
         <p class="muted small">We'll go over:</p>
-        <ul class="muted small"><li>Your work days and shift</li><li>Your balances right now</li><li>Pay rate, deductions and paydays (optional)</li></ul>
-        <p class="muted small">Answers are saved on this device and backed up to the site's server under your ID (the Admin can see them). You can change anything later in More → Settings, or just ask Timely.</p>
-        <p class="small"><button type="button" class="link-btn" id="wPaste">Have a data code from the Backup page? Paste it</button></p>`,
+        <ul class="muted small"><li>Your work days and shift</li><li>Your balances right now</li><li>Your pay rate</li></ul>
+        <p class="muted small">Answers are saved on this device and backed up to the site's server under your ID (the Admin can see them). You can change anything later in More → Settings, or just ask Timely.</p>`,
       () => `<p class="q">Which days do you work?</p><div class="daypick" id="wDays">${T.WEEKDAYS.map((w, i) => `<button type="button" data-i="${i}" class="${sc.days[i] ? "on" : ""}">${w}</button>`).join("")}</div>
         <p class="muted small">Pick up to 4 days. Add overtime or extra days on the Calendar later.</p>
         <p class="wiz-err hidden" id="wDaysErr">${MAX_DAYS_MSG}</p>
@@ -8308,17 +8394,28 @@
     const last = WIZ.length - 1;
     const buttons = [];
     const required = !S.setupDone;
-    if (step === 0) { buttons.push({ label: "Let's go", act: () => {
+    const check = () => {
+      if (step === 1 && qsa("#wDays button.on").length > MAX_WORK_DAYS) { $("wDaysErr").classList.remove("hidden"); return false; }
+      if (step === 3 && !(+$("wBase").value > 0)) { $("wBaseErr").classList.remove("hidden"); $("wBase").focus(); return false; }
+      return true;
+    };
+    const back = prev == null ? null : { label: "Back", cls: "ghost", act: () => { if (step !== 0) readWizard(step); wizard(prev); } };
+    if (only) buttons.push({ label: "Save", act: () => { if (!check()) return; readWizard(step); setupMoreDone(step); closeModal(); toast("Saved"); } }, { label: "Cancel", cls: "ghost", act: closeModal });
+    else if (step === 0) { buttons.push({ label: "Let's go", act: () => {
       const nm = $("wName").value.trim();
       if (!nm) { $("wNameErr").classList.remove("hidden"); $("wName").focus(); return; }
-      S.name = nm; save(); wizard(1);
+      S.name = nm; save(); wizard(next);
     } }); if (!required) buttons.push({ label: "Skip for now", cls: "ghost", act: closeModal }); }
-    else if (step === last) buttons.push({ label: "Start planning", act: () => { S.setupDone = true; closeModal(); toast("Setup saved"); setTimeout(checkRequired, 250); setTimeout(notifPrompt, 2500); } }, { label: "Back", cls: "ghost", act: () => wizard(step - 1) });
-    else buttons.push({ label: "Next", act: () => {
-      if (step === 1 && qsa("#wDays button.on").length > MAX_WORK_DAYS) { $("wDaysErr").classList.remove("hidden"); return; }
-      if (step === 3 && !(+$("wBase").value > 0)) { $("wBaseErr").classList.remove("hidden"); $("wBase").focus(); return; }
-      readWizard(step); wizard(step + 1);
-    } }, { label: "Back", cls: "ghost", act: () => { readWizard(step); wizard(step - 1); } });
+    else if (step === last) {
+      buttons.push({ label: "Start planning", act: () => {
+        if (required && !S.setupMore) S.setupMore = { done: [] }; // only after the first setup
+        S.setupDone = true; changed(); closeModal(); toast("Setup saved"); setTimeout(checkRequired, 250); setTimeout(notifPrompt, 2500);
+      } });
+      if (back) buttons.push(back);
+    } else {
+      buttons.push({ label: "Next", act: () => { if (!check()) return; readWizard(step); wizard(next); } });
+      if (back) buttons.push(back); else if (!required) buttons.push({ label: "Skip for now", cls: "ghost", act: closeModal });
+    }
     const nm = esc(String(S.name || "").trim());
     const says = [
       "Hi! I'm <b>Timely</b> 👋 Let's get started with a few quick questions so every number matches <b>your</b> job. It takes about a minute. First, what's your name?",
@@ -8330,9 +8427,13 @@
       "Last thing, the fun part: pick how the app looks and who helps you. Tap to try them on!",
       `You're all set${nm ? ", " + nm : ""}! 🎉 Here's what I saved:`,
     ];
-    openModal(step === 0 ? "Welcome to Timely" : WIZ[step], `<div class="wiz-dots">${WIZ.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div><div class="wiz-bot">${timely(step === 0 || step === last ? "t-float t-wave" : "t-float")}<div class="msg bot" id="wizSay"></div></div>${bodies[step]()}${step > 0 && step < last && step !== 6 ? `<p class="skip-note">${step === 3 ? "Pay per hr is required. You can add the rest later" : "You can skip this and add it later"}</p>` : ""}`, buttons, refreshAll, required);
-    typeWizard(says[step]);
-    if (step === 0) $("wPaste").addEventListener("click", () => { if (wizTyping) clearInterval(wizTyping), wizTyping = null; pasteScreen(); });
+    // The first question says hello when there's no name step; one piece from Today's card skips the "almost done" talk.
+    let say = says[step];
+    if (!only && pos === 0 && step === 1) say = `Hi${nm ? ", " + nm : ""}! I'm <b>Timely</b> 👋 Three quick questions so every number matches <b>your</b> job. First, which days do you work, and what are your shift times?`;
+    if (only) { say = say.replace(/^(Almost done! |Last thing, the fun part: )/, ""); say = say.charAt(0).toUpperCase() + say.slice(1); }
+    const dots = flow.length > 1 ? `<div class="wiz-dots">${flow.map((_, i) => `<span class="${i <= pos ? "on" : ""}"></span>`).join("")}</div>` : "";
+    openModal(step === 0 || (!only && pos === 0) ? "Welcome to Timely" : WIZ[step], `${dots}<div class="wiz-bot">${timely(step === 0 || step === last || (!only && pos === 0) ? "t-float t-wave" : "t-float")}<div class="msg bot" id="wizSay"></div></div>${bodies[step]()}${!only && step > 0 && step < last && step !== 6 ? `<p class="skip-note">${step === 3 ? "Pay per hr is required. You can add the rest later" : "You can skip this and add it later"}</p>` : ""}`, buttons, refreshAll, required && !only);
+    typeWizard(say);
     if (step === 1) {
       $("wDays").addEventListener("click", (e) => {
         const b = e.target.closest("button"); if (!b) return;
@@ -8443,7 +8544,24 @@
   }
 
   /* ---------- navigation ---------- */
+  // 12.09: Calendar, Pay, Bills and More get a slim title bar; the greeting and balances stay on Today and Time.
+  const SLIM_TITLE = { pay: "Pay", cal: "Calendar", bills: "Bills", more: "More" };
+  function slimHdr() {
+    const t = SLIM_TITLE[U.tab] || "";
+    document.body.classList.toggle("slim-hdr", !!t);
+    if ($("hdrSlim")) $("hdrSlim").textContent = t;
+    if ($("miniTitle")) $("miniTitle").textContent = t || $("hdrTitle").textContent;
+  }
+  // 12.09: Backup is a section of Settings now. Open it (and "Other ways" for a data code) and scroll to it.
+  function openBackup(xfer) {
+    showTab("more", "setup");
+    const d = $("setBackup"); if (!d) return;
+    d.open = true; if (xfer && $("xferFold")) $("xferFold").open = true;
+    refreshCode(); backupNote();
+    setTimeout(() => (xfer ? $("xferFold") : d).scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  }
   function showTab(tab, sub, bsub) {
+    if (sub === "backup") sub = "setup"; // the old Backup page
     if (tab !== "bills" || (bsub && bsub !== "list")) { billHold.ids.clear(); if (billOpen) closeBillEditor(); } // leaving the bills: done editing
     // Plan and Earn live together under the Time tab; "time" opens whichever you used last.
     if (tab === "time") tab = U.timeSub === "earn" ? "earn" : "plan";
@@ -8452,11 +8570,12 @@
     if (tab === "plan" || tab === "earn") U.timeSub = tab;
     U.tab = tab;
     if (sub) U.sub = sub;
-    if (U.sub === "admin" && !U.isAdmin) U.sub = "setup";
+    if ((U.sub === "admin" && !U.isAdmin) || U.sub === "backup") U.sub = "setup";
     const was = U.lastShown, dir = tabDir(was, tab);
     qsa(".tab").forEach((s) => { const on = s.id === "tab-" + tab; s.classList.toggle("active", on); if (on && was !== tab) { s.classList.remove("tab-in", "from-r", "from-l"); void s.offsetWidth; s.classList.add("tab-in"); if (dir) s.classList.add("from-" + dir); } });
     if (was !== tab && tab === "today") todayAnim = true;
     U.lastShown = tab;
+    slimHdr();
     qsa(".tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab || (b.dataset.tab === "time" && (tab === "plan" || tab === "earn"))));
     placeTabPill(); tabBounce();
     qsa(".time-seg button").forEach((b) => { const on = b.dataset.tsub === tab; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
@@ -8464,7 +8583,6 @@
     qsa(".sub-panel").forEach((p) => p.classList.toggle("hidden", p.id !== "sub-" + U.sub));
     renderActive();
     save();
-    if (U.tab === "more" && U.sub === "backup") { refreshCode(); backupNote(); }
     if (U.tab === "bills") sbSync(5e3);
   }
   // Swipe a month grid left or right to go to the next or previous month (step(+1) or step(-1)).
@@ -8649,7 +8767,7 @@
     $("dChange").addEventListener("click", () => {
       U.rDate = T.dstr(sheet.dn); U.rStart = $("dStart").value || S.schedule.start;
       closeSheet(); save(); renderRules();
-      setTimeout(() => $("changeCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      $("changeCard").open = true; setTimeout(() => $("changeCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     });
     $("rDate").addEventListener("change", () => { U.rDate = $("rDate").value; save(); renderRules(); });
     $("rStart").addEventListener("change", () => { U.rStart = $("rStart").value; save(); renderRules(); });
@@ -8805,6 +8923,8 @@
       $("importFile").value = "";
     });
     $("copyCode").addEventListener("click", () => { copyCode(); });
+    // 12.09: Backup lives in Settings; make the data code ahead of time when the section opens (iPhone copies only right after a tap).
+    $("setBackup").addEventListener("toggle", () => { if ($("setBackup").open) { refreshCode(); backupNote(); } });
     $("pasteCode").addEventListener("click", async () => {
       $("codeErr").classList.add("hidden");
       try { if (await pasteCode($("codeIn").value)) { $("codeIn").value = ""; $("codeOut").classList.add("hidden"); refreshAll(); refreshCode(); } }

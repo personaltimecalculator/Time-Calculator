@@ -1882,7 +1882,7 @@
   const TAB_NAMES = { calendar: "cal", cal: "cal", pay: "pay", paycheck: "pay", paychecks: "pay", earn: "earn", earnings: "earn", plan: "plan", planner: "plan", "leave planner": "plan", home: "plan",
     bills: "bills", bill: "bills", budget: "bills", spending: "bills", spendings: "bills", expenses: "bills", "monthly spendings": "bills",
     settings: "setup", setup: "setup", rules: "morerules", backup: "backup", "swap checker": "rules", "cover checker": "rules" };
-  const TAB_LABEL = { cal: "your Calendar", pay: "the Pay tab", earn: "Time → Earn", plan: "Time → Plan", bills: "your Bills", setup: "Settings", morerules: "the Rules", backup: "Backup", rules: "the swap & cover checker" };
+  const TAB_LABEL = { cal: "your Calendar", pay: "the Pay tab", earn: "Time → Earn", plan: "Time → Plan", bills: "your Bills", setup: "Settings", morerules: "the Rules", backup: "Backup & data", rules: "the swap & cover checker" };
   const JOKES = [
     "Why did the clock get sent to the principal? It kept tocking in class. ⏰",
     "I'd tell you a joke about UPT, but you might not have enough time for it.",
@@ -4219,7 +4219,7 @@
     if (/what can you change|what can you set|commands/.test(t)) return commandHelp();
     if (/\bhelp\b|what can you do|what do you do/.test(t)) return R(help(nameOf(ctx), ctx.S.bot, voiceOf(ctx)), { chips: usual(ctx, 6), small: true });
     if (/\b(show me around|give me a tour|take the tour|start the tour|tour|walk ?through|how does (this|the) (site|app) work)\b/.test(t)) return R("Sure! Tap below and I'll show you around.", { actions: [{ label: "Start the tour", go: "tour" }] });
-    if (/\b(copy|paste|move|transfer|share|send|bring)\b.*\b(my )?(data|info|setup|settings|code)\b|\bdata code\b|\b(backup|back up|restore)\b|\b(another|new|other) (phone|device)\b|\bhome ?screen app\b/.test(t)) return R("Your data is saved in your account. To open it on another phone, tap <b>Log in</b> there and use your username with Face ID or your <b>🔑 sign-in code</b> (Settings → Account). Your account can be on 2 devices at once. You can also use <b>More → Backup → Copy my data</b> and paste that code on the other device.", { actions: [{ label: "Open Account settings", go: "setup", open: "acctCard" }, { label: "Open Copy & paste data", go: "backup" }] });
+    if (/\b(copy|paste|move|transfer|share|send|bring)\b.*\b(my )?(data|info|setup|settings|code)\b|\bdata code\b|\b(backup|back up|restore)\b|\b(another|new|other) (phone|device)\b|\bhome ?screen app\b/.test(t)) return R("Your data is saved in your account. To open it on another phone, tap <b>Log in</b> there and use your username with Face ID or your <b>🔑 sign-in code</b> (Settings → Account). Your account can be on 2 devices at once. You can also use <b>Settings → Backup &amp; data → Other ways → Copy my data</b> and paste that code on the other device.", { actions: [{ label: "Open Account settings", go: "setup", open: "acctCard" }, { label: "Open Backup & data", go: "backup" }] });
     // "I said money", "I meant Friday": redo the last question that way.
     { const cm = /^(?:no,? |nope,? |sorry,? )?(?:i said|i meant|i mean|meant|i was asking about|i asked about)\s+(.+?)[.!?]*$/.exec(t);
       if (cm && memo.lastQ && !ctx._retry) {
