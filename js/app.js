@@ -492,6 +492,8 @@
     set("acctSub", me ? `#${me.id}${me.username ? ` · ${me.username}` : ""}` : "Not signed in");
     set("notifSub", S.notify && typeof Notification !== "undefined" && Notification.permission === "granted" ? "On" : "Off");
     set("lookSub", lookSubText());
+    set("billSetSub", S.yearlyCost ? "Yearly cost on" : "Yearly cost off");
+    if ($("yearlyToggle")) $("yearlyToggle").checked = !!S.yearlyCost;
     const bc = botCfg(), bn = botName(), cn = TB.CHARS[bc.char].name;
     set("botSub", `${bn}${bn !== cn ? ` (${cn})` : ""} · ${TB.VOICES[bc.voice].label}`);
     set("botCardTitle", `${bn} studio`);
@@ -2139,6 +2141,8 @@
   }
   // Money in a short "$1,234" or "$12.50" form for chips.
   const M0 = (x) => (Math.abs(x) >= 100 ? M(Math.round(x)).replace(/\.00$/, "") : M(x));
+  // Yearly amounts (12.11): whole dollars ("$99", "$144", "$14,400"), cents only under $100 when there are some ("$59.88").
+  const MY = (x) => (Math.abs(x) >= 100 || Math.round(x) === x ? M(Math.round(x)).replace(/\.00$/, "") : M(x));
   function taxYearShown() {
     // Jan 1 – Apr 15 is filing season: the refund check looks at last year.
     const p = T.parts(today());
@@ -2548,7 +2552,14 @@
       <div class="ch-wrap" data-chart="ins">${colChart(cols, { sel, label: `Bills by month: ${months.map((m) => `${T.MONTHS_LONG[m.m - 1]} ${M(m.total)}`).join(", ")}`, ref: avg ? { v: avg, label: `Avg ${kMoney(avg)}` } : null })}</div>
       <p class="muted small">Tap a month to see its bills above.</p>
       <details class="ins-table"><summary>See the numbers</summary><div class="table-wrap"><table class="table"><tr><th>Month</th><th>Bills</th><th>Paid</th><th>Take-home</th></tr>${months.map((m, i) => `<tr${i === sel ? ' class="on"' : ""}><td>${T.MONTHS[m.m - 1]} ${m.y}</td><td>${M(m.total)}</td><td>${M(m.paid)}</td><td>${m.income ? M(m.income) : "—"}</td></tr>`).join("")}</table></div></details></div>`;
-    el.innerHTML = card1 + card2;
+    // 12.11: bills whose price changed in the past year, and what that adds up to each month.
+    const pc = T.priceChanges(S, today());
+    const pcSum = pc.perMonth > 0 ? `Your bills cost <b>${M(pc.perMonth)}</b> more a month than a year ago` : pc.perMonth < 0 ? `Your bills cost <b>${M(-pc.perMonth)}</b> less a month than a year ago` : "Your bills cost about the same as a year ago";
+    const card3 = pc.list.length ? `<div class="card ins-card ins-price"><div class="card-head"><h2>${ico("trend", "h-ic")} Price changes</h2></div>
+      <p class="ins-pc-sum">${pcSum}${S.yearlyCost && pc.perMonth ? ` (${MY(Math.abs(pc.perMonth) * 12)} a year)` : ""}.</p>
+      <div class="ins-pc">${pc.list.map((x) => `<div class="ins-bill">${billIconHtml(x.b, "xs")}<span>${esc(x.b.name)}<small>${M(x.from)} → ${M(x.to)} · since ${esc(dayShort(x.on))}</small></span><b class="${x.diff > 0 ? "late" : "good"}">${x.diff > 0 ? "+" : "−"}${M(Math.abs(x.diff))}</b></div>`).join("")}</div>
+      <p class="muted small">From the last year of price changes. Each bill's History shows them all.</p></div>` : "";
+    el.innerHTML = card1 + card2 + card3;
   }
   function wireInsights() {
     $("insBody").addEventListener("click", (e) => {
@@ -3278,12 +3289,13 @@
   // 12.09: one "Due date" sort, soonest first (it was two: by day of the month, and "Due next"; a saved "next" reads as it).
   const BV_SORT = [["day", "Due date"], ["name", "Name (A–Z)"], ["amtHi", "Amount: high to low"], ["amtLo", "Amount: low to high"], ["new", "Newest first"]];
   const BV_YEARLY = [["mix", "Mixed in"], ["top", "On top"], ["bottom", "At the bottom"]];
+  const bvSorts = () => (S.yearlyCost ? BV_SORT.concat([["yrHi", "Cost a year: high to low"]]) : BV_SORT);
   function billsView() {
     const v = U.billsView && typeof U.billsView === "object" ? U.billsView : {};
     const pick = (a, ok) => (Array.isArray(a) ? a.filter((x, i) => ok(x) && a.indexOf(x) === i) : []);
     const has = (list) => (x) => list.some((o) => o[0] === x);
     return { show: pick(v.show, has(BV_SHOW)), type: pick(v.type, has(BV_TYPE)), freq: pick(v.freq, (x) => T.BILL_FREQS.indexOf(x) >= 0),
-      cat: pick(v.cat, (x) => T.SPEND_CATS.some((c) => c.k === x)), sort: has(BV_SORT)(v.sort) ? v.sort : "day", yearly: has(BV_YEARLY)(v.yearly) ? v.yearly : "mix" };
+      cat: pick(v.cat, (x) => T.SPEND_CATS.some((c) => c.k === x)), sort: has(bvSorts())(v.sort) ? v.sort : "day", yearly: has(BV_YEARLY)(v.yearly) ? v.yearly : "mix" };
   }
   const bvCount = (v) => v.show.length + v.type.length + v.freq.length + v.cat.length;
   const bvSave = (v) => { U.billsView = v; write(KEY_U, U); billHold.ids.clear(); };
@@ -3334,12 +3346,14 @@
     const amt = (b) => (+b.amount > 0 ? +b.amount : null);
     const born = (b) => { const m = /^b([0-9a-z]{6,})$/.exec(String(b.id || "")), ms = m ? parseInt(m[1], 36) : 0; if (ms > 1.5e12 && ms < 4.1e12) return ms; const d = T.billAdded(b, S); return d != null ? d * 864e5 : 0; };
     const far = (x) => (x == null ? 1e9 : x);
+    const yrs = new Map(), yr = (b) => { if (!yrs.has(b)) yrs.set(b, T.billYearly(b, S, today())); return yrs.get(b); };
     const cmp = {
       day: (a, c) => far(fact(a).next) - far(fact(c).next),
       name: (a, c) => String(a.name).trim().localeCompare(String(c.name).trim(), undefined, { sensitivity: "base", numeric: true }),
       amtHi: (a, c) => (amt(a) == null) - (amt(c) == null) || (amt(c) || 0) - (amt(a) || 0),
       amtLo: (a, c) => (amt(a) == null) - (amt(c) == null) || (amt(a) || 0) - (amt(c) || 0),
       new: (a, c) => born(c) - born(a),
+      yrHi: (a, c) => (yr(a) == null) - (yr(c) == null) || (yr(c) || 0) - (yr(a) || 0),
     }[v.sort];
     let list = base.slice().sort((a, c) => unnamed(a) - unnamed(c) || cmp(a, c) || idx.get(a) - idx.get(c));
     if (v.yearly !== "mix") {
@@ -3361,7 +3375,7 @@
     if (v.yearly !== "mix") chips.push(["yearly", "mix", `Yearly bills ${v.yearly === "top" ? "on top" : "at the bottom"}`]);
     return `<div class="bf-bar">
       <button type="button" class="bf-btn${n ? " on" : ""}" data-bf="open" aria-haspopup="dialog">${ico("filter")}<span>Filter</span>${n ? `<b class="bf-n"><span class="sr-only">, </span>${n}<span class="sr-only"> on</span></b>` : ""}</button>
-      <label class="bf-sort${v.sort !== "day" ? " on" : ""}">${ico("sort")}<select data-bfsort aria-label="Sort bills by">${BV_SORT.map(([k, l]) => `<option value="${k}"${v.sort === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <label class="bf-sort${v.sort !== "day" ? " on" : ""}">${ico("sort")}<select data-bfsort aria-label="Sort bills by">${bvSorts().map(([k, l]) => `<option value="${k}"${v.sort === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
     </div>${chips.length ? `<div class="bf-chips">${chips.map(([g, k, l]) => `<button type="button" class="bf-chip" data-bfx="${g}:${esc(k)}" aria-label="Remove: ${esc(l)}">${esc(l)}<span aria-hidden="true">✕</span></button>`).join("")}${n ? `<button type="button" class="link-btn bf-clear" data-bf="clear">Clear filters</button>` : ""}</div>` : ""}${n ? `<p class="muted small bf-count">${esc(bvCountLine(bv))}</p>` : ""}`;
   }
   function billsFilterSheet() {
@@ -3376,7 +3390,7 @@
       return `<p class="muted small">Pick as many as you like. A bill shows when it matches one of your picks in each group.</p>
         <h3 class="bf-h">Show</h3><div class="bf-opts">${BV_SHOW.map(([k, l]) => opt("show", k, l)).join("")}</div>
         ${freqs.length > 1 ? `<h3 class="bf-h">How often</h3><div class="bf-opts">${freqs.map((k) => opt("freq", k, FREQ_LABEL[k])).join("")}</div>` : ""}
-        <h3 class="bf-h">Sort by</h3>${one("sort", BV_SORT, "Sort by")}
+        <h3 class="bf-h">Sort by</h3>${one("sort", bvSorts(), "Sort by")}
         <details class="sub-fold bf-more"${moreOn ? " open" : ""}><summary>More filters${moreOn ? ` (${moreOn} on)` : ""}</summary>
           <h3 class="bf-h">Kind</h3><div class="bf-opts">${types.map(([k, l]) => opt("type", k, l)).join("")}</div>
           ${cats.length > 1 ? `<h3 class="bf-h">Category</h3><div class="bf-opts">${cats.map((k) => opt("cat", k, catName(k))).join("")}</div>` : ""}
@@ -3411,11 +3425,41 @@
   function closeBillEditor() {
     const b = (S.bills || []).find((x) => x.id === billOpen);
     billOpen = null;
-    if (b) noteDone(b);
+    if (b) { noteDone(b); priceLog(b); }
     if (b && !String(b.name || "").trim() && (b.amount === "" || b.amount == null) && !b.notes) { S.bills = S.bills.filter((x) => x !== b); changed(); }
     else if (b && !String(b.name || "").trim()) { b.name = "Bill"; changed(); }
     if (b) save(); // writes down what changed while it was open
     if (b && b.shared) sbQueue(0);
+  }
+  // 12.11: a new price, once you're done editing. What it cost before goes in its price history ("up $2.00 since Jun 3").
+  function priceLog(b) {
+    const a = histShadow && histShadow.bills[b.id];
+    if (a && a.amount != null && b.amount !== "" && b.amount != null) T.priceChanged(b, a.amount, +b.amount, today());
+  }
+  // A payment plan's line in the editor: "3 of 6 paid · $120.00 left · last one May 15, 2027".
+  function planNote(b) {
+    if (!(+b.amount > 0)) return "Put the amount of each payment at the top.";
+    const p = T.billPlan(b, S, today());
+    if (!p) return "";
+    if (p.done) return `🎉 All ${p.n} payments made.`;
+    return `${p.made} of ${p.n} paid · <b>${M(p.left)}</b> left${p.last != null ? ` · last one <b>${esc(T.fmtDate(p.last, { noWeekday: true, year: true }))}</b>` : ""}`;
+  }
+  // 12.11: done with a free trial. Keep it: it's a regular bill from the day it starts charging. Cancel it: it expires
+  // the day before (and isn't due), like any cancelled bill.
+  function trialDecide(b, keep) {
+    const tr = T.billTrial(b);
+    if (tr == null) return;
+    const nm = b.name || "the bill";
+    const go = () => {
+      if (keep) b.trialKept = true; else b.expires = T.dstr(tr - 1);
+      b.updated = Date.now();
+      changed(); renderBillsList(); renderBills();
+      if (b.shared) sbQueue(0);
+      toast(keep ? `Keeping ${nm}: it's a regular bill from ${fmtD(T.billNext(b, tr, S) || tr)}.` : `Trial cancelled. Cancel it with ${nm} too, before ${fmtD(tr)}.`);
+    };
+    if (keep) { go(); return; }
+    openModal(`Cancel the ${nm} trial?`, `<p>It ends ${esc(fmtD(tr - 1))} and won't come due${b.shared ? " for anyone it's shared with" : ""}.</p><p class="muted small">This only changes Timely. Cancel it with ${esc(nm)} too, so you aren't charged.</p>`,
+      [{ label: "Keep the trial", cls: "ghost", act: closeModal }, { label: "Cancel trial", cls: "danger", act: () => { closeModal(); go(); } }]);
   }
   function renderBillsList() {
     const t = today();
@@ -3492,6 +3536,8 @@
       const x = T.billBalance(b, S, today());
       if (!x) return "";
       const lim = x.limit != null ? ` · ${M(x.available)} available of ${M(x.limit)}` : "";
+      const p = x.type === "plan" ? T.billPlan(b, S, today()) : null;
+      if (p) return p.done ? `🎉 <b>Paid off!</b> All ${p.n} payments made.` : `💳 <b>${p.made} of ${p.n}</b> paid · <b>${M(p.left)}</b> left${p.last != null ? ` · last one <b>${esc(T.fmtDate(p.last, { noWeekday: true, year: true }))}</b>` : ""}`;
       if (x.done) return `🎉 <b>Paid off!</b> ${M(x.start)} paid down.${lim}`;
       const n = x.schedule.length;
       if (x.type === "open") return `💳 <b>${M(x.left)}</b> balance · no set payoff date${lim}`;
@@ -3499,10 +3545,26 @@
       if (x.type === "end" && x.end != null) return `💳 <b>${M(x.left)}</b> left · last payment <b>${esc(T.fmtDate(x.end, { noWeekday: true, year: true }))}</b> (${n} payment${n === 1 ? "" : "s"})${x.short > 0.01 ? ` · <span class="late">⚠️ those payments leave ${M(x.short)} unpaid</span>` : ""}${lim}`;
       return `💳 <b>${M(x.left)}</b> left${x.payoffDn != null ? ` · paid off <b>${esc(T.fmtDate(x.payoffDn, { noWeekday: true, year: true }))}</b> (${n} payment${n === 1 ? "" : "s"})` : +b.amount > 0 ? ` · more than ${n} payments to go` : ""}${lim}`;
     };
+    // 12.11: "Free trial until Mar 3, then $15.99", and "📈 Up $2.00 since Jun 3 (was $10.99)".
+    const trialLine = (b) => {
+      const tr = T.billTrial(b);
+      if (tr == null || tr <= t || T.billExpires(b) != null) return "";
+      if (b.trialKept) { const f = T.billNext(b, tr, S); return `${ico("gift", "mi-ic")} Keeping it after the free trial: the first charge is <b>${esc(dayShort(f != null ? f : tr))}</b>.`; }
+      return `${ico("gift", "mi-ic")} <b>Free trial</b> until ${esc(dayShort(tr))}${+b.amount > 0 ? `, then ${M(+b.amount)}` : ""}. Keep it or cancel it before then.`;
+    };
+    const priceLine = (b) => {
+      const pc = T.billPriceChange(b, t);
+      return pc ? `${pc.diff > 0 ? "📈 Up" : "📉 Down"} <b>${M(Math.abs(pc.diff))}</b> since ${esc(dayShort(pc.on))} (was ${M(pc.from)})` : "";
+    };
+    const trialBar = (b) => {
+      const nm = esc(b.name || "the bill"), link = T.billLink(b.link);
+      return `<div class="be-paybar">${link ? `<a class="be-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-paylink="${esc(b.id)}" aria-label="Go to ${esc(linkHost(link))} for ${nm}">🔗 ${esc(linkHost(link))} ↗</a>` : ""}<button type="button" class="be-pay" data-trkeep="${esc(b.id)}" aria-label="Keep ${nm} after the free trial">✓ Keep it</button><button type="button" class="be-unpay" data-trcancel="${esc(b.id)}" aria-label="Cancel the ${nm} free trial"><span class="un-x" aria-hidden="true">✕&#xFE0E;</span> Cancel trial</button></div>`;
+    };
     // Mark paid / unpaid right here: the past-due one first, else the next one (paying early is fine).
     // A bill with no set date is marked for the month (a one-time one just once).
     const payBar = (b) => {
       if (b.freq === "check" || (!b.name && (b.amount === "" || b.amount == null))) return "";
+      if (T.trialOn(b, t)) return trialBar(b);
       const st = T.billStatus(b, S, t), btns = [], nm = esc(b.name || "the bill"), rv = canRevive(b), rvd = revivedNow(b);
       const undo = (ref) => rvd && ref && rvd.key === ref.key && rvd.pk === ref.payKey;
       const undoBtn = (ref) => `<button type="button" class="be-unpay" data-mkunpaid="${esc(ref.key)}|${esc(ref.payKey)}" aria-label="Undo: cancel ${nm} again"><span class="un-x" aria-hidden="true">↩&#xFE0E;</span> Undo restart</button>`;
@@ -3541,6 +3603,10 @@
       if (T.billExpires(b) != null) return `<span class="exp${expGone(b) ? " gone" : ""}">${expHtml(b)}</span>${ic}`;
       const pz = pausedNow(b);
       if (pz) return `<span class="pz">${ico("pause", "pz-ic")}${pz.to != null ? `Paused through ${esc(dayShort(pz.to))}` : "Paused"}</span>${ic}`;
+      // 12.11: a free trial says when it ends; a payment plan how many are paid.
+      if (T.trialOn(b, t)) { const tr = T.billTrial(b); return `<span class="tri">${ico("gift", "mi-ic")}${nb(" Free trial")}${sep}${esc(nb(`ends ${dayShort(tr)}`))} (${esc(nb(dueWhen(tr - t)))})</span>${ic}`; }
+      const pl = T.billPlan(b, S, t);
+      if (pl && pl.done) return `<span class="good">${ico("check", "mi-ic")}${nb(` Paid off · all ${pl.n} made`)}</span>${ic}`;
       const st = T.billStatus(b, S, t);
       let s = sum(b);
       const auto = / · autopay$/.test(s);
@@ -3549,12 +3615,12 @@
       // Unpaid: one is still to pay this month (autopay ones pay themselves, so they say autopay).
       const owed = st.undated ? !!st.nextRef : b.freq !== "check" && !b.autopay && st.next != null && st.next <= mEnd;
       const tag = st.overdue != null ? `<span class="late">${ico("alert", "mi-ic")}${nb(" past due")}</span>` : st.state === "paid" ? `<span class="good">${ico("check", "mi-ic")}${nb(" paid")}</span>` : owed ? "unpaid" : auto ? "autopay" : "";
-      return `${s.split(" · ").map((x) => esc(nb(x))).join(sep)}${tag ? sep + tag : ""}${ic}`;
+      return `${s.split(" · ").map((x) => esc(nb(x))).join(sep)}${pl ? sep + esc(nb(`${pl.made} of ${pl.n} paid`)) : ""}${tag ? sep + tag : ""}${ic}`;
     };
     // Swipe right flips it: an unpaid one is marked paid (the same one the Mark paid button would), a paid one
     // unpaid again (the same one Mark unpaid would). Left opens the editor.
     const swipeRef = (b) => {
-      if (b.freq === "check" || !(b.name || +b.amount)) return "";
+      if (b.freq === "check" || !(b.name || +b.amount) || T.trialOn(b, t)) return "";
       const st = T.billStatus(b, S, t);
       if (st.undated) return st.nextRef ? `${st.nextRef.key}|${st.nextRef.payKey}` : "";
       if (b.autopay) return "";
@@ -3568,7 +3634,8 @@
       return st.state === "paid" && st.lastRef ? `${st.lastRef.key}|${st.lastRef.payKey}` : "";
     };
     const closed = (b) => {
-      const open = billExp.has(b.id), more = [["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
+      const open = billExp.has(b.id), more = [["be-trial", trialLine(b)], ["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-price", priceLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
+      const yr = S.yearlyCost ? T.billYearly(b, S, t) : null;
       const pz = pausedNow(b), gone = expGone(b), st0 = !pz && (b.name || +b.amount) ? T.billStatus(b, S, t).state : "";
       const state = gone && st0 !== "late" ? "" : st0;
       const rv = canRevive(b), swU = rv ? "" : unswipeRef(b), swR = rv ? `rv|${b.id}` : swU || swipeRef(b), amt = +b.amount > 0;
@@ -3577,7 +3644,7 @@
         <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${swU ? (revivedNow(b) ? `${UNDO} Undo` : `${UNX} Unpaid`) : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
         <button type="button" class="be-tap sw-fg" data-exp="${esc(b.id)}" aria-expanded="${open}" aria-label="${open ? "Show less" : "Show more"} for ${esc(b.name || "bill")}${b.notes ? " (has notes)" : ""}">
           ${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}${open ? `<small>${esc(sum(b))}</small>` : `<small class="be-mini">${mini(b)}</small>`}</span>
-          <span class="be-amt${amt ? "" : " none"}">${amt ? M(+b.amount) : "No amount"}</span>
+          <span class="be-amt${amt ? "" : " none"}">${amt ? M(+b.amount) : "No amount"}${yr != null ? `<small class="be-yr">${MY(yr)}/yr</small>` : ""}</span>
           <span class="be-chev" aria-hidden="true">▾</span>
         </button>
       </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${noteView(b)}${payBar(b)}<div class="be-acts"><button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">✏️ Edit</button><button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">🕘 History</button>${pz
@@ -3599,12 +3666,23 @@
       const pause = `<div class="be-pausebox${pz && pz.from <= t ? " on" : ""}">${pz
         ? `<span class="pz-now">${pauseHtml(pz)}</span><span class="be-pzb"><button type="button" class="link-btn" data-pause="${esc(b.id)}">Change</button><button type="button" class="link-btn" data-resume="${esc(b.id)}">${pz.from > t ? "Cancel pause" : "Turn back on"}</button></span>`
         : `<button type="button" class="link-btn" data-pause="${esc(b.id)}">${ico("pause")} Pause this bill</button><span class="muted small">Skip it for a while, like a membership you froze.</span>`}</div>`;
+      // 12.11: a payment plan (a set number of payments) and a free trial (nothing due before it starts charging).
+      const isPlan = b.balType === "plan" && T.hasBalance(b), pl = isPlan ? T.billPlan(b, S, t) : null;
+      const planBox = fq === "once" || nd ? "" : `<div class="be-planbox${isPlan ? " on" : ""}">
+        <label class="notif-switch be-plansw"><span><b>Payment plan</b><small class="muted">${isPlan ? "A set number of payments, then it's paid off." : "Pay-in-4 or financing? Count the payments down."}</small></span><input type="checkbox" role="switch" data-f="planOn"${isPlan ? " checked" : ""} /><i aria-hidden="true"></i></label>
+        ${isPlan ? `<div class="be-planf"><label><span>Payments in all</span><input type="number" data-f="planN" min="2" max="${T.MAX_PLAN}" step="1" inputmode="numeric" value="${pl ? pl.n : Math.round(+b.planN) || 4}" /></label>
+          <label><span>Already paid</span><input type="number" data-f="planMade" min="0" max="${T.MAX_PLAN}" step="1" inputmode="numeric" value="${pl ? pl.made : 0}" /></label></div>
+        <small class="muted be-plannote" aria-live="polite">${planNote(b)}</small>` : ""}</div>`;
+      const trOn = T.billTrial(b) != null;
+      const trialBox = fq === "check" ? "" : `<div class="be-trialbox${trOn ? " on" : ""}">
+        <label class="notif-switch be-trialsw"><span><b>Free trial</b><small class="muted">${trOn ? (b.trialKept ? "You're keeping it: it's a regular bill from the day it starts charging." : "Nothing is due before it starts charging. You get a heads-up 2 days before.") : "Trying it free? Pick the day it starts charging."}</small></span><input type="checkbox" role="switch" data-f="trialOn"${trOn ? " checked" : ""} /><i aria-hidden="true"></i></label>
+        ${trOn ? `<label class="be-trialf"><span>Starts charging</span><input type="date" data-f="trial" value="${esc(b.trial)}" aria-label="Day it starts charging" /></label>` : ""}</div>`;
       const exOn = T.billExpires(b) != null;
       const expire = `<div class="be-expbox${exOn ? " on" : ""}${expGone(b) ? " gone" : ""}">
         <label class="notif-switch be-expsw"><span><b>Cancel this bill</b><small class="muted">${exOn ? `It isn't due after the day it expires${b.shared ? ", for everyone it's shared with" : ""}.` : "Cancelled it? Pick the day it expires and it counts down."}</small></span><input type="checkbox" role="switch" data-f="expireOn"${exOn ? " checked" : ""} /><i aria-hidden="true"></i></label>
         ${exOn ? `<label class="be-expf"><span>Expires on</span><input type="date" data-f="expires" value="${esc(b.expires)}" aria-label="Day it expires" /></label>
         <small class="muted be-expnote" aria-live="polite">${expNote(b)}</small>` : ""}</div>`;
-      const optSet = [ms ? `${ms.length} of 12 months` : "", b.cat ? catName(b.cat) : "", pz ? (pz.from > t ? "pause set" : "paused") : "", exOn ? "cancelled" : "", b.link ? "pay link" : "", T.hasBalance(b) ? "balance to pay off" : ""].filter(Boolean);
+      const optSet = [ms ? `${ms.length} of 12 months` : "", b.cat ? catName(b.cat) : "", trOn ? "free trial" : "", pz ? (pz.from > t ? "pause set" : "paused") : "", exOn ? "cancelled" : "", b.link ? "pay link" : "", isPlan ? "payment plan" : T.hasBalance(b) ? "balance to pay off" : ""].filter(Boolean);
       return `<div class="bill-edit open" data-id="${esc(b.id)}">
       <div class="be-top">
         <button type="button" class="be-icon" data-icon="${esc(b.id)}" aria-label="Change icon">${billIconHtml(b)}<span>Icon</span></button>
@@ -3618,23 +3696,25 @@
       ${fq === "custom" ? everyRow(b) : ""}
       ${T.NODATE_FREQS.indexOf(fq) >= 0 ? `<label class="be-auto be-nodate"><input type="checkbox" data-f="noDate"${nd ? " checked" : ""} /> No set date <span class="muted small">(${fq === "once" ? "pay it whenever it comes up" : "pay it any day of the month"})</span></label>` : ""}
       ${nd ? "" : `<label class="be-auto"><input type="checkbox" data-f="autopay"${b.autopay ? " checked" : ""} /> Autopay (counts as paid on the due date)</label>`}
-      <button type="button" class="be-optbtn" data-beopt="${esc(b.id)}" aria-expanded="${beOpts.has(b.id)}"><span><b>More options</b><small>${optSet.length ? esc(optSet.join(" · ")) : "Months, category, pause, cancel, pay link, balance"}</small></span><span class="be-chev" aria-hidden="true">▾</span></button>
+      <button type="button" class="be-optbtn" data-beopt="${esc(b.id)}" aria-expanded="${beOpts.has(b.id)}"><span><b>More options</b><small>${optSet.length ? esc(optSet.join(" · ")) : "Months, category, trial, pause, cancel, pay link, plan or balance"}</small></span><span class="be-chev" aria-hidden="true">▾</span></button>
       <div class="be-opts${beOpts.has(b.id) ? "" : " hidden"}">
       ${months}
       <label class="be-cat"><span>Category <span class="muted small">(for Insights)</span></span><select data-f="cat" aria-label="Category">${[["", `Automatic: ${catName(T.spendCat(Object.assign({}, b, { cat: "" })))}`]].concat(T.SPEND_CATS.map((c) => [c.k, c.l])).map(([k, l]) => `<option value="${k}"${(T.SPEND_CATS.some((c) => c.k === b.cat) ? b.cat : "") === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
       ${pause}
+      ${trialBox}
       ${expire}
       <label class="be-linkf"><span>Pay link <span class="muted small">(optional: the page where you pay it)</span></span>
         <input type="url" data-f="link" maxlength="300" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Like: chase.com/pay" value="${esc(b.link || "")}" aria-label="Pay link" />
         ${b.link && !T.billLink(b.link) ? '<small class="late">That doesn\'t look like a web address.</small>' : ""}</label>
-      <label class="be-balance"><span>${T.hasBalance(b) && T.balTypeOf(b) === "rent" ? "Past due amount" : `Balance left to pay off <span class="muted small">(optional: past-due rent, credit card, loan…)</span>`}</span>
+      ${planBox}
+      ${isPlan ? "" : `<label class="be-balance"><span>${T.hasBalance(b) && T.balTypeOf(b) === "rent" ? "Past due amount" : `Balance left to pay off <span class="muted small">(optional: past-due rent, credit card, loan…)</span>`}</span>
         <input type="number" data-f="balance" min="0" step="0.01" inputmode="decimal" placeholder="$0.00" value="${T.hasBalance(b) ? esc(T.billBalance(b, S, today()).left) : ""}" aria-label="Balance left to pay off" /></label>
       ${T.hasBalance(b) ? `<div class="be-baltype">
         <label>Payoff<select data-f="balType">${[["fixed", "💳 Fixed payments until it's paid off"], ["rent", "🏠 Rent (past due)"], ["end", "📅 Set last payment date"], ["open", "💳 No set payoff date (credit line)"]].map(([k, l]) => `<option value="${k}"${T.balTypeOf(b) === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         ${b.balType === "end" ? `<label>Last payment<input type="date" data-f="balEnd" value="${esc(b.balEnd || "")}" /></label>` : ""}
         ${T.balTypeOf(b) === "rent" ? "" : `<label>Credit limit <span class="muted small">(optional)</span><input type="number" data-f="limit" min="0" step="0.01" inputmode="decimal" placeholder="$0.00" value="${esc(b.limit == null ? "" : b.limit)}" /></label>`}
       </div>
-      <p class="muted small be-balnote">${({ fixed: "Each payment you mark paid comes off the balance until it's paid off.", rent: "Each payment you mark paid comes off what's past due. Rent keeps coming every month, so there's no last payment date.", end: "Payments stop after the last payment date.", open: "Payments you mark paid come off the balance, and the payments keep going. Update the balance from your statement when you use the card." })[T.balTypeOf(b)]} The amount above is the payment due each time.</p>` : ""}
+      <p class="muted small be-balnote">${({ fixed: "Each payment you mark paid comes off the balance until it's paid off.", rent: "Each payment you mark paid comes off what's past due. Rent keeps coming every month, so there's no last payment date.", end: "Payments stop after the last payment date.", open: "Payments you mark paid come off the balance, and the payments keep going. Update the balance from your statement when you use the card." })[T.balTypeOf(b)]} The amount above is the payment due each time.</p>` : ""}`}
       </div>
       ${noteEditor(b)}
       <div class="be-share">${b.shared ? `${ico("users", "mi-ic")} Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it. They see your changes once you tap Done.</span>`
@@ -3651,7 +3731,10 @@
     const trash = nTrash ? `<div class="bills-trash"><button type="button" class="link-btn" data-trash="1">${ico("trash", "mi-ic")} Recently Deleted (${nTrash})</button></div>` : "";
     // 12.09: the swipe tip shows once, here, until the first swipe (Today's goes away then too).
     const tip = !billOpen && !(U.swipeTip >= 2) && bv.list.some((b) => !b.autopay && +b.amount > 0) ? '<p class="muted small sw-tip bl-tip">Tip: swipe a bill right to mark it paid, or left to open it.</p>' : "";
-    const rows = (bv.list.length ? tip : "") + bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("") + (bv.list.length ? trash : "");
+    // 12.11: what they cost in a year, all together (Settings → Bills → Show yearly cost).
+    const yt = S.yearlyCost && bv.list.length ? T.billsYearly(Object.assign({}, S, { bills: bv.list }), t) : null;
+    const yrLine = yt && yt.n ? `<div class="bl-yearly"><span>${bv.n ? `These ${yt.n} bill${yt.n === 1 ? "" : "s"}` : `Your ${yt.n} bill${yt.n === 1 ? "" : "s"}`} cost about</span><b>${MY(yt.total)} a year</b></div>` : "";
+    const rows = (bv.list.length ? yrLine + tip : "") + bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("") + (bv.list.length ? trash : "");
     const bar = $("billsBar");
     if (bar) { const h = bv.total >= 2 || bv.n || bv.v.sort !== "day" || bv.v.yearly !== "mix" ? billsBarHtml(bv) : ""; if (bar._h !== h) { bar._h = h; bar.innerHTML = h; } }
     $("billsList").innerHTML = rows || (bv.total ? `<p class="bill-empty">${bv.iousOnly ? "Your bills are hidden while only Borrowed Funds is picked." : "No bills match your filters."} <button type="button" class="link-btn" data-bf="clear">Clear filters</button></p>` : `<p class="bill-empty">No bills yet.</p>`) + (bv.list.length ? "" : trash);
@@ -3713,7 +3796,37 @@
         return;
       }
       if (f === "name") b.name = e.target.value.slice(0, 40);
-      else if (f === "amount") b.amount = e.target.value === "" ? "" : Math.max(0, +e.target.value || 0);
+      else if (f === "amount") {
+        b.amount = e.target.value === "" ? "" : Math.max(0, +e.target.value || 0);
+        // A payment plan keeps its counts (as the editor shows them) when the payment changes.
+        const nI = row.querySelector('[data-f="planN"]'), mI = row.querySelector('[data-f="planMade"]');
+        if (nI && mI && b.balType === "plan" && nI.value !== "" && mI.value !== "") { T.planSet(b, +nI.value, +mI.value, S, today()); const pn = row.querySelector(".be-plannote"); if (pn) pn.innerHTML = planNote(b); }
+      }
+      else if (f === "planOn") {
+        if (e.type !== "change") return;
+        if (e.target.checked) { const x = T.billBalance(b, S, today()); T.planSet(b, x && !x.open && x.schedule.length >= 2 ? x.schedule.length : 4, 0, S, today()); }
+        else ["balance", "balAsOf", "balType", "balEnd", "planN"].forEach((k) => delete b[k]);
+        b.updated = Date.now(); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
+        const sw = document.querySelector('#billsList .bill-edit.open [data-f="planOn"]'); if (sw) sw.focus();
+        return;
+      }
+      else if (f === "planN" || f === "planMade") {
+        const nI = row.querySelector('[data-f="planN"]'), mI = row.querySelector('[data-f="planMade"]');
+        const n = Math.round(+nI.value), made = Math.round(+mI.value);
+        if (nI.value === "" || mI.value === "" || !(n >= 2) || !(made >= 0)) { if (e.type === "change") { const p = T.billPlan(b, S, today()); if (p) { nI.value = p.n; mI.value = p.made; } } return; } // still typing
+        T.planSet(b, n, Math.min(made, n), S, today());
+        if (e.type === "change") { const p = T.billPlan(b, S, today()); if (p) { nI.value = p.n; mI.value = p.made; } }
+        const pn = row.querySelector(".be-plannote"); if (pn) pn.innerHTML = planNote(b);
+      }
+      else if (f === "trialOn" || f === "trial") {
+        if (e.type !== "change") return;
+        if (f === "trialOn") { if (e.target.checked) T.trialSet(b, T.dstr(today() + 7)); else { delete b.trial; delete b.trialKept; } }
+        else if (e.target.value && T.dnum(e.target.value) != null) T.trialSet(b, e.target.value);
+        else { e.target.value = b.trial || ""; return; } // a date is needed while it's a trial
+        b.updated = Date.now(); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
+        const sw = document.querySelector(`#billsList .bill-edit.open [data-f="${f}"]`); if (sw) sw.focus();
+        return;
+      }
       else if (f === "due") b.due = +e.target.value;
       else if (f === "due2") b.due2 = +e.target.value;
       else if (f === "start") { if (e.target.value) b.start = e.target.value; }
@@ -3822,6 +3935,8 @@
       if (op) { closeBillEditor(); billOpen = op.dataset.open; renderBillsList(); renderBills(); const r = document.querySelector("#billsList .bill-edit.open"); if (r) r.scrollIntoView({ block: "nearest" }); return; }
       const pl = e.target.closest("[data-paylink]");
       if (pl) { e.preventDefault(); const b = (S.bills || []).find((x) => x.id === pl.dataset.paylink); if (b) payLinkOpen(b, pl.href); return; }
+      const tk = e.target.closest("[data-trkeep],[data-trcancel]");
+      if (tk) { const b = (S.bills || []).find((x) => x.id === (tk.dataset.trkeep || tk.dataset.trcancel)); if (b) { holdBill(b.id); trialDecide(b, !!tk.dataset.trkeep); } return; }
       const rvb = e.target.closest("[data-revive]");
       if (rvb) { const b = (S.bills || []).find((x) => x.id === rvb.dataset.revive); if (b && canRevive(b)) { holdBill(b.id); reviveBill(b, rvb); } return; }
       const rsb = e.target.closest("[data-restart]");
@@ -4250,7 +4365,8 @@
   };
   const histFields = (b) => ({ name: String(b.name || "").trim(), amount: b.amount === "" || b.amount == null ? null : Math.round(+b.amount * 100) / 100, due: dueWordsC(b),
     balance: T.hasBalance(b) ? Math.round(+b.balance * 100) / 100 : null, autopay: !!b.autopay, link: T.billLink(b.link) || "",
-    months: T.billMonths(b) ? T.monthWords(T.billMonths(b)) : "", pauses: JSON.stringify(T.billPauses(b)), expires: T.billExpires(b) != null ? b.expires : "", notes: JSON.stringify(T.cleanNoteDoc(b.notes, b.notesFmt)) });
+    months: T.billMonths(b) ? T.monthWords(T.billMonths(b)) : "", pauses: JSON.stringify(T.billPauses(b)), expires: T.billExpires(b) != null ? b.expires : "", notes: JSON.stringify(T.cleanNoteDoc(b.notes, b.notesFmt)),
+    plan: b.balType === "plan" && T.hasBalance(b) ? Math.round(+b.planN) || 0 : 0, trial: T.billTrial(b) != null ? b.trial : "", kept: !!b.trialKept });
   function histAdd(b, t) {
     const now = Date.now();
     b.hist = (b.hist || []).filter((x) => now - x.at < HIST_KEEP).concat([{ at: now, t }]).slice(-HIST_MAX);
@@ -4279,6 +4395,9 @@
       if (a.amount !== n.amount) histAdd(b, `changed the amount due ${a.amount == null ? "—" : M(a.amount)} → ${n.amount == null ? "—" : M(n.amount)}`);
       if (a.due !== n.due) histAdd(b, `changed the due date: ${a.due} → ${n.due}`);
       if (a.balance !== n.balance) histAdd(b, n.balance == null ? "removed the balance left" : a.balance == null ? `set the balance left to ${M(n.balance)}` : `changed the balance left ${M(a.balance)} → ${M(n.balance)}`);
+      if ((a.plan || 0) !== n.plan) histAdd(b, !n.plan ? "ended the payment plan" : a.plan ? `changed the payment plan to ${n.plan} payments` : `set up a payment plan: ${n.plan} payments`);
+      if ((a.trial || "") !== n.trial) histAdd(b, n.trial ? `${a.trial ? "changed the free trial's end to" : "added a free trial: it starts charging"} ${dayShort(T.dnum(n.trial))}` : "took off the free trial");
+      else if (n.trial && !!a.kept !== n.kept) histAdd(b, n.kept ? "decided to keep it after the free trial" : "undid keeping it after the free trial");
       if (a.autopay !== n.autopay) histAdd(b, n.autopay ? "turned on autopay" : "turned off autopay");
       if (a.link !== n.link) histAdd(b, n.link ? (a.link ? "changed the pay link" : "added a pay link") : "removed the pay link");
       if (a.months !== n.months) histAdd(b, n.months ? `set it to be paid only in ${n.months}` : "set it to be paid every month");
@@ -4310,8 +4429,14 @@
     if (!$("histBody")) return;
     list.sort((a, c) => c.at - a.at);
     const when = (ms) => new Date(ms).toLocaleString([], { month: "short", day: "numeric", year: new Date(ms).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined, hour: "numeric", minute: "2-digit" });
-    $("histBody").innerHTML = list.length ? `<ul class="hist-list">${list.map((x) => `<li><b>${esc(x.who)}</b> ${esc(x.text)}<small>${esc(when(x.at))}</small></li>`).join("")}</ul>
-      <p class="muted small">Changes from the last 12 months${b.shared ? ", by everyone it's shared with" : ""}.</p>` : `<p class="muted">No changes yet. Marking it paid or changing the amount, due date or balance shows up here.</p>`;
+    // 12.11: its price changes, newest first: "Jun 3: $10.99 → $11.99 (up $1.00)".
+    const was = T.billWas(b), cur = +b.amount || 0;
+    const prices = was.length && cur > 0 ? `<div class="hist-price"><h3>${ico("trend", "mi-ic")} Price changes</h3><ul>${was.map((x, i) => {
+      const to = i + 1 < was.length ? was[i + 1].amt : cur, d = Math.round((to - x.amt) * 100) / 100;
+      return `<li><span>${esc(dayShort(T.dnum(x.until)))}</span> ${M(x.amt)} → <b>${M(to)}</b> <span class="${d > 0 ? "late" : "good"}">(${d > 0 ? "up" : "down"} ${M(Math.abs(d))})</span></li>`;
+    }).reverse().join("")}</ul></div>` : "";
+    $("histBody").innerHTML = prices + (list.length ? `<ul class="hist-list">${list.map((x) => `<li><b>${esc(x.who)}</b> ${esc(x.text)}<small>${esc(when(x.at))}</small></li>`).join("")}</ul>
+      <p class="muted small">Changes from the last 12 months${b.shared ? ", by everyone it's shared with" : ""}.</p>` : `<p class="muted">No changes yet. Marking it paid or changing the amount, due date or balance shows up here.</p>`);
   }
 
   /* ---------- Notifications (Timely → Notifications) ----------
@@ -4347,11 +4472,17 @@
   // Bills due in 7, 3 or 1 days, or today (not ones already marked paid).
   const dueBucket = (d) => (d === 0 ? 0 : d === 1 ? 1 : d >= 2 && d <= 3 ? 3 : d >= 4 && d <= 7 ? 7 : null);
   const dueWhen = (d) => (d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`);
+  // 12.11: a free trial ending, 2 days before (in place of the first charge's due heads-ups while it's a trial).
+  const trialText = (b, d) => `Your ${b.name} free trial ends ${dueWhen(d)}, ${fmtD(T.billTrial(b))}. ${+b.amount > 0 ? `Cancel by then to skip the ${M(+b.amount)} charge.` : "Cancel by then if you don't want it."}`;
+  // Paid off: nothing more to remind you about.
+  const paidOff = (b, t) => { const x = T.hasBalance(b) ? T.billBalance(b, S, t) : null; return !!(x && x.done); };
   function notesDue() {
     if (U.adminAs) return;
     const t = today();
     (S.bills || []).forEach((b) => {
       if (!b.name) return;
+      if (T.trialOn(b, t)) { const d = T.billTrial(b) - t; if (d <= 2) noteLocal(`trial:${b.id}:${b.trial}`, "due", trialText(b, d), "bill:" + b.id); return; }
+      if (paidOff(b, t)) return;
       const st = T.billStatus(b, S, t);
       if (st.next == null || !st.nextRef || st.overdueRef) return;
       const d = st.next - t, k = dueBucket(d);
@@ -4362,8 +4493,16 @@
   // The same heads-ups as phone notifications, at noon on those days (sent by the server, so the app can be closed).
   function billPushList() {
     const out = [], t = today(), now = Date.now();
+    const noon = (dn) => { const d = new Date(T.dstr(dn) + "T00:00:00"); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0).getTime(); };
     (S.bills || []).forEach((b) => {
       if (!b.name) return;
+      if (T.trialOn(b, t)) {
+        const tr = T.billTrial(b), at = noon(tr - 2);
+        const id = ("tr" + b.id + T.dstr(tr).replace(/-/g, "")).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
+        if (at >= now - 60e3) out.push({ id: id.length >= 8 ? id : (id + "________").slice(0, 8), at, title: "🎁 Free trial ending", text: `🎁 ${trialText(b, 2)}` });
+        return;
+      }
+      if (paidOff(b, t)) return;
       const st = T.billStatus(b, S, t);
       if (st.next == null || !st.nextRef || st.next - t > 7) return;
       [7, 3, 1, 0].forEach((k) => {
@@ -4540,12 +4679,15 @@
       o.balance = Math.round(+b.balance * 100) / 100; if (b.balAsOf) o.balAsOf = b.balAsOf;
       if (b.balType === "end" || b.balType === "open" || b.balType === "rent") o.balType = b.balType;
       if (b.balType === "end" && b.balEnd) o.balEnd = b.balEnd;
+      if (b.balType === "plan" && +b.planN >= 2) { o.balType = "plan"; o.planN = Math.round(+b.planN); }
       if (+b.limit > 0) o.limit = Math.round(+b.limit * 100) / 100;
     }
     if (T.billNoDate(b)) o.noDate = true;
     const ms = T.billMonths(b); if (ms) o.months = ms;
     const pz = T.billPauses(b); if (pz.length) o.pauses = pz.slice(-24);
     if (T.billExpires(b) != null) o.expires = b.expires;
+    const tr = T.billTrial(b); if (tr != null) { o.trial = T.dstr(tr); if (b.trialKept) o.trialKept = true; }
+    const was = T.billWas(b); if (was.length) o.was = was;
     const ev = T.billEvery(b); if (ev) { o.every = ev.n; o.unit = ev.unit; }
     const nd = T.cleanNoteDoc(b.notes, b.notesFmt); if (nd.text) { o.notes = nd.text; if (nd.fmt.length) o.notesFmt = nd.fmt; }
     return o;
@@ -4553,7 +4695,7 @@
   // When the notes were written and changed, by who, and the versions before: the server keeps those for shared bills.
   const NOTE_META = ["notesMade", "notesAt", "notesBy", "notesHist"];
   const noteMetaFrom = (b, bill) => { NOTE_META.forEach((k) => { if (bill && bill[k] !== undefined) b[k] = bill[k]; else delete b[k]; }); if (U.noteBase) delete U.noteBase[b.id]; };
-  const SB_OPTIONAL = ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires", "every", "unit", "notes", "notesFmt"].concat(NOTE_META);
+  const SB_OPTIONAL = ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires", "every", "unit", "notes", "notesFmt", "planN", "trial", "trialKept", "was"].concat(NOTE_META);
   const noteKeep = new Set(); // shared bills whose older notes were just put back: the server keeps the version before too
   const sbSig = (b) => JSON.stringify(sbFields(b));
   const sbMeta = (r) => ({ id: r.id, version: r.version, updated: r.updated, by: r.by, group: r.group, with: r.with, snap: sbSig(r.bill) });
@@ -4682,7 +4824,7 @@
         const f = sbFields(b);
         if (!f.name || JSON.stringify(f) === b.shared.snap) break;
         const keepN = noteKeep.has(b.id);
-        const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 2, commit: true, noteKeep: keepN || undefined });
+        const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 3, commit: true, noteKeep: keepN || undefined });
         if (r.ok && r.shared) { noteKeep.delete(b.id); b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); break; }
         if (r.conflict && r.shared && r.shared.status === "live") { sbMerge(b, f, r.shared); save(); renderBillsList(); renderBills(); continue; }
         if (r.conflict && r.shared) { sbApply([r.shared]); save(); renderBillsList(); renderBills(); } else if (r.error && !/reach the server/.test(r.error)) toast(r.error);
@@ -4692,7 +4834,7 @@
   }
   // Someone else changed the bill while yours was on its way: your changes go on top of theirs, then up again.
   // Where you both changed the same thing, yours is kept (theirs is still in the bill's history and the note history).
-  const SB_TOGETHER = [["freq", "due", "due2", "start", "every", "unit", "noDate"], ["balance", "balAsOf", "balType", "balEnd", "limit"], ["notes", "notesFmt"]];
+  const SB_TOGETHER = [["freq", "due", "due2", "start", "every", "unit", "noDate", "trial", "trialKept"], ["balance", "balAsOf", "balType", "balEnd", "limit", "planN"], ["notes", "notesFmt"], ["amount", "was"]];
   function sbMerge(b, f, r) {
     let base = {};
     try { base = JSON.parse(b.shared.snap || "{}") || {}; } catch (_) { /* nothing to compare with: all of yours is kept */ }
@@ -8378,7 +8520,7 @@
     }
     if (n.type === "badd") {
       await sbPushAll();
-      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true, fields: 2, commit: true });
+      const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: sbFields(b), add: n.add, full: true, fields: 3, commit: true });
       if (r.error && !r.conflict) return out(`I couldn't share it: ${esc(r.error)}`);
       if (r.conflict) { sbApply([r.shared]); return out(`Someone just changed <b>${esc(b.name)}</b>. Try again in a moment.`); }
       b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); save(); renderBillsList(); renderBills();
@@ -9170,6 +9312,11 @@
     });
     $("acctBody").addEventListener("keydown", (e) => { if (e.target.id === "acctUname" && e.key === "Enter") { e.preventDefault(); saveUsername(e.target.value); } });
     wireAdminPanel();
+    $("yearlyToggle").addEventListener("change", (e) => {
+      S.yearlyCost = e.target.checked;
+      changed(); renderBillsList();
+      toast(S.yearlyCost ? "Your bills now show what they cost in a year." : "Yearly cost is off.");
+    });
     $("notifToggle").addEventListener("change", async (e) => {
       if (e.target.checked) {
         S.notify = true; U.notifAskedAt = Date.now(); save();

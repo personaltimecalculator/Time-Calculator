@@ -289,6 +289,8 @@
       hve: [],
       // Monthly bills: { id, name, amount, due: day of month (1–31), freq: "month" | "check" (every paycheck) }
       bills: [], billsPaid: {}, billsLate: {},
+      // Show what each bill costs in a year, and the total (Settings → Bills; off until you turn it on).
+      yearlyCost: false,
       // Timely reminders: { id, at (ms), text, fired }. notify: show phone notifications.
       reminders: [], events: [], countHol: [], notify: false,
       // Which notifications come to the phone, and quiet hours (blank times: picked from the shift type).
@@ -1320,6 +1322,8 @@
   // A day the bill isn't paid: after it expires, a month it skips, or a pause.
   function billOff(b, dn) {
     if (billGone(b, dn)) return true;
+    const tr = billTrial(b);
+    if (tr != null && dn < tr) return true; // still in its free trial
     const ms = billMonths(b);
     if (ms && ms.indexOf(parts(dn).m) < 0) return true;
     return billPausedOn(b, dn);
@@ -1458,11 +1462,13 @@
     let y = t.y, m = t.m - 12;
     while (m < 1) { m += 12; y--; }
     const occ = [];
+    // A payment plan's payments before the day it was set up are among the ones you said were made.
+    const planFrom = b.balType === "plan" && hasBalance(b) && b.balAsOf ? dnum(b.balAsOf) : null;
     for (let i = 0; i < 26; i++) {
       const key = `${y}-${pad(m)}`;
       billDates(b, y, m).forEach((dueDn) => {
         const pk = (b.freq || "month") === "month" ? b.id : `${b.id}@${dstr(dueDn)}`;
-        const ticked = (paidMap[key] || []).indexOf(pk) >= 0, auto = !!b.autopay && dueDn <= today;
+        const ticked = (paidMap[key] || []).indexOf(pk) >= 0, auto = (!!b.autopay && dueDn <= today) || (planFrom != null && dueDn < planFrom);
         occ.push({ dueDn, key, pk, ticked, paid: ticked || auto, on: on[`${key}|${pk}`] ? dnum(on[`${key}|${pk}`]) : auto ? dueDn : null, thisMonth: y === t.y && m === t.m });
       });
       m++; if (m > 12) { m = 1; y++; }
@@ -1493,8 +1499,9 @@
   // but rent keeps coming, so there's no last payment date),
   // "end" (a set last payment date, b.balEnd),
   // "open" (a credit line: no payoff date, payments keep going). Anything else counts as fixed.
+  // "plan" (12.11, a payment plan like pay-in-4 or financing: paid off like fixed, with b.planN payments in all).
   // b.limit (optional): the credit limit, to show what's still available.
-  const BAL_TYPES = ["fixed", "rent", "end", "open"];
+  const BAL_TYPES = ["fixed", "rent", "end", "open", "plan"];
   // A balance on a bill named rent is past-due rent unless you picked something else.
   const balTypeOf = (b) => (BAL_TYPES.indexOf(b.balType) >= 0 ? b.balType : /\brent\b/i.test(b.name || "") ? "rent" : "fixed");
   function billBalance(b, s, today) {
@@ -1528,7 +1535,9 @@
     if (left > 0 && amt > 0 && type !== "open" && type !== "rent") {
       const tp = parts(today);
       let rem = left;
-      for (let d = billNext(b, fromYMD(tp.y, tp.m, 1), s), i = 0; d != null && rem > 0.004 && i < 600; d = billNext(b, d + 1, s), i++) {
+      // A plan's payments before the day it was set up are among the ones made (from this month on, unpaid ones are due).
+      const from = type === "plan" && asOf != null ? Math.max(fromYMD(tp.y, tp.m, 1), asOf) : fromYMD(tp.y, tp.m, 1);
+      for (let d = billNext(b, from, s), i = 0; d != null && rem > 0.004 && i < 600; d = billNext(b, d + 1, s), i++) {
         if (end != null && d > end) break;
         if (isPaid(d) || (b.autopay && d <= today)) continue;
         const pay = round2(Math.min(amt, rem));
@@ -1548,6 +1557,105 @@
   function balanceToSet(b, left, s, today) {
     const x = billBalance(Object.assign({}, b, { balance: 1e9, balAsOf: dstr(today) }), s, today);
     return { balance: round2(Math.max(0, +left || 0) + (x ? x.paidSince : 0)), balAsOf: dstr(today) };
+  }
+  // Payment plans (12.11): a set number of payments, like pay-in-4 or financing. The plan is kept as a balance (what's
+  // left on b.balAsOf, balType "plan"), so it's paid down like any other one (and older versions still see the right
+  // balance), plus b.planN, the number of payments in all. Payments made = planN minus the ones still to come.
+  const MAX_PLAN = 360;
+  function billPlan(b, s, today) {
+    if (!b || b.balType !== "plan" || !hasBalance(b)) return null;
+    const n = Math.round(+b.planN);
+    if (!(n >= 2 && n <= MAX_PLAN)) return null;
+    const x = billBalance(b, s, today);
+    if (!x) return null;
+    const toGo = x.done ? 0 : x.schedule.length;
+    return { n, made: Math.max(0, n - toGo), toGo, left: x.left, last: x.payoffDn, done: x.done };
+  }
+  // Set up (or change) a plan: n payments in all, `made` of them already paid (today's tick, if any, counts as made).
+  function planSet(b, n, made, s, today) {
+    n = Math.max(2, Math.min(MAX_PLAN, Math.round(+n) || 2));
+    made = Math.max(0, Math.min(n, Math.round(+made) || 0));
+    const amt = round2(+b.amount || 0);
+    Object.assign(b, { balType: "plan", planN: n }, balanceToSet(Object.assign({}, b, { balType: "plan" }), (n - made) * amt, s, today));
+    delete b.balEnd;
+    return b;
+  }
+  // Free trials (12.11): b.trial is the day it starts charging; nothing is due before then. b.trialKept: you said you're
+  // keeping it (no heads-up). A cancelled trial expires the day before (b.expires), like any cancelled bill.
+  function billTrial(b) { return b && typeof b.trial === "string" ? dnum(b.trial) : null; }
+  // Still in its free trial today, with a decision to make (not kept, not cancelled).
+  function trialOn(b, today) {
+    const tr = billTrial(b);
+    return tr != null && today < tr && !b.trialKept && billExpires(b) == null;
+  }
+  // Start a trial that charges on `ymd`: the schedule moves so the first charge is that day (a monthly bill comes
+  // due on that day of the month; ones that count from a start date start then).
+  function trialSet(b, ymd) {
+    const dn = dnum(ymd);
+    if (dn == null) return b;
+    const fq = b.freq || "month", d = parts(dn).d;
+    b.trial = dstr(dn); delete b.trialKept; delete b.noDate;
+    if (fq === "month") b.due = d;
+    else if (fq === "twice") { b.due = d; if (+b.due2 === d) b.due2 = d <= 15 ? d + 14 : d - 14; }
+    else if (fq !== "check") b.start = b.trial;
+    return b;
+  }
+  // Price changes (12.11): b.was is what it cost before each change, oldest first: [{ amt, until }] (until: the day
+  // it changed). The last 12 at most.
+  const MAX_WAS = 12;
+  function billWas(b) {
+    return (b && Array.isArray(b.was) ? b.was : []).filter((x) => x && Number.isFinite(+x.amt) && +x.amt > 0 && isDate(x.until))
+      .map((x) => ({ amt: round2(+x.amt), until: x.until })).slice(-MAX_WAS);
+  }
+  // Write down a price change made today (from -> to). Changes made the same day count as one, and changing it
+  // back that day takes it off. Not for setting or taking off the amount.
+  function priceChanged(b, from, to, today) {
+    from = round2(+from || 0); to = round2(+to || 0);
+    if (!(from > 0) || !(to > 0) || from === to) return b;
+    const was = billWas(b), day = dstr(today), last = was[was.length - 1];
+    if (last && last.until === day) { if (last.amt === to) was.pop(); }
+    else was.push({ amt: from, until: day });
+    if (was.length) b.was = was.slice(-MAX_WAS); else delete b.was;
+    return b;
+  }
+  // The last price change, if it was in the past year: { from, to, diff, on } ("up $2.00 since Jun 3").
+  function billPriceChange(b, today) {
+    const was = billWas(b), last = was[was.length - 1], to = round2(+b.amount || 0);
+    if (!last || !(to > 0) || last.amt === to) return null;
+    const on = dnum(last.until);
+    return today - on <= 365 && on <= today ? { from: last.amt, to, diff: round2(to - last.amt), on } : null;
+  }
+  // Bills whose price changed in the past year, biggest change a month first, and how much more (or less) they cost
+  // a month than a year ago, all together: { list: [{ b, from, to, diff, on, perMonth }], perMonth, up, down }.
+  function priceChanges(s, today) {
+    const list = [];
+    (s.bills || []).forEach((b) => {
+      if (!String(b.name || "").trim() || billGone(b, today)) return;
+      const was = billWas(b).filter((x) => { const d = dnum(x.until); return today - d <= 365 && d <= today; });
+      const to = round2(+b.amount || 0);
+      if (!was.length || !(to > 0) || was[0].amt === to) return;
+      list.push({ b, from: was[0].amt, to, diff: round2(to - was[0].amt), on: dnum(was[was.length - 1].until), perMonth: round2((to - was[0].amt) * billPerMonth(b)) });
+    });
+    list.sort((a, c) => Math.abs(c.perMonth) - Math.abs(a.perMonth) || c.on - a.on);
+    const sum = (f) => round2(list.filter(f).reduce((t, x) => t + x.perMonth, 0));
+    return { list, perMonth: sum(() => true), up: list.filter((x) => x.diff > 0).length, down: list.filter((x) => x.diff < 0).length };
+  }
+  // What a bill costs in a year at its price now ($15 a month is $180). Months it isn't paid in don't count. A payment
+  // plan or a balance being paid off counts only what's left to pay in the next 12 months (a credit line or past-due
+  // rent counts its payments). None for one-time, cancelled or expired bills, or ones with no amount.
+  function billYearly(b, s, today) {
+    const amt = round2(+b.amount || 0);
+    if (!(amt > 0) || (b.freq || "month") === "once" || billExpires(b) != null) return null;
+    const x = hasBalance(b) ? billBalance(b, s, today) : null;
+    if (x && !x.open) { const v = round2(x.schedule.filter((p) => p.dueDn < today + 365).reduce((t, p) => t + p.amount, 0)); return v > 0 ? v : null; }
+    const ms = billMonths(b);
+    return round2(amt * billPerMonth(b) * (ms ? ms.length : 12));
+  }
+  // All of them together: { total, n } (n: the bills counted).
+  function billsYearly(s, today) {
+    let total = 0, n = 0;
+    (s.bills || []).forEach((b) => { if (!String(b.name || "").trim()) return; const v = billYearly(b, s, today); if (v != null) { total += v; n++; } });
+    return { total: round2(total), n };
   }
   // Paychecks that land in a month, the bills due that month, and which paycheck pays each bill:
   // the latest paycheck on or before the due date (the last one from the month before, if none yet).
@@ -2561,7 +2669,7 @@
     shiftTimes, workedSplit, scheduledWorkMin, uptEarned, dayPlan, consecutiveRun,
     classifyDay, rateFor, payWeek, interpTax, loanAmountOn, loanPayoff, deductions, paydayFor, paycheck, nextPaycheckWeek, paychecksInRange,
     accrualOn, autoAdds, balCheckDue, projectRange, balAtShift, shiftBalances, laterFor, leaveSlots, callOffPlan, planCoverageLater, whenHave, billsMonth,
-    SPEND_CATS, spendCat, billTotals, billAdded, billMonthCheck, billStreak, payByMonth, goalPlan, paydaysBetween, billDates, billDatesAll, billNext, billOrder, billRevive, billSortDay, MONTH_FREQS, NODATE_FREQS, billMonths, billPauses, billNoDate, billPausedOn, billPause, billOff, billExpires, billExpiry, billGone, monthWords, BILL_ICONS, billIcon, iconLib, builtIcons, billLink, MAX_BILL_NOTES, NOTE_HL, NOTE_HIST_MAX, cleanNoteDoc, cleanBillNotes, noteLinks, noteSegs, noteStyle, noteHist, noteChange, noteVer, noteCommit, TRASH_DAYS, billTrashList, billTrashAdd, trashDaysLeft, EVERY_UNITS, billEvery, everyWords, billPerMonth, billStatus, billBalance, hasBalance, balanceToSet, BAL_TYPES, balTypeOf, cashNow, BILL_FREQS, BILL_PER_MONTH,
+    SPEND_CATS, spendCat, billTotals, billAdded, billMonthCheck, billStreak, payByMonth, goalPlan, paydaysBetween, billDates, billDatesAll, billNext, billOrder, billRevive, billSortDay, MONTH_FREQS, NODATE_FREQS, billMonths, billPauses, billNoDate, billPausedOn, billPause, billOff, billExpires, billExpiry, billGone, monthWords, BILL_ICONS, billIcon, iconLib, builtIcons, billLink, MAX_BILL_NOTES, NOTE_HL, NOTE_HIST_MAX, cleanNoteDoc, cleanBillNotes, noteLinks, noteSegs, noteStyle, noteHist, noteChange, noteVer, noteCommit, TRASH_DAYS, billTrashList, billTrashAdd, trashDaysLeft, EVERY_UNITS, billEvery, everyWords, billPerMonth, billStatus, billBalance, hasBalance, balanceToSet, BAL_TYPES, balTypeOf, MAX_PLAN, billPlan, planSet, billTrial, trialOn, trialSet, MAX_WAS, billWas, priceChanged, billPriceChange, priceChanges, billYearly, billsYearly, cashNow, BILL_FREQS, BILL_PER_MONTH,
     planCoverage, leavePlan, attendance,
     isHve, changeEvents, changeCheck, swapOptions,
     findDates, findTimes, findDuration,

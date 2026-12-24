@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.10" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.10" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.11" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.11" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -366,6 +366,10 @@
           <button type="button" class="btn small ghost hidden" id="notifTest">Send a test notification</button>
           <div id="notifPrefs" class="np"></div>
         </details>
+        <details class="card setup" id="billSetCard">
+          <summary><h2><span class="sec-ic" data-ic="receipt"></span>Bills</h2><small class="set-sub" id="billSetSub"></small></summary>
+          <label class="notif-switch"><span><b>Show yearly cost</b><small class="muted">What each bill costs in a year, and all of them together, in Your bills</small></span><input type="checkbox" id="yearlyToggle" role="switch" /><i aria-hidden="true"></i></label>
+        </details>
         <details class="card setup" id="setSchedule">
           <summary><h2><span class="sec-ic" data-ic="calendar"></span>Your schedule</h2><small class="set-sub" id="subSchedule"></small></summary>
           <label class="field"><span>Your name</span><input type="text" maxlength="30" data-k="name" id="nameField" /></label>
@@ -659,12 +663,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.10"></script>
-  <script src="./js/ask.js?v=12.10"></script>
-  <script src="./js/brands.js?v=12.10"></script>
-  <script src="./js/bot.js?v=12.10"></script>
-  <script src="./js/commute.js?v=12.10"></script>
-  <script src="./js/fun.js?v=12.10"></script>
-  <script src="./js/app.js?v=12.10"></script>
+  <script src="./js/calc.js?v=12.11"></script>
+  <script src="./js/ask.js?v=12.11"></script>
+  <script src="./js/brands.js?v=12.11"></script>
+  <script src="./js/bot.js?v=12.11"></script>
+  <script src="./js/commute.js?v=12.11"></script>
+  <script src="./js/fun.js?v=12.11"></script>
+  <script src="./js/app.js?v=12.11"></script>
 </body>
 </html>
