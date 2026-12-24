@@ -5275,10 +5275,10 @@
 
   /* ---------- Timely's button: drag him anywhere on screen ---------- */
   let fabDragged = false;
-  function fabBounds() {
-    const f = $("askFab"), w = f.offsetWidth || 68, h = f.offsetHeight || 68;
+  function fabBounds(dy) {
+    const f = $("askFab"), w = f.offsetWidth || 68, h = f.offsetHeight || 68, s = dy || 0;
     const bar = qs(".tabbar") ? qs(".tabbar").offsetHeight : 0;
-    return { minX: 8, minY: 8, maxX: window.innerWidth - w - 8, maxY: window.innerHeight - h - bar - 8 };
+    return { minX: 8, minY: 8 + s, maxX: window.innerWidth - w - 8, maxY: window.innerHeight - h - bar - 8 + s };
   }
   function placeFab() {
     const f = $("askFab");
@@ -5303,7 +5303,8 @@
       start.moved = true;
       hideBubble();
       f.classList.add("dragging");
-      const b = fabBounds();
+      if (f.style.translate) f.style.translate = ""; // he follows the finger itself (see fixPinnedBars)
+      const b = fabBounds(pinShift);
       const x = Math.min(b.maxX, Math.max(b.minX, e.clientX - start.ox));
       const y = Math.min(b.maxY, Math.max(b.minY, e.clientY - start.oy));
       Object.assign(f.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto" });
@@ -5313,9 +5314,12 @@
       if (start.moved) {
         fabDragged = true;
         setTimeout(() => { fabDragged = false; }, 400);
-        const r = f.getBoundingClientRect();
-        U.fab = { x: r.left / window.innerWidth, y: r.top / window.innerHeight };
+        // The spot the drag set (his box is a bit bigger while held). While iOS has the screen offset (see
+        // fixPinnedBars), save it as it looks on the screen.
+        const r = f.getBoundingClientRect(), x = parseFloat(f.style.left), y = parseFloat(f.style.top);
+        U.fab = { x: (isNaN(x) ? r.left : x) / window.innerWidth, y: ((isNaN(y) ? r.top : y) - pinShift) / window.innerHeight };
         save();
+        if (pinShift) { placeFab(); f.style.translate = `0px ${pinShift}px`; }
       }
       f.classList.remove("dragging");
       start = null;
@@ -5370,11 +5374,13 @@
     });
     ["bellBtn", "msgBtn"].forEach((id) => { if ($(id) && window.MutationObserver) new MutationObserver(sync).observe($(id), { subtree: true, childList: true, characterData: true, attributes: true }); });
     sync();
-    let shown = false, lastY = window.scrollY, ticking = false;
+    let shown = false, lastY = window.scrollY, ticking = false, hdrK = "";
+    const hdr = qs(".topbar");
     const onScroll = () => {
       ticking = false;
-      const y = Math.max(0, window.scrollY), body = document.body;
-      body.style.setProperty("--hdr-k", Math.min(1, y / 110).toFixed(3));
+      const y = Math.max(0, window.scrollY), body = document.body, k = Math.min(1, y / 110).toFixed(3);
+      // Only the header uses it: set on the body, it restyled the whole page on every frame of a scroll.
+      if (hdr && k !== hdrK) { hdrK = k; hdr.style.setProperty("--hdr-k", k); }
       const on = y > 76 && !body.classList.contains("gate-mode");
       if (on !== shown) {
         shown = on; bar.classList.toggle("on", on); bar.setAttribute("aria-hidden", String(!on));
@@ -5391,6 +5397,44 @@
     window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     window.addEventListener("resize", () => placeTabPill(true));
     onScroll();
+  }
+  // iOS 26 can leave the screen offset from the page after the keyboard closes (visualViewport.offsetTop stays
+  // above 0, and Apple hasn't fixed it yet), which draws the tab bar, Timely's button and the small header
+  // partway up the screen. When no text box is in use, move what's pinned to the screen's edges back by that
+  // offset. Normally the offset is 0 and this changes nothing; while typing, the phone's own handling stays.
+  let pinShift = 0;
+  function fixPinnedBars() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const SEL = ".tabbar, #askFab, .t-bubble, .toast, .mini-bar, .admin-bar, .admin-frame, .sheet-wrap, .chat-pop, .pin-wrap, .gate";
+    const typing = () => {
+      const a = document.activeElement;
+      return !!a && (a.isContentEditable || a.tagName === "TEXTAREA" || a.tagName === "SELECT" || (a.tagName === "INPUT" && !/^(checkbox|radio|range|button|submit|reset|color|file|image)$/i.test(a.type)));
+    };
+    let raf = 0, holdTo = 0;
+    const apply = () => {
+      raf = 0;
+      if (Date.now() < holdTo) return;
+      // Only a screen pushed down is the bug (the bounce at the top of a page can read below 0).
+      const y = typing() || Math.abs(vv.scale - 1) > 0.01 ? 0 : Math.round(vv.offsetTop), v = y >= 2 ? y : 0;
+      if (!v && !pinShift) return;
+      pinShift = v;
+      qsa(SEL).forEach((el) => {
+        // Timely's button while it's dragged follows the finger, so it's left alone until he's dropped.
+        const want = v && !el.classList.contains("dragging") ? `0px ${v}px` : "";
+        if (el.style.translate !== want) el.style.translate = want;
+      });
+    };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    vv.addEventListener("resize", soon);
+    vv.addEventListener("scroll", soon);
+    window.addEventListener("scroll", soon, { passive: true });
+    document.addEventListener("click", soon, true); // a tap can open a window that needs lining up too
+    document.addEventListener("focusin", () => { holdTo = 0; soon(); });
+    document.addEventListener("focusout", () => { holdTo = Date.now() + 450; setTimeout(soon, 500); }); // let the keyboard finish closing
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(soon, 250); });
+    window.addEventListener("pageshow", () => setTimeout(soon, 250));
+    soon();
   }
   // Put the speech bubble next to Timely, wherever he is.
   // Timely's heads-up sits in the page under the balances, so it never covers anything.
@@ -7089,7 +7133,12 @@
     if (f && Date.now() - f.t < 15e3) {
       const m = r.messages.find((x) => x.at === f.at) || r.messages.filter((x) => x.at <= f.at + 2e3 && x.at >= f.at - 6e4).pop();
       const el = m && body.querySelector(`[data-mid="${m.id}"]`);
-      if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("bub-flash"); setTimeout(() => el.classList.remove("bub-flash"), 1800); }
+      if (el) {
+        // Scroll the chat only: scrollIntoView could also move the page (or the screen on iOS) under the open window.
+        const top = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+        body.scrollTop = Math.max(0, top - (body.clientHeight - el.offsetHeight) / 2);
+        el.classList.add("bub-flash"); setTimeout(() => el.classList.remove("bub-flash"), 1800);
+      }
     }
     msgHelpRender(r.messages);
   }
@@ -8798,6 +8847,7 @@
   wireBills();
   wireFab();
   wireScroll();
+  fixPinnedBars();
   wireToday();
   wireInsights();
   wireGoals();
