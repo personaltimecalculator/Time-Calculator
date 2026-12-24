@@ -179,6 +179,20 @@
   // every year and lasts all day; its date's year is the year they were born when age is on.
   const EV_REPEATS = ["none", "day", "week", "2week", "month", "year"];
   const MAX_EVENTS = 300, MAX_EV_TITLE = 80, MAX_EV_NOTES = 500;
+  // 12.12: your own calendar subjects (Doctor, Car, ...), each with a color and a drawn icon. Birthdays, Holidays and
+  // Bills are built in (only their colors change, in S.calColors).
+  const MAX_SUBJECTS = 30, MAX_SUBJ_NAME = 24;
+  const okColor = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+  function cleanSubject(x) {
+    if (!x || typeof x !== "object") return null;
+    const name = String(x.name || "").replace(/\s+/g, " ").trim().slice(0, MAX_SUBJ_NAME), id = String(x.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24);
+    if (!name || !id || /^(ev|bday|hol|bill|shared)$/.test(id)) return null;
+    return { id, name, color: okColor(x.color) ? x.color.toLowerCase() : "#3b82f6", icon: /^[a-z0-9]{2,16}$/.test(x.icon || "") ? x.icon : "calstar" };
+  }
+  function cleanSubjects(list) {
+    const seen = new Set();
+    return (Array.isArray(list) ? list : []).map(cleanSubject).filter((x) => x && !seen.has(x.id) && seen.add(x.id)).slice(0, MAX_SUBJECTS);
+  }
   const evRepeat = (ev) => (ev && ev.kind === "bday" ? "year" : EV_REPEATS.indexOf(ev && ev.repeat) >= 0 ? ev.repeat : "none");
   const evAllDay = (ev) => !!(ev && (ev.kind === "bday" || ev.allDay || parseTime(ev.start) == null));
   // How many days after its first day an event ends (0 = the same day). Only all-day events run over several days.
@@ -241,6 +255,7 @@
     if (ev.alert != null && ev.alert !== "" && +ev.alert >= 0 && +ev.alert <= 20160) out.alert = Math.round(+ev.alert);
     if (ev.countdown) out.countdown = true;
     if (kind === "bday" && ev.age) out.age = true;
+    if (kind === "event" && typeof ev.subj === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(ev.subj)) out.subj = ev.subj;
     if (ev.notes) out.notes = String(ev.notes).slice(0, MAX_EV_NOTES);
     ["made", "updated"].forEach((k) => { if (+ev[k] > 0) out[k] = +ev[k]; });
     return out;
@@ -292,7 +307,7 @@
       // Show what each bill costs in a year, and the total (Settings → Bills; off until you turn it on).
       yearlyCost: false,
       // Timely reminders: { id, at (ms), text, fired }. notify: show phone notifications.
-      reminders: [], events: [], countHol: [], notify: false,
+      reminders: [], events: [], countHol: [], evSubjects: [], calColors: {}, evSeen: {}, notify: false,
       // Which notifications come to the phone, and quiet hours (blank times: picked from the shift type).
       notifPrefs: { off: [], lead: 60, lowUpt: 240, payAmt: false, quiet: { on: false, from: "", to: "", rem: true } },
     };
@@ -2664,7 +2679,7 @@
     pad, round2, clamp, parseTime, timeStr, fmtClock, fmtDur, fmtHours, money, normalizeAfter, overlap, roundUpBlock,
     fromYMD, dnum, parts, dstr, weekday, weekStartOf, todayNum, daysInMonth, addMonths, fmtDate, localMs,
     holidaysForYear, holidayName, nextHoliday,
-    easterDay, PERSONAL_HOLIDAYS, personalHolidays, EV_REPEATS, MAX_EVENTS, MAX_EV_TITLE, MAX_EV_NOTES, evRepeat, evAllDay, evLength, evStarts, evNext, evAlertAt, cleanEvent,
+    easterDay, PERSONAL_HOLIDAYS, personalHolidays, EV_REPEATS, MAX_EVENTS, MAX_EV_TITLE, MAX_EV_NOTES, evRepeat, evAllDay, evLength, evStarts, evNext, evAlertAt, cleanEvent, MAX_SUBJECTS, MAX_SUBJ_NAME, cleanSubject, cleanSubjects,
     defaultSettings, TAX_EST, taxPct, taxRange, withDefaults, merge,
     shiftTimes, workedSplit, scheduledWorkMin, uptEarned, dayPlan, consecutiveRun,
     classifyDay, rateFor, payWeek, interpTax, loanAmountOn, loanPayoff, deductions, paydayFor, paycheck, nextPaycheckWeek, paychecksInRange,

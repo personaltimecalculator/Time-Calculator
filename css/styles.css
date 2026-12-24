@@ -2488,3 +2488,53 @@ body[data-theme="light"] .bill-edit .be-mini .tri { color: #7e22ce; }
 .ins-pc-sum { margin: 0 0 6px; font-size: 14px; }
 .ins-pc .ins-bill b.late { color: var(--red); }
 .ins-pc .ins-bill b.good { color: #16a34a; }
+
+/* 12.12: calendar subjects, drawn icons, live countdowns and shared events */
+.hi.mono .a { stroke: currentColor; }
+.hi.mono .dot, .hi.mono .dot circle, .hi.mono .a.dot, .hi.mono .a.dot circle { fill: currentColor; stroke: none; }
+.pcal-filt .pf-ic { width: 15px; height: 15px; color: var(--c); }
+.pcal-filt button[aria-pressed="false"] .pf-ic { color: var(--muted); opacity: .75; }
+.pcal-filt .pf-edit { border-style: dashed; }
+.pcal-filt .pf-edit .pf-ic { color: var(--muted); }
+.ev-subjs { flex-wrap: wrap; overflow: visible; margin: 0 0 6px; }
+.ev-newsubj { display: flex; gap: 8px; margin: 0 0 8px; }
+.ev-newsubj input { flex: 1; min-width: 0; }
+.pd-tile { flex: none; align-self: center; display: grid; place-items: center; width: 34px; height: 34px; margin-left: 8px; border-radius: 10px; color: var(--c); background: var(--card); background: color-mix(in srgb, var(--c) 17%, transparent); }
+.pd-tile .hi { width: 19px; height: 19px; }
+.cd-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--c); background: var(--card2); background: color-mix(in srgb, var(--c) 17%, var(--card2)); }
+.cd-ic .hi { width: 22px; height: 22px; }
+.td-count .cd-row { gap: 10px; }
+.td-count .cd-n { flex: none; min-width: 56px; padding: 0 8px; margin-left: auto; }
+.cd-n b, .ps-when { font-variant-numeric: tabular-nums; }
+.cd-live { display: flex; gap: 6px; }
+.cd-live > span { display: grid; justify-items: center; min-width: 21px; }
+.cd-n .cd-live b { font-size: 17px; }
+.cd-n .cd-live small { font-size: 9.5px; }
+.ps-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--c); background: var(--card2); background: color-mix(in srgb, var(--c) 17%, transparent); }
+.ps-ic .hi { width: 17px; height: 17px; }
+.ps-row .ps-when { flex: none; order: 3; margin-left: auto; padding-left: 6px; text-align: right; }
+.sj-list, .sj-evs { display: grid; gap: 6px; }
+.sj-list > p { margin: 0 0 4px; }
+.sj-row, .sj-ev { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; text-align: left; border: 1px solid var(--line); background: var(--card2); color: inherit; font: inherit; border-radius: 12px; padding: 6px 10px 6px 0; cursor: pointer; }
+.sj-row .pd-main, .sj-ev .pd-main { padding: 2px 0; }
+.sj-go { flex: none; color: var(--muted); width: 16px; height: 16px; }
+.sj-h { font-size: 12px; font-weight: 800; margin: 10px 0 0; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.sj-new { justify-self: start; }
+.sj-name { display: flex; align-items: flex-end; gap: 10px; }
+.sj-name .field { flex: 1; min-width: 0; margin: 0; }
+.sj-name .pd-tile, .sj-built .pd-tile, .sev-head .pd-tile { width: 44px; height: 44px; margin: 0 0 2px; border-radius: 13px; }
+.sj-name .pd-tile .hi, .sj-built .pd-tile .hi, .sev-head .pd-tile .hi { width: 24px; height: 24px; }
+.sj-built { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.sj-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.sj-icons button { display: grid; place-items: center; height: 40px; border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 10px; cursor: pointer; padding: 0; }
+.sj-icons button .hi { width: 21px; height: 21px; }
+.sj-icons button[aria-pressed="true"] { border-color: var(--acc-text); color: var(--acc-text); background: color-mix(in srgb, var(--acc-text) 14%, var(--card2)); }
+.ev-share { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 6px; }
+.ev-share > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.sev-head { display: flex; align-items: center; gap: 10px; }
+.sev-head .pd-main b { white-space: normal; }
+.sev-from { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 13px; color: var(--muted); }
+.sev-notes { white-space: pre-wrap; background: var(--card2); border-radius: 10px; padding: 8px 10px; margin: 0; font-size: 13.5px; }
+#tabsBody .notif-switch { margin-top: 10px; }
+#tabsBody .btn-row { margin-top: 8px; }
+.et-btn:disabled { opacity: .35; cursor: default; }

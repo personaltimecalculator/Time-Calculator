@@ -92,6 +92,45 @@
     history: '<path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.8V9h4.2"/><path class="a" d="M12 8.3V12l2.6 1.6"/>',
     camera: '<path d="M4.5 8h2.6l1.5-2.5h6.8L16.9 8h2.6A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-9A1.5 1.5 0 0 1 4.5 8z"/><circle class="a" cx="12" cy="13.6" r="3.4"/>',
     arrow: '<path class="a" d="M4.5 12h14M13.5 7l5 5-5 5"/>',
+    // 12.12: holidays and calendar subjects.
+    tree: '<path d="M12 3 7.4 9h2.5L5.8 14.5H9L5 20h14l-4-5.5h3.2L14.1 9h2.5z"/><path d="M12 20v1.5"/><g class="a dot"><circle cx="10.6" cy="12" r="1"/><circle cx="13.8" cy="16.6" r="1"/><circle cx="9.6" cy="17.6" r=".9"/></g>',
+    pumpkin: '<path d="M12 7.6c-4.8 0-8 2.6-8 6.4s3.2 6.5 8 6.5 8-2.7 8-6.5-3.2-6.4-8-6.4z"/><path d="M12 7.7c-1.9 1.6-2.6 3.9-2.6 6.3s.7 4.8 2.6 6.4M12 7.7c1.9 1.6 2.6 3.9 2.6 6.3s-.7 4.8-2.6 6.4"/><path class="a" d="M12 7.6c0-1.7.7-3 2.1-4"/>',
+    flag: '<path d="M5.5 21V3.8"/><path d="M5.5 4.6c2.2-1.3 4.3-1.3 6.5 0s4.3 1.3 6.5 0v8.6c-2.2 1.3-4.3 1.3-6.5 0s-4.3-1.3-6.5 0"/><path class="a" d="M5.5 8.9c2.2-1.3 4.3-1.3 6.5 0s4.3 1.3 6.5 0"/>',
+    clover: '<path d="M12 12c-2.6-1.6-4.2-3.1-4.2-5a2.1 2.1 0 0 1 4.2-.4 2.1 2.1 0 0 1 4.2.4c0 1.9-1.6 3.4-4.2 5z"/><path d="M12 12c-2.6-1.6-4.2-3.1-4.2-5a2.1 2.1 0 0 1 4.2-.4 2.1 2.1 0 0 1 4.2.4c0 1.9-1.6 3.4-4.2 5z" transform="rotate(120 12 12)"/><path d="M12 12c-2.6-1.6-4.2-3.1-4.2-5a2.1 2.1 0 0 1 4.2-.4 2.1 2.1 0 0 1 4.2.4c0 1.9-1.6 3.4-4.2 5z" transform="rotate(240 12 12)"/><path class="a" d="M12 12.2c.1 3.3 1 6 2.7 8.3"/>',
+    egg: '<path d="M12 3.5c-3.4 0-6 5.4-6 9.6a6 6 0 0 0 12 0c0-4.2-2.6-9.6-6-9.6z"/><path class="a" d="M6.4 12.6 8.7 11l2.2 1.6 2.2-1.6 2.2 1.6 2.3-1.6"/>',
+    flower: '<circle cx="12" cy="5.7" r="2.2"/><circle cx="15.1" cy="7.9" r="2.2"/><circle cx="13.9" cy="11.6" r="2.2"/><circle cx="10.1" cy="11.6" r="2.2"/><circle cx="8.9" cy="7.9" r="2.2"/><circle class="a dot" cx="12" cy="9.1" r="1.7"/><path d="M12 13.8v6.7M12 18c-1.6-2-3.9-2.3-5.2-1.7.9 2.2 3 2.8 5.2 1.7z"/>',
+    tie: '<path d="M9.6 3.5h4.8l-1.1 3h-2.6z"/><path d="M10.7 6.5 8.6 16l3.4 4.5 3.4-4.5-2.1-9.5"/><path class="a" d="M10 11.6l4.3-2.2M9.4 15l5.7-2.9"/>',
+    leaf: '<path d="M19.5 4.5C10.2 4.5 4.5 9 4.5 15.4c0 1.6.4 2.9 1 4.1 6.6.5 14-3.4 14-15z"/><path class="a" d="M3.8 20.6c3.9-5.4 7.5-8.7 11.6-11.4"/>',
+    fireworks: '<path class="a" d="M12 3v3M12 13.4v2.6M5.6 9.7h3M15.4 9.7h3M7.5 5.2l2.1 2.1M14.4 12.1l2.1 2.1M7.5 14.2l2.1-2.1M14.4 7.3l2.1-2.1"/><path d="M12 16c0 2.1-.6 3.4-1.6 4.5"/><g class="dot"><circle cx="18.6" cy="18.4" r="1"/><circle cx="5.2" cy="18.6" r="1"/><circle cx="19.4" cy="3.8" r=".9"/></g>',
+    steth: '<path d="M6.5 3.5V8a4 4 0 0 0 8 0V3.5"/><path d="M5.3 3.5h2.4M13.3 3.5h2.4"/><path d="M10.5 12v3a4 4 0 0 0 8 0v-1.2"/><circle class="a" cx="18.5" cy="11.8" r="2"/>',
+    tooth: '<path d="M8 4c-2.4 0-3.8 1.9-3.8 4.4 0 2.2.8 3.6 1.5 5.2.8 1.9 1 6.9 2.9 6.9 1.6 0 1.6-4.6 3.4-4.6s1.8 4.6 3.4 4.6c1.9 0 2.1-5 2.9-6.9.7-1.6 1.5-3 1.5-5.2C19.8 5.9 18.4 4 16 4c-1.7 0-2.6.9-4 .9S9.7 4 8 4z"/><path class="a" d="M8.2 7.6c1.2.6 2.5.9 3.8.9"/>',
+    plane: '<path d="M12 2.6c1 0 1.6 1.2 1.6 2.6v4.5l6.9 4v2.1l-6.9-2v4l2.3 1.7v1.6L12 20.2l-3.9.9v-1.6l2.3-1.7v-4l-6.9 2v-2.1l6.9-4V5.2c0-1.4.6-2.6 1.6-2.6z" transform="rotate(45 12 12)"/><path class="a" d="M3.5 20.5l2.6-2.6"/>',
+    dine: '<path d="M6.8 3.5V9a2.2 2.2 0 0 0 4.4 0V3.5M9 11.2v9.3M9 3.5V8"/><path class="a" d="M17.2 20.5v-17c-2.1 1.2-3.2 3.7-3.2 6.6 0 2.1 1.1 3.2 3.2 3.2"/>',
+    music: '<path d="M9 17.8V5.6l10-2.1v12.3"/><circle cx="6.6" cy="17.8" r="2.4"/><circle cx="16.6" cy="15.8" r="2.4"/><path class="a" d="M9 9.6l10-2.1"/>',
+    ball: '<circle cx="12" cy="12" r="8.5"/><path class="a" d="M12 7.7l3.9 2.8-1.5 4.6H9.6l-1.5-4.6z"/><path d="M12 3.5v4.2M15.9 10.5l4.2-1.3M14.4 15.1l2.6 3.5M9.6 15.1 7 18.6M8.1 10.5 3.9 9.2"/>',
+    scissors: '<circle cx="6.6" cy="17.6" r="2.8"/><circle cx="17.4" cy="17.6" r="2.8"/><path d="M8.5 15.5 18 4M15.5 15.5 6 4"/><circle class="a dot" cx="12" cy="11.3" r="1"/>',
+    pill: '<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path class="a" d="M9.5 9.5l5 5"/>',
+    hair: '<path d="M8.5 4.5h7.2l3.3 1.4v4.4l-3.3 1.4H8.5a3.6 3.6 0 0 1 0-7.2z"/><circle cx="8.5" cy="8.1" r="1.4"/><path d="M9.6 11.7l1.1 7.3a1.4 1.4 0 0 0 1.4 1.2h.6a1.4 1.4 0 0 0 1.4-1.6l-1-6.9"/><path class="a" d="M20.6 5.9l1.4-.8M20.9 8.1h1.6M20.6 10.3l1.4.8"/>',
+    lashes: '<path d="M3 13.5c2.3-3 5.3-4.5 9-4.5s6.7 1.5 9 4.5c-2.3 3-5.3 4.5-9 4.5s-6.7-1.5-9-4.5z"/><circle cx="12" cy="13.5" r="2.3"/><path class="a" d="M5.4 11 4 9.3M8.4 9.7l-.8-2.1M12 9V6.8M15.6 9.7l.8-2.1M18.6 11l1.4-1.7"/>',
+    nail: '<rect x="10" y="2.8" width="4" height="6.2" rx="1"/><path d="M8.2 9h7.6a1.6 1.6 0 0 1 1.6 1.6v8.3a1.6 1.6 0 0 1-1.6 1.6H8.2a1.6 1.6 0 0 1-1.6-1.6v-8.3A1.6 1.6 0 0 1 8.2 9z"/><path class="a" d="M6.6 13.6h10.8"/>',
+    date: '<g transform="rotate(9 7 18)"><path d="M4 4.5h6v3a3 3 0 0 1-6 0z"/><path d="M7 10.5V18M4.8 18h4.4"/><path class="a" d="M4.3 7h5.4"/></g><g transform="rotate(-9 17 18)"><path d="M14 4.5h6v3a3 3 0 0 1-6 0z"/><path d="M17 10.5V18M14.8 18h4.4"/><path class="a" d="M14.3 7h5.4"/></g><path class="a" d="M12 1.6v1.7M9.7 2.4l.8 1.3M14.3 2.4l-.8 1.3"/>',
+    golf: '<path d="M9 18.6V3.5"/><path class="a" d="M9 3.5l7.4 3.1L9 9.7"/><ellipse cx="9" cy="19" rx="5.5" ry="1.8"/><circle cx="18" cy="17.4" r="1.7"/>',
+    bowling: '<path d="M8 3c-1.4 0-2.2 1.1-2.2 2.5 0 1.3.7 2 .7 3.2 0 1.6-2.3 3.2-2.3 6.6 0 2.3.8 4.2 1.4 5.2h4.8c.6-1 1.4-2.9 1.4-5.2 0-3.4-2.3-5-2.3-6.6 0-1.2.7-1.9.7-3.2C10.2 4.1 9.4 3 8 3z"/><path class="a" d="M6.7 8.7h2.6"/><circle cx="16.9" cy="15.5" r="4.6"/><g class="a dot"><circle cx="15.6" cy="13.8" r=".85"/><circle cx="18.1" cy="13.3" r=".85"/><circle cx="17.9" cy="15.9" r=".85"/></g>',
+    hotel: '<path d="M3.5 19.5v-14M3.5 15.5h17v4M20.5 15.5v-3a2.5 2.5 0 0 0-2.5-2.5h-7v5.5"/><circle class="a" cx="7.4" cy="12.2" r="2"/>',
+    rings: '<circle cx="9" cy="14.2" r="5.3"/><circle class="a" cx="15" cy="14.2" r="5.3"/><path class="a" d="M13.5 6.8l1.5-2 1.5 2-1.5 2.1z"/>',
+    cat: '<path d="M5 9.5V4l4.2 3.3a9.2 9.2 0 0 1 5.6 0L19 4v5.5c.9 1.2 1.5 2.7 1.5 4.3 0 4-3.8 6.7-8.5 6.7s-8.5-2.7-8.5-6.7c0-1.6.6-3.1 1.5-4.3z"/><g class="a dot"><circle cx="9.2" cy="13" r="1"/><circle cx="14.8" cy="13" r="1"/></g><path class="a" d="M11.2 15.6h1.6L12 16.5zM5.7 15.2l2.5.4M6 17.4l2.3-.6M18.3 15.2l-2.5.4M18 17.4l-2.3-.6"/>',
+    catpaw: '<path d="M12 11.6c-2.9 0-5.6 2.7-5.6 5.4 0 1.9 1.4 3.1 3 3.1 1.1 0 1.8-.6 2.6-.6s1.5.6 2.6.6c1.6 0 3-1.2 3-3.1 0-2.7-2.7-5.4-5.6-5.4z"/><g class="a dot"><ellipse cx="5.3" cy="11.2" rx="1.7" ry="2.1"/><ellipse cx="9.2" cy="7.1" rx="1.8" ry="2.3"/><ellipse cx="14.8" cy="7.1" rx="1.8" ry="2.3"/><ellipse cx="18.7" cy="11.2" rx="1.7" ry="2.1"/></g>',
+    pc: '<rect x="2.5" y="4.5" width="12.5" height="9.5" rx="1.6"/><path d="M8.75 14v3.5M6 17.5h5.5"/><rect x="17" y="4.5" width="4.5" height="15" rx="1.2"/><path class="a" d="M19.25 7.5v.01M18.6 10h1.3M6.3 9.2h2.8M7.7 7.8v2.8"/><circle class="a dot" cx="11.6" cy="9.2" r=".8"/>',
+    gamepad: '<path d="M7.2 7h9.6a4.6 4.6 0 0 1 4.5 3.7l1 5.2a2.6 2.6 0 0 1-4.6 2.1L15.9 16H8.1l-1.8 2a2.6 2.6 0 0 1-4.6-2.1l1-5.2A4.6 4.6 0 0 1 7.2 7z"/><path d="M7.6 10v3.2M6 11.6h3.2"/><g class="a dot"><circle cx="15.6" cy="10.6" r="1"/><circle cx="17.6" cy="12.6" r="1"/></g>',
+    coffee: '<path d="M4.5 9.5h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 11h1.3a2.3 2.3 0 0 1 0 4.6h-1.6"/><path class="a" d="M8 3.8c-.8.9-.8 1.8 0 2.7M11.5 3.5c-.8.9-.8 1.8 0 2.7M15 3.8c-.8.9-.8 1.8 0 2.7"/>',
+    book: '<path d="M12 6.5C10.3 5 7.9 4.5 4.5 4.5v13c3.4 0 5.8.5 7.5 2 1.7-1.5 4.1-2 7.5-2v-13c-3.4 0-5.8.5-7.5 2z"/><path class="a" d="M12 6.5v13"/>',
+    tent: '<path d="M2.5 19.5h19M12 4.5 4 19.5M12 4.5l8 15M10.5 4.5h3"/><path class="a" d="M12 11.5l-3 8M12 11.5l3 8"/>',
+    mountain: '<path d="M2.5 19.5 9 8l4.2 6.8 2.6-3.6 5.7 8.3z"/><path class="a" d="M7.2 11.2 9 8l1.9 3.1-1.1-.6-.9.9z"/>',
+    bike: '<circle cx="5.8" cy="16" r="3.7"/><circle cx="18.2" cy="16" r="3.7"/><path d="M5.8 16H11L9.4 9.5 5.8 16M9.4 9.5H16L11 16M16 9.5l2.2 6.5"/><path class="a" d="M8.2 8.4h2.6M16 9.5V7.6h1.6M14.6 7.6H16"/>',
+    bottle: '<path d="M9.5 7.5h5v.5c1.2.6 2 1.8 2 3.2v7.6a1.7 1.7 0 0 1-1.7 1.7H9.2a1.7 1.7 0 0 1-1.7-1.7v-7.6c0-1.4.8-2.6 2-3.2z"/><path d="M10.2 7.5V5.8h3.6v1.7M11 5.8c0-1.6.4-2.6 1-2.6s1 1 1 2.6"/><path class="a" d="M7.5 12.5h3M7.5 15.5h3"/>',
+    popcorn: '<path d="M5.5 9.5h13l-1.6 10.2a1.5 1.5 0 0 1-1.5 1.3H8.6a1.5 1.5 0 0 1-1.5-1.3z"/><path class="a" d="M9.7 9.5l.5 11.5M14.3 9.5l-.5 11.5"/><path d="M5.5 9.5c-1-2.2.6-4 2.6-3.5.3-1.9 2.2-2.8 3.9-2 1.7-.8 3.6.1 3.9 2 2-.5 3.6 1.3 2.6 3.5"/>',
+    lipstick: '<rect x="8.5" y="13.5" width="7" height="7.5" rx="1"/><path d="M9.6 13.5V10h4.8v3.5"/><path class="a" d="M10.4 10V6.4L13.6 4v6"/>',
+    spa: '<path d="M12 19.5c-3.3-1.6-5-4.4-5-7.6 0-1.6.4-3.2 1.3-4.6 1.6 1.3 2.9 2.7 3.7 4.3.8-1.6 2.1-3 3.7-4.3.9 1.4 1.3 3 1.3 4.6 0 3.2-1.7 6-5 7.6z"/><path class="a" d="M12 19.5c-4.6 0-8-1.9-9.2-5 1.9-.5 3.7-.4 5.3.2M12 19.5c4.6 0 8-1.9 9.2-5-1.9-.5-3.7-.4-5.3.2"/>',
   };
   const ico = (name, cls) => `<svg class="hi${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   // Put the drawn icons in the page (anything with data-ic="name").
@@ -1503,6 +1542,7 @@
     withOdo(el, () => { el.innerHTML = cards.join("") + `<button type="button" class="td-edit" data-go="edit">${ico("pencil")} Edit Today</button>`; });
     if (todayAnim) { todayAnim = false; countUp(el); }
     if (payday) paydayFx(t);
+    cdTick();
   }
   // This week at a glance: each day's shift or time off, hours so far and what they've earned (before taxes).
   function weekStripHtml(t, now) {
@@ -4522,6 +4562,7 @@
     if (!ref) return;
     if (/^[#]|^g:/.test(ref)) { msgFocus = at ? { at, t: Date.now() } : null; openMessages(ref); return; }
     if (ref.startsWith("pcal:")) { closeChat(); pcalJump(T.dnum(ref.slice(5)), "top"); return; }
+    if (ref.startsWith("e:")) { closeChat(); sevOpen(ref.slice(2).replace(/[^A-Za-z0-9_-]/g, "")); return; }
     if (ref.startsWith("admin:")) {
       closeChat(); showTab("more", "admin"); window.scrollTo(0, 0);
       if (ref === "admin:problems") { admGoProb = true; setTimeout(admScrollProb, 400); }
@@ -4552,7 +4593,7 @@
     else toast("That bill isn't in your bills anymore.");
   }
   // Each kind of notification: its drawing and color (bill ones show the bill's own icon while it's in your bills).
-  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"] };
+  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"] };
   // A notification's text without the emoji it starts with (its drawn icon is beside it).
   function noteText(t) { return String(t).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF](?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u, ""); }
   const noteIcon = (kind) => { const x = NOTE_ICON[kind] || ["bell", "#64748b"]; return drawnTile(x[0], x[1], "nt"); };
@@ -5211,7 +5252,35 @@
      bills. Events are saved with your settings (S.events), so they reach your other phone; what's shown is per phone. */
   const EV_COLORS = [["#3b82f6", "Blue"], ["#10b981", "Green"], ["#f59e0b", "Amber"], ["#ef4444", "Red"], ["#a78bfa", "Purple"], ["#f472b6", "Pink"], ["#14b8a6", "Teal"], ["#64748b", "Gray"]];
   const HOL_COLOR = "#eab308", BDAY_COLOR = "#ec4899", BILL_COLOR = "#f97316";
-  const PCAL_LAYERS = [["bday", "Birthdays", BDAY_COLOR], ["hol", "Holidays", HOL_COLOR], ["bill", "Bills", BILL_COLOR]];
+  // Built in: [key, name, icon, color]. Your own subjects (S.evSubjects: Doctor, Car, Hair...) come after them.
+  const PCAL_LAYERS = [["bday", "Birthdays", "cake", BDAY_COLOR], ["hol", "Holidays", "flag", HOL_COLOR], ["bill", "Bills", "receipt", BILL_COLOR]];
+  const SUBJ_ICONS = [["calstar", "Star"], ["steth", "Doctor"], ["tooth", "Dentist"], ["pill", "Medicine"], ["hair", "Hair"], ["scissors", "Haircut"], ["lashes", "Lashes"],
+    ["nail", "Nails"], ["lipstick", "Makeup"], ["spa", "Spa"], ["car", "Car"], ["plane", "Travel"], ["hotel", "Hotel"], ["work", "Work"], ["cap", "School"], ["book", "Books"],
+    ["gym", "Gym"], ["ball", "Sports"], ["golf", "Golf"], ["bowling", "Bowling"], ["bike", "Biking"], ["mountain", "Hiking"], ["tent", "Camping"], ["heart", "Love"],
+    ["date", "Date night"], ["rings", "Anniversary"], ["gift", "Party"], ["users", "Family and friends"], ["bottle", "Baby"], ["paw", "Pets"], ["cat", "Cat"],
+    ["catpaw", "Cat paw"], ["home", "Home"], ["cart", "Shopping"], ["dine", "Food"], ["coffee", "Coffee"], ["music", "Music"], ["ticket", "Tickets"], ["popcorn", "Movies"],
+    ["gamepad", "Gaming"], ["pc", "Gaming PC"], ["wrench", "Repairs"], ["cash", "Money"]];
+  const HOL_ICON = { newyear: "fireworks", valentine: "heart", presidents: "flag", dst: "timer", stpatrick: "clover", easter: "egg", cinco: "sparkle", mother: "flower",
+    memorial: "flag", father: "tie", juneteenth: "flag", independence: "fireworks", labor: "work", columbus: "flag", halloween: "pumpkin", dstend: "timer", veterans: "medal",
+    thanksgiving: "leaf", xmaseve: "tree", christmas: "tree", nye: "fireworks" };
+  // A first guess at a new subject's icon, from its name (you can pick another).
+  const SUBJ_GUESS = [[/haircut|barber|\btrim/, "scissors"], [/hair|salon|blowout/, "hair"], [/lash|brow|\bwax/, "lashes"], [/nail|\bmani|\bpedi/, "nail"],
+    [/makeup/, "lipstick"], [/\bspa\b|massage|facial/, "spa"], [/dentist|dental|teeth|tooth|ortho/, "tooth"], [/pharm|\bmeds\b|medic|\bpills?\b|prescri/, "pill"],
+    [/doct|\bdr\b|clinic|checkup|physical|hospital|therap|health/, "steth"], [/\bvets?\b|\bdogs?\b|pupp/, "paw"], [/\bcats?\b|kitten/, "cat"], [/golf/, "golf"],
+    [/bowl/, "bowling"], [/\bbik|cycling/, "bike"], [/\bhik|trail/, "mountain"], [/\bcamp/, "tent"], [/gym|workout|yoga|fitness|\brun/, "gym"],
+    [/gaming|game night|video ?games?|xbox|playstation|nintendo/, "gamepad"], [/\bpc\b|computer/, "pc"], [/sport|soccer|football|basketball|baseball|practice|\bteam/, "ball"],
+    [/anniv|wedding/, "rings"], [/\bdate/, "date"], [/\blove|partner/, "heart"], [/hotel|airbnb|resort|\bstay/, "hotel"], [/flight|\btrip|travel|vacation|airport/, "plane"],
+    [/\bcars?\b|\boil\b|\btires?\b|smog|\bdmv\b|mechanic/, "car"], [/baby|daycare|pediatric|nanny/, "bottle"], [/school|\bclass|\bexams?\b|college|homework/, "cap"],
+    [/\bbook|\bread|library|study/, "book"], [/movie|cinema|\bfilm/, "popcorn"], [/concert|music|\bband\b|piano|guitar/, "music"], [/party|gift|shower|birthday/, "gift"],
+    [/\bshows?\b|ticket|theat/, "ticket"], [/dinner|lunch|breakfast|brunch|restaurant|\bfood/, "dine"], [/coffee|cafe/, "coffee"], [/family|friend|\bkids?\b/, "users"],
+    [/\bhome|house|clean|\brent\b/, "home"], [/shop|grocer|\bstore|errand/, "cart"], [/\bwork|meeting|office|\bjob|\bshift/, "work"], [/repair|\bfix|maint/, "wrench"],
+    [/\bpay|\bbank|money|\btax(es)?\b/, "cash"]];
+  const subjGuess = (name) => { const n = String(name || "").toLowerCase(), m = SUBJ_GUESS.find((x) => x[0].test(n)); return m ? m[1] : "calstar"; };
+  const calColor = (k) => { const c = S.calColors && S.calColors[k]; return TB.okHex(c) ? c.toLowerCase() : (PCAL_LAYERS.find((l) => l[0] === k) || [0, 0, 0, EV_COLORS[0][0]])[3]; };
+  let subjSrc = null, subjList = [];
+  const subjAll = () => { if (subjSrc !== S.evSubjects) { subjSrc = S.evSubjects; subjList = T.cleanSubjects(S.evSubjects); } return subjList; };
+  const subjOf = (id) => (id ? subjAll().find((x) => x.id === id) || null : null);
+  const subjIcon = (x) => (x && ICONS[x.icon] ? x.icon : "calstar");
   const EV_REPEAT_LABEL = { none: "Never", day: "Every day", week: "Every week", "2week": "Every 2 weeks", month: "Every month", year: "Every year" };
   const EV_ALERTS = {
     timed: [["", "None"], [0, "When it starts"], [5, "5 minutes before"], [15, "15 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [120, "2 hours before"], [1440, "1 day before"], [2880, "2 days before"], [10080, "1 week before"]],
@@ -5220,7 +5289,40 @@
   const calView = () => (U.calView === "personal" ? "personal" : "work");
   const pcalOn = (k) => k === "ev" || (Array.isArray(U.pcalHide) ? U.pcalHide : []).indexOf(k) < 0;
   const evAll = () => (Array.isArray(S.events) ? S.events : []).filter((e) => e && e.id && T.dnum(e.date) != null);
-  const evColor = (ev) => (ev.kind === "bday" ? BDAY_COLOR : TB.okHex(ev.color) ? ev.color : EV_COLORS[0][0]);
+  // Events people shared with you (U.sev, from the server) as calendar events. What you set for one (its subject on
+  // your calendar, an alert, a countdown) is yours, in S.evSeen, so it reaches your other phone.
+  const sevSeen = () => (U.sev && Array.isArray(U.sev.seen) ? U.sev.seen : []).filter((x) => x && x.id && x.event && T.dnum(x.event.date) != null);
+  const sevMine = (src) => (U.sev && Array.isArray(U.sev.mine) ? U.sev.mine : []).find((x) => x && x.src === src) || null;
+  const sevShared = (src) => { const m = sevMine(src); return m && Array.isArray(m.shared) && m.shared.length ? m.shared : null; };
+  const sevPref = (id) => (S.evSeen && typeof S.evSeen === "object" && S.evSeen[id]) || {};
+  function sevEvents() {
+    return sevSeen().map((x) => {
+      const p = sevPref(x.id), e = x.event;
+      return Object.assign({}, e, { id: "x" + x.id, sid: x.id, from: x.owner || {}, osubj: e.subj || null, subj: subjOf(p.subj) ? p.subj : "",
+        alert: p.alert != null ? p.alert : null, countdown: !!p.countdown, updated: p.set || x.since || 0 });
+    });
+  }
+  const evCal = () => evAll().concat(sevEvents());
+  // The filter chip an event is under: "bday", one of your subjects, "shared" (shared with you, not under one of yours) or "ev".
+  const evLayer = (ev) => (ev.kind === "bday" ? "bday" : subjOf(ev.subj) ? ev.subj : ev.sid ? "shared" : "ev");
+  function evColor(ev) {
+    if (ev.kind === "bday") return calColor("bday");
+    const sj = subjOf(ev.subj);
+    return sj ? sj.color : TB.okHex(ev.color) ? ev.color : ev.osubj && TB.okHex(ev.osubj.color) ? ev.osubj.color : EV_COLORS[0][0];
+  }
+  function evIcon(ev) {
+    if (ev.kind === "bday") return "cake";
+    const sj = subjOf(ev.subj);
+    return sj ? subjIcon(sj) : ev.osubj && ICONS[ev.osubj.icon] ? ev.osubj.icon : "calstar";
+  }
+  const SHARED_COLOR = "#0891b2";
+  function pcalLayers() {
+    const out = PCAL_LAYERS.map((l) => ({ k: l[0], name: l[1], icon: l[2], color: calColor(l[0]) }));
+    subjAll().forEach((x) => out.push({ k: x.id, name: x.name, icon: subjIcon(x), color: x.color }));
+    if (sevEvents().some((e) => evLayer(e) === "shared")) out.push({ k: "shared", name: "Shared with you", icon: "users", color: SHARED_COLOR });
+    return out;
+  }
+  const sharedWord = (list) => { const n = list.map((p) => msgName(p)); return n.length <= 2 ? n.join(" and ") : `${n[0]} and ${n.length - 1} others`; };
   const daysWord = (n) => (n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`);
   let pcalSel = null;
   // "Sam's birthday", or "Sam turns 30" when the year they were born is known.
@@ -5238,21 +5340,20 @@
   // What the Personal calendar shows from day a to day b: { dn, s (the day it started), kind, title, color, time
   // (minutes, or null for all day), ev | hol | bill }. Bills come from the month starting on `first`.
   function pcalItems(a, b, first) {
-    const out = [], wantEv = pcalOn("ev"), wantBd = pcalOn("bday");
-    if (wantEv || wantBd) evAll().forEach((ev) => {
-      const k = ev.kind === "bday" ? "bday" : "ev";
-      if (k === "ev" ? !wantEv : !wantBd) return;
-      const len = T.evLength(ev), time = T.evAllDay(ev) ? null : T.parseTime(ev.start);
+    const out = [];
+    evCal().forEach((ev) => {
+      if (!pcalOn(evLayer(ev))) return;
+      const k = ev.kind === "bday" ? "bday" : "ev", len = T.evLength(ev), time = T.evAllDay(ev) ? null : T.parseTime(ev.start), color = evColor(ev), icon = evIcon(ev);
       T.evStarts(ev, a, b).forEach((s) => {
-        for (let dn = Math.max(s, a); dn <= Math.min(s + len, b); dn++) out.push({ dn, s, kind: k, ev, title: evTitle(ev, s), color: evColor(ev), time });
+        for (let dn = Math.max(s, a); dn <= Math.min(s + len, b); dn++) out.push({ dn, s, kind: k, ev, title: evTitle(ev, s), color, icon, time });
       });
     });
-    if (pcalOn("hol")) for (let y = T.parts(a).y; y <= T.parts(b).y; y++) T.personalHolidays(y).forEach((h) => { if (h.dn >= a && h.dn <= b) out.push({ dn: h.dn, s: h.dn, kind: "hol", hol: h, title: h.name, color: HOL_COLOR, time: null }); });
+    if (pcalOn("hol")) for (let y = T.parts(a).y; y <= T.parts(b).y; y++) T.personalHolidays(y).forEach((h) => { if (h.dn >= a && h.dn <= b) out.push({ dn: h.dn, s: h.dn, kind: "hol", hol: h, title: h.name, color: calColor("hol"), icon: HOL_ICON[h.id] || "calstar", time: null }); });
     if (pcalOn("bill") && first != null) {
       const p = T.parts(first);
       let r = null;
       try { r = T.billsMonth(p.y, p.m, S, DAYS, today(), U.anytime); } catch (_) { r = null; }
-      ((r && r.bills) || []).forEach((bl) => { if (!bl.perCheck && !bl.undated && bl.dueDn >= a && bl.dueDn <= b) out.push({ dn: bl.dueDn, s: bl.dueDn, kind: "bill", bill: bl, title: bl.name, color: BILL_COLOR, time: null }); });
+      ((r && r.bills) || []).forEach((bl) => { if (!bl.perCheck && !bl.undated && bl.dueDn >= a && bl.dueDn <= b) out.push({ dn: bl.dueDn, s: bl.dueDn, kind: "bill", bill: bl, title: bl.name, color: calColor("bill"), icon: "receipt", time: null }); });
     }
     const ord = { hol: 0, bday: 1, ev: 2, bill: 3 }, tm = (x) => (x.time == null ? -1 : x.time);
     return out.sort((x, y) => x.dn - y.dn || tm(x) - tm(y) || ord[x.kind] - ord[y.kind]);
@@ -5273,7 +5374,9 @@
     if (sel == null || sel < first || sel > last) sel = t >= first && t <= last ? t : first;
     pcalSel = sel;
     $("pcalTitle").textContent = `${T.MONTHS_LONG[fp.m - 1]} ${fp.y}`;
-    $("pcalFilt").innerHTML = PCAL_LAYERS.map((l) => `<button type="button" data-layer="${l[0]}" aria-pressed="${pcalOn(l[0])}" style="--c:${l[2]}"><i class="pf-key k-${l[0]}"></i>${l[1]}</button>`).join("");
+    // Subjects comes first, so it shows even when the chips run past the edge.
+    $("pcalFilt").innerHTML = `<button type="button" class="pf-edit" data-subjects="1">${ico("pencil", "pf-ic")}Subjects</button>` +
+      pcalLayers().map((l) => `<button type="button" data-layer="${esc(l.k)}" aria-pressed="${pcalOn(l.k)}" style="--c:${l.color}">${ico(l.icon, "pf-ic mono")}${esc(l.name)}</button>`).join("");
     const start = T.weekStartOf(first, 0), end = last + (6 - T.weekday(last)), byDay = {};
     pcalItems(start, end, first).forEach((x) => { (byDay[x.dn] = byDay[x.dn] || []).push(x); });
     let h = "";
@@ -5287,17 +5390,19 @@
     $("pcalGrid").innerHTML = h;
     renderPcalDay(sel, byDay[sel] || []);
     renderPcalSoon(t);
+    cdTick();
   }
   function pcalRow(x) {
     const t = today(), ic = (n, say) => `<span class="pd-flag">${ico(n, "pd-ic")}<span class="sr-only">${say}</span></span>`;
     let sub = "", attr = "";
     if (x.ev) {
-      const ev = x.ev, rep = T.evRepeat(ev);
-      sub = (x.kind === "bday" ? "Birthday" : esc(evWhen(ev, x.s))) +
+      const ev = x.ev, rep = T.evRepeat(ev), sj = subjOf(ev.subj), sh = !ev.sid && sevShared(ev.id);
+      sub = (x.kind === "bday" ? "Birthday" : esc(evWhen(ev, x.s))) + (sj ? ` · ${esc(sj.name)}` : "") +
         (x.kind === "ev" && rep !== "none" ? ` · ${ico("repeat", "pd-ic")}${esc(EV_REPEAT_LABEL[rep].toLowerCase())}` : "") +
+        (ev.sid ? ` · ${ico("users", "pd-ic")}From ${esc(msgName(ev.from))}` : sh ? ` · ${ico("users", "pd-ic")}With ${esc(sharedWord(sh))}` : "") +
         (ev.notes ? ` · ${esc(String(ev.notes).split("\n")[0].slice(0, 40))}` : "") +
         (ev.alert != null ? ic("alarm", ", alert on") : "") + (ev.countdown ? ic("hourglass", ", counting down on Today") : "");
-      attr = `data-pev="${esc(ev.id)}" data-pon="${x.s}"`;
+      attr = ev.sid ? `data-psev="${esc(ev.sid)}" data-pon="${x.s}"` : `data-pev="${esc(ev.id)}" data-pon="${x.s}"`;
     } else if (x.hol) {
       sub = `Holiday${(S.countHol || []).indexOf(x.hol.id) >= 0 ? ic("hourglass", ", counting down on Today") : ""}`;
       attr = `data-phol="${esc(x.hol.id)}" data-pon="${x.dn}"`;
@@ -5306,7 +5411,7 @@
       sub = `Bill · ${b.noAmt ? "no amount" : M(b.amount)} · ${b.paid ? '<span class="good">paid</span>' : b.dueDn < t ? '<span class="late">past due</span>' : "due"}${b.autopay ? " · autopay" : ""}`;
       attr = `data-pbill="${esc(b.id)}"`;
     }
-    return `<button type="button" class="pd-row k-${x.kind}" style="--c:${x.color}" ${attr}><span class="pd-bar" aria-hidden="true"></span><span class="pd-main"><b>${esc(x.title)}</b><small>${sub}</small></span></button>`;
+    return `<button type="button" class="pd-row k-${x.kind}" style="--c:${x.color}" ${attr}><span class="pd-tile" aria-hidden="true">${ico(x.icon || "calstar", "mono")}</span><span class="pd-main"><b>${esc(x.title)}</b><small>${sub}</small></span></button>`;
   }
   function renderPcalDay(dn, list) {
     const t = today();
@@ -5314,24 +5419,37 @@
       (list.length ? list.map(pcalRow).join("") : `<p class="muted small pd-empty">Nothing planned${dn < t ? "" : " yet"}.</p>`) +
       `<div class="pd-add"><button type="button" class="btn small" data-padd="event">${ico("plus")} Event</button><button type="button" class="btn ghost small" data-padd="bday">${ico("cake")} Birthday</button></div>`;
   }
+  // When one starting on day s starts and ends (ms). All-day ones run from midnight to the end of their last day;
+  // one with no end time counts as an hour.
+  function evSpan(ev, s) {
+    if (T.evAllDay(ev)) return [T.localMs(s, 0), T.localMs(s + T.evLength(ev) + 1, 0)];
+    const st = T.parseTime(ev.start), en = T.parseTime(ev.endTime), a = T.localMs(s, st);
+    return [a, en == null ? a + 36e5 : en > st ? T.localMs(s, en) : T.localMs(s + 1, en)];
+  }
+  // The next one that isn't over yet: { s (its day), at, end }, or null.
+  function evUpNext(ev, t) {
+    let s = T.evNext(ev, t);
+    if (s != null && evSpan(ev, s)[1] <= Date.now()) s = T.evNext(ev, s + 1);
+    if (s == null) return null;
+    const sp = evSpan(ev, s);
+    return { s, at: sp[0], end: sp[1] };
+  }
   // The next few things coming up (no bills: Today and the Bills tab show those).
   function pcalSoonList(t, n) {
     const out = [];
-    evAll().forEach((ev) => {
-      const k = ev.kind === "bday" ? "bday" : "ev";
-      if (!pcalOn(k)) return;
-      let s = T.evNext(ev, t);
-      if (s === t && !T.evAllDay(ev)) { const st = T.parseTime(ev.start), en = T.parseTime(ev.endTime), end = en != null && en > st ? en : st + 60; if (T.localMs(t, end) < Date.now()) s = T.evNext(ev, t + 1); }
-      if (s != null && s <= t + 120) out.push({ dn: Math.max(s, t), kind: k, title: evTitle(ev, s), color: evColor(ev), time: T.evAllDay(ev) || s < t ? null : T.parseTime(ev.start) });
+    evCal().forEach((ev) => {
+      if (!pcalOn(evLayer(ev))) return;
+      const nx = evUpNext(ev, t);
+      if (nx && nx.s <= t + 120) out.push({ dn: Math.max(nx.s, t), kind: ev.kind === "bday" ? "bday" : "ev", title: evTitle(ev, nx.s), color: evColor(ev), icon: evIcon(ev),
+        at: nx.at, end: nx.end, day: T.evAllDay(ev), time: T.evAllDay(ev) || nx.s < t ? null : T.parseTime(ev.start) });
     });
-    if (pcalOn("hol")) { const y = T.parts(t).y; T.personalHolidays(y).concat(T.personalHolidays(y + 1)).forEach((h) => { if (h.dn >= t && h.dn <= t + 60) out.push({ dn: h.dn, kind: "hol", title: h.name, color: HOL_COLOR, time: null }); }); }
-    const tm = (x) => (x.time == null ? -1 : x.time);
-    return out.sort((a, b) => a.dn - b.dn || tm(a) - tm(b)).slice(0, n);
+    if (pcalOn("hol")) { const y = T.parts(t).y; T.personalHolidays(y).concat(T.personalHolidays(y + 1)).forEach((h) => { if (h.dn >= t && h.dn <= t + 60) out.push({ dn: h.dn, kind: "hol", title: h.name, color: calColor("hol"), icon: HOL_ICON[h.id] || "calstar", at: T.localMs(h.dn, 0), end: T.localMs(h.dn + 1, 0), day: true, time: null }); }); }
+    return out.sort((a, b) => a.at - b.at).slice(0, n);
   }
   function renderPcalSoon(t) {
     const list = pcalSoonList(t, 6);
     $("pcalSoon").innerHTML = `<h2>${ico("hourglass", "h-ic")} Coming up</h2>` + (list.length
-      ? list.map((x) => `<button type="button" class="ps-row" data-pjump="${x.dn}" data-pscroll="1"><span class="ps-when">${daysWord(x.dn - t)}</span><i class="pc-dot k-${x.kind}" style="--c:${x.color}"></i><span class="ps-main"><b>${esc(x.title)}</b><small>${esc(T.fmtDate(x.dn))}${x.time != null ? ` · ${esc(C(x.time))}` : ""}</small></span></button>`).join("")
+      ? list.map((x) => `<button type="button" class="ps-row" data-pjump="${x.dn}" data-pscroll="1" style="--c:${x.color}"><span class="ps-ic" aria-hidden="true">${ico(x.icon, "mono")}</span><span class="ps-main"><b>${esc(x.title)}</b><small>${esc(T.fmtDate(x.dn))}${x.time != null ? ` · ${esc(C(x.time))}` : ""}</small></span><span class="ps-when" ${cdAttrs(x, true)}>${cdHtml(x.at, x.end, x.dn, x.day, true)}</span></button>`).join("")
       : `<p class="muted small">Nothing in the next few weeks. Pick a day above, then tap <b>Event</b>.</p>`);
   }
   // Show the Personal calendar at day dn (today when null). scroll: "top" from another tab, "day" to the day's list.
@@ -5354,7 +5472,7 @@
     const e = Object.assign({ title: "", date: T.dstr(day), allDay: bd, start: T.timeStr(st0), endTime: T.timeStr(st0 + 60), repeat: bd ? "year" : "none",
       color: EV_COLORS[evAll().filter((x) => x.kind !== "bday").length % EV_COLORS.length][0], alert: bd ? 0 : null }, e0 || {});
     if (e0) { e.alert = e0.alert != null ? e0.alert : null; if (!T.evAllDay(e0) && !e0.endTime) e.endTime = ""; }
-    let color = evColor(e), allDay = bd || T.evAllDay(e);
+    let color = evColor(e), allDay = bd || T.evAllDay(e), subj = !bd && subjOf(e.subj) ? e.subj : "";
     const opts = (list, v) => list.map((o) => `<option value="${o[0]}"${String(o[0]) === String(v == null ? "" : v) ? " selected" : ""}>${o[1]}</option>`).join("");
     const html = `<div class="ev-form">
       <label class="field"><span>${bd ? "Whose birthday?" : "What's happening?"}</span><input id="evTitle" type="text" maxlength="${T.MAX_EV_TITLE}" autocomplete="off" placeholder="${bd ? "Their name" : "Like: Dinner with Sam, dentist, trip"}" value="${esc(e.title)}" /></label>
@@ -5368,16 +5486,20 @@
       <label class="field"><span>Alert</span><select id="evAlert">${opts(EV_ALERTS[allDay ? "day" : "timed"], e.alert)}</select></label>
       <p class="muted small hidden" id="evAlertNote"></p>
       <label class="chip-check ev-check"><input type="checkbox" id="evCount"${e.countdown ? " checked" : ""} /> Count down to it on Today</label>
-      ${bd ? "" : `<p class="q">Color</p><div class="swatches" id="evColors">${EV_COLORS.map((c) => `<button type="button" class="sw${c[0] === color ? " on" : ""}" data-ecolor="${c[0]}" style="--c:${c[0]}" aria-label="${c[1]}" aria-pressed="${c[0] === color}"></button>`).join("")}</div>`}
+      ${bd ? "" : `<p class="q">Subject</p><div class="pcal-filt ev-subjs" id="evSubjs" role="group" aria-label="Subject">${subjChips(subj)}</div>
+      <div class="ev-newsubj hidden" id="evNewSubj"><input id="evNewSubjName" type="text" maxlength="${T.MAX_SUBJ_NAME}" autocomplete="off" placeholder="Like: Doctor, Car, Hair" aria-label="The new subject's name" /><button type="button" class="btn small" id="evNewSubjAdd">Add</button></div>
+      <div id="evColorWrap"${subj ? ' class="hidden"' : ""}><p class="q">Color</p><div class="swatches" id="evColors">${EV_COLORS.map((c) => `<button type="button" class="sw${c[0] === color ? " on" : ""}" data-ecolor="${c[0]}" style="--c:${c[0]}" aria-label="${c[1]}" aria-pressed="${c[0] === color}"></button>`).join("")}</div></div>`}
       <label class="field"><span>Notes <span class="muted small">(optional)</span></span><textarea id="evNotes" rows="2" maxlength="${T.MAX_EV_NOTES}">${esc(e.notes || "")}</textarea></label>
+      ${sbOk() && !U.adminAs ? `<div class="ev-share"><span class="muted small">${e0 && sevShared(e0.id) ? `${ico("users", "pd-ic")} Shared with ${esc(sharedWord(sevShared(e0.id)))}` : "Only you can see it."}</span><button type="button" class="btn ghost small" id="evShareBtn">${ico("users")} Share</button></div>` : ""}
       <p class="wiz-err hidden" id="evErr"></p></div>`;
-    const keep = () => {
+    const keep = (share) => {
       const err = (m) => { $("evErr").textContent = m; $("evErr").classList.remove("hidden"); };
       const title = $("evTitle").value.trim(), date = $("evDate").value, d0 = T.dnum(date);
       if (!title) return err(bd ? "Enter their name." : "Give it a name, like “Dinner with Sam”.");
       if (d0 == null) return err("Pick a date.");
       const ev = { id: e0 ? e0.id : "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: bd ? "bday" : "event", title, date, allDay,
-        color: bd ? "" : color, notes: $("evNotes").value.trim(), countdown: $("evCount").checked, made: e0 && e0.made ? e0.made : Date.now(), updated: Date.now() };
+        color: bd ? "" : subj && subjOf(subj) ? subjOf(subj).color : color, notes: $("evNotes").value.trim(), countdown: $("evCount").checked, made: e0 && e0.made ? e0.made : Date.now(), updated: Date.now() };
+      if (!bd && subjOf(subj)) ev.subj = subj;
       if (!bd) {
         ev.repeat = $("evRepeat").value;
         if (allDay) {
@@ -5397,26 +5519,28 @@
       const clean = T.cleanEvent(ev), rest = evAll().filter((x) => x.id !== clean.id);
       if (!e0 && rest.length >= T.MAX_EVENTS) return err(`You have ${T.MAX_EVENTS} events and birthdays, the most Timely keeps. Delete a few old ones first.`);
       S.events = rest.concat([clean]);
+      if (sevMine(clean.id)) evQueue(clean.id);
       const show = bd ? T.evNext(clean, t) : d0, p = T.parts(show);
       U.calView = "personal"; U.pcalMonth = T.dstr(T.fromYMD(p.y, p.m, 1)); U.pcalDay = T.dstr(show);
       closeModal(); changed();
+      if (share === true) { evShareModal(clean); return; }
       toast(e0 ? "Saved." : bd ? `${title}'s birthday is on your calendar. 🎂` : `${title} is on your calendar.`);
       if (clean.alert != null) setTimeout(notifPrompt, 900);
     };
-    const drop = (msg) => { S.events = evAll().filter((x) => x.id !== e0.id); closeModal(); changed(); toast(msg); };
+    const drop = (msg) => { S.events = evAll().filter((x) => x.id !== e0.id); if (sevMine(e0.id)) evQueue(e0.id); closeModal(); changed(); toast(msg); };
     const del = () => {
       if (!bd && T.evRepeat(e0) !== "none" && on != null && isFinite(on)) {
         openModal("Delete this event?", `<p>“${esc(e0.title)}” repeats. Delete only the one on ${esc(T.fmtDate(on))}, or all of them?</p>`, [
-          { label: "Only this one", act: () => { e0.skip = (Array.isArray(e0.skip) ? e0.skip : []).concat([T.dstr(on)]).slice(-60); e0.updated = Date.now(); closeModal(); changed(); toast(`Deleted the one on ${T.fmtDate(on)}.`); } },
+          { label: "Only this one", act: () => { e0.skip = (Array.isArray(e0.skip) ? e0.skip : []).concat([T.dstr(on)]).slice(-60); e0.updated = Date.now(); if (sevMine(e0.id)) evQueue(e0.id); closeModal(); changed(); toast(`Deleted the one on ${T.fmtDate(on)}.`); } },
           { label: "All of them", cls: "danger", act: () => drop("Event deleted.") },
           { label: "Cancel", cls: "ghost", act: () => evEdit(id, dn, kind, on) }]);
         return;
       }
-      openModal(bd ? "Delete this birthday?" : "Delete this event?", `<p>${esc(bd ? `${e0.title}'s birthday` : `“${e0.title}”`)} comes off your calendar${e0.countdown ? " and Today" : ""}.</p>`,
+      openModal(bd ? "Delete this birthday?" : "Delete this event?", `<p>${esc(bd ? `${e0.title}'s birthday` : `“${e0.title}”`)} comes off your calendar${e0.countdown ? " and Today" : ""}.${sevShared(e0.id) ? ` It comes off ${esc(sharedWord(sevShared(e0.id)))}'s calendar${sevShared(e0.id).length > 1 ? "s" : ""} too.` : ""}</p>`,
         [{ label: "Cancel", cls: "ghost", act: () => evEdit(id, dn, kind, on) }, { label: "Delete", cls: "danger", act: () => drop(bd ? "Birthday deleted." : "Event deleted.") }]);
     };
     openModal(e0 ? (bd ? "Edit birthday" : "Edit event") : bd ? "New birthday" : "New event", html,
-      [{ label: e0 ? "Save" : bd ? "Add birthday" : "Add event", act: keep }].concat(e0 ? [{ label: "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Cancel", cls: "ghost", act: closeModal }]));
+      [{ label: e0 ? "Save" : bd ? "Add birthday" : "Add event", act: () => keep() }].concat(e0 ? [{ label: "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Cancel", cls: "ghost", act: closeModal }]));
     const alertNote = () => {
       const on2 = $("evAlert").value !== "", ok = S.notify && canNotify() && Notification.permission === "granted" && U.push;
       $("evAlertNote").textContent = "Turn on notifications in More → Settings to get this alert when Timely is closed. It always shows in the 🔔 list.";
@@ -5443,7 +5567,277 @@
       paint();
     }
     $("evAlert").addEventListener("change", alertNote); alertNote();
+    if (!bd) {
+      const paintSubj = () => {
+        qsa('#evSubjs [data-esubj]:not([data-esubj="+"])').forEach((x) => x.setAttribute("aria-pressed", x.dataset.esubj === subj));
+        $("evColorWrap").classList.toggle("hidden", !!subj);
+      };
+      const addSubj = () => {
+        const nm = $("evNewSubjName").value.trim();
+        if (!nm) { $("evNewSubjName").focus(); return; }
+        const x = subjAdd(nm);
+        if (!x) return;
+        subj = x.id; $("evSubjs").innerHTML = subjChips(subj); $("evNewSubj").classList.add("hidden"); $("evNewSubjName").value = ""; paintSubj();
+      };
+      $("evSubjs").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-esubj]"); if (!b) return;
+        if (b.dataset.esubj === "+") { $("evNewSubj").classList.toggle("hidden"); if (!$("evNewSubj").classList.contains("hidden")) $("evNewSubjName").focus(); return; }
+        subj = b.dataset.esubj; paintSubj();
+      });
+      $("evNewSubjAdd").addEventListener("click", addSubj);
+      $("evNewSubjName").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addSubj(); } });
+    }
+    if ($("evShareBtn")) $("evShareBtn").addEventListener("click", () => keep(true));
     if (!e0) setTimeout(() => { if ($("evTitle")) $("evTitle").focus(); }, 60);
+  }
+  /* ---------- 12.12: calendar subjects, and events shared with people ---------- */
+  const subjChips = (cur) => `<button type="button" data-esubj="" aria-pressed="${!cur}" style="--c:var(--muted)">None</button>` +
+    subjAll().map((x) => `<button type="button" data-esubj="${esc(x.id)}" aria-pressed="${x.id === cur}" style="--c:${x.color}">${ico(subjIcon(x), "pf-ic mono")}${esc(x.name)}</button>`).join("") +
+    `<button type="button" class="pf-edit" data-esubj="+">${ico("plus", "pf-ic")}New</button>`;
+  const newSubjId = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  // A new subject named `name` (or the one you already have by that name), in a color no other subject has yet.
+  function subjAdd(name) {
+    const list = subjAll(), have = list.find((x) => x.name.toLowerCase() === String(name).trim().toLowerCase());
+    if (have) return have;
+    if (list.length >= T.MAX_SUBJECTS) { toast(`You can have up to ${T.MAX_SUBJECTS} subjects. Delete one you don't use first.`); return null; }
+    const used = list.map((x) => x.color), pick = EV_COLORS.find((c) => used.indexOf(c[0]) < 0) || EV_COLORS[list.length % EV_COLORS.length];
+    const x = T.cleanSubject({ id: newSubjId(), name, color: pick[0], icon: subjGuess(name) });
+    if (!x) return null;
+    S.evSubjects = list.concat([x]);
+    changed();
+    return x;
+  }
+  // Subjects: yours (Doctor, Car, Hair...) and the built-in ones, with how many events are under each and how many
+  // are shared, then the events people shared with you.
+  function subjModal() {
+    const evs = evCal(), under = (k) => evs.filter((e) => evLayer(e) === k);
+    const row = (k, name, icon, color, sub) => `<button type="button" class="sj-row" data-sj="${esc(k)}" style="--c:${color}"><span class="pd-tile" aria-hidden="true">${ico(icon, "mono")}</span><span class="pd-main"><b>${esc(name)}</b><small>${sub}</small></span>${ico("pencil", "sj-go")}</button>`;
+    const say = (k, one, many) => {
+      const l = under(k), sh = l.filter((e) => !e.sid && sevShared(e.id)).length, fr = l.filter((e) => e.sid).length;
+      return [l.length ? `${l.length} ${l.length === 1 ? one : many}` : `No ${many} yet`, sh ? `${sh} you shared` : "", fr ? `${fr} shared with you` : ""].filter(Boolean).join(" · ");
+    };
+    const seen = evs.filter((e) => e.sid);
+    openModal("Subjects", `<div class="sj-list" id="sjList">
+        <p class="muted small">Give your events a subject, like Doctor or Car. Its color and icon show on your calendar, and you can show or hide each one above it.</p>
+        ${subjAll().map((x) => row(x.id, x.name, subjIcon(x), x.color, say(x.id, "event", "events"))).join("")}
+        <button type="button" class="btn small sj-new" data-sj="+">${ico("plus")} New subject</button>
+        <h3 class="sj-h">Built in</h3>
+        ${row("bday", "Birthdays", "cake", calColor("bday"), say("bday", "birthday", "birthdays"))}
+        ${row("hol", "Holidays", "flag", calColor("hol"), "US holidays, each with its own icon")}
+        ${row("bill", "Bills", "receipt", calColor("bill"), "When your bills are due")}
+        ${seen.length ? `<h3 class="sj-h">Shared with you</h3>${seen.map(sjEvRow).join("")}` : ""}
+      </div>`, [{ label: "Done", act: closeModal }]);
+    $("sjList").addEventListener("click", (e) => { const r = e.target.closest("[data-sj]"); if (r) subjEdit(r.dataset.sj); else sjEvClick(e); });
+  }
+  // One event in the Subjects lists: when it's next, and who can see it (or who shared it with you).
+  function sjEvRow(e) {
+    const t = today(), nx = evUpNext(e, t), s = nx ? nx.s : T.dnum(e.date), sh = !e.sid && sevShared(e.id);
+    const who = e.sid ? `From ${esc(msgName(e.from))}` : sh ? `Shared with ${esc(sharedWord(sh))}` : "Only you";
+    return `<button type="button" class="sj-ev" ${e.sid ? `data-sjsev="${esc(e.sid)}"` : `data-sjev="${esc(e.id)}"`} style="--c:${evColor(e)}"><span class="pd-tile" aria-hidden="true">${ico(evIcon(e), "mono")}</span>` +
+      `<span class="pd-main"><b>${esc(evTitle(e, s))}</b><small>${esc(nx ? T.fmtDate(nx.s, { year: T.parts(nx.s).y !== T.parts(t).y }) : "Over")} · ${e.sid || sh ? ico("users", "pd-ic") : ""}${who}</small></span></button>`;
+  }
+  function sjEvClick(e) {
+    const a = e.target.closest("[data-sjev]"); if (a) { evEdit(a.dataset.sjev); return; }
+    const b = e.target.closest("[data-sjsev]"); if (b) sevView(b.dataset.sjsev);
+  }
+  // Add or change a subject (k: its id, or "+" for a new one). For Birthdays, Holidays and Bills only the color changes.
+  function subjEdit(k) {
+    const built = PCAL_LAYERS.find((l) => l[0] === k) || null, x0 = built || k === "+" ? null : subjOf(k);
+    if (!built && k !== "+" && !x0) { subjModal(); return; }
+    const list = subjAll(), used = list.map((x) => x.color);
+    let color = built ? calColor(k) : x0 ? x0.color : (EV_COLORS.find((c) => used.indexOf(c[0]) < 0) || EV_COLORS[0])[0], icon = x0 ? subjIcon(x0) : "calstar", iconSet = !!x0;
+    const evs = built ? (k === "bday" ? evCal().filter((e) => e.kind === "bday") : []) : x0 ? evCal().filter((e) => evLayer(e) === k) : [];
+    const html = `<div class="ev-form sj-form" id="sjForm">
+      ${built ? `<p class="sj-built"><span class="pd-tile" id="sjPrev" style="--c:${color}">${ico(built[2], "mono")}</span><b>${esc(built[1])}</b></p>`
+        : `<div class="sj-name"><span class="pd-tile" id="sjPrev" style="--c:${color}" aria-hidden="true">${ico(icon, "mono")}</span><label class="field"><span>Name</span><input id="sjName" type="text" maxlength="${T.MAX_SUBJ_NAME}" autocomplete="off" placeholder="Like: Doctor, Car, Hair" value="${esc(x0 ? x0.name : "")}" /></label></div>`}
+      <p class="q">Color</p><div class="swatches" id="sjColors">${EV_COLORS.map((c) => `<button type="button" class="sw${c[0] === color ? " on" : ""}" data-sjcolor="${c[0]}" style="--c:${c[0]}" aria-label="${c[1]}" aria-pressed="${c[0] === color}"></button>`).join("")}<label class="sw custom${EV_COLORS.some((c) => c[0] === color) ? "" : " on"}" title="Pick any color" style="--c:${color}"><input type="color" id="sjOwn" value="${color}" aria-label="Pick any color" /></label></div>
+      ${built ? "" : `<p class="q">Icon</p><div class="sj-icons" id="sjIcons" role="group" aria-label="Icon">${SUBJ_ICONS.map((n) => `<button type="button" data-sjic="${n[0]}" aria-pressed="${n[0] === icon}" aria-label="${n[1]}" title="${n[1]}">${ico(n[0], "mono")}</button>`).join("")}</div>`}
+      ${evs.length ? `<p class="q">On your calendar <span class="muted small">(${evs.length})</span></p><div class="sj-evs" id="sjEvs">${evs.slice(0, 40).map(sjEvRow).join("")}</div>` : x0 ? `<p class="muted small">No events yet. Pick ${esc(x0.name)} when you add one.</p>` : ""}
+      <p class="wiz-err hidden" id="sjErr"></p></div>`;
+    const keep = () => {
+      const err = (m) => { $("sjErr").textContent = m; $("sjErr").classList.remove("hidden"); };
+      if (built) { S.calColors = Object.assign({}, S.calColors, { [k]: color }); changed(); subjModal(); toast(`${built[1]} color saved.`); return; }
+      const name = $("sjName").value.replace(/\s+/g, " ").trim();
+      if (!name) return err("Give it a name, like “Doctor”.");
+      if (list.some((x) => (!x0 || x.id !== x0.id) && x.name.toLowerCase() === name.toLowerCase())) return err(`You already have “${name}”.`);
+      if (!x0 && list.length >= T.MAX_SUBJECTS) return err(`You can have up to ${T.MAX_SUBJECTS} subjects. Delete one you don't use first.`);
+      const x = T.cleanSubject({ id: x0 ? x0.id : newSubjId(), name, color, icon: iconSet ? icon : subjGuess(name) });
+      S.evSubjects = x0 ? list.map((y) => (y.id === x.id ? x : y)) : list.concat([x]);
+      // The people you shared its events with see the new name, color and icon too.
+      if (x0) evAll().forEach((e) => { if (e.subj === x.id && sevMine(e.id)) evQueue(e.id); });
+      changed(); subjModal();
+      toast(x0 ? "Saved." : `${x.name} added. Pick it when you add an event.`);
+    };
+    const del = () => openModal(`Delete “${x0.name}”?`, `<p>${evs.length ? `Its ${evs.length} event${evs.length === 1 ? "" : "s"} stay${evs.length === 1 ? "s" : ""} on your calendar, in its color, with no subject.` : "It has no events."}</p>`, [
+      { label: "Cancel", cls: "ghost", act: () => subjEdit(k) },
+      { label: "Delete", cls: "danger", act: () => {
+        const mine = evAll().filter((e) => e.subj === x0.id && sevMine(e.id)).map((e) => e.id);
+        S.evSubjects = subjAll().filter((y) => y.id !== x0.id);
+        S.events = evAll().map((e) => { if (e.subj !== x0.id) return e; const c = Object.assign({}, e, { color: x0.color }); delete c.subj; return c; });
+        const seen = Object.assign({}, S.evSeen);
+        Object.keys(seen).forEach((id) => { if (seen[id] && seen[id].subj === x0.id) { seen[id] = Object.assign({}, seen[id]); delete seen[id].subj; } });
+        S.evSeen = seen;
+        U.pcalHide = (Array.isArray(U.pcalHide) ? U.pcalHide : []).filter((h) => h !== x0.id);
+        mine.forEach(evQueue);
+        changed(); subjModal(); toast(`${x0.name} deleted.`);
+      } }]);
+    openModal(built ? `${built[1]} color` : x0 ? `Edit ${x0.name}` : "New subject", html,
+      [{ label: x0 || built ? "Save" : "Add subject", act: keep }].concat(x0 ? [{ label: "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Back", cls: "ghost", act: subjModal }]));
+    const paint = () => {
+      $("sjPrev").style.setProperty("--c", color);
+      $("sjPrev").innerHTML = ico(built ? built[2] : icon, "mono");
+      qsa("#sjColors [data-sjcolor]").forEach((b) => { const on = b.dataset.sjcolor === color; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      const own = qs("#sjColors .sw.custom");
+      if (own) { own.classList.toggle("on", !EV_COLORS.some((c) => c[0] === color)); own.style.setProperty("--c", color); }
+      qsa("#sjIcons [data-sjic]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sjic === icon));
+    };
+    $("sjColors").addEventListener("click", (e) => { const b = e.target.closest("[data-sjcolor]"); if (b) { color = b.dataset.sjcolor; paint(); } });
+    $("sjOwn").addEventListener("input", () => { if (TB.okHex($("sjOwn").value)) { color = $("sjOwn").value.toLowerCase(); paint(); } });
+    if (!built) {
+      $("sjIcons").addEventListener("click", (e) => { const b = e.target.closest("[data-sjic]"); if (b) { icon = b.dataset.sjic; iconSet = true; paint(); } });
+      $("sjName").addEventListener("input", () => { if (!iconSet) { icon = subjGuess($("sjName").value); paint(); } });
+      if (k === "+") setTimeout(() => { if ($("sjName")) $("sjName").focus(); }, 60);
+    }
+    if ($("sjEvs")) $("sjEvs").addEventListener("click", sjEvClick);
+  }
+  // What the people you share an event with get: no id, alert or countdown (those stay yours), its color, and its
+  // subject's name, color and icon.
+  function evForShare(ev) {
+    const sj = subjOf(ev.subj), out = Object.assign({}, ev, { color: evColor(ev) });
+    ["id", "alert", "countdown", "made", "updated", "subj"].forEach((k) => { delete out[k]; });
+    if (sj) out.subj = { name: sj.name, color: sj.color, icon: subjIcon(sj) };
+    return out;
+  }
+  function sevMineSet(src, x) {
+    const mine = (U.sev && Array.isArray(U.sev.mine) ? U.sev.mine : []).filter((y) => y && y.src !== src);
+    if (x && x.id) mine.push({ id: x.id, src, shared: Array.isArray(x.shared) ? x.shared : [] });
+    U.sev = Object.assign({ seen: [] }, U.sev, { mine });
+    save();
+  }
+  // Changes to events you shared go to the server (and so to everyone you shared them with) as soon as you save.
+  // Offline, they wait here (U.sevQ) and go with the next check-in.
+  function evQueue(src) { U.sevQ = Object.assign({}, U.sevQ, { [src]: Date.now() + "." + Math.random() }); save(); evFlush(); }
+  let evFlushing = false, evSyncing = false;
+  async function evFlush() {
+    if (evFlushing || !sbOk() || U.adminAs) return;
+    evFlushing = true;
+    try {
+      for (let pass = 0; pass < 3; pass++) {
+        const keys = Object.keys(U.sevQ || {});
+        if (!keys.length) break;
+        for (const src of keys) {
+          const mark = U.sevQ[src], ev = evAll().find((x) => x.id === src);
+          const r = ev ? await mapi("eshare", { src, event: evForShare(ev) }) : await mapi("eremove", { src });
+          if (r && r.error && /reach the server/.test(r.error)) return;
+          if (U.sevQ && U.sevQ[src] === mark) { const q = Object.assign({}, U.sevQ); delete q[src]; U.sevQ = q; }
+          if (r && r.ok) sevMineSet(src, ev && r.event ? r.event : null); else save();
+        }
+      }
+    } finally { evFlushing = false; }
+  }
+  // Events shared with you, and who can see the ones you shared (when the check-in says something changed).
+  async function evSync() {
+    if (evSyncing || !sbOk() || U.adminAs) return;
+    evSyncing = true;
+    try {
+      await evFlush();
+      const r = await mapi("events");
+      if (!r || !r.ok) return;
+      const sev = { mine: (r.mine || []).map((x) => ({ id: x.id, src: x.src, shared: x.shared || [] })), seen: (r.seen || []).map((x) => ({ id: x.id, since: x.since, owner: x.owner, event: x.event })) };
+      const same = JSON.stringify(sev) === JSON.stringify({ mine: (U.sev && U.sev.mine) || [], seen: (U.sev && U.sev.seen) || [] });
+      U.sev = Object.assign(sev, { at: Date.now() });
+      save();
+      if (!same) { if (U.tab === "cal") renderCalendar(); else if (U.tab === "today") renderToday(); }
+    } finally { evSyncing = false; }
+  }
+  // Share one of your events with people you message, a group, or anyone by username or ID.
+  async function evShareModal(ev, chats) {
+    if (!sbOk()) { toast("Sign in to share events."); return; }
+    if (!chats) {
+      const c = await mapi("chats");
+      if (c.error) { toast(c.error); return; }
+      msgCache(c.chats); chats = c.chats;
+    }
+    const cur = sevShared(ev.id) || [], skip = (p) => !p || iouMine(p.id) || cur.some((y) => y.id === p.id);
+    const groups = chats.filter((y) => y.group).map((y) => y.group), people = chats.filter((y) => y.with && !skip(y.with)).map((y) => y.with);
+    const nx = evUpNext(ev, today()), s = nx ? nx.s : T.dnum(ev.date);
+    openModal(ev.kind === "bday" ? "Share birthday" : "Share event", `<div class="group-form" id="evShare">
+        <p class="iou-sum"><b>${esc(evTitle(ev, s))}</b> <span class="muted">· ${esc(T.fmtDate(s))}${ev.kind === "bday" ? "" : ` · ${esc(evWhen(ev, s))}`}</span></p>
+        ${cur.length ? `<div class="muted small">Can see it now:</div><div class="iou-viewers">${cur.map((p) => `<span class="iou-vw">${avatarHtml(p, "xs")}<span>${esc(msgName(p))}</span><button type="button" class="link-btn" data-evunshare="${esc(p.id)}">Stop</button></span>`).join("")}</div>` : ""}
+        ${groups.length ? `<div class="muted small">With a group:</div><div class="g-pick">${groups.map((g) => `<button type="button" data-esg="${esc(g.id)}" aria-pressed="false">👥 ${esc(g.name)}</button>`).join("")}</div>` : ""}
+        ${people.length ? `<div class="muted small">${groups.length ? "Or people you message:" : "With people you message:"}</div><div class="g-pick">${people.map((p) => `<button type="button" data-esp="#${esc(p.id)}" aria-pressed="false">${avatarHtml(p, "xs")}${esc(msgName(p))}</button>`).join("")}</div>` : ""}
+        <label>${people.length || groups.length ? "Anyone else" : "Who"} <span class="muted small">(usernames or IDs, separated by commas)</span><input id="evShMore" type="text" autocomplete="off" autocapitalize="off" placeholder="sam, K7Q2MX" /></label>
+        <p class="muted small">They'll see it on their Personal calendar but can't change it. When you change or delete it, it changes for them too. Alerts and countdowns stay each person's own.</p>
+      </div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Share", act: async () => {
+        const g = $("modalBody").querySelector("[data-esg].on");
+        const add = qsa("#modalBody [data-esp].on").map((y) => y.dataset.esp).concat(msgSplit($("evShMore").value));
+        if (!g && !add.length) { toast("Pick a group or someone to share it with."); return; }
+        const r = await mapi("eshare", Object.assign({ src: ev.id, event: evForShare(ev), add }, g ? { group: g.dataset.esg } : {}));
+        if (r.error) { toast(r.error); return; }
+        sevMineSet(ev.id, r.event); closeModal(); renderCalendar();
+        toast(r.added && r.added.length ? `Shared with ${r.added.join(", ")}. They can see it but can't change it.` : "Everyone you picked can already see it.");
+      } }]);
+    $("evShare").addEventListener("click", async (e) => {
+      const un = e.target.closest("[data-evunshare]");
+      if (un) {
+        un.disabled = true;
+        const r = await mapi("eshare", { src: ev.id, remove: [un.dataset.evunshare] });
+        if (r.error) { un.disabled = false; toast(r.error); return; }
+        sevMineSet(ev.id, r.gone ? null : r.event); renderCalendar();
+        if (r.removed && r.removed.length) toast(`Stopped sharing with ${r.removed.join(", ")}.`);
+        evShareModal(ev, chats);
+        return;
+      }
+      const t = e.target.closest("[data-esg],[data-esp]"); if (!t) return;
+      if (t.dataset.esg) qsa("#modalBody [data-esg]").forEach((y) => { if (y !== t) { y.classList.remove("on"); y.setAttribute("aria-pressed", "false"); } });
+      t.classList.toggle("on"); t.setAttribute("aria-pressed", t.classList.contains("on"));
+    });
+  }
+  // An event someone shared with you: what it is and who shared it, what's yours to set (its subject on your
+  // calendar, an alert, a countdown), or take it off your calendar.
+  function sevView(id) {
+    const x = sevSeen().find((y) => y.id === id);
+    if (!x) { toast("That event isn't shared with you anymore."); return; }
+    const e = x.event, p = sevPref(id), t = today(), bd = e.kind === "bday", nx = evUpNext(e, t), s = nx ? nx.s : T.dnum(e.date), allDay = bd || T.evAllDay(e);
+    const me = sevEvents().find((y) => y.sid === id) || e, rep = T.evRepeat(e), who = msgName(x.owner || {});
+    const opts = (list, v) => list.map((o) => `<option value="${o[0]}"${String(o[0]) === String(v == null ? "" : v) ? " selected" : ""}>${o[1]}</option>`).join("");
+    openModal(bd ? "Shared birthday" : "Shared event", `<div class="ev-form sev-view">
+        <div class="sev-head" style="--c:${evColor(me)}"><span class="pd-tile" aria-hidden="true">${ico(evIcon(me), "mono")}</span><span class="pd-main"><b>${esc(evTitle(e, s))}</b><small>${esc(nx ? T.fmtDate(nx.s, { year: T.parts(nx.s).y !== T.parts(t).y }) : T.fmtDate(T.dnum(e.date), { year: true }))}${bd ? "" : ` · ${esc(evWhen(e, s))}`}${!bd && rep !== "none" ? ` · ${esc(EV_REPEAT_LABEL[rep].toLowerCase())}` : ""}</small></span></div>
+        <p class="sev-from">${avatarHtml(x.owner || {}, "xs")}<span>Shared by <b>${esc(who)}</b>${e.subj && e.subj.name ? ` · ${esc(e.subj.name)}` : ""}. Only they can change it.</span></p>
+        ${e.notes ? `<p class="sev-notes">${esc(e.notes)}</p>` : ""}
+        ${bd ? "" : `<label class="field"><span>Subject on your calendar</span><select id="sevSubj"><option value="">Shared with you</option>${subjAll().map((y) => `<option value="${esc(y.id)}"${y.id === p.subj ? " selected" : ""}>${esc(y.name)}</option>`).join("")}</select></label>`}
+        <label class="field"><span>Alert</span><select id="sevAlert">${opts(EV_ALERTS[allDay ? "day" : "timed"], p.alert)}</select></label>
+        <label class="chip-check ev-check"><input type="checkbox" id="sevCount"${p.countdown ? " checked" : ""} /> Count down to it on Today</label>
+      </div>`, [
+      { label: "Save", act: () => {
+        const np = { set: Date.now() };
+        if ($("sevSubj") && $("sevSubj").value) np.subj = $("sevSubj").value;
+        if ($("sevAlert").value !== "") np.alert = +$("sevAlert").value;
+        if ($("sevCount").checked) np.countdown = true;
+        S.evSeen = Object.assign({}, S.evSeen, { [id]: np });
+        closeModal(); changed(); toast("Saved.");
+        if (np.alert != null) setTimeout(notifPrompt, 900);
+      } },
+      { label: "Take off my calendar", cls: "ghost danger", act: () => openModal("Take it off your calendar?", `<p>“${esc(e.title)}” won't show on your calendar anymore. ${esc(who)} can share it with you again.</p>`, [
+        { label: "Cancel", cls: "ghost", act: () => sevView(id) },
+        { label: "Take it off", cls: "danger", act: async () => {
+          const r = await mapi("eremove", { id });
+          if (r.error) { toast(r.error); return; }
+          U.sev = Object.assign({ mine: [] }, U.sev, { seen: sevSeen().filter((y) => y.id !== id) });
+          const sp = Object.assign({}, S.evSeen); delete sp[id]; S.evSeen = sp;
+          closeModal(); changed(); toast("Taken off your calendar.");
+        } }]) },
+      { label: "Close", cls: "ghost", act: closeModal }]);
+  }
+  // From a notification about a shared event: show it (getting the newest list first if it isn't here yet).
+  async function sevOpen(id) {
+    const find = () => sevSeen().find((y) => y.id === id) || (U.sev && Array.isArray(U.sev.mine) ? U.sev.mine : []).find((y) => y && y.id === id);
+    if (!find()) await evSync();
+    const x = find(), ev = x && x.src ? evAll().find((e) => e.id === x.src) : null;
+    if (!x || (x.src && !ev)) { pcalJump(null, "top"); toast("That event isn't on your calendar anymore."); return; }
+    const nx = evUpNext(ev || x.event, today());
+    pcalJump(nx ? nx.s : T.dnum((ev || x.event).date), "top");
+    if (ev) evEdit(ev.id); else sevView(id);
   }
   // A holiday: when it is, and a countdown on Today if you want one.
   function holModal(id, dn) {
@@ -5461,26 +5855,61 @@
   // Countdowns on Today: events and birthdays marked "Count down", and holidays picked for it, soonest first.
   function countList(t) {
     const out = [];
-    evAll().forEach((ev) => { if (!ev.countdown) return; const s = T.evNext(ev, t); if (s != null) out.push({ dn: s, title: evTitle(ev, s), color: evColor(ev) }); });
+    evCal().forEach((ev) => {
+      if (!ev.countdown) return;
+      const nx = evUpNext(ev, t);
+      if (nx) out.push({ dn: nx.s, title: evTitle(ev, nx.s), color: evColor(ev), icon: evIcon(ev), at: nx.at, end: nx.end, day: T.evAllDay(ev), time: T.evAllDay(ev) ? null : T.parseTime(ev.start) });
+    });
     const y = T.parts(t).y, hol = T.personalHolidays(y).concat(T.personalHolidays(y + 1));
-    (Array.isArray(S.countHol) ? S.countHol : []).forEach((id) => { const h = hol.find((x) => x.id === id && x.dn >= t); if (h) out.push({ dn: h.dn, title: h.name, color: HOL_COLOR }); });
-    return out.sort((a, b) => a.dn - b.dn);
+    (Array.isArray(S.countHol) ? S.countHol : []).forEach((id) => { const h = hol.find((x) => x.id === id && x.dn >= t); if (h) out.push({ dn: h.dn, title: h.name, color: calColor("hol"), icon: HOL_ICON[h.id] || "calstar", at: T.localMs(h.dn, 0), end: T.localMs(h.dn + 1, 0), day: true, time: null }); });
+    return out.sort((a, b) => a.at - b.at);
   }
+  const cdAttrs = (x, short) => `data-cdat="${x.at}" data-cdend="${x.end}" data-cddn="${x.dn}"${x.day ? ' data-cdday="1"' : ""}${short ? ' data-cdshort="1"' : ""}`;
   function countCard(t) {
     const list = countList(t).slice(0, 4);
     if (!list.length) return "";
     return `<div class="card td-card td-count" data-td="count"><div class="td-h"><h2>${ico("hourglass", "h-ic")} Countdowns</h2><button type="button" class="td-link" data-go="pcal">Calendar →</button></div>` +
-      list.map((x) => {
-        const n = x.dn - t;
-        return `<button type="button" class="cd-row" data-pjump="${Math.max(x.dn, t)}" style="--c:${x.color}"><span class="cd-n">${n <= 0 ? `<b class="cd-now">${n < 0 ? "Now" : "Today"}</b>` : `<b>${n}</b><small>day${n === 1 ? "" : "s"}</small>`}</span>` +
-          `<span class="cd-main"><b>${esc(x.title)}</b><small>${esc(T.fmtDate(x.dn, { year: T.parts(x.dn).y !== T.parts(t).y }))}</small></span></button>`;
-      }).join("") + "</div>";
+      list.map((x) => `<button type="button" class="cd-row" data-pjump="${Math.max(x.dn, t)}" style="--c:${x.color}"><span class="cd-ic" aria-hidden="true">${ico(x.icon, "mono")}</span>` +
+        `<span class="cd-main"><b>${esc(x.title)}</b><small>${esc(T.fmtDate(x.dn, { year: T.parts(x.dn).y !== T.parts(t).y }))}${x.time != null ? ` · ${esc(C(x.time))}` : ""}</small></span>` +
+        `<span class="cd-n" ${cdAttrs(x)}>${cdHtml(x.at, x.end, x.dn, x.day)}</span></button>`).join("") + "</div>";
   }
+  // A countdown: whole days while it's 3 days away or more, then days, hours and minutes, ticking every minute
+  // (cdTick). short: one line, for lists ("In 5 days", "In 2d 13h", "In 13h 05m", "In 45m").
+  function cdHtml(at, end, dn, day, short) {
+    const now = Date.now(), ms = at - now;
+    if (ms <= 0) { const w = day ? "Today" : now < end ? "Now" : "Done"; return short ? w : `<b class="cd-now">${w}</b>`; }
+    if (ms >= 72 * 36e5) { const n = Math.max(3, dn - today()); return short ? `In ${n} days` : `<b>${n}</b><small>days</small>`; }
+    const m = Math.ceil(ms / 60e3), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60, two = (v) => (v < 10 ? "0" : "") + v;
+    if (short) return "In " + (d ? `${d}d ${h}h` : h ? `${h}h ${two(mm)}m` : `${mm}m`);
+    const cell = (v, w) => `<span><b>${v}</b><small>${w}</small></span>`;
+    return `<span class="cd-live">${d ? cell(d, d === 1 ? "day" : "days") : ""}${d || h ? cell(d ? two(h) : h, h === 1 ? "hr" : "hrs") : ""}${cell(d || h ? two(mm) : mm, "min")}</span>`;
+  }
+  // Keep the countdowns on screen ticking: on the minute, while Timely is open. When one is over, the screen is
+  // drawn again (at most once a minute) so the next one moves up.
+  let cdTimer = null, cdRedrawn = 0;
+  function cdTick(fromTimer) {
+    clearTimeout(cdTimer); cdTimer = null;
+    const els = qsa("[data-cdat]");
+    if (!els.length || document.hidden) return;
+    let over = false;
+    els.forEach((el) => {
+      const at = +el.dataset.cdat, end = +el.dataset.cdend || at;
+      if (Date.now() >= end) over = true;
+      el.innerHTML = cdHtml(at, end, +el.dataset.cddn, el.dataset.cdday === "1", el.dataset.cdshort === "1");
+    });
+    if (fromTimer && over && Date.now() - cdRedrawn > 55e3) {
+      cdRedrawn = Date.now();
+      if (U.tab === "today") { renderToday(); return; }
+      if (U.tab === "cal" && calView() === "personal") { renderPersonal(); return; }
+    }
+    cdTimer = setTimeout(() => cdTick(true), 60e3 - (Date.now() % 60e3) + 50);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) cdTick(); });
   // Event and birthday alerts going off after fromMs, up to toMs, soonest first: { id, at, dn, ev, title, text }.
   // One set before the event was last saved doesn't count (it was already past).
   function evAlerts(fromMs, toMs) {
     const out = [], a = T.todayNum(new Date(fromMs)), b = T.todayNum(new Date(toMs)) + 15;
-    evAll().forEach((ev) => {
+    evCal().forEach((ev) => {
       if (ev.alert == null) return;
       T.evStarts(ev, a, b).forEach((s) => {
         const at = T.evAlertAt(ev, s);
@@ -5507,7 +5936,7 @@
     const now = Date.now();
     if (now - evChkAt < 15e3 || U.adminAs) return;
     evChkAt = now;
-    if (!evAll().length) return;
+    if (!evCal().length) return;
     let fresh = null;
     evAlerts(now - 12 * 36e5, now).forEach((r) => {
       const nid = "ev:" + r.id;
@@ -6523,11 +6952,7 @@
       <div class="clr-grid">${T.SPEND_CATS.map((c) => clrPick("cat:" + c.k, c.l, catColor(c.k))).join("")}</div>
       ${L.colors ? '<div class="btn-row"><button type="button" class="btn small ghost" id="colorsReset">Reset colors</button></div>' : ""}
       <h3 class="look-h">Tab bar</h3>
-      <ul class="et-list tb-list">${tabOrder().map((id) => { const nm = (TAB_LIST.find((x) => x[0] === id) || [id, id])[1], off = tabHidden(id), lock = id === "today" || id === "more";
-        return `<li class="et-row${off ? " off" : ""}" data-tb="${id}">${ico({ today: "sun", time: "timer", cal: "calendar", pay: "cash", bills: "receipt", more: "list" }[id], "et-ic")}<span class="et-nm">${esc(nm)}${off ? "<small>Hidden</small>" : lock ? "<small>Always shown</small>" : ""}</span>
-          <button type="button" class="et-btn" data-tbmv="-1" aria-label="Move ${esc(nm)} left">${ico("up")}</button><button type="button" class="et-btn" data-tbmv="1" aria-label="Move ${esc(nm)} right">${ico("down")}</button>
-          ${lock ? '<span class="et-btn et-lock" aria-hidden="true">' + ico("lock") + "</span>" : `<button type="button" class="et-btn et-eye" data-tbeye aria-pressed="${!off}" aria-label="${off ? "Show" : "Hide"} ${esc(nm)}">${ico(off ? "eyeoff" : "eye")}</button>`}</li>`; }).join("")}</ul>
-      <label class="notif-switch"><span><b>Labels</b><small class="muted">Names under the tab icons</small></span><input type="checkbox" id="lookLabels" role="switch"${(L.tabs || {}).labels === false ? "" : " checked"} /><i aria-hidden="true"></i></label>
+      <p class="muted small">Show, hide and reorder your tabs in <button type="button" class="link-btn" data-gotabs>Settings → Tabs</button>.</p>
       <h3 class="look-h">Greeting</h3>
       <div class="seg wide look-seg"><button type="button" data-look="greet" data-v="hi" class="${L.greet !== "time" ? "active" : ""}" aria-pressed="${L.greet !== "time"}">Hi, ${esc(callName() || "you")}</button><button type="button" data-look="greet" data-v="time" class="${L.greet === "time" ? "active" : ""}" aria-pressed="${L.greet === "time"}">${esc(greetWord())}, ${esc(callName() || "you")}</button></div>
       <label class="field look-nick"><span>What should ${esc(botName())} call you? <small class="muted">(a nickname, optional)</small></span><input id="lookNick" type="text" maxlength="20" autocomplete="off" placeholder="${esc(String(S.name || "").trim() || "Your name")}" value="${esc(S.nick || "")}" /></label>
@@ -6545,20 +6970,131 @@
     return `<label class="clr"><span class="clr-sw" style="--c:${v}"><input type="color" data-color="${esc(key)}" value="${v}" aria-label="Color for ${esc(name)}" /></span><span class="clr-nm">${esc(name)}</span></label>`;
   }
   // The tab bar: your order, what's hidden, labels on or off.
-  function tabOrder() {
-    const ids = TAB_LIST.map((x) => x[0]), o = (((L.tabs || {}).order) || []).filter((x, i, a) => ids.indexOf(x) >= 0 && a.indexOf(x) === i);
+  // Your tabs: which show and in what order. Saved to your account (S.tabs), so your other phone matches and the
+  // Admin can set them for you. The names under the icons are per phone (L.tabs.labels). More always shows: Settings is there.
+  const TAB_IC = { today: "sun", time: "timer", cal: "calendar", pay: "cash", bills: "receipt", more: "list" };
+  function tabPrefs(s0) {
+    const t = (s0 || S).tabs;
+    if (t && typeof t === "object") return { order: Array.isArray(t.order) ? t.order.slice() : [], hide: Array.isArray(t.hide) ? t.hide.slice() : [] };
+    const l = s0 ? {} : L.tabs || {}; // before 12.12 these were kept per phone
+    return { order: Array.isArray(l.order) ? l.order.slice() : [], hide: Array.isArray(l.hide) ? l.hide.filter((x) => x !== "today") : [] };
+  }
+  function tabOrder(p) {
+    const ids = TAB_LIST.map((x) => x[0]), o = (p || tabPrefs()).order.filter((x, i, a) => ids.indexOf(x) >= 0 && a.indexOf(x) === i);
     ids.forEach((id, i) => { if (o.indexOf(id) >= 0) return; const prev = ids.slice(0, i).reverse().find((x) => o.indexOf(x) >= 0); o.splice(prev ? o.indexOf(prev) + 1 : 0, 0, id); });
     return o;
   }
-  function tabHidden(id) { return id !== "today" && id !== "more" && ((((L.tabs || {}).hide) || []).indexOf(id) >= 0); }
+  function tabHidden(id, p) { return id !== "more" && (p || tabPrefs()).hide.indexOf(id) >= 0; }
   function applyTabs() {
     const bar = qs(".tabbar"); if (!bar) return;
-    tabOrder().forEach((id) => { const b = bar.querySelector(`button[data-tab="${id}"]`); if (!b) return;
+    const p = tabPrefs();
+    tabOrder(p).forEach((id) => { const b = bar.querySelector(`button[data-tab="${id}"]`); if (!b) return;
       // The name under the icon gets its own tag, so it can be hidden.
       Array.from(b.childNodes).forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement("span"); sp.className = "tb-l"; sp.textContent = n.textContent.trim(); b.replaceChild(sp, n); } });
-      b.classList.toggle("hidden", tabHidden(id)); bar.appendChild(b); });
+      b.classList.toggle("hidden", tabHidden(id, p)); bar.appendChild(b); });
     document.body.classList.toggle("tab-nolabels", (L.tabs || {}).labels === false);
+    // On a tab that's hidden now (Today too): go to the first one that shows.
+    const on = U.tab === "plan" || U.tab === "earn" ? "time" : U.tab;
+    if (on && tabHidden(on, p)) { const first = tabOrder(p).find((id) => !tabHidden(id, p)); if (first) setTimeout(() => showTab(first), 0); }
     if (typeof placeTabPill === "function") requestAnimationFrame(() => placeTabPill(true));
+  }
+  // A tab list to reorder (drag by the handle, or the arrows) and show or hide (the eye). p: { order, hide }.
+  function tabListHtml(p) {
+    const all = tabOrder(p);
+    return `<ul class="et-list tb-list">${all.map((id, i) => {
+      const nm = (TAB_LIST.find((x) => x[0] === id) || [id, id])[1], off = tabHidden(id, p), lock = id === "more";
+      return `<li class="et-row${off ? " off" : ""}" data-tb="${id}"><span class="et-grip" data-tbgrip aria-hidden="true">${ico("grip")}</span>${ico(TAB_IC[id], "et-ic")}<span class="et-nm">${esc(nm)}${off ? "<small>Hidden</small>" : lock ? "<small>Always shown: Settings is here</small>" : ""}</span>` +
+        `<button type="button" class="et-btn" data-tbmv="-1" aria-label="Move ${esc(nm)} left"${i === 0 ? " disabled" : ""}>${ico("up")}</button><button type="button" class="et-btn" data-tbmv="1" aria-label="Move ${esc(nm)} right"${i === all.length - 1 ? " disabled" : ""}>${ico("down")}</button>` +
+        (lock ? `<span class="et-btn et-lock" aria-hidden="true">${ico("lock")}</span>` : `<button type="button" class="et-btn et-eye" data-tbeye aria-pressed="${!off}" aria-label="${off ? "Show" : "Hide"} ${esc(nm)}">${ico(off ? "eyeoff" : "eye")}</button>`) + "</li>";
+    }).join("")}</ul>`;
+  }
+  // Taps and drags on a tab list inside box. get() gives the { order, hide } shown; change(p, id, sel) keeps a change
+  // (sel: the button to focus again once it's drawn).
+  function wireTabList(box, get, change) {
+    box.addEventListener("click", (e) => {
+      const tr = e.target.closest("[data-tb]"); if (!tr || !box.contains(tr)) return;
+      const p = get(), id = tr.dataset.tb, order = tabOrder(p), hide = p.hide.filter((x) => x !== "more");
+      const mv = e.target.closest("[data-tbmv]");
+      if (mv) { const i = order.indexOf(id), j = i + +mv.dataset.tbmv; if (j < 0 || j >= order.length) return; order.splice(i, 1); order.splice(j, 0, id); }
+      else if (e.target.closest("[data-tbeye]")) {
+        const k = hide.indexOf(id);
+        if (k >= 0) hide.splice(k, 1);
+        else if (!order.some((x) => x !== "more" && x !== id && hide.indexOf(x) < 0)) { toast("Keep at least one tab besides More."); return; }
+        else hide.push(id);
+      } else return;
+      change({ order, hide }, id, mv ? `[data-tbmv="${mv.dataset.tbmv}"]` : "[data-tbeye]");
+    });
+    // Dragging by the handle: the row follows your finger, the others make room, and the order is kept when you let go.
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      const g = e.target.closest("[data-tbgrip]"); if (!g || drag || !box.contains(g)) return;
+      const li = g.closest(".et-row"), ul = li.parentNode; e.preventDefault();
+      const rows = qsa(".et-row", ul), r0 = li.getBoundingClientRect();
+      drag = { li, ul, id: li.dataset.tb, y0: e.clientY, h: r0.height + 6, from: rows.indexOf(li), to: rows.indexOf(li), rows, pid: e.pointerId };
+      try { g.setPointerCapture(e.pointerId); } catch (_) { /* old browsers */ }
+      li.classList.add("dragging"); ul.classList.add("sorting"); buzz(10);
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.pid) return;
+      const dy = e.clientY - drag.y0, to = Math.max(0, Math.min(drag.rows.length - 1, drag.from + Math.round(dy / drag.h)));
+      drag.li.style.transform = `translateY(${dy}px)`;
+      if (to !== drag.to) { drag.to = to; buzz(5); }
+      drag.rows.forEach((r, i) => { if (r === drag.li) return; let off = 0; if (drag.from < to && i > drag.from && i <= to) off = -drag.h; if (drag.from > to && i < drag.from && i >= to) off = drag.h; r.style.transform = off ? `translateY(${off}px)` : ""; });
+    });
+    const drop = (e) => {
+      if (!drag || (e && e.pointerId !== drag.pid)) return;
+      const d = drag; drag = null;
+      d.rows.forEach((r) => { r.style.transform = ""; }); d.li.classList.remove("dragging"); d.ul.classList.remove("sorting");
+      if (d.to !== d.from) { const p = get(), order = tabOrder(p); order.splice(order.indexOf(d.id), 1); order.splice(d.to, 0, d.id); change({ order, hide: p.hide.slice() }, d.id, null); }
+    };
+    box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
+  }
+  // Settings → Tabs.
+  function renderTabsCard() {
+    const p = tabPrefs(), shown = tabOrder(p).filter((id) => !tabHidden(id, p)).length, n = TAB_LIST.length;
+    if ($("tabsSub")) $("tabsSub").textContent = shown === n ? `All ${n} shown` : `${shown} shown · ${n - shown} hidden`;
+    const card = $("tabsCard"); if (!card || !card.open) return;
+    const usual = tabOrder(p).join() === TAB_LIST.map((x) => x[0]).join() && !p.hide.length;
+    $("tabsBody").innerHTML = `<p class="muted small">Drag a tab by ${ico("grip", "pd-ic")} or use the arrows to move it, and tap the eye to show or hide it. Saved to your account, so your other phone matches.</p>
+      ${tabListHtml(p)}
+      <label class="notif-switch"><span><b>Labels</b><small class="muted">Names under the tab icons, on this phone</small></span><input type="checkbox" id="tabLabels" role="switch"${(L.tabs || {}).labels === false ? "" : " checked"} /><i aria-hidden="true"></i></label>
+      ${usual ? "" : '<div class="btn-row"><button type="button" class="btn small ghost" id="tabsReset">Back to the usual tabs</button></div>'}`;
+  }
+  function wireTabsCard() {
+    const card = $("tabsCard"); if (!card) return;
+    card.addEventListener("toggle", () => { if (card.open) renderTabsCard(); });
+    const box = $("tabsBody");
+    wireTabList(box, () => tabPrefs(), (p, id, sel) => {
+      S.tabs = p; changed(); applyTabs(); renderTabsCard();
+      if (sel) { const f = qs(`#tabsBody [data-tb="${id}"] ${sel}`); if (f && !f.disabled) f.focus(); }
+    });
+    box.addEventListener("change", (e) => { if (e.target.id === "tabLabels") { L.tabs = Object.assign({}, L.tabs || {}, { labels: e.target.checked }); saveLook(); applyTabs(); } });
+    box.addEventListener("click", (e) => {
+      if (!e.target.closest("#tabsReset")) return;
+      S.tabs = { order: [], hide: [] }; L.tabs = { labels: (L.tabs || {}).labels }; saveLook(); changed(); applyTabs(); renderTabsCard(); toast("Your tabs are back to the usual ones.");
+    });
+    renderTabsCard();
+  }
+  // The Admin sets which tabs someone sees, and their order. It's saved to their account: their phone shows it the
+  // next time it checks in, and they can change it in Settings → Tabs.
+  function adminTabs(u, data) {
+    if (!data || !data.S) { toast("They haven't saved any data yet."); return; }
+    let p = tabPrefs(data.S);
+    const who = u.username || "#" + u.id;
+    openModal(`${who}'s tabs`, `<div id="admTabs"><p class="muted small">Drag a tab by ${ico("grip", "pd-ic")} or use the arrows to move it, and tap the eye to show or hide it. ${esc(who)} can change these later in Settings → Tabs.</p><div id="admTabList">${tabListHtml(p)}</div><p class="wiz-err hidden" id="admTabErr"></p></div>`,
+      [{ label: "Save", act: async () => {
+        // Their newest copy, so a change they made since this opened isn't lost.
+        const g = await aapi("get", { id: u.id });
+        if (g.error || !g.data || !g.data.S) { $("admTabErr").textContent = g.error || "Couldn't load their data. Try again."; $("admTabErr").classList.remove("hidden"); return; }
+        const out = { S: Object.assign({}, g.data.S, { tabs: p }), DAYS: g.data.DAYS || {} };
+        const w = await aapi("set", { id: u.id, data: out });
+        if (w.error) { $("admTabErr").textContent = w.error; $("admTabErr").classList.remove("hidden"); return; }
+        closeModal();
+        if (u.id === (U.msgMe || {}).id && !U.adminAs) applyData(out, w.updated);
+        toast(`Saved ${who}'s tabs. Their phone shows them the next time it checks in.`);
+        admCache = null;
+      } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    wireTabList($("admTabs"), () => p, (np) => { p = np; $("admTabList").innerHTML = tabListHtml(p); });
   }
   // What the header calls you: your nickname, or your name.
   function callName() { return String(S.nick || S.name || "").trim(); }
@@ -6589,15 +7125,10 @@
       if (b) { setLook({ [b.dataset.look]: b.dataset.v }); renderLookCard(); if (b.dataset.look === "greet") renderHeader(); if (b.dataset.look === "haptic" && b.dataset.v !== "off") buzz(15); return; }
       if (e.target.closest("#colorsReset")) { delete L.colors; saveLook(); applyLook(); renderLookCard(); rerenderColors(); toast("Colors are back to the originals."); return; }
       if (e.target.closest("#soundTest")) { const k = ["paid", "coin", "ding", "badge", "party"]; sfx(k[(soundTry++) % k.length]); return; }
-      const tr = e.target.closest("[data-tb]");
-      if (tr) {
-        const id = tr.dataset.tb, order = tabOrder(), hide = (((L.tabs || {}).hide) || []).slice();
-        const mv = e.target.closest("[data-tbmv]");
-        if (mv) { const i = order.indexOf(id), j = i + +mv.dataset.tbmv; if (j < 0 || j >= order.length) return; order.splice(i, 1); order.splice(j, 0, id); }
-        else if (e.target.closest("[data-tbeye]")) { const k = hide.indexOf(id); if (k >= 0) hide.splice(k, 1); else hide.push(id); }
-        else return;
-        L.tabs = Object.assign({}, L.tabs || {}, { order, hide }); saveLook(); applyTabs(); renderLookCard();
-        const f = qs(`#lookBody [data-tb="${id}"] ${mv ? `[data-tbmv="${mv.dataset.tbmv}"]` : "[data-tbeye]"}`); if (f) f.focus();
+      if (e.target.closest("[data-gotabs]")) {
+        const c = $("tabsCard"); if (!c) return;
+        c.open = true; renderTabsCard();
+        setTimeout(() => c.scrollIntoView({ block: "start", behavior: noFx() ? "auto" : "smooth" }), 30);
         return;
       }
       if (e.target.closest("#lookReset")) {
@@ -6625,7 +7156,7 @@
     $("lookBody").addEventListener("change", (e) => {
       if (e.target.id === "lookCustom") renderLookCard();
       if (e.target.id === "lookCompact") { setLook({ compact: e.target.checked }); }
-      if (e.target.id === "lookLabels") { L.tabs = Object.assign({}, L.tabs || {}, { labels: e.target.checked }); saveLook(); applyTabs(); }
+
       if (e.target.id === "lookSound") { setLook({ sound: e.target.checked }); if (L.sound) sfx("pop"); renderLookCard(); }
       if (e.target.id === "lookHeadPic") { setLook({ headPic: e.target.checked }); paintHeadPic(); }
       if (e.target.id === "lookNick") { const v = e.target.value.replace(/\s+/g, " ").trim().slice(0, 20); if (v) S.nick = v; else delete S.nick; changed(); renderLookCard(); }
@@ -7277,6 +7808,7 @@
     if (!isMe) btns.push({ label: "👤 Log in as them", act: async () => { const g = await aapi("get", { id: u.id, as: true }); if (g.error) { toast(g.error); return; } adminLogin(u, g.data); } });
     btns.push({ label: "✏️ Edit data", cls: isMe ? "" : "ghost", act: () => adminEdit(u, r.data, r.updated, r.by) });
     btns.push({ label: "🧾 Their bills", cls: "ghost", act: () => adminBills(u.id) });
+    btns.push({ label: "🗂 Their tabs", cls: "ghost", act: () => adminTabs(u, r.data) });
     btns.push({ label: "🕘 Sign-in history", cls: "ghost", act: () => adminLogins(u) });
     btns.push({ label: "♻️ Restore from a backup", cls: "ghost", act: () => adminRestore(u) });
     if (!isMe) btns.push({ label: "🔔 Send notification", cls: "ghost", act: () => {
@@ -7753,7 +8285,8 @@
       if (r.icons !== undefined && r.icons !== (T.iconLib().v || 0)) await libFetch();
       if (r.notes !== undefined && (r.notes > (NB.top || 0) || (r.notesN !== undefined && r.notesN !== (NB.n || 0)))) await notesFetch();
       notesDue();
-      if (!beat) { beat = r; return; } // just signed in: everything was loaded a moment ago
+      if (U.sevQ && Object.keys(U.sevQ).length) evFlush();
+      if (!beat) { beat = r; if (r.events !== undefined) evSync(); return; } // just signed in: everything else was loaded a moment ago
       const next = Object.assign({}, beat);
       if (r.data !== beat.data) {
         if (!(U.dataSync && r.data === U.dataSync.updated) && !dataBusy) await dataPull();
@@ -7768,6 +8301,7 @@
         if (r.bills !== beat.bills) { sbAt = 0; await sbSync(0); } else await iouSync();
         next.bills = r.bills; next.ious = r.ious;
       }
+      if (r.events !== undefined && r.events !== beat.events && !evSyncing) { await evSync(); next.events = r.events; }
       beat = next;
     } catch (_) { /* offline: try again next time */ } finally { beatBusy = false; beatSchedule(); }
   }
@@ -8026,6 +8560,7 @@
     ["msg", "💬", "Messages", "When someone messages you"],
     ["group", "👥", "Group chats", "New messages in your groups"],
     ["sbill", "🧾", "Shared bills", "When a bill you share is paid, added or removed. Changes only show in 🔔"],
+    ["sevent", "📅", "Shared events", "When someone shares an event with you, or deletes one. Changes only show in 🔔"],
     ["iou", "🤝", "Borrowed Funds", "When an entry shared with you changes"],
     ["due", "📅", "Bill due dates", "7, 3 and 1 days before, and on the day, at noon"],
     ["rem", "⏰", "Reminders", "The ones you set with Timely"],
@@ -8318,6 +8853,7 @@
     changed();
     renderSetupValues();
     renderLists();
+    applyTabs(); renderTabsCard(); // whose tabs can change too (new data, or the Admin logging in as someone)
   }
   function undo(id) {
     const chat = U.chat || [];
@@ -9239,6 +9775,7 @@
       save(); renderPersonal();
     });
     $("pcalFilt").addEventListener("click", (e) => {
+      if (e.target.closest("[data-subjects]")) { subjModal(); return; }
       const b = e.target.closest("[data-layer]"); if (!b) return;
       const k = b.dataset.layer, hide = (Array.isArray(U.pcalHide) ? U.pcalHide : []).filter((x) => x !== k);
       if (pcalOn(k)) hide.push(k);
@@ -9248,6 +9785,7 @@
       const j = e.target.closest("[data-pjump]"); if (j) { pcalJump(+j.dataset.pjump, j.dataset.pscroll ? "day" : null); return; }
       if (e.target.closest("[data-pgo]")) { pcalJump(null); return; }
       const ad = e.target.closest("[data-padd]"); if (ad) { evEdit(null, pcalSel, ad.dataset.padd === "bday" ? "bday" : "event"); return; }
+      const sv = e.target.closest("[data-psev]"); if (sv) { sevView(sv.dataset.psev); return; }
       const ev = e.target.closest("[data-pev]"); if (ev) { evEdit(ev.dataset.pev, +ev.dataset.pon, null, +ev.dataset.pon); return; }
       const ho = e.target.closest("[data-phol]"); if (ho) { holModal(ho.dataset.phol, +ho.dataset.pon); return; }
       const bl = e.target.closest("[data-pbill]"); if (bl) noteOpen("bill:" + bl.dataset.pbill);
@@ -9475,6 +10013,7 @@
   wireGoals();
   wirePayChart();
   wireLookCard();
+  wireTabsCard();
   wireIdle();
   wireFun();
   pullToClose(qs("#sheetWrap .sheet"), ".sheet-head, .sheet-grab", () => closeSheet());
