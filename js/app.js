@@ -9,6 +9,7 @@
   const KEY_S = "timebank-settings-v6", KEY_D = "timebank-days-v6", KEY_U = "timebank-ui-v6";
   // Line icons drawn to match the tab bar (one style everywhere). Parts with class "a" take the accent color.
   const ICONS = {
+    search: '<circle cx="11" cy="11" r="6.5"/><path class="a" d="M16 16l4.5 4.5"/>',
     split: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12"/><path class="a" d="M12 12l6.3 5.7M12 12l-6.3 5.7"/>',
     user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2"/>',
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path class="a" d="M10 20.5a2 2 0 0 0 4 0"/>',
@@ -6743,13 +6744,324 @@
     if (noFx()) return;
     b.classList.remove("bounce"); void b.offsetWidth; b.classList.add("bounce");
   }
+  /* ---------- 12.15: search ----------
+     One box for everything on this phone: bills, jars, Borrowed Funds, events, birthdays and holidays, people and
+     groups, messages (asked from the server without marking anything read), notifications, settings and screens.
+     calc.js ranks them (best first, typos forgiven); tap one to go right to it. */
+  const SRCH_CHIPS = [["all", "All"], ["bill", "Bills"], ["msg", "Messages"], ["cal", "Calendar"], ["jar", "Jars"], ["iou", "Borrowed Funds"], ["set", "Settings"]];
+  // In All, a few of each kind (the chip shows the rest).
+  const SRCH_CAP = { msg: 5, note: 3, hol: 3, set: 5, go: 4 };
+  // Words a Settings card answers to besides its title and the labels in it.
+  const SRCH_SET = {
+    acctCard: "account username sign in sign out devices passkey profile picture",
+    lookCard: "appearance look theme dark light mode accent color background text size font compact motion animations",
+    tabsCard: "tabs tab bar order hide show reorder",
+    botCard: "studio character helper mood personality accessories",
+    notifCard: "notifications alerts push reminders quiet hours",
+    billSetCard: "bills yearly cost",
+    setSchedule: "schedule shifts work days hours start end lunch",
+    setBalances: "balances upt pto flex vacation sick hours left",
+    setSafeguard: "safeguards minimum keep warn low balance",
+    setAccrual: "accrual earn time off rate",
+    setPay: "pay rate hourly wage overtime double time differential holiday premium",
+    setDeductions: "deductions loans 401k insurance benefits dues",
+    setTaxes: "taxes withholding federal state w4 de4 filing status allowances",
+    setPayroll: "payroll paydays payday holidays events",
+    setBackup: "backup export import restore data transfer code move phone",
+  };
+  // The screens a card can be on (for "go to" results), and what to call them.
+  const SRCH_SCREENS = [["plan", "Time · Plan"], ["earn", "Time · Earn"], ["pay", "Pay"], ["cal", "Calendar"], ["bills", "Bills"]];
+  let srch = null, srchMsgs = null;
+  const srchOne = (x) => String(x == null ? "" : x).replace(/\s+/g, " ").trim();
+  // Everything search can find, built once each time the sheet opens (and again when messages come in).
+  function srchItems() {
+    const t = today(), out = [], add = (o) => { out.push(o); return o; };
+    const when = (dn) => (dn == null ? "" : dn === t ? "Today" : dn === t + 1 ? "Tomorrow" : T.fmtDate(dn, { year: T.parts(dn).y !== T.parts(t).y }));
+    const nameOf = (u) => { try { return msgName(u) || "someone"; } catch (_) { return "someone"; } };
+    // Bills: name, amount and when it's due, category, notes, who it's shared with.
+    (S.bills || []).forEach((b) => {
+      if (!b || !b.id) return;
+      let nx = null;
+      try { nx = T.billNext(b, t, S); } catch (_) { nx = null; }
+      const cat = (T.SPEND_CATS.find((c) => c.k === T.spendCat(b)) || {}).l || "";
+      const line = ["Bill", +b.amount ? T.money(+b.amount) : "", nx != null ? "due " + when(nx) : ""].filter(Boolean).join(" · ");
+      add({ kind: "bill", chip: "bill", icon: billIconHtml(b, "nt"), boost: nx != null && nx - t <= 7 ? 4 : 0,
+        fields: [{ t: b.name || "Bill", w: 1 }, { t: line, w: 0.55 }, { t: cat, w: 0.4 }, { t: b.notes || "", w: 0.45, snip: true, pre: "Notes:" }, { t: b.shared ? srchOne(sbWith(b)) : "", w: 0.4 }],
+        open: () => noteOpen("bill:" + b.id) });
+    });
+    // Savings jars.
+    goalsAll().forEach((g) => {
+      const line = ["Jar", T.money(+g.saved || 0) + (+g.target ? " of " + T.money(+g.target) : "")].join(" · ");
+      add({ kind: "jar", chip: "jar", icon: drawnTile("jar", goalColor(g), "nt"),
+        fields: [{ t: g.name || "Jar", w: 1 }, { t: line, w: 0.55 }, { t: g.shared ? "shared" : "", w: 0.3 }],
+        open: () => { showTab("bills", null, "goals"); window.scrollTo(0, 0); setTimeout(() => goalSheet(g.id), 60); } });
+    });
+    // Borrowed Funds.
+    (Array.isArray(U.ious) ? U.ious : []).forEach((x) => {
+      if (!x || !x.id) return;
+      const who = x.dir === "view" ? `${nameOf(x.from)} owes ${nameOf(x.to)}` : x.dir === "owes_me" ? `${nameOf(x.with)} owes you` : `You owe ${nameOf(x.with)}`;
+      const line = ["Borrowed Funds", T.money(+iouAmtNow(x) || 0), x.status === "settled" ? "settled" : ""].filter(Boolean).join(" · ");
+      add({ kind: "iou", chip: "iou", icon: drawnTile("coins", "#15803d", "nt"), boost: x.status === "settled" ? -4 : 0,
+        fields: [{ t: who, w: 1 }, { t: line, w: 0.55 }, { t: x.note || "", w: 0.9, snip: true, pre: "Note:" }],
+        open: () => noteOpen("i:" + x.id) });
+    });
+    // Events and birthdays (yours), then ones shared with you.
+    evAll().forEach((ev) => {
+      if (ev.sid) return;
+      const nx = evUpNext(ev, t), dn = nx ? nx.s : T.dnum(ev.date), sj = subjOf(ev.subj), bd = ev.kind === "bday";
+      const line = [bd ? "Birthday" : sj ? sj.name : "Event", dn != null ? when(dn) : ""].filter(Boolean).join(" · ");
+      add({ kind: "ev", chip: "cal", icon: drawnTile(bd ? "cake" : "calstar", TB.okHex(ev.color) ? ev.color : "#0891b2", "nt"), boost: !nx ? -6 : nx.s - t <= 30 ? 4 : 0,
+        fields: [{ t: evTitle(ev, dn != null ? dn : t), w: 1 }, { t: line, w: 0.5 }, { t: ev.notes || "", w: 0.45, snip: true, pre: "Notes:" }],
+        open: () => { const d = dn != null ? dn : t; pcalJump(d, "top"); evEdit(ev.id, d, null, d); } });
+    });
+    sevSeen().forEach((x) => {
+      const ev = x.event, nx = evUpNext(ev, t), dn = nx ? nx.s : T.dnum(ev.date);
+      add({ kind: "ev", chip: "cal", icon: drawnTile(ev.kind === "bday" ? "cake" : "calstar", "#0e7490", "nt"), boost: !nx ? -6 : nx.s - t <= 30 ? 4 : 0,
+        fields: [{ t: evTitle(ev, dn != null ? dn : t), w: 1 }, { t: ["Shared event", dn != null ? when(dn) : ""].filter(Boolean).join(" · "), w: 0.5 }, { t: ev.notes || "", w: 0.45, snip: true, pre: "Notes:" }],
+        open: () => sevOpen(x.id) });
+    });
+    // Holidays: the next time each one comes.
+    const y = T.parts(t).y, hols = {};
+    T.personalHolidays(y).concat(T.personalHolidays(y + 1)).forEach((h) => { if (h.dn >= t && !hols[h.id]) hols[h.id] = h; });
+    Object.keys(hols).forEach((id) => {
+      const h = hols[id];
+      add({ kind: "hol", chip: "cal", icon: drawnTile("flag", "#4f46e5", "nt"), boost: h.dn - t <= 30 ? 3 : -3,
+        fields: [{ t: h.name, w: 1 }, { t: "Holiday · " + when(h.dn), w: 0.5 }],
+        open: () => { pcalJump(h.dn, "top"); holModal(h.id, h.dn); } });
+    });
+    // People and groups you message, then the messages themselves.
+    if (sbOk()) {
+      (U.msgPeople || []).forEach((p) => { if (p && p.id) add({ kind: "person", chip: "msg", icon: avatarHtml(p, "sm"), boost: 6, fields: [{ t: p.username || "", w: 1 }, { t: "Person · Messages", w: 0.4 }], open: () => openMessages("#" + p.id) }); });
+      (U.msgGroups || []).forEach((g) => { if (g && g.id) add({ kind: "group", chip: "msg", icon: groupAv(g, "sm"), boost: 6, fields: [{ t: g.name || "Group", w: 1 }, { t: `Group · ${+g.size || 0} people`, w: 0.4 }], open: () => openMessages("g:" + g.id) }); });
+      if (srchMsgs) srchMsgs.list.forEach((m) => {
+        const grp = m.chat.startsWith("g:"), gi = grp ? (U.msgGroups || []).find((g) => "g:" + g.id === m.chat) : null;
+        const peer = !grp ? srchMsgs.people[m.chat.slice(1)] || { id: m.chat.slice(1), username: m.name || "" } : null;
+        const from = !m.from ? "You:" : grp ? ((srchMsgs.people[m.from] || {}).username || "Someone") + ":" : "";
+        add({ kind: "msg", chip: "msg", icon: grp ? (gi ? groupAv(gi, "sm") : drawnTile("users", "#2563eb", "nt")) : avatarHtml(peer, "sm"), side: ago(m.at), boost: Date.now() - m.at < 7 * 864e5 ? 2 : 0,
+          fields: [{ t: m.name || (peer && peer.username) || "Chat", w: 0.5 }, { t: m.text || "", w: 0.85, snip: true, pre: from }],
+          open: () => noteOpen(m.chat + "/m" + m.id) });
+      });
+    }
+    // Notifications (the newest 150), under the chip of what they're about. A new-message one is left out when the
+    // message itself is there.
+    const NCHIP = { bill: "bill", bedit: "bill", due: "bill", msg: "msg", react: "msg", ev: "cal", evedit: "cal", iou: "iou", jar: "jar", jmove: "jar", jedit: "jar" };
+    // (Those say "Name: what they wrote" and open the chat.)
+    const mkey = (chat, text) => chat + "|" + String(text || "").replace(/…$/, "").trim().slice(0, 30);
+    const have = new Set(srchMsgs && sbOk() ? srchMsgs.list.map((m) => mkey(m.chat, m.text)) : []);
+    NB.srv.map((x) => ({ x, l: false })).concat(NB.loc.map((x) => ({ x, l: true }))).sort((a, c) => c.x.at - a.x.at).slice(0, 150).forEach(({ x }) => {
+      if (x.kind === "msg" && have.size) { const t = noteText(x.text), i = t.indexOf(": "); if (i > 0 && have.has(mkey(String(x.ref || "").replace(/\/m\d+$/, ""), t.slice(i + 2)))) return; }
+      add({ kind: "note", chip: NCHIP[x.kind] || null, icon: noteIcon(x.kind), side: ago(x.at), boost: Date.now() - x.at < 3 * 864e5 ? 1 : -2,
+        fields: [{ t: noteText(x.text), w: 0.8 }, { t: "Notification", w: 0.3 }],
+        open: () => { if (x.ref) noteOpen(x.ref, x.at); else { const b = $("bellBtn"); if (b) b.click(); } } });
+    });
+    // Settings: each card, by its title, the words above and the labels in it.
+    qsa("#sub-setup details.card.setup").forEach((c) => {
+      if (c.classList.contains("hidden") || c.hidden) return;
+      const h = qs("summary h2", c); if (!h) return;
+      const ic = qs("summary .sec-ic", c), sub = qs("summary .set-sub", c), seen = new Set();
+      const labels = qsa("label.field > span, label.check, label.switch, .q, h3", c).map((el) => srchOne(el.textContent)).filter((x) => x && x.length < 90 && !seen.has(x) && seen.add(x)).slice(0, 40);
+      add({ kind: "set", chip: "set", icon: drawnTile((ic && ic.dataset.ic) || "wrench", "#475569", "nt"),
+        fields: [{ t: srchOne(h.textContent), w: 1 }, { t: "Settings" + (sub && srchOne(sub.textContent) ? " · " + srchOne(sub.textContent) : ""), w: 0.4 }, { t: SRCH_SET[c.id] || "", w: 0.5 }].concat(labels.map((l) => ({ t: l, w: 0.6, snip: true }))),
+        open: () => srchCard("more", "setup", c) });
+    });
+    // Rules: each section by its title and what it says.
+    qsa("#sub-rules details.rule-sec").forEach((c) => {
+      const h = qs("summary", c); if (!h) return;
+      const body = srchOne(Array.from(c.childNodes).filter((n) => n !== h).map((n) => n.textContent).join(" "));
+      add({ kind: "set", chip: "set", icon: drawnTile("book", "#7c3aed", "nt"),
+        fields: [{ t: srchOne(h.textContent), w: 1 }, { t: "Rules", w: 0.5 }, { t: body, w: 0.35, snip: true }],
+        open: () => srchCard("more", "rules", c) });
+    });
+    // Screens and the cards on them.
+    const goes = [["today", null, null, "Today", "home start"], ["time", null, null, "Time", "plan earn leave"], ["cal:work", null, null, "Work calendar", "calendar schedule shifts"],
+      ["cal:personal", null, null, "Personal calendar", "calendar events birthdays plans"], ["pay", null, null, "Pay", "paycheck take home"], ["bills", null, "list", "Bills", ""],
+      ["bills", null, "insights", "Insights", "bills spending charts categories"], ["bills", null, "goals", "Goals", "savings jars streak badges"], ["more", "rules", null, "Rules", "policy swap cover"],
+      ["more", "setup", null, "Settings", "setup preferences"]].concat(U.isAdmin ? [["more", "admin", null, "Admin", "panel users backups"]] : []);
+    goes.forEach(([tab, sub, bsub, name, kw]) => {
+      const top = tab.split(":")[0], tid = top === "plan" || top === "earn" ? "time" : top;
+      if (tabHidden(tid)) return;
+      add({ kind: "go", chip: null, icon: drawnTile(TAB_IC[tid] || "list", "#334155", "nt"),
+        fields: [{ t: name, w: 1 }, { t: "Go to", w: 0.2 }, { t: kw, w: 0.4 }],
+        open: () => srchScreen(tab, sub, bsub) });
+    });
+    SRCH_SCREENS.forEach(([tab, label]) => {
+      const tid = tab === "plan" || tab === "earn" ? "time" : tab;
+      if (tabHidden(tid)) return;
+      qsa(`#tab-${tab} .card > .card-head h2, #tab-${tab} .card > summary h2, #tab-${tab} details.card > summary h2`).forEach((h) => {
+        const c = h.closest(".card"), name = srchOne(h.textContent);
+        if (!c || !name || /^(Month|Your bills)$/.test(name) || h.id) return;
+        add({ kind: "go", chip: c.id === "changeCard" ? "set" : null, icon: drawnTile(TAB_IC[tid] || "list", "#334155", "nt"),
+          fields: [{ t: name, w: 1 }, { t: label, w: 0.3 }, { t: c.id === "changeCard" ? "swap cover trade change shift" : "", w: 0.5 }],
+          open: () => srchCard(tab, null, c) });
+      });
+    });
+    return out;
+  }
+  // Open a screen from search.
+  function srchScreen(tab, sub, bsub) {
+    if (tab === "cal:work" || tab === "cal:personal") {
+      if (tab === "cal:personal") { pcalJump(null, "top"); return; }
+      U.calView = "work"; save();
+      if (U.tab === "cal") renderCalendar(); else showTab("cal");
+      window.scrollTo(0, 0); return;
+    }
+    showTab(tab, sub, bsub); window.scrollTo(0, 0);
+  }
+  // Open a card (a Settings section, a rule, a card on a screen): go there, unfold it, scroll to it, flash it.
+  function srchCard(tab, sub, c) {
+    if (tab === "cal") { U.calView = "work"; save(); }
+    showTab(tab, sub, tab === "bills" ? c.dataset.bp || "list" : null);
+    if (tab === "cal") renderCalendar();
+    if (c.tagName === "DETAILS") c.open = true;
+    setTimeout(() => {
+      c.scrollIntoView({ block: "start", behavior: noFx() ? "auto" : "smooth" });
+      c.classList.remove("srch-flash"); void c.offsetWidth; c.classList.add("srch-flash");
+      setTimeout(() => c.classList.remove("srch-flash"), 1800);
+    }, 60);
+  }
+  // The messages in your chats, asked for once a minute at most (only once you type, and never marking anything read).
+  let srchMsgAsk = 0;
+  async function srchMsgsLoad() {
+    if (!sbOk() || (srchMsgs && Date.now() - srchMsgs.at < 60e3) || Date.now() - srchMsgAsk < 5e3) return;
+    srchMsgAsk = Date.now();
+    const r = await mapi("msearch");
+    if (!r || r.error || !Array.isArray(r.msgs)) return;
+    srchMsgs = { at: Date.now(), list: r.msgs, people: r.people || {} };
+    if (srch) { srch.items = null; srchRun(); }
+  }
+  // Text with <mark> around the matched parts.
+  function srchMark(text, marks) {
+    const s0 = String(text || "");
+    let out = "", at = 0;
+    (marks || []).slice().sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a < at) return; out += esc(s0.slice(at, a)) + "<mark>" + esc(s0.slice(a, b)) + "</mark>"; at = b; });
+    return out + esc(s0.slice(at));
+  }
+  function srchRow(r, i) {
+    const it = r.it, f = it.fields;
+    const show = (k) => {
+      const x = f[k]; if (!x || !x.t) return "";
+      if (!x.snip) return srchMark(x.t, r.marks[k]);
+      const sn = T.searchSnippet(x.t, r.marks[k], 90);
+      return (x.pre ? `<em>${esc(x.pre)}</em> ` : "") + srchMark(sn.text, sn.marks);
+    };
+    // A match in longer text (notes, a label inside a card, what a rule says) shows that part on its own line.
+    const k = f.findIndex((x, j) => j >= 2 && x.snip && r.marks[j].length);
+    const line = show(1), more = k > 0 ? show(k) : "";
+    return `<button type="button" class="srch-row${i === srch.sel ? " on" : ""}" data-sr="${i}" data-k="${it.kind}" id="srchO${i}" role="option" aria-selected="${i === srch.sel}">${it.icon || ""}<span class="srch-tx"><b>${srchMark(f[0].t, r.marks[0])}</b>${line ? `<small>${line}</small>` : ""}${more ? `<small class="srch-snip">${more}</small>` : ""}</span>${it.side ? `<span class="srch-side">${esc(it.side)}</span>` : ""}</button>`;
+  }
+  function srchRecentHtml() {
+    const r = (Array.isArray(U.searchRecent) ? U.searchRecent : []).filter((x) => typeof x === "string" && x);
+    if (!r.length) return '<p class="muted small srch-hint">Find bills, messages, events, jars, Borrowed Funds and settings. Try a name, a person, or an amount like $80.</p>';
+    return `<div class="srch-h"><span>Recent</span><button type="button" class="link-btn" data-sclear="1">Clear</button></div>${r.map((q) => `<button type="button" class="srch-recent" data-sq="${esc(q)}">${ico("history", "mi-ic")}<span>${esc(q)}</span></button>`).join("")}`;
+  }
+  function srchRun() {
+    const st = srch, list = $("srchList"); if (!st || !list) return;
+    const q = st.q.trim();
+    $("srchX").classList.toggle("hidden", !st.q);
+    qsa("[data-schip]", $("srchChips")).forEach((b) => { const on = b.dataset.schip === st.kind; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    if (!q) { st.res = []; st.sel = -1; list.innerHTML = srchRecentHtml(); $("srchIn").removeAttribute("aria-activedescendant"); return; }
+    if (q.length >= 2 && sbOk() && (!srchMsgs || Date.now() - srchMsgs.at > 60e3)) srchMsgsLoad();
+    const items = st.items || (st.items = srchItems());
+    const pool = st.kind === "all" ? items : items.filter((x) => x.chip === st.kind);
+    // A message shows when its words match (not just the chat's name: that's the person's own result).
+    let res = T.searchRank(q, pool, 400).filter((r) => r.it.kind !== "msg" || r.marks[1].length);
+    const more = {};
+    if (st.kind === "all") {
+      const n = {};
+      res = res.filter((r) => {
+        const k = r.it.kind; n[k] = (n[k] || 0) + 1;
+        if (n[k] <= (SRCH_CAP[k] || 8)) return true;
+        if (r.it.chip) more[r.it.chip] = (more[r.it.chip] || 0) + 1;
+        return false;
+      });
+    }
+    st.res = res.slice(0, 50);
+    st.sel = st.res.length ? 0 : -1;
+    const chipName = (k) => (SRCH_CHIPS.find((c) => c[0] === k) || ["", ""])[1];
+    const moreHtml = Object.keys(more).map((k) => `<button type="button" class="link-btn srch-more" data-schip="${k}">${more[k]} more in ${esc(chipName(k))}</button>`).join("");
+    const empty = st.res.length ? "" : `<p class="muted srch-none">Nothing matches “${esc(q)}”${st.kind !== "all" ? ` in ${esc(chipName(st.kind))}. <button type="button" class="link-btn" data-schip="all">Search everything</button>` : "."}</p>`;
+    const askRow = `<button type="button" class="srch-row srch-ask" data-sask="1">${drawnTile("bot", "#7c3aed", "nt")}<span class="srch-tx"><b>Ask ${esc(botName())}</b><small>“${esc(q)}”</small></span></button>`;
+    list.innerHTML = empty + st.res.map(srchRow).join("") + (moreHtml ? `<div class="srch-mores">${moreHtml}</div>` : "") + askRow;
+    if (st.sel >= 0) $("srchIn").setAttribute("aria-activedescendant", "srchO" + st.sel); else $("srchIn").removeAttribute("aria-activedescendant");
+  }
+  function srchRemember(q) {
+    q = String(q || "").trim().slice(0, 60);
+    if (q.length < 2) return;
+    U.searchRecent = [q].concat((Array.isArray(U.searchRecent) ? U.searchRecent : []).filter((x) => typeof x === "string" && x.toLowerCase() !== q.toLowerCase())).slice(0, 8);
+    save();
+  }
+  function srchGo(r) {
+    if (!srch || !r) return;
+    srchRemember(srch.q);
+    const fn = r.it.open;
+    closeModal();
+    try { fn(); } catch (_) { toast("That isn't there anymore."); }
+  }
+  function srchAsk() {
+    const q = srch ? srch.q.trim() : "";
+    if (!q) return;
+    srchRemember(q);
+    closeModal(); openChat(); ask(q);
+  }
+  function openSearch() {
+    if (modal) { if (srch) { const i = $("srchIn"); if (i) i.focus(); } return; }
+    if (sheet) return;
+    if (msgOpen()) closeMessages();
+    if (chatOpen()) closeChat();
+    srch = { q: "", kind: "all", items: null, res: [], sel: -1, timer: 0 };
+    openModal("Search", `<div class="srch">
+      <div class="srch-box">${ico("search", "srch-ic")}<input id="srchIn" type="search" placeholder="Search bills, messages, events…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="srchList" aria-autocomplete="list" /><button type="button" class="srch-x hidden" id="srchX" aria-label="Clear the search">×</button></div>
+      <div class="srch-chips" id="srchChips" role="tablist" aria-label="What to search">${SRCH_CHIPS.map(([k, l]) => `<button type="button" role="tab" data-schip="${k}" aria-selected="${k === "all"}"${k === "all" ? ' class="active"' : ""}>${esc(l)}</button>`).join("")}</div>
+      <div class="srch-list" id="srchList" role="listbox" aria-label="Results"></div>
+    </div>`, [], () => { srch = null; $("modalWrap").classList.remove("srch-mode"); });
+    $("modalWrap").classList.add("srch-mode");
+    const inp = $("srchIn"), list = $("srchList");
+    inp.addEventListener("input", () => {
+      if (!srch) return;
+      srch.q = inp.value;
+      clearTimeout(srch.timer);
+      srch.timer = setTimeout(srchRun, 70);
+    });
+    inp.addEventListener("keydown", (e) => {
+      if (!srch) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!srch.res.length) return;
+        e.preventDefault();
+        srch.sel = (srch.sel + (e.key === "ArrowDown" ? 1 : -1) + srch.res.length) % srch.res.length;
+        qsa(".srch-row[data-sr]", list).forEach((b) => { const on = +b.dataset.sr === srch.sel; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); if (on) b.scrollIntoView({ block: "nearest" }); });
+        inp.setAttribute("aria-activedescendant", "srchO" + srch.sel);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(srch.timer);
+        if (srch.q.trim() && !srch.res.length) srchRun();
+        if (srch.res[srch.sel]) srchGo(srch.res[srch.sel]); else if (srch.q.trim()) srchAsk();
+      }
+    });
+    $("srchX").addEventListener("click", () => { if (!srch) return; inp.value = ""; srch.q = ""; srchRun(); inp.focus(); });
+    $("srchChips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-schip]"); if (!b || !srch) return;
+      srch.kind = b.dataset.schip; srchRun();
+    });
+    list.addEventListener("click", (e) => {
+      if (!srch) return;
+      const r = e.target.closest("[data-sr]"); if (r) { srchGo(srch.res[+r.dataset.sr]); return; }
+      const q = e.target.closest("[data-sq]"); if (q) { inp.value = q.dataset.sq; srch.q = inp.value; srchRun(); inp.focus(); return; }
+      if (e.target.closest("[data-sclear]")) { U.searchRecent = []; save(); srchRun(); inp.focus(); return; }
+      const c = e.target.closest("[data-schip]"); if (c) { srch.kind = c.dataset.schip; srchRun(); return; }
+      if (e.target.closest("[data-sask]")) srchAsk();
+    });
+    srchRun();
+    inp.focus();
+    setTimeout(() => { if (srch && document.activeElement !== inp) inp.focus(); }, 30);
+  }
+
   /* ---------- scrolling: a small header shows once the big one is gone, and the helper's button steps aside ---------- */
   function wireScroll() {
     const bar = document.createElement("div");
     bar.className = "mini-bar"; bar.id = "miniBar"; bar.setAttribute("aria-hidden", "true");
     const ic = (id) => { const svg = qs(".top-ic", $(id)); return svg ? svg.outerHTML : ""; };
     bar.innerHTML = `<button type="button" class="mini-title" data-mini="top" tabindex="-1" aria-label="Back to the top"><span id="miniTitle">${esc($("hdrTitle").textContent)}</span></button>
-      <div class="mini-acts"><button type="button" class="icon-btn" data-mini="bellBtn" tabindex="-1">${ic("bellBtn")}<span class="msg-badge hidden"></span></button><button type="button" class="icon-btn msg-btn" data-mini="msgBtn" tabindex="-1">${ic("msgBtn")}<span class="msg-badge hidden"></span></button></div>`;
+      <div class="mini-acts"><button type="button" class="icon-btn" data-mini="searchBtn" tabindex="-1">${ic("searchBtn")}</button><button type="button" class="icon-btn" data-mini="bellBtn" tabindex="-1">${ic("bellBtn")}<span class="msg-badge hidden"></span></button><button type="button" class="icon-btn msg-btn" data-mini="msgBtn" tabindex="-1">${ic("msgBtn")}<span class="msg-badge hidden"></span></button></div>`;
     document.body.appendChild(bar);
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("[data-mini]"); if (!b) return;
@@ -9661,6 +9973,7 @@
   function openModal(title, body, buttons, onClose, required) {
     if (window.TBFun) window.TBFun.stop();
     modal = { onClose, required: !!required };
+    $("modalWrap").classList.remove("srch-mode");
     document.body.classList.toggle("wizard-mode", !!required);
     $("modalClose").classList.toggle("hidden", !!required);
     $("modalTitle").textContent = title;
@@ -10314,6 +10627,13 @@
     $("sheetClose").addEventListener("click", closeSheet);
     $("sheetWrap").addEventListener("click", (e) => { if (e.target.id === "sheetWrap") closeSheet(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (msgOpen()) closeMessages(); else if (chatOpen()) closeChat(); else if (modal) { if (!modal.required) closeModal(); } else if (sheet) closeSheet(); } });
+    // 12.15: search: the magnifier up top, or / (when you aren't typing) or Ctrl/⌘+K.
+    $("searchBtn").addEventListener("click", () => openSearch());
+    document.addEventListener("keydown", (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+      if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) { if (!modal || srch) { e.preventDefault(); openSearch(); } return; }
+      if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !modal) { e.preventDefault(); openSearch(); }
+    });
 
     // rules
     $("dChange").addEventListener("click", () => {

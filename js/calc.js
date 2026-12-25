@@ -2728,6 +2728,140 @@
     return { w, h, z, tile, tiles, screen, geo, points: path.map(screen) };
   }
 
+  /* ---------- 12.15: search ----------
+     Every word you type has to match somewhere in an item (small words like "the" or "my" don't count). A word
+     matches a whole word best, then the start of one, then the inside of one (3+ letters), then one typo off (4+
+     letters). Matches in a title count more than in a note or a message. Amounts match as amounts: "80" finds $80.00
+     but not $800. A match inside a word or with a typo is weak: those show only when nothing matches better (so
+     "rent" doesn't bring up "current" or "differential", but "flix" still finds Netflix). */
+  const SEARCH_STOP = new Set(["a", "an", "the", "my", "of", "for", "to", "in", "on", "at", "and", "or", "is", "it", "me", "i", "with"]);
+  const SEARCH_ALT = { bday: "birthday", bdays: "birthday", xmas: "christmas", appt: "appointment", dr: "doctor", msg: "message", msgs: "message", ot: "overtime" };
+  // Text as search sees it: lowercase, no accents or apostrophes, "1,000" as 1000; other marks become spaces.
+  // map[i] says where the i-th character came from, so a match can be highlighted in the original text.
+  function searchNorm(text) {
+    const s = String(text == null ? "" : text), isD = (c) => c >= "0" && c <= "9";
+    let out = "";
+    const map = [];
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === "'" || c === "\u2019" || c === "\u2018" || c === "\u02bc") continue;
+      if ((c === "," || c === ".") && isD(s[i - 1] || "") && isD(s[i + 1] || "")) { if (c === ".") { out += "."; map.push(i); } continue; }
+      let d = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      if (!/^[a-z0-9]+$/.test(d)) d = " ";
+      for (const x of d) {
+        if (x === " " && (!out || out[out.length - 1] === " ")) continue;
+        out += x; map.push(i);
+      }
+    }
+    if (out.endsWith(" ")) { out = out.slice(0, -1); map.pop(); }
+    return { s: out, map };
+  }
+  const searchToks = (n) => { const out = [], re = /[^ ]+/g; let m; while ((m = re.exec(n.s))) out.push({ t: m[0], at: m.index }); return out; };
+  // The words to look for (at most 6).
+  function searchPrep(q) {
+    const n = searchNorm(q).s, uniq = [...new Set(n ? n.split(" ") : [])], main = uniq.filter((w) => !SEARCH_STOP.has(w));
+    return { q: n, terms: (main.length ? main : uniq).slice(0, 6).map((w) => ({ w, alt: SEARCH_ALT[w] || null, num: /^\d+(\.\d+)?$/.test(w) })) };
+  }
+  // Typos: how many letters to change, add, drop or swap to get from a to b (stops counting past max).
+  function searchDist(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let p2 = null, p1 = [];
+    for (let j = 0; j <= b.length; j++) p1[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let low = i;
+      for (let j = 1; j <= b.length; j++) {
+        let v = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+        cur[j] = v;
+        if (v < low) low = v;
+      }
+      if (low > max) return max + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[b.length];
+  }
+  // One search word against one word of the text: [strength, where the match starts and ends in that word] or null.
+  function searchHit(w, num, tok) {
+    if (tok === w) return [1, 0, tok.length];
+    if (num) return tok.startsWith(w + ".") || (w.indexOf(".") > 0 && tok.startsWith(w)) ? [0.9, 0, tok.length] : null;
+    if (tok.startsWith(w)) return [w.length === 1 ? 0.6 : 0.85, 0, w.length];
+    const i = w.length >= 3 ? tok.indexOf(w) : -1;
+    if (i > 0) return [0.5, i, i + w.length];
+    // Plurals: "cars" finds car, "taxes" tax, "groceries" grocery.
+    if (w.length >= 4 && w[w.length - 1] === "s") {
+      const one = [w.slice(0, -1)];
+      if (w.length >= 5 && /(s|x|z|ch|sh)es$/.test(w)) one.push(w.slice(0, -2));
+      if (w.length >= 5 && w.endsWith("ies")) one.push(w.slice(0, -3) + "y");
+      for (const o of one) { if (tok === o) return [0.95, 0, tok.length]; if (tok.startsWith(o) && o.length >= 3) return [0.8, 0, o.length]; }
+    }
+    if (w.length >= 4 && /^[a-z]+$/.test(w) && /^[a-z]+$/.test(tok)) {
+      const max = w.length >= 8 ? 2 : 1;
+      if (searchDist(w, tok, max) <= max) return [0.45, 0, tok.length];
+      if (tok.length > w.length && searchDist(w, tok.slice(0, w.length), 1) <= 1) return [0.4, 0, w.length];
+    }
+    return null;
+  }
+  /* How well an item matches: fields are [{ t: text, w: weight }] (the first is its title). Returns null when a word
+     matches nowhere, else { score, fuzzy (needed a typo), marks: per field, [start, end] in its original text }.
+     Each field keeps its search form in _n and _k, so build the list again when the text changes. */
+  function searchMatch(p, fields) {
+    if (!p || !p.terms.length) return null;
+    const marks = fields.map(() => []);
+    let total = 0, fuzzy = false, weak = false, inTitle = 0;
+    for (const term of p.terms) {
+      let best = 0, at = null;
+      fields.forEach((f, fi) => {
+        if (!f || f.t == null || f.t === "") return;
+        const n = f._n || (f._n = searchNorm(f.t)), toks = f._k || (f._k = searchToks(n)), fw = f.w || 1;
+        for (const tk of toks) {
+          let h = searchHit(term.w, term.num, tk.t);
+          if (term.alt && (!h || h[0] < 1)) { const h2 = searchHit(term.alt, false, tk.t); if (h2 && (!h || h2[0] * 0.95 > h[0])) h = [h2[0] * 0.95, h2[1], h2[2]]; }
+          if (h && h[0] * fw > best) { best = h[0] * fw; at = { fi, tk, h }; }
+        }
+      });
+      if (!at) return null;
+      total += best;
+      if (at.h[0] <= 0.45) fuzzy = true;
+      if (at.h[0] <= 0.5) weak = true;
+      if (at.fi === 0) inTitle++;
+      const n = fields[at.fi]._n, a = at.tk.at + at.h[1], b = at.tk.at + at.h[2];
+      marks[at.fi].push([n.map[a], n.map[b - 1] + 1]);
+    }
+    let score = (total / p.terms.length) * 100;
+    const title = fields[0] && fields[0]._n ? fields[0]._n.s : "";
+    if (title && p.q) {
+      if (title === p.q) score += 40;
+      else if (title.startsWith(p.q)) score += 25;
+      else if (p.q.length >= 3 && (" " + title).indexOf(" " + p.q) >= 0) score += 12;
+    }
+    if (p.terms.length > 1 && inTitle === p.terms.length) score += 8;
+    if (p.terms.length > 1) fields.forEach((f, fi) => { if (fi && f && f._n && (" " + f._n.s).indexOf(" " + p.q) >= 0) score += 6 * (f.w || 1); });
+    return { score, fuzzy, weak, marks };
+  }
+  // Items are { fields, boost? }: the best matches first (weak ones are left out when anything matches better).
+  function searchRank(q, items, max) {
+    const p = typeof q === "string" ? searchPrep(q) : q;
+    if (!p.terms.length) return [];
+    let out = [];
+    (items || []).forEach((it, i) => { const m = searchMatch(p, it.fields || []); if (m) out.push({ it, i, score: m.score + (+it.boost || 0), fuzzy: m.fuzzy, weak: m.weak, marks: m.marks }); });
+    if (out.some((x) => !x.weak)) out = out.filter((x) => !x.weak);
+    out.sort((a, b) => b.score - a.score || a.i - b.i);
+    return out.slice(0, max || 60);
+  }
+  // A part of long text around its first highlight (whole words, … where cut), with the highlights moved to match.
+  function searchSnippet(text, marks, len) {
+    const s = String(text == null ? "" : text), L = len || 90, mk = (marks || []).slice().sort((x, y) => x[0] - y[0]);
+    if (s.length <= L) return { text: s.replace(/\s/g, " "), marks: mk };
+    const first = mk.length ? mk[0][0] : 0;
+    let a = Math.max(0, first - Math.round(L * 0.3));
+    if (a > 0) { const sp = s.indexOf(" ", a); a = sp >= 0 && sp < first ? sp + 1 : Math.min(a, first); }
+    let b = Math.min(s.length, a + L);
+    if (b < s.length) { const sp = s.lastIndexOf(" ", b); if (sp > first + 10) b = sp; }
+    const pre = a > 0 ? "…" : "", post = b < s.length ? "…" : "";
+    return { text: pre + s.slice(a, b).replace(/\s/g, " ") + post, marks: mk.filter((m) => m[0] >= a && m[1] <= b).map((m) => [m[0] - a + pre.length, m[1] - a + pre.length]) };
+  }
+
   const TB = {
     commuteShift, drivePoint, driveHour, driveMap,
     DAY, MONTHS, MONTHS_LONG, WEEKDAYS, WEEKDAYS_LONG, DAY_TYPES, WORK_TYPES, HOLIDAY_RULES,
@@ -2747,6 +2881,7 @@
     stableStr, hashOf, syncBase, mergeList, mergePack, headsUps,
     TAX_YEARS, taxYear, bracketTax, fedTable, fedWithholding, caWithholding, fedYearTax, caYearTax, taxBrackets, stubTaxable, taxLearn, taxFitSettings,
     stubFromEstimate, stubTotals, stubFlat, stubCompare, STUB_ROWS, weekForPayday, stubForWeek, otPremium, stubPcts, stubSuggest, yearTaxCheck,
+    searchNorm, searchPrep, searchDist, searchHit, searchMatch, searchRank, searchSnippet,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = TB;
   else root.TB = TB;

@@ -2590,3 +2590,44 @@ body[data-theme="light"] .bill-edit .be-mini .tri { color: #7e22ce; }
 .msg-editbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--blue); padding: 4px 2px 2px; }
 .msg-editbar button { border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 10px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .bub-re button.re-pop { animation: none; } .bub-react button { transition: none; } }
+
+/* 12.15: search. The sheet comes down from the top (the keyboard covers the bottom), the list scrolls inside it. */
+#modalWrap.srch-mode { align-items: flex-start; }
+#modalWrap.srch-mode .sheet.modal { border-radius: 0 0 22px 22px; height: min(100dvh, 760px); max-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding-top: max(14px, calc(env(safe-area-inset-top) + 8px)); padding-bottom: 12px; }
+#modalWrap.srch-mode #modalBody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#modalWrap.srch-mode #modalBtns { display: none; }
+#modalWrap.srch-mode .sheet-grab { display: none; }
+.srch { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.srch-box { position: relative; display: flex; align-items: center; }
+.srch-box .srch-ic { position: absolute; left: 12px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.srch-box input { width: 100%; padding: 11px 40px 11px 38px; border-radius: 14px; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.srch-box input::-webkit-search-cancel-button { display: none; }
+.srch-x { position: absolute; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--bg2); color: var(--muted); font-size: 18px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.srch-chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 8px; margin: 0 -2px; scrollbar-width: none; flex: none; }
+.srch-chips::-webkit-scrollbar { display: none; }
+.srch-chips button { flex: none; border: 1px solid var(--line); background: var(--card2); color: var(--muted); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.srch-chips button.active { background: var(--blue); border-color: var(--blue); color: var(--on-acc); }
+.srch-list { overflow-y: auto; min-height: 120px; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 6px; overscroll-behavior: contain; }
+.srch-row { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 14px; border-radius: 12px; padding: 9px 11px; cursor: pointer; flex: none; }
+.srch-row.on { border-color: rgba(var(--acc-rgb), .75); background: rgba(var(--acc-rgb), .07); }
+@media (hover: hover) { .srch-row:hover { border-color: rgba(var(--acc-rgb), .55); } }
+.srch-row .bicon.nt { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+.srch-row .bicon.nt .bi-e { font-size: 17px; }
+.srch-row .bicon.nt .bi-t { font-size: 12px; } .srch-row .bicon.nt .bi-t.long { font-size: 8px; }
+.srch-row .av { width: 32px; height: 32px; margin: 0; flex: none; }
+.srch-tx { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.srch-tx b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srch-tx small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.srch-tx small em { font-style: normal; font-weight: 600; }
+.srch-tx small.srch-snip { color: var(--text); opacity: .85; }
+.srch-row mark { background: rgba(var(--acc-rgb), .22); color: inherit; border-radius: 3px; padding: 0 1px; }
+.srch-side { flex: none; align-self: flex-start; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.srch-ask { border-style: dashed; }
+.srch-h { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 2px 4px; }
+.srch-recent { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; padding: 8px 6px; border-radius: 10px; cursor: pointer; flex: none; }
+.srch-recent .hi { width: 17px; height: 17px; color: var(--muted); }
+@media (hover: hover) { .srch-recent:hover { background: var(--bg2); } }
+.srch-hint, .srch-none { padding: 6px 4px; margin: 0; }
+.srch-mores { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 2px 4px; flex: none; }
+.srch-flash { animation: bub-flash 1.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .srch-flash { animation: none; } }
