@@ -1,20 +1,31 @@
 /* Offline support. Network first, so a new version shows up right away; the saved copy is used when offline or when the site answers with an error. */
-const CACHE = "timebank-v12.15";
+const CACHE = "timebank-v12.16";
 const ASSETS = [
-  "./", "./index.html", "./css/styles.css?v=12.15", "./js/calc.js?v=12.15", "./js/ask.js?v=12.15", "./js/brands.js?v=12.15", "./js/bot.js?v=12.15", "./js/commute.js?v=12.15", "./js/fun.js?v=12.15", "./js/app.js?v=12.15",
+  "./", "./index.html", "./css/styles.css?v=12.16", "./js/calc.js?v=12.16", "./js/ask.js?v=12.16", "./js/brands.js?v=12.16", "./js/bot.js?v=12.16", "./js/commute.js?v=12.16", "./js/fun.js?v=12.16", "./js/app.js?v=12.16", "./js/stubscan.js?v=12.16",
   "./fonts/nunito-latin.woff2", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
 ];
+
+// 12.16: the pay stub reader (vendor/) only downloads when someone scans a stub. Its files never change (the folder name has
+// the version), so they're kept in their own cache, served from it, and survive app updates.
+const OCR_CACHE = "timely-ocr-7.0.0";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((a) => c.add(a).catch(() => null)))));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("timebank-") && k !== CACHE).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => (k.startsWith("timebank-") && k !== CACHE) || (k.startsWith("timely-ocr-") && k !== OCR_CACHE)).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  if (new URL(e.request.url).pathname.indexOf("/vendor/") >= 0) {
+    e.respondWith(caches.open(OCR_CACHE).then((c) => c.match(e.request, { ignoreSearch: true }).then((x) => x || fetch(e.request).then((r) => {
+      if (r.status === 200) c.put(e.request, r.clone()).catch(() => null);
+      return r;
+    }))));
+    return;
+  }
   e.respondWith(
     fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" })
       .then((r) => {

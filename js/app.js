@@ -536,6 +536,8 @@
     set("lookSub", lookSubText());
     set("billSetSub", S.yearlyCost ? "Yearly cost on" : "Yearly cost off");
     if ($("yearlyToggle")) $("yearlyToggle").checked = !!S.yearlyCost;
+    set("advSub", S.stubScan ? "Pay stub scan on" : "Pay stub scan off");
+    if ($("stubScanToggle")) $("stubScanToggle").checked = !!S.stubScan;
     const bc = botCfg(), bn = botName(), cn = TB.CHARS[bc.char].name;
     set("botSub", `${bn}${bn !== cn ? ` (${cn})` : ""} · ${TB.VOICES[bc.voice].label}`);
     set("botCardTitle", `${bn} studio`);
@@ -2118,7 +2120,7 @@
       ${real ? `<details class="paycheck" open><summary><span>Your stub vs. the estimate</span><span class="muted">details ▾</span></summary>${stubCompareHtml(st, pc)}</details>
         <div class="stub-btns"><button type="button" class="btn ghost small" data-stub-edit="${esc(st.id || "")}">${ico("pencil", "in-ic")}Edit pay stub</button></div>`
       : `<details class="paycheck"><summary><span>Pay stub estimate</span><span class="muted">details ▾</span></summary>${payTable(pc)}${pc.ded.learned ? `<p class="muted small">Income tax fine-tuned from your pay stubs.</p>` : ""}</details>
-        ${canStub ? `<div class="stub-btns"><button type="button" class="btn small" data-stub-add="${pc.ws}">📄 Add your pay stub</button><span class="muted small">See how close the estimate was, and Timely learns your real numbers.</span></div>` : ""}`}`;
+        ${canStub ? `<div class="stub-btns"><button type="button" class="btn small" data-stub-add="${pc.ws}">📄 Add your pay stub</button>${S.stubScan ? `<button type="button" class="btn ghost small" data-stub-scan="${pc.ws}">${ico("camera", "in-ic")}Scan it</button>` : ""}<span class="muted small">See how close the estimate was, and Timely learns your real numbers.</span></div>` : ""}`}`;
     $("anytimeFold").classList.toggle("hidden", !S.deductions.anytime || !started);
     if (any > 0) $("anytimeFold").open = true;
     $("anytimeLater").classList.toggle("hidden", !S.deductions.anytime || started);
@@ -2238,7 +2240,7 @@
       ${learnLine}
       ${sug.length ? `<div class="tax-sugs">${sug.map((x, i) => `<div class="tax-sug"><span>💡 ${sugText(x)}</span><button type="button" class="btn small" data-sug="${i}">Use it</button></div>`).join("")}</div>` : ""}
       <div class="stub-list">${list}</div>
-      <div class="stub-btns">${stubs.length > 4 ? `<button type="button" class="link-btn" data-stubs-all>${U.stubsAll ? "Show fewer" : `See all ${stubs.length} stubs`}</button>` : ""}${payStubShown ? "" : '<button type="button" class="btn small" data-stub-add="">📄 Add a pay stub</button>'}</div>
+      <div class="stub-btns">${stubs.length > 4 ? `<button type="button" class="link-btn" data-stubs-all>${U.stubsAll ? "Show fewer" : `See all ${stubs.length} stubs`}</button>` : ""}${payStubShown ? "" : `<button type="button" class="btn small" data-stub-add="">📄 Add a pay stub</button>${S.stubScan ? `<button type="button" class="btn ghost small" data-stub-scan="">${ico("camera", "in-ic")}Scan one</button>` : ""}`}</div>
       <div class="refund"><div class="refund-h"><b>🧮 ${yr} refund check</b><span class="muted small">${rc.ytdFrom ? `from your ${esc(fmtD(T.dnum(rc.ytdFrom)))} stub` : "rough"}</span></div>
         <div class="refund-row"><span>Federal</span>${back(rc.fedBack)}</div><div class="refund-row"><span>California</span>${back(rc.stateBack)}</div>
         <details class="why"><summary>How Timely worked it out</summary>
@@ -2256,7 +2258,43 @@
   const STUB_PRE = [["benefits", "Benefits (medical, dental, vision)"], ["k401", "401(k)"]];
   const STUB_TAX = [["fed", "Federal income tax"], ["ss", "Social Security (OASDI)"], ["med", "Medicare"], ["state", "California income tax"], ["sdi", "California SDI"]];
   const STUB_YTD = [["gross", "Gross pay"], ["fed", "Federal income tax"], ["state", "California income tax"], ["benefits", "Benefits"], ["k401", "401(k)"], ["overtime", "Overtime pay"]];
-  function openStub(wsIn, id) {
+  // 12.16: pay stub scan. stubscan.js (and the reader it uses) only loads when someone scans or pastes a stub.
+  let stubScanP = null, stubScanTok = 0;
+  function loadStubScan() {
+    if (window.StubScan) return Promise.resolve(window.StubScan);
+    if (!stubScanP) stubScanP = new Promise((ok, no) => {
+      const sc = document.createElement("script");
+      sc.src = "js/stubscan.js?v=" + (APP_V || "1");
+      sc.onload = () => (window.StubScan ? ok(window.StubScan) : no(new Error("load")));
+      sc.onerror = () => { stubScanP = null; sc.remove(); no(new Error("load")); };
+      document.head.appendChild(sc);
+    });
+    return stubScanP;
+  }
+  // Take the downloaded reader off this phone (the switch turned off, or everything erased). It's only the reader's own files.
+  function dropStubReader() {
+    if (window.StubScan) window.StubScan.stop();
+    const a = window.caches ? caches.keys().then((ks) => Promise.all(ks.filter((k) => /^timely-ocr-/.test(k)).map((k) => caches.delete(k)))).catch(() => null) : Promise.resolve();
+    const b = new Promise((ok) => { try { const q = indexedDB.deleteDatabase("keyval-store"); q.onsuccess = q.onerror = q.onblocked = () => ok(); } catch (e) { ok(); } });
+    return Promise.all([a, b]);
+  }
+  // Put what the scan read into the stub. Pay lines it didn't find are 0 (they aren't on the stub); hours it didn't find stay Timely's.
+  function stubApplyScan(st, r, readK, chkK) {
+    const got = r.st || {}, groups = { earn: STUB_EARN, pre: STUB_PRE, tax: STUB_TAX, post: [["other"]] };
+    Object.keys(groups).forEach((g) => groups[g].forEach(([k]) => { const v = got[g] && +got[g][k]; st[g][k] = v > 0 ? Math.round(v * 100) / 100 : 0; }));
+    (r.lines || []).forEach((l) => { if (l.key) { readK[l.key] = 1; if (l.check) chkK[l.key] = 1; } });
+    (r.filled || []).forEach((k) => { readK[(k === "other" ? "post." : "pre.") + k] = 1; });
+    ["regular", "overtime"].forEach((k) => {
+      const v = got.hrs && +got.hrs[k];
+      if (v > 0) { st.hrs[k] = Math.round(v * 100) / 100; readK["hrs." + k] = 1; } else if (!(st.earn[k] > 0)) st.hrs[k] = 0;
+    });
+    Object.keys(got.ytd || {}).forEach((k) => { if (+got.ytd[k] > 0) { st.ytd[k] = Math.round(got.ytd[k] * 100) / 100; readK["ytd." + k] = 1; } });
+    if (+got.net > 0) { st.net = Math.round(got.net * 100) / 100; readK.net = 1; } else st.net = "";
+    const pd = r.pay || r.guess;
+    if (pd && T.dnum(pd)) { st.pay = pd; readK.pay = 1; }
+  }
+  function openStub(wsIn, id, opt) {
+    opt = opt || {};
     if (!(+S.pay.base > 0)) { toast("Add your pay per hour first (More → Settings → Pay rates)."); return; }
     const list = S.stubs || [];
     const ex = id ? list.find((x) => x.id === id) : wsIn != null && wsIn !== "" ? T.stubForWeek(S, +wsIn) : null;
@@ -2266,23 +2304,47 @@
     const pc = T.paycheck(ws, S, DAYS, today()), est = T.stubFromEstimate(pc), estFlat = T.stubFlat(est);
     const st = JSON.parse(JSON.stringify(ex || est));
     ["earn", "hrs", "pre", "tax", "post", "ytd"].forEach((g) => { if (!st[g] || typeof st[g] !== "object") st[g] = {}; });
+    const scan = opt.prefill || null, readK = {}, chkK = {}, myTok = ++stubScanTok;
+    if (scan) stubApplyScan(st, scan, readK, chkK);
     const r2 = (v) => (v === "" || v == null || !Number.isFinite(+v) ? "" : Math.round(+v * 100) / 100);
+    const f2 = (v) => (v === "" ? "" : v.toFixed(2)); // 770.40, not 770.4
+    const mark = (key) => (!scan ? "" : chkK[key] ? " st-chk" : readK[key] ? " st-read" : "");
     const field = (g, k, label, hint) => {
-      const v = r2(st[g][k]), e = hint != null ? r2(hint) : "";
-      return `<label class="field st-f"><span>${esc(label)}</span><input type="number" step="0.01" min="0" inputmode="decimal" data-sf="${g}.${k}" value="${esc(v)}" placeholder="0.00" />${ex && e !== "" && Math.abs((+v || 0) - e) >= 0.005 ? `<small class="muted">Estimate ${M(e)}</small>` : ""}</label>`;
+      const v = r2(st[g][k]), e = hint != null ? r2(hint) : "", key = g + "." + k;
+      return `<label class="field st-f${mark(key)}"><span>${esc(label)}${scan && chkK[key] ? ' <em class="st-tag">check</em>' : ""}</span><input type="number" step="0.01" min="0" inputmode="decimal" data-sf="${key}" value="${esc(f2(v))}" placeholder="0.00" />${(ex || scan) && e !== "" && Math.abs((+v || 0) - e) >= 0.005 ? `<small class="muted">Estimate ${M(e)}</small>` : ""}</label>`;
     };
+    const scanNote = () => {
+      const n = (scan.lines || []).length, net = (scan.checks || []).find((c) => c.what === "net");
+      const out = [`Read ${n} line${n === 1 ? "" : "s"}${scan.pics ? (scan.pics > 1 ? ` from ${scan.pics} pictures` : "") : " from the text"}.`];
+      if (net && net.ok) out.push('<span class="st-ok">✓ They add up to the take-home on the stub.</span>');
+      else if (net) out.push('<span class="late">⚠️ They don\'t add up to the take-home on the stub: a line may be misread or missing.</span>');
+      else out.push("The take-home wasn't found, so it's worked out from the lines.");
+      if (Object.keys(chkK).length) out.push("Look closely at the lines marked <b>check</b>.");
+      if (scan.moved) out.push(`This is your ${esc(fmtD(pc.payDn))} paycheck (from the stub's pay date).`);
+      if (ex && !id) out.push("That paycheck already had a stub: saving replaces it.");
+      out.push("Fix anything that's off, then save.");
+      return out.join(" ");
+    };
+    const scanBox = !S.stubScan ? "" : `<div class="st-scan" id="stScan">
+        <div class="st-scan-row"><button type="button" class="btn small" id="stScanBtn">${ico("camera", "in-ic")}${scan ? "Scan again" : "Scan pay stub"}</button><button type="button" class="link-btn" id="stPasteBtn">or paste its text</button></div>
+        <input type="file" id="stScanFile" class="sr-only" accept="image/*" multiple tabindex="-1" aria-hidden="true" />
+        <p class="muted small${scan ? " hidden" : ""}" id="stScanHint">A photo of the stub, or screenshots of your pay app (pick a few for a long one). It's read on this phone: the pictures aren't sent or kept.</p>
+        <div class="st-paste hidden" id="stPasteBox"><textarea id="stPasteTxt" rows="5" placeholder="Paste the text of your pay stub"></textarea><button type="button" class="btn small" id="stPasteGo">Fill in from the text</button></div>
+        <p class="st-scan-msg${scan ? "" : " hidden"}" id="stScanMsg" role="status">${scan ? scanNote() : ""}</p>
+      </div>`;
     const opts = weeks.map((x) => { const pd = T.paydayFor(x, S), has = T.stubForWeek(S, x); return `<option value="${x}"${x === ws ? " selected" : ""}>${esc(fmtD(pd))} · work ${esc(T.fmtDate(x, { noWeekday: true }))} – ${esc(T.fmtDate(x + 6, { noWeekday: true }))}${has && (!ex || has.id !== ex.id) ? " (has a stub)" : ""}</option>`; }).join("");
     const ytdOn = Object.keys(st.ytd).some((k) => st.ytd[k] !== "" && st.ytd[k] != null);
     openModal(ex ? "Edit pay stub" : "Add your pay stub", `<div id="stForm" class="st-form">
-      ${ex ? "" : `<p class="small">It starts out as Timely's estimate for this check. Change each line to match your stub; leave a line as is if it matches.</p>
+      ${scanBox}
+      ${ex ? "" : `<p class="small${scan ? " hidden" : ""}">It starts out as Timely's estimate for this check. Change each line to match your stub; leave a line as is if it matches.</p>
       <label class="field"><span>Which paycheck</span><select id="stWeek">${opts}</select></label>`}
-      <label class="field"><span>Pay date on the stub</span><input type="date" id="stPay" value="${esc(st.pay || T.dstr(pc.payDn))}" /></label>
+      <label class="field${mark("pay")}"><span>Pay date on the stub</span><input type="date" id="stPay" value="${esc(st.pay || T.dstr(pc.payDn))}" /></label>
       <p class="q">Earnings</p><div class="grid2">${STUB_EARN.map(([k, l]) => field("earn", k, l, est.earn[k])).join("")}</div>
       <div class="grid2">${field("hrs", "regular", "Regular hours", est.hrs.regular)}${field("hrs", "overtime", "Overtime hours", est.hrs.overtime)}</div>
       <p class="q">Before-tax deductions</p><div class="grid2">${STUB_PRE.map(([k, l]) => field("pre", k, l, est.pre[k])).join("")}</div>
       <p class="q">Taxes</p><div class="grid2">${STUB_TAX.map(([k, l]) => field("tax", k, l, est.tax[k])).join("")}</div>
       <p class="q">After-tax deductions</p><div class="grid2">${field("post", "other", "Loans and other deductions", est.post.other)}</div>
-      <label class="field"><span>Take-home (net pay)</span><input type="number" step="0.01" inputmode="decimal" id="stNet" value="${esc(r2(st.net))}" placeholder="Worked out from the lines" /></label>
+      <label class="field${mark("net")}"><span>Take-home (net pay)</span><input type="number" step="0.01" inputmode="decimal" id="stNet" value="${esc(f2(r2(st.net)))}" placeholder="Worked out from the lines" /></label>
       <p class="small" id="stSum"></p>
       <details class="why"${ytdOn ? " open" : ""}><summary>Year to date (for the refund check)</summary>
         <p class="muted small">From the YTD column of this stub. Only needed on your latest stub.</p>
@@ -2305,8 +2367,66 @@
       if (e.target.id === "stNet") { st.net = e.target.value === "" ? "" : +e.target.value; sum(); }
     });
     const wk = $("stWeek");
-    if (wk) wk.addEventListener("change", () => openStub(+wk.value));
+    if (wk) wk.addEventListener("change", () => openStub(+wk.value, null, scan ? { prefill: Object.assign({}, scan, { moved: false }) } : null));
     sum();
+    if (S.stubScan) {
+      const estMap = {};
+      ["earn", "pre", "tax", "post"].forEach((g) => Object.keys(est[g] || {}).forEach((k) => { estMap[g + "." + k] = +est[g][k] || 0; }));
+      const ctx = { rate: +S.pay.base || 0, est: estMap };
+      const live = () => myTok === stubScanTok && !!$("stForm");
+      const say = (html, cls) => {
+        const m = $("stScanMsg"), h = $("stScanHint");
+        if (!m) return;
+        m.className = "st-scan-msg" + (cls ? " " + cls : "");
+        m.innerHTML = html;
+        if (h) h.classList.add("hidden");
+      };
+      const busy = (on) => ["stScanBtn", "stPasteGo", "stPasteBtn"].forEach((x) => { const b = $(x); if (b) b.disabled = on; });
+      const done = (r) => {
+        busy(false);
+        if (!r || !r.ok) { say("Timely couldn't find the lines of a pay stub in that. Try a closer, straight-on photo or a screenshot, or type the numbers in.", "late"); return; }
+        let to = ws;
+        const pd = r.pay || r.guess;
+        if (!ex && pd && T.dnum(pd)) { const w2 = T.weekForPayday(T.dnum(pd), S); if (w2 != null && w2 !== ws && weeks.indexOf(w2) >= 0) { to = w2; r.moved = true; } }
+        openStub(to, ex && ex.id ? ex.id : null, { prefill: r });
+      };
+      const fail = (err) => {
+        if (!live()) return;
+        busy(false);
+        const why = String((err && err.message) || "");
+        say(why === "none" ? "Pick a picture: a photo of the stub or a screenshot."
+          : why === "load" || why === "reader" ? (navigator.onLine === false ? "The reader has to download once (about 4.5 MB): try again when you're online." : "Timely couldn't get the reader ready. Try again in a moment.")
+          : "Timely couldn't read that picture. Try another one, or type the numbers in.", "late");
+      };
+      const runScan = async (files) => {
+        busy(true);
+        say('<span id="stProgT">Getting ready…</span><span class="st-prog"><i id="stProgB"></i></span>');
+        try {
+          const SS = await loadStubScan();
+          const r = await SS.read(files.slice(0, 8), { ctx, progress: (t, f) => {
+            if (!live()) return;
+            const a = $("stProgT"), b = $("stProgB");
+            if (a) a.textContent = /reader ready/.test(t) ? "Getting the reader ready (the first time it downloads about 4.5 MB)…" : t;
+            if (b) b.style.width = Math.round(Math.max(0.04, Math.min(1, +f || 0)) * 100) + "%";
+          } });
+          if (live()) done(r);
+        } catch (err) { fail(err); }
+      };
+      $("stScanBtn").addEventListener("click", () => $("stScanFile").click());
+      $("stScanFile").addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = "";
+        if (files.length) runScan(files);
+      });
+      $("stPasteBtn").addEventListener("click", () => { $("stPasteBox").classList.toggle("hidden"); if (!$("stPasteBox").classList.contains("hidden")) $("stPasteTxt").focus(); });
+      $("stPasteGo").addEventListener("click", async () => {
+        const txt = $("stPasteTxt").value;
+        if (!txt.trim()) { $("stPasteTxt").focus(); return; }
+        busy(true);
+        try { const SS = await loadStubScan(); if (live()) done(SS.parse(txt, ctx)); } catch (err) { fail(err); }
+      });
+      if (opt.pick) $("stScanFile").click(); // still inside the tap, so the phone lets it open the picker
+    }
     function saveStub() {
       const pay = $("stPay").value;
       if (!T.dnum(pay)) { $("stErr").textContent = "Pick the pay date on the stub."; $("stErr").classList.remove("hidden"); return; }
@@ -2322,7 +2442,7 @@
       const dd = tt.net - (+(st.est || estFlat).net || 0);
       toast(`Pay stub saved: ${M(tt.net)} take-home, ${stubDiffText(dd)}.`);
     }
-    setTimeout(() => { const f = qs('#modalBody [data-sf="earn.regular"]'); if (f && !ex) f.focus(); }, 80);
+    if (!scan && !opt.pick) setTimeout(() => { const f = qs('#modalBody [data-sf="earn.regular"]'); if (f && !ex) f.focus(); }, 80);
   }
   function applyStubSuggestion(i) {
     const x = memo("stubSuggest", () => T.stubSuggest(S))[+i];
@@ -2335,6 +2455,8 @@
     $("tab-pay").addEventListener("click", (e) => {
       const add = e.target.closest("[data-stub-add]");
       if (add) { openStub(add.dataset.stubAdd === "" ? null : +add.dataset.stubAdd); return; }
+      const scn = e.target.closest("[data-stub-scan]");
+      if (scn) { openStub(scn.dataset.stubScan === "" ? null : +scn.dataset.stubScan, null, { pick: true }); return; }
       const ed = e.target.closest("[data-stub-edit]");
       if (ed) { openStub(null, ed.dataset.stubEdit || null); return; }
       const sg = e.target.closest("[data-sug]");
@@ -6768,6 +6890,7 @@
     setTaxes: "taxes withholding federal state w4 de4 filing status allowances",
     setPayroll: "payroll paydays payday holidays events",
     setBackup: "backup export import restore data transfer code move phone",
+    advCard: "advanced pay stub scan paystub photo picture screenshot camera read",
   };
   // The screens a card can be on (for "go to" results), and what to call them.
   const SRCH_SCREENS = [["plan", "Time · Plan"], ["earn", "Time · Earn"], ["pay", "Pay"], ["cal", "Calendar"], ["bills", "Bills"]];
@@ -8127,7 +8250,10 @@
   // The reset marker stays so the one-time wipe doesn't run again.
   function wipeDevice(all) {
     try { Object.keys(localStorage).filter((k) => /^(timebank-|time-calculator-|timecalc-)/.test(k) && k !== "timebank-reset" && (all || (k !== KEY_L && !/^timecalc-/.test(k)))).forEach((k) => localStorage.removeItem(k)); } catch (_) { /* storage blocked */ }
-    location.reload();
+    const go = () => location.reload();
+    // Erasing everything also takes off the pay stub reader, if it was downloaded (waits at most a moment for it).
+    if (all) Promise.race([dropStubReader(), new Promise((ok) => setTimeout(ok, 800))]).then(go, go);
+    else go();
   }
   const dataLine = () => {
     const me = U.msgMe || {};
@@ -10692,6 +10818,15 @@
       changed(); renderBillsList();
       toast(S.yearlyCost ? "Your bills now show what they cost in a year." : "Yearly cost is off.");
     });
+    // 12.16: pay stub scan, off until it's turned on here.
+    $("stubScanToggle").addEventListener("change", (e) => {
+      S.stubScan = e.target.checked;
+      changed();
+      toast(S.stubScan ? "Pay stub scan is on: tap Scan when you add a pay stub." : "Pay stub scan is off.");
+      if (!S.stubScan) dropStubReader();
+    });
+    // Turned off on another device: free the space here too.
+    setTimeout(() => { if (!S.stubScan && window.caches) caches.keys().then((ks) => { if (!S.stubScan && ks.some((k) => /^timely-ocr-/.test(k))) dropStubReader(); }).catch(() => null); }, 8000);
     $("notifToggle").addEventListener("change", async (e) => {
       if (e.target.checked) {
         S.notify = true; U.notifAskedAt = Date.now(); save();

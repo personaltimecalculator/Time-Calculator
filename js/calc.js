@@ -306,6 +306,8 @@
       bills: [], billsPaid: {}, billsLate: {},
       // Show what each bill costs in a year, and the total (Settings → Bills; off until you turn it on).
       yearlyCost: false,
+      // 12.16: read a pay stub from a photo or screenshots (Settings → Advanced; off until you turn it on).
+      stubScan: false,
       // Timely reminders: { id, at (ms), text, fired }. notify: show phone notifications.
       reminders: [], events: [], countHol: [], evSubjects: [], calColors: {}, evSeen: {}, notify: false,
       // Which notifications come to the phone, and quiet hours (blank times: picked from the shift type).

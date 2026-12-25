@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.15" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.15" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.16" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.16" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -557,6 +557,10 @@
           </details>
           <button class="btn danger" type="button" id="resetBtn">Erase everything on this device</button>
         </details>
+        <details class="card setup" id="advCard">
+          <summary><h2><span class="sec-ic" data-ic="wrench"></span>Advanced</h2><small class="set-sub" id="advSub"></small></summary>
+          <label class="notif-switch"><span><b>Pay stub scan</b><small class="muted">Fills in a pay stub from a photo or screenshots, for you to check. It's read on your phone; pictures are never sent or kept. The first scan downloads about 4.5 MB (turning this off removes it).</small></span><input type="checkbox" id="stubScanToggle" role="switch" /><i aria-hidden="true"></i></label>
+        </details>
         <button class="btn block" type="button" id="finishSetup">Done</button>
         <div class="card app-card">
           <h2>App</h2>
@@ -669,12 +673,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.15"></script>
-  <script src="./js/ask.js?v=12.15"></script>
-  <script src="./js/brands.js?v=12.15"></script>
-  <script src="./js/bot.js?v=12.15"></script>
-  <script src="./js/commute.js?v=12.15"></script>
-  <script src="./js/fun.js?v=12.15"></script>
-  <script src="./js/app.js?v=12.15"></script>
+  <script src="./js/calc.js?v=12.16"></script>
+  <script src="./js/ask.js?v=12.16"></script>
+  <script src="./js/brands.js?v=12.16"></script>
+  <script src="./js/bot.js?v=12.16"></script>
+  <script src="./js/commute.js?v=12.16"></script>
+  <script src="./js/fun.js?v=12.16"></script>
+  <script src="./js/app.js?v=12.16"></script>
 </body>
 </html>

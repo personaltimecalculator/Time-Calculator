@@ -3684,6 +3684,12 @@
       return A(`On a normal week you take home about <b>${M(pc.ded.net / h)}</b> per hour worked (${M(pc.week.gross / h)} before taxes and deductions).`,
         `A normal week: ${D(pc.week.worked)} worked, ${M(pc.week.gross)} gross, ${M(pc.ded.net)} take-home.`, { chips: ["How much tax do I pay?", "If I work 60 hours a week this month?"] });
     }
+    // 12.16: scan a pay stub (off until it's turned on in Settings → Advanced).
+    if (/\b(scan|scanning|photo|picture|pic|camera|screenshots?|snap)\b.*\b(pay ?stubs?|paystubs?|check stubs?|stubs?)\b|\b(pay ?stubs?|paystubs?|stubs?)\b.*\b(scan|scanner|scanning|photo|picture|camera|screenshots?)\b/.test(t)) {
+      if (!S.stubScan) return R("I can read your pay stub from a photo, or from screenshots of your pay app, and fill in the numbers for you. It's off for now: turn on <b>Pay stub scan</b> in Settings → Advanced. The picture is read on your phone and never sent or kept.", { actions: [{ label: "Open Advanced settings", go: "setup", open: "advCard" }] });
+      if (!(+S.pay.base > 0)) return needRate();
+      return R("Open a pay stub and tap <b>Scan pay stub</b>, then take a photo of it or pick screenshots of your pay app (a few for a long one; screenshots read best). I fill in the lines, you check them and save. You can also paste the stub's text.", { actions: [{ label: "📷 Scan a pay stub", go: "pay", stub: true }] });
+    }
     // Pay stubs: add one, or how close the estimate was.
     if (/\b(add|enter|log|put in|type in|record)\b.*\b(pay ?stubs?|paystubs?|check stubs?|stubs?)\b|^(my )?(pay ?stubs?|paystubs?)\??$/.test(t)) {
       if (!(+S.pay.base > 0)) return needRate();
