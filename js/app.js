@@ -22,6 +22,7 @@
     landmark: '<path d="M3.5 9.5 12 4.5l8.5 5z"/><path d="M6 11.5v6M10 11.5v6M14 11.5v6M18 11.5v6"/><path class="a" d="M3.5 20.5h17"/>',
     palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.9 2-1.9 0-1.4-1.1-1.6-1.1-2.8 0-1 .8-1.8 1.8-1.8h2.4a3.4 3.4 0 0 0 3.4-3.4c0-4.1-3.8-7.1-8.5-7.1z"/><g class="a dot"><circle cx="7.6" cy="11.2" r="1.3"/><circle cx="10.2" cy="7.6" r="1.3"/><circle cx="14.6" cy="7.6" r="1.3"/></g>',
     chat: '<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-8.5L6 19.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/><path class="a" d="M8 9.5h8M8 12.5h5"/>',
+    react: '<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-8.5L6 19.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/><path class="a" d="M12 13.6c-2.2-1.4-3.4-2.7-3.4-4.1a1.7 1.7 0 0 1 3.4-.5 1.7 1.7 0 0 1 3.4.5c0 1.4-1.2 2.7-3.4 4.1z"/>',
     plus: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path class="a" d="M12 8v8M8 12h8"/>',
     leave: '<path d="M13.5 4.5H7.5A1.5 1.5 0 0 0 6 6v12a1.5 1.5 0 0 0 1.5 1.5h6"/><path class="a" d="M10.5 12h9.5M16.5 8.5 20 12l-3.5 3.5"/>',
     hourglass: '<path d="M7 3.5h10M7 20.5h10"/><path d="M8 3.5c0 4 4 5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5-4 8.5s4 4.5 4 8.5"/><path class="a" d="M10 18.5h4"/>',
@@ -4746,6 +4747,8 @@
   // Open what a notification is about. at: when it came; a message's opens its chat at that message.
   function noteOpen(ref, at) {
     if (!ref) return;
+    const rm = /^(#[A-Za-z0-9]+|g:[A-Za-z0-9]+)\/m(\d+)$/.exec(ref);
+    if (rm) { msgFocus = { id: +rm[2], t: Date.now() }; openMessages(rm[1]); return; }
     if (/^[#]|^g:/.test(ref)) { msgFocus = at ? { at, t: Date.now() } : null; openMessages(ref); return; }
     if (ref.startsWith("pcal:")) { closeChat(); pcalJump(T.dnum(ref.slice(5)), "top"); return; }
     if (ref.startsWith("e:")) { closeChat(); sevOpen(ref.slice(2).replace(/[^A-Za-z0-9_-]/g, "")); return; }
@@ -4788,7 +4791,7 @@
     else toast("That bill isn't in your bills anymore.");
   }
   // Each kind of notification: its drawing and color (bill ones show the bill's own icon while it's in your bills).
-  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"], jar: ["jar", "#0d9488"], jmove: ["jar", "#0f766e"], jedit: ["pencil", "#0f766e"] };
+  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], react: ["react", "#e11d48"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"], jar: ["jar", "#0d9488"], jmove: ["jar", "#0f766e"], jedit: ["pencil", "#0f766e"] };
   // A notification's text without the emoji it starts with (its drawn icon is beside it).
   function noteText(t) { return String(t).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF](?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u, ""); }
   const noteIcon = (kind) => { const x = NOTE_ICON[kind] || ["bell", "#64748b"]; return drawnTile(x[0], x[1], "nt"); };
@@ -8490,7 +8493,7 @@
   const socialCtx = () => ({ me: SERVER && U.msgMe && !U.adminAs ? U.msgMe : null, groups: U.msgGroups || [], people: U.msgPeople || [], mutuals: SERVER && U.msgMe && !U.adminAs ? (S.mutuals || []) : [], ious: SERVER && U.msgMe && !U.adminAs ? iouOwn() : null, splitIous: SERVER && U.msgMe && !U.adminAs ? splitOwed() : [] });
   async function msgShowList() {
     // The list is redrawn as "Loading…" below, so forget the last list: the next load must fill it in.
-    msgView = "list"; msgWith = null; msgSel = null; msgSig = "";
+    msgView = "list"; msgWith = null; msgSel = null; msgSig = ""; msgEditStop(true);
     $("msgBack").classList.add("hidden");
     $("msgForm").classList.add("hidden");
     $("msgHelp").classList.add("hidden");
@@ -8531,7 +8534,7 @@
       : '<p class="muted">No messages yet. Enter someone\'s username or ID above to start.</p>';
   }
   async function msgShowChat(who) {
-    msgView = "chat"; msgSel = null; msgSig = "";
+    msgView = "chat"; msgSel = null; msgSig = ""; msgEditStop(true);
     $("msgBack").classList.remove("hidden");
     $("msgForm").classList.remove("hidden");
     $("msgHelp").classList.add("hidden");
@@ -8574,19 +8577,33 @@
     if (p.repeat) $("remRepeat").value = p.repeat;
     setTimeout(() => { if (!p.text && $("remText")) $("remText").focus(); }, 50);
   }
-  let msgFocus = null;
+  let msgFocus = null, msgEditing = 0, msgHeld = false;
+  const MSG_REACTS = ["❤️", "😂", "👍", "😮", "😢", "🙏"];
+  const msgNotBub = (m) => !!(m.meta && (m.meta.type === "event" || m.meta.type === "reminder"));
   function msgRender(r, scroll) {
-    const sig = JSON.stringify(r.messages) + "|" + JSON.stringify(r.reminders || []) + "|" + msgSel;
+    const sig = JSON.stringify(r.messages) + "|" + JSON.stringify(r.reminders || []) + "|" + JSON.stringify(r.seen || {}) + "|" + msgSel;
     if (sig === msgSig) return;
     msgSig = sig;
     const me = (U.msgMe || {}).id;
     const pins = r.messages.filter((m) => m.pinned);
     if (r.people) msgWith && (msgWith.people = r.people);
     const people = (msgWith && msgWith.people) || {};
+    // 12.14: names for reactions and Seen ("You" for you).
+    const nameOf = (id) => (id === me ? "You" : msgName(people[id] || (msgWith && !msgWith.g && msgWith.id === id ? msgWith : { id })));
+    const reacts = (r.reacts || MSG_REACTS).slice(0, 6), editMs = (r.editMin || 15) * 60e3 - 5e3;
+    // Seen: under your last message (when nothing came after it), once the others have opened the chat.
+    const real = r.messages.filter((m) => !msgNotBub(m)), lastReal = real[real.length - 1];
+    let seenAt = null, seenText = "";
+    if (lastReal && lastReal.from === me && !(lastReal.meta && lastReal.meta.type === "unsent") && r.seen) {
+      const who = Object.keys(r.seen).filter((id) => r.seen[id] >= lastReal.id);
+      const others = msgWith && msgWith.g ? (msgWith.members || []).filter((x) => x.id !== me).length : 1;
+      if (who.length) { seenAt = lastReal; seenText = !msgWith || !msgWith.g ? "Seen" : who.length >= others && others > 1 ? "Seen by everyone" : "Seen by " + who.map(nameOf).join(", "); }
+    }
     const bub = (m) => {
       const mine = m.from === me;
       if (m.meta && m.meta.type === "event") return `<div class="msg-event" data-mid="${m.id}">${esc(m.text)} <small>${esc(msgWhen(m.at))}</small></div>`;
       if (m.meta && m.meta.type === "reminder") return `<div class="msg-rem" data-mid="${m.id}"><span class="rem-tag">⏰ Reminder${m.meta.repeat && m.meta.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[m.meta.repeat] || "")}` : ""}</span>${esc(m.text.replace(/^⏰\s*/, ""))}<small>Set by ${esc(m.meta.by === me ? "you" : msgName(people[m.meta.by] || (msgWith && !msgWith.g && msgWith.id === m.meta.by ? msgWith : { id: m.meta.by })))} · ${esc(msgWhen(m.at))}</small></div>`;
+      if (m.meta && m.meta.type === "unsent") return `<div class="msg-unsent${mine ? "" : " theirs"}" data-mid="${m.id}">${esc(nameOf(m.from))} unsent a message <small>${esc(msgWhen(m.at))}</small></div>`;
       const from = msgWith && msgWith.g && !mine ? `<span class="bub-from">${esc(msgName(people[m.from] || { id: m.from }))}</span>` : "";
       const bill = m.meta && m.meta.bill;
       let inner = esc(m.text);
@@ -8595,14 +8612,29 @@
         inner = `<span class="bill-tag">${billIconHtml(msgBillLook(bill), "xs")}${({ remind: "Bill reminder", suggest: "💡 Bill idea", share: "Shared bill" })[bill.note] || "Bill"}</span>${esc(m.text.replace(/^🧾\s*/, ""))}` +
           (mine ? "" : `<span class="bill-acts">${a.have ? '<button type="button" disabled>✅ In your bills</button>' : `<button type="button" data-askq="${esc(a.add)}">➕ Add to my bills</button>`}<button type="button" data-askq="${esc(a.remind)}">⏰ Remind me</button></span>`);
       }
-      let h = `<div class="bub${mine ? " mine" : ""}${bill ? " bill" : ""}" data-mid="${m.id}">${from}${m.pinned ? "📌 " : ""}${inner}<small>${esc(msgWhen(m.at))}</small></div>`;
+      let h = `<div class="bub${mine ? " mine" : ""}${bill ? " bill" : ""}" data-mid="${m.id}">${from}${m.pinned ? "📌 " : ""}${inner}<small>${esc(msgWhen(m.at))}${m.edited ? " · Edited" : ""}</small></div>`;
       if (!mine) {
         // Their picture sits by the last message in a row from them; earlier ones keep the space.
-        const nx = r.messages[r.messages.indexOf(m) + 1], last = !nx || nx.from !== m.from || (nx.meta && (nx.meta.type === "event" || nx.meta.type === "reminder"));
+        const nx = r.messages[r.messages.indexOf(m) + 1], last = !nx || nx.from !== m.from || (nx.meta && (nx.meta.type === "event" || nx.meta.type === "reminder" || nx.meta.type === "unsent"));
         const who = people[m.from] || (msgWith && !msgWith.g && msgWith.id === m.from ? msgWith : { id: m.from });
         h = `<div class="bub-line">${last ? avatarHtml(who, "xs") : '<span class="av-gap"></span>'}${h}</div>`;
       }
-      if (msgSel === m.id) h += `<div class="bub-acts${mine ? "" : " theirs"}"><button type="button" data-pin="${m.id}" data-on="${m.pinned ? 0 : 1}">${m.pinned ? "Unpin" : "📌 Pin"}</button><button type="button" data-copy="${m.id}">Copy</button>${mine ? `<button type="button" data-del="${m.id}">Delete</button>` : ""}</div>`;
+      // Reactions under it: each one once, with how many; yours is outlined. Tapping one gives you that one too.
+      const re = m.re ? Object.keys(m.re) : [], side = mine ? "" : " theirs";
+      if (re.length) {
+        const by = {};
+        re.forEach((id) => { (by[m.re[id]] || (by[m.re[id]] = [])).push(id); });
+        h += `<div class="bub-re${side}">${Object.keys(by).map((e) => `<button type="button" data-react="${esc(e)}" data-rmid="${m.id}" aria-pressed="${by[e].indexOf(me) >= 0}"${by[e].indexOf(me) >= 0 ? ' class="on"' : ""} title="${esc(by[e].map(nameOf).join(", "))}">${esc(e)}${by[e].length > 1 ? `<b>${by[e].length}</b>` : ""}</button>`).join("")}</div>`;
+      }
+      if (seenAt === m) h += `<div class="bub-seen">${esc(seenText)}</div>`;
+      if (msgSel === m.id) {
+        // Pressed and held (or tapped): quick reactions, who reacted, then pin, copy and, for your own, edit and unsend
+        // for 15 minutes (delete after that).
+        const myRe = (m.re || {})[me] || "", fresh = mine && Date.now() - m.at < editMs;
+        h += `<div class="bub-react${side}" role="group" aria-label="React to this message">${reacts.map((e) => `<button type="button" data-react="${esc(e)}" data-rmid="${m.id}" aria-pressed="${myRe === e}"${myRe === e ? ' class="on"' : ""}>${esc(e)}</button>`).join("")}</div>`;
+        if (re.length) h += `<div class="bub-who${side}">${re.map((id) => `${esc(m.re[id])} ${esc(nameOf(id))}`).join(" · ")}</div>`;
+        h += `<div class="bub-acts${side}"><button type="button" data-pin="${m.id}" data-on="${m.pinned ? 0 : 1}">${m.pinned ? "Unpin" : "📌 Pin"}</button><button type="button" data-copy="${m.id}">Copy</button>${mine ? (fresh ? `${m.meta ? "" : `<button type="button" data-edit="${m.id}">Edit</button>`}<button type="button" data-unsend="${m.id}">Unsend</button>` : `<button type="button" data-del="${m.id}">Delete</button>`) : ""}</div>`;
+      }
       return h;
     };
     const body = $("msgBody");
@@ -8611,8 +8643,8 @@
     const remBox = rems.length ? `<details class="rems"${msgRemOpen ? " open" : ""}><summary>⏰ ${rems.length} reminder${rems.length === 1 ? "" : "s"} set · next ${esc(rems[0].when)}</summary>${rems.map((x) => `<div class="rem-row"><span><b>${esc(x.text)}</b><small>${esc(x.when)}${x.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[x.repeat])}` : ""} · set by ${esc(x.by === me ? "you" : msgName(people[x.by] || (msgWith && !msgWith.g && msgWith.id === x.by ? msgWith : { id: x.by })))}</small></span><button type="button" class="link-btn" data-rcancel="${esc(x.id)}">Cancel</button></div>`).join("")}</details>` : "";
     body.innerHTML = remBox + (pins.length ? `<div class="pins"><b>📌 Pinned (${pins.length}/${r.pins || 10})</b>${pins.map((m) => `<div>${esc(m.text)}</div>`).join("")}</div>` : "") +
       `<div class="bubbles">${r.messages.length ? r.messages.map(bub).join("") : '<p class="muted">Say hi! 👋</p>'}</div>
-      <div class="keep-note">Each chat keeps the last ${r.keep || 100} messages plus ${r.pins || 10} pinned. Tap a message to pin, copy or delete it.</div>`;
-    body._msgs = r.messages; body._r = { keep: r.keep, pins: r.pins }; body._rems = rems;
+      <div class="keep-note">Each chat keeps the last ${r.keep || 100} messages plus ${r.pins || 10} pinned. Press and hold a message to react, pin or copy it. Your own can be edited or unsent for ${r.editMin || 15} minutes.</div>`;
+    body._msgs = r.messages; body._r = { keep: r.keep, pins: r.pins, reminders: r.reminders, seen: r.seen, editMin: r.editMin, reacts: r.reacts }; body._rems = rems;
     // New messages pop in (not the ones already there when the chat opened); one from them dings, if sounds are on.
     const ck = msgWith ? msgKey(msgWith) : "", seen = body._ids;
     if (seen && body._ck === ck) {
@@ -8626,7 +8658,7 @@
     const f = scroll ? msgFocus : null;
     if (scroll) msgFocus = null;
     if (f && Date.now() - f.t < 15e3) {
-      const m = r.messages.find((x) => x.at === f.at) || r.messages.filter((x) => x.at <= f.at + 2e3 && x.at >= f.at - 6e4).pop();
+      const m = f.id ? r.messages.find((x) => x.id === f.id) : r.messages.find((x) => x.at === f.at) || r.messages.filter((x) => x.at <= f.at + 2e3 && x.at >= f.at - 6e4).pop();
       const el = m && body.querySelector(`[data-mid="${m.id}"]`);
       if (el) {
         // Scroll the chat only: scrollIntoView could also move the page (or the screen on iOS) under the open window.
@@ -8640,7 +8672,7 @@
   // Timely reads the last message they sent you and helps: is it a swap, a cover, your schedule?
   const tctx = () => ({ S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now() });
   function msgHelpRender(msgs) {
-    const me = (U.msgMe || {}).id, real = msgs.filter((m) => !(m.meta && (m.meta.type === "event" || m.meta.type === "reminder"))), last = real[real.length - 1];
+    const me = (U.msgMe || {}).id, real = msgs.filter((m) => !msgNotBub(m) && !(m.meta && m.meta.type === "unsent")), last = real[real.length - 1];
     let h = { note: "", q: "", replies: [] };
     if (last && last.from !== me) { try { h = window.TBAsk.msgHelp(last.text, tctx(), last.meta); } catch (_) {} }
     const help = $("msgHelp");
@@ -8651,6 +8683,38 @@
       .concat([{ label: "⏰ Reminder", share: "remind" }, { label: "🧾 Bill", share: "bill" }, { label: "📅 Share my week", share: "week" }, { label: "🏖️ Next day off", share: "off" }, { label: "🕓 When I get off", share: "getoff" }]);
     $("msgChips").innerHTML = chips.map((c) => `<button type="button" ${c.share ? `data-share="${c.share}"` : `data-fill="${esc(c.fill)}"`}>${esc(c.label)}</button>`).join("");
     $("msgChips").classList.remove("hidden");
+  }
+  // 12.14: your reaction shows at once; the same one again takes it back. Then the server's copy.
+  async function msgReact(id, emoji) {
+    const body = $("msgBody"), msgs = body._msgs || [], m = msgs.find((x) => x.id === id), me = (U.msgMe || {}).id;
+    if (!m || !me) return;
+    const re = Object.assign({}, m.re || {}), off = re[me] === emoji;
+    if (off) delete re[me]; else re[me] = emoji;
+    if (Object.keys(re).length) m.re = re; else delete m.re;
+    msgSel = null; msgSig = "";
+    msgRender(Object.assign({ messages: msgs }, body._r));
+    const chip = !off && !noFx() && body.querySelector(`.bub-re [data-rmid="${id}"].on`);
+    if (chip) chip.classList.add("re-pop");
+    const r = await mapi("react", { id, emoji: off ? "" : emoji });
+    if (r.error) toast(r.error);
+    msgSig = ""; await msgRefreshChat();
+  }
+  // Edit: the text goes back in the box, and Send saves it instead.
+  function msgEditStart(id) {
+    const m = ($("msgBody")._msgs || []).find((x) => x.id === id);
+    if (!m) return;
+    msgEditing = id; msgSel = null; msgSig = "";
+    msgRender(Object.assign({ messages: $("msgBody")._msgs }, $("msgBody")._r));
+    $("msgInput").value = m.text;
+    $("msgEditBar").classList.remove("hidden");
+    $("msgSendBtn").textContent = "Save";
+    $("msgInput").focus();
+  }
+  function msgEditStop(clear) {
+    if (msgEditing && clear) $("msgInput").value = "";
+    msgEditing = 0;
+    $("msgEditBar").classList.add("hidden");
+    $("msgSendBtn").textContent = "Send";
   }
   async function msgRefreshChat() {
     if (msgView !== "chat" || !msgWith) return;
@@ -8704,9 +8768,15 @@
         try { if (msgOpen() && msgView === "chat") await msgRefreshChat(); else await msgLoadList(); } finally { msgBusy = false; }
         next.msg = r.msg;
       }
+      let jarsDone = false;
       if ((r.bills !== beat.bills || r.ious !== beat.ious) && !sbBusy) {
-        if (r.bills !== beat.bills) { sbAt = 0; await sbSync(0); } else await iouSync();
+        if (r.bills !== beat.bills) { sbAt = 0; await sbSync(0); jarsDone = true; } else await iouSync();
         next.bills = r.bills; next.ious = r.ious;
+      }
+      // 12.14: a shared jar someone else changed (money in or out, a new goal) shows on a phone that's already open.
+      if (r.jars !== undefined && r.jars !== beat.jars && !sbBusy) {
+        if (!jarsDone) await jarSync();
+        next.jars = r.jars;
       }
       if (r.events !== undefined && r.events !== beat.events && !evSyncing) { await evSync(); next.events = r.events; }
       beat = next;
@@ -8771,6 +8841,12 @@
       e.preventDefault();
       const text = $("msgInput").value.trim();
       if (!text || !msgWith) return;
+      if (msgEditing) {
+        const r = await mapi("edit", { id: msgEditing, text });
+        if (r.error) { toast(r.error); msgEditStop(); return; } // the text stays in the box: Send sends it as a new message
+        msgEditStop(true); msgSig = ""; await msgRefreshChat();
+        return;
+      }
       $("msgInput").value = ""; $("msgInput").placeholder = "Message";
       let bill = null;
       if (/^🧾/.test(text)) {
@@ -8839,10 +8915,43 @@
       }
       if (t.dataset.copy) { const m = msgs.find((x) => x.id === +t.dataset.copy); if (m) copyText(m.text, "Message copied."); msgSel = null; msgSig = ""; msgRefreshChat(); return; }
       if (t.dataset.del) { const r = await mapi("delete", { id: +t.dataset.del }); if (r.error) toast(r.error); msgSel = null; await msgRefreshChat(); return; }
+      const rb = t.closest("[data-react]");
+      if (rb) { msgReact(+rb.dataset.rmid, rb.dataset.react); return; }
+      if (t.dataset.edit) { msgEditStart(+t.dataset.edit); return; }
+      if (t.dataset.unsend) {
+        const r = await mapi("unsend", { id: +t.dataset.unsend });
+        if (r.error) toast(r.error);
+        if (msgEditing === +t.dataset.unsend) msgEditStop(true);
+        msgSel = null; msgSig = ""; await msgRefreshChat(); return;
+      }
       const b = t.closest(".bub");
       if (b) { msgSel = msgSel === +b.dataset.mid ? null : +b.dataset.mid; msgSig = ""; msgRender(Object.assign({ messages: msgs }, $("msgBody")._r)); }
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) msgSchedule(); });
+    // 12.14: press and hold a message for its reactions and choices. The tap that ends the hold does nothing more.
+    const mb = $("msgBody");
+    let holdT = 0, holdAt = null;
+    // Letting go after a hold: the click that may follow right away is ignored, a real tap after that works.
+    const holdStop = () => { clearTimeout(holdT); holdT = 0; if (msgHeld) setTimeout(() => { msgHeld = false; }, 400); };
+    mb.addEventListener("pointerdown", (e) => {
+      msgHeld = false;
+      const b = e.target.closest(".bub");
+      if (!b || e.button > 0 || e.target.closest("button")) return;
+      holdAt = [e.clientX, e.clientY]; holdStop();
+      holdT = setTimeout(() => {
+        holdT = 0; msgHeld = true;
+        msgSel = +b.dataset.mid; msgSig = "";
+        buzz(10);
+        msgRender(Object.assign({ messages: mb._msgs || [] }, mb._r));
+      }, 420);
+    });
+    mb.addEventListener("pointermove", (e) => { if (holdT && holdAt && Math.hypot(e.clientX - holdAt[0], e.clientY - holdAt[1]) > 10) holdStop(); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((k) => mb.addEventListener(k, holdStop));
+    // The tap a phone fires as the finger lifts lands on the message (a hold never starts on a button): ignore only that one.
+    mb.addEventListener("click", (e) => { if (msgHeld && !e.target.closest("button")) { msgHeld = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    mb.addEventListener("contextmenu", (e) => { if (e.target.closest(".bub")) e.preventDefault(); });
+    $("msgEditX").addEventListener("click", () => { msgEditStop(true); $("msgInput").focus(); });
+    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Escape" && msgEditing) msgEditStop(true); });
   }
   /* ---------- group chats ---------- */
   const msgSplit = (v) => String(v || "").split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);

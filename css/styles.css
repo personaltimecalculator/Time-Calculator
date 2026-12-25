@@ -2569,3 +2569,24 @@ body[data-theme="light"] .bill-edit .be-mini .tri { color: #7e22ce; }
 .jar-dots .jar-dot.on { background: var(--blue); width: 18px; border-radius: 99px; }
 .jar-shline { margin: 0 0 8px; text-align: center; }
 .goal-form .goal-now { font-size: 18px; }
+/* 12.14: message reactions, edits, unsent messages and Seen. Holding a message doesn't select its text (Copy does that). */
+.bub { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.bub-react { display: flex; gap: 2px; justify-self: end; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(15, 23, 42, .14); }
+.bub-react.theirs, .bub-re.theirs, .bub-who.theirs, .bub-acts.theirs, .msg-unsent.theirs { justify-self: start; margin-left: 30px; }
+.bub-react button { border: 0; background: transparent; font: inherit; font-size: 22px; line-height: 1; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; transition: transform .12s ease, background-color .12s ease; }
+.bub-react button:active { transform: scale(1.25); }
+.bub-react button.on { background: var(--blue-soft); }
+.bub-re { display: flex; flex-wrap: wrap; gap: 4px; justify-self: end; margin-top: -10px; position: relative; z-index: 1; }
+.bub-re button { display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 999px; padding: 1px 7px; font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.bub-re button b { font-size: 11px; font-weight: 700; color: var(--muted); }
+.bub-re button.on { border-color: var(--blue); background: var(--blue-soft); }
+.bub-re button.re-pop { animation: re-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes re-pop { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.bub-who { justify-self: end; font-size: 11px; color: var(--muted); }
+.bub-seen { justify-self: end; font-size: 11px; color: var(--muted); margin-top: -3px; }
+.msg-unsent { justify-self: end; font-size: 12px; font-style: italic; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; padding: 5px 11px; max-width: 82%; }
+.msg-unsent small { font-style: normal; opacity: .75; margin-left: 4px; }
+.msg-unsent.bub-flash { animation: bub-flash 1.6s ease-out; }
+.msg-editbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--blue); padding: 4px 2px 2px; }
+.msg-editbar button { border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 10px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .bub-re button.re-pop { animation: none; } .bub-react button { transition: none; } }

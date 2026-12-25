@@ -1,7 +1,7 @@
 /* Offline support. Network first, so a new version shows up right away; the saved copy is used when offline or when the site answers with an error. */
-const CACHE = "timebank-v12.13";
+const CACHE = "timebank-v12.14";
 const ASSETS = [
-  "./", "./index.html", "./css/styles.css?v=12.13", "./js/calc.js?v=12.13", "./js/ask.js?v=12.13", "./js/brands.js?v=12.13", "./js/bot.js?v=12.13", "./js/commute.js?v=12.13", "./js/fun.js?v=12.13", "./js/app.js?v=12.13",
+  "./", "./index.html", "./css/styles.css?v=12.14", "./js/calc.js?v=12.14", "./js/ask.js?v=12.14", "./js/brands.js?v=12.14", "./js/bot.js?v=12.14", "./js/commute.js?v=12.14", "./js/fun.js?v=12.14", "./js/app.js?v=12.14",
   "./fonts/nunito-latin.woff2", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
 ];
 
