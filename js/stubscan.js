@@ -486,7 +486,8 @@
 
   /* ---------- the on-phone reader (browser only) ---------- */
   const VENDOR = "vendor/tesseract-7.0.0/";
-  let libP = null, workerP = null, onProg = null, idleT = 0;
+  // heard: when the reader last said anything. curFail: ends the read in progress with an error (stopped, crashed or stuck).
+  let libP = null, workerP = null, onProg = null, idleT = 0, heard = 0, curFail = null;
   const abs = (p) => new URL(p, root.location.href).href;
   function loadLib() {
     if (!libP) libP = new Promise((ok, no) => {
@@ -503,10 +504,12 @@
     clearTimeout(idleT);
     if (!workerP) {
       // If a download stalls (no word from the reader for 2 minutes), give up so the app can say so.
-      let heard = Date.now(), dog = 0, late = false;
+      let dog = 0, late = false;
+      heard = Date.now();
       const made = loadLib().then((T) => T.createWorker("eng", 1, {
         workerPath: abs(VENDOR + "worker.min.js"), corePath: abs(VENDOR + "core"), langPath: abs(VENDOR + "lang"),
-        workerBlobURL: false, logger: (m) => { heard = Date.now(); if (onProg) onProg(m); }, errorHandler: () => {},
+        workerBlobURL: false, logger: (m) => { heard = Date.now(); if (onProg) onProg(m); },
+        errorHandler: () => { const f = curFail; if (f) { stop(); f(new Error("reader")); } },
       }));
       const stall = new Promise((ok, no) => { dog = setInterval(() => { if (Date.now() - heard > 120000) no(new Error("reader")); }, 3000); });
       made.then((w) => { if (late) w.terminate(); }, () => {});
@@ -522,12 +525,14 @@
     clearTimeout(idleT);
     idleT = setTimeout(stop, 60000);
   }
-  // Let go of it now (the switch was turned off).
+  // Let go of it now (the switch was turned off). A read in progress ends with an error instead of waiting forever.
   function stop() {
     clearTimeout(idleT);
-    const p = workerP;
+    const p = workerP, f = curFail;
     workerP = null;
+    curFail = null;
     if (p) p.then((w) => w.terminate()).catch(() => {});
+    if (f) f(new Error("stopped"));
   }
   function loadImg(file) {
     return new Promise((ok, no) => {
@@ -588,24 +593,34 @@
     const list = Array.from(files || []).filter((f) => /^image\//.test(f.type || "") || /\.(png|jpe?g|heic|heif|webp|gif|bmp)$/i.test(f.name || ""));
     if (!list.length) throw new Error("none");
     let ready = !!workerP;
+    if (curFail) curFail(new Error("stopped")); // one read at a time
+    // Everything below waits on guard(), which also ends if the reader is stopped, reports an error, or goes quiet for a minute.
+    const abort = new Promise((ok, no) => { curFail = no; });
+    abort.catch(() => {});
+    const mine = curFail, guard = (pr) => Promise.race([pr, abort]);
     say(ready ? "Getting ready…" : "Getting the reader ready…", 0);
     onProg = (m) => { if (!ready && m && /loading|initializ/i.test(m.status || "")) say("Getting the reader ready…", Math.min(0.9, +m.progress || 0) * 0.15); };
-    const w = await getWorker();
-    ready = true;
+    let dog = 0;
     const pages = [];
     try {
+      const w = await guard(getWorker());
+      ready = true;
+      heard = Date.now();
+      dog = setInterval(() => { if (Date.now() - heard > 60000 && curFail === mine) { stop(); mine(new Error("reader")); } }, 3000);
       for (let i = 0; i < list.length; i++) {
         const label = list.length > 1 ? `Reading picture ${i + 1} of ${list.length}…` : "Reading your stub…";
         const share = (k) => 0.15 + (0.85 * (i + k)) / list.length;
         say(label, share(0));
-        const img = await loadImg(list[i]);
+        const img = await guard(loadImg(list[i]));
+        heard = Date.now();
         const first = prep(img, "plain");
         const passes = first.photo ? ["even", "plain"] : ["plain", "even"];
         let best = null;
         for (let pi = 0; pi < passes.length; pi++) {
           const pic = pi === 0 && passes[0] === "plain" ? first : prep(img, passes[pi]);
           onProg = (m) => { if (m && m.status === "recognizing text") say(label, share((pi + (+m.progress || 0)) / passes.length)); };
-          const res = await w.recognize(pic.canvas, {}, { text: true, blocks: true });
+          heard = Date.now();
+          const res = await guard(w.recognize(pic.canvas, {}, { text: true, blocks: true }));
           const lines = linesOf(res.data), got = parse([lines], opts.ctx);
           if (!best || got.score > best.got.score) best = { lines, got };
           if (got.score >= 8 && got.checks.length && got.checks.every((c) => c.ok)) break; // everything adds up: no second pass needed
@@ -614,8 +629,10 @@
         pages.push(best.lines);
       }
     } finally {
+      clearInterval(dog);
+      if (curFail === mine) curFail = null;
       onProg = null;
-      idle();
+      if (workerP) idle();
     }
     say("Done", 1);
     return Object.assign(parse(pages, opts.ctx), { pics: list.length });
