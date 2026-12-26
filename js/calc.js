@@ -2663,6 +2663,23 @@
     return out;
   }
 
+  // 12.20: your shifts from yesterday to two weeks out, as [start, end] times, for "Quiet during shifts". Only the
+  // times go to the server, nothing about pay.
+  function workWindows(s, days, today, now) {
+    const out = [];
+    for (let dn = today - 1; dn <= today + 14 && out.length < 20; dn++) {
+      const pl = dayPlan(dn, s, days);
+      if (!pl.working || !pl.shift) continue;
+      const a = localMs(dn, pl.shift.start), b = localMs(dn, pl.shift.end);
+      if (b > now && b > a) out.push([a, b]);
+    }
+    return out;
+  }
+  // 12.20: "Private alerts" keeps amounts off the lock screen: "$1,200.00" shows as "$•••".
+  function hideAmounts(t) {
+    return String(t == null ? "" : t).replace(/\$\s?\d[\d,]*(?:\.\d+)?(?:\s?[kKmM]\b)?/g, "$$•••").replace(/\b\d[\d,]*(?:\.\d+)?\s?(dollars?|bucks)\b/gi, "••• $1");
+  }
+
   /* ---------- two devices: combining changes ---------- */
   // Each device remembers a fingerprint of every setting (and calendar day, and each bill, reminder, goal...) as
   // the server last had it. When both devices changed the data, whatever only one side changed is kept from that
@@ -2946,7 +2963,7 @@
     planCoverage, leavePlan, attendance,
     isHve, changeEvents, changeCheck, swapOptions,
     findDates, findTimes, findDuration,
-    stableStr, hashOf, syncBase, mergeList, mergePack, headsUps,
+    stableStr, hashOf, syncBase, mergeList, mergePack, headsUps, workWindows, hideAmounts,
     TAX_YEARS, taxYear, bracketTax, fedTable, fedWithholding, caWithholding, fedYearTax, caYearTax, taxBrackets, stubTaxable, taxLearn, taxFitSettings,
     stubFromEstimate, stubTotals, stubFlat, stubCompare, STUB_ROWS, weekForPayday, stubForWeek, otPremium, stubPcts, stubSuggest, yearTaxCheck,
     searchNorm, searchPrep, searchDist, searchHit, searchMatch, searchRank, searchSnippet, simpleTabs,

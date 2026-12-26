@@ -322,10 +322,11 @@ body[data-theme="light"] .tabbar { background: rgba(255, 255, 255, .94); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .update-bar {
   position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 55; display: flex; align-items: center; gap: 10px;
-  background: var(--blue); color: var(--on-acc); padding: 10px 10px 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 700; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  background: var(--blue); color: var(--on-acc); padding: 6px 8px 6px 14px; border-radius: 14px; font-size: 14px; font-weight: 700; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
 }
-.update-bar span { flex: 1; }
-.update-bar .btn { background: #fff; color: var(--blue); border: 0; padding: 8px 14px; min-height: 0; }
+/* 12.20: one line; tapping it updates */
+.update-bar .update-go { flex: 1; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 6px 0; cursor: pointer; }
+.update-bar .update-go u { text-underline-offset: 3px; }
 .update-bar .update-x { background: none; border: 0; color: inherit; font-size: 16px; padding: 4px 6px; opacity: .85; }
 .update-bar.hidden { display: none; }
 
@@ -805,7 +806,7 @@ body.admin-mode { padding-top: 26px; }
 .notif-switch input:focus-visible + i { outline: 2px solid var(--blue); outline-offset: 2px; }
 .admin-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #acctCard .acct-card { border: 0; padding: 0; background: none; box-shadow: none; margin: 0; }
-/* Timely: ⚙️ menu, and sending a message through Timely */
+/* Timely: the gear menu, and sending a message through Timely */
 .chat-top .chat-links { position: relative; }
 .chat-top .chat-links:not(.hidden) + #chatClose { margin-left: 8px; }
 .gear-btn { font-size: 18px; }
@@ -1874,7 +1875,10 @@ body.wizard-mode #modalWrap .sheet-grab { display: none; }
 @keyframes idle-yawn { 0%, 100% { transform: none; } 30% { transform: scale(1.05, .96) rotate(-5deg); } 55% { transform: scale(.97, 1.05) rotate(3deg) translateY(-2px); } 80% { transform: none; } }
 #askFab.idle-hop .fab-bot { animation: idle-hop .9s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes idle-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-9px) rotate(-6deg); } 55% { transform: translateY(0) scale(1.06, .94); } 75% { transform: translateY(-3px); } }
-#askFab .fab-hand { position: absolute; left: -10px; top: -8px; font-size: 22px; line-height: 1; opacity: 0; pointer-events: none; transform-origin: 70% 90%; }
+#askFab .fab-hand { position: absolute; left: -10px; top: -8px; font-size: 22px; line-height: 1; opacity: 0; pointer-events: none; transform-origin: 70% 90%;
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 1px solid var(--line); color: #f59e0b; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+#askFab .fab-hand .hi { width: 18px; height: 18px; margin: 0; }
+#askFab .fab-hand .hi .a { stroke: currentColor; }
 #askFab.idle-wave .fab-hand { animation: hand-wave 1.8s ease-in-out; }
 /* Silly moments (fun.js): the helper out of its button, a little car, a friend, words that pop up. */
 #askFab.fun-out .fab-bot { visibility: hidden; }
@@ -2136,6 +2140,7 @@ button.adm-line:first-child { border-top: 0; }
 .td-wx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
 .td-wx { display: flex; gap: 10px; align-items: center; min-width: 0; }
 .td-wx-ic { font-size: 26px; line-height: 1; }
+.td-wx-ic .hi { width: 28px; height: 28px; vertical-align: 0; }
 .td-wx small { display: block; color: var(--muted); font-size: 12px; }
 .td-wx b { font-size: 19px; }
 
@@ -2682,6 +2687,14 @@ button.bub-seen { border: 0; background: transparent; font: inherit; font-size: 
 .srch-row mark { background: rgba(var(--acc-rgb), .22); color: inherit; border-radius: 3px; padding: 0 1px; }
 .srch-side { flex: none; align-self: flex-start; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .srch-ask { border-style: dashed; }
+/* 12.20: Timely's answer at the top of Search */
+.srch-answer { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 12px; flex: none; }
+.srch-answer .sa-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.srch-answer .sa-h .bicon { width: 24px; height: 24px; border-radius: 8px; flex: none; }
+.srch-answer .sa-body { font-size: 14px; line-height: 1.45; margin-top: 6px; max-height: 11.5em; overflow: hidden; position: relative; }
+.srch-answer .sa-body.long::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.4em; background: linear-gradient(rgba(0,0,0,0), var(--card)); pointer-events: none; }
+.srch-answer .sa-body ul, .srch-answer .sa-body ol { margin: 4px 0; padding-left: 18px; }
+.srch-answer .sa-more { margin-top: 6px; font-size: 13px; }
 .srch-h { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 2px 4px; }
 .srch-recent { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; padding: 8px 6px; border-radius: 10px; cursor: pointer; flex: none; }
 .srch-recent .hi { width: 17px; height: 17px; color: var(--muted); }
@@ -2719,6 +2732,10 @@ body.simple :is(#inboxBtn, #tabMsgs, #tabNotes, #moreNav, #finishSetup, #sub-rul
 body:not(.simple) #themeBtn:not(.pic-btn) { display: none !important; }
 body.one-tab .tabbar { display: none; }
 body.simple .chat-pop .ptabs { display: none; } /* only "Ask Timely" is left there */
+/* 12.20: no floating Timely button or speech bubbles in Simple mode: Timely is at the top of Search */
+body.simple #askFab, body.simple #tBubble { display: none !important; }
+.srch-ask0 { border-style: solid; border-color: color-mix(in srgb, #7c3aed 45%, var(--line)); }
+.srch-ask0 .srch-tx b { font-size: 16px; }
 /* Bills only: no time balances in the header */
 body.s-billsonly :is(.balance-strip, #setBalances, #setSafeguard) { display: none !important; }
 body.simple .btn { min-height: 46px; font-size: 16px; }
@@ -2798,7 +2815,8 @@ body.s-trying.one-tab .undo-bar { bottom: calc(74px + env(safe-area-inset-bottom
 .tl-ic { width: 1em; height: 1em; margin-left: 2px; vertical-align: -.15em; }
 .balance-strip [data-tl="warn"] strong { color: var(--orange); }
 .balance-strip :is([data-tl="low"], [data-tl="neg"]) strong { color: var(--red); }
-.balance-strip [data-tl="neg"] strong::after { content: " ⚠"; }
+.balance-strip [data-tl="neg"] strong::after { content: ""; display: inline-block; width: .95em; height: .95em; margin-left: .25em; vertical-align: -.12em; background: currentColor;
+  -webkit-mask: var(--warn-ic) center / contain no-repeat; mask: var(--warn-ic) center / contain no-repeat; }
 /* Warning lines: the name on the left; the time and its switch on the right (under the name when it doesn't fit). */
 .warn-row { row-gap: 8px; }
 .warn-row > span:first-child { flex: 1 0 100%; } /* the name on its own line, so all three rows look the same */
@@ -2861,3 +2879,20 @@ body.s-trying.one-tab .undo-bar { bottom: calc(74px + env(safe-area-inset-bottom
 .look-facts span { font-size: .8em; color: var(--muted); }
 .group-form .notif-switch.sb-lk { display: flex; font-size: 14px; font-weight: 400; }
 .group-form .notif-switch.sb-lk input { padding: 0; border: 0; }
+/* 12.20: drawn icons in place of emoji: icon-only buttons, notification rows, devices. */
+:root { --warn-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 5.2a2 2 0 0 1 3.4 0l7.4 12.8a2 2 0 0 1-1.7 3H4.6a2 2 0 0 1-1.7-3z'/%3E%3Cpath d='M12 10v4.2M12 17.2v.1'/%3E%3C/svg%3E"); }
+.ib-ic { display: grid; place-items: center; }
+.ib-ic .hi, [data-ic].ib-ic .hi { width: 20px; height: 20px; margin: 0; vertical-align: 0; }
+.cal-toggle.on .ib-ic .hi .a { stroke: currentColor; }
+.np-ic { display: grid; place-items: center; }
+.np-ic .hi { width: 21px; height: 21px; }
+.np-row.off .np-ic .hi { opacity: .55; }
+.dev-ic { display: grid; place-items: center; }
+.dev-ic .hi.mi-ic { width: 22px; height: 22px; vertical-align: 0; }
+.dev-row.open .dev-ic .hi.mi-ic { width: 18px; height: 18px; }
+.kbd .hi.mi-ic { vertical-align: -.22em; }
+/* A group with no picture: the drawn people icon, sized like the emoji it replaces. */
+.av .av-ic { display: grid; place-items: center; }
+.av .av-ic .hi { width: 1.05em; height: 1.05em; margin: 0; vertical-align: 0; stroke-width: 2; }
+.av .av-ic .hi .a { stroke: currentColor; }
+.av.grp .av-ic { color: var(--text); opacity: .85; }

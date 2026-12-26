@@ -1354,7 +1354,7 @@
     return null;
   }
   function commandHelp() {
-    return A("I can change your balances, days, pay, schedule and leave-planner settings. Just tell me, like “set UPT to 12h 30m”. Every change has Undo.", `<ul>
+    return A("I can change your balances, days, pay, schedule and leave-planner settings. Just tell me, like “set UPT to 12h 30m”. Every change has Undo, and saying “undo” takes back your last change.", `<ul>
       <li><b>Balances:</b> “set UPT to 12h 30m”, “I have 20 hours flexible”</li>
       <li><b>Days:</b> “mark Dec 27 as VET”, “put PTO on the 24th”, “called out Friday”, “I swapped the 25th”, “set the 26th back to normal”</li>
       <li><b>Pay:</b> “my pay is $22.50”, “night differential $1.50”, “401k to 6%”, “federal tax 8%”, “state tax 3%”, “benefits $20”, “loan $40 per paycheck ends March 2028”</li>
@@ -4185,8 +4185,29 @@
   }
   function simpleMode(t, ctx) {
     const S = ctx.S, on = !!ctx.simple;
+    // 12.20: "simple mode" on its own switches it (on, or off when it's on), and "default mode" means the usual one.
+    if (/^(?:(?:what|what's|whats|what is|how does|how do|tell me about|explain)\b.*\bsimple mode\b|what does simple mode do)\W*$/.test(t))
+      return R(on ? "You're in Simple mode: just Time and Bills, with bigger buttons. Say “simple mode off” to go back to Default mode."
+        : "Simple mode keeps just Time and Bills, with bigger buttons and fewer settings. Messages and the calendar are off there. Say “simple mode” to turn it on.");
+    // 12.20: a question about the mode ("is simple mode on?", "which mode am I in?") answers it and changes nothing.
+    if ((/^(?:is|am i|are we|are you|is it)\b.*\bsimple\b/.test(t) || /\b(?:which|what) mode (?:am i|are we|is (?:this|it)|is on)\b/.test(t) || /\bam i (?:in|on|using)\b.*\b(?:simple|default|normal|regular) mode\b/.test(t))
+      && !/\b(?:turn|switch|put|set|enable|disable|start|stop|leave|exit|get out|quit)\b/.test(t))
+      return R(on ? "You're in Simple mode. Say “simple mode off” to go back to Default mode." : "You're in Default mode, so Simple mode is off. Say “simple mode” to turn it on.");
+    const bare = /^(?:please |pls )?(?:the )?(?:simple(?: (?:mode|view|version|look))?|easy (?:mode|view)|basic (?:mode|view))(?: please| pls)?\W*$/.test(t) || /\btoggle (?:the )?simple( mode)?\b|^simple mode toggle\W*$/.test(t);
+    const usual = /^(?:please |pls )?(?:the )?(?:regular|normal|default|usual|full|advanced|standard|everyday|original)(?: (?:mode|view|version|look|app))(?: please| pls)?\W*$/.exec(t);
+    if (bare) return on ? R("Simple mode is off. Everything's back.", { simple: "off", memo: {} }) : R("Simple mode is on.", { simple: "on", memo: {} });
+    if (usual) {
+      if (on) return R("Simple mode is off. Everything's back.", { simple: "off", memo: {} });
+      // "normal mode" with a different personality on is about the personality ("back to normal").
+      const v = (S.bot && S.bot.voice) || ctx.voice || "classic";
+      if (!/^(?:please |pls )?(?:the )?(?:normal|regular|original)\b/.test(t) || v === "classic") return R("You're already in Default mode. Say “simple mode” to switch to Simple mode.");
+    }
+    if (/\b(no more|done with|get rid of|turn off|switch off|exit|leave|quit)\b(?: the| my)? simple( mode)?\b|\b(don'?t|do not) (want|like|need)\b.*\bsimple( mode)?\b/.test(t))
+      return on ? R("Simple mode is off. Everything's back.", { simple: "off", memo: {} }) : R("Simple mode is already off.");
+    if (/\b(i want|i'd like|i would like|give me|let me use|let me try|try|use)\b(?: the| a)? simple( mode)?\b/.test(t) && !/\bdon'?t\b|\bnot\b/.test(t)) return on ? R("Simple mode is already on.") : R("Simple mode is on.", { simple: "on", memo: {} });
     const sw = /\bsimple( mode)?\b/.test(t) && /\b(turn|switch|put|go|set|enable|disable|start|stop|leave|exit|use|get out|quit|on|off)\b/.test(t);
     const back = /\b(back to|go to|switch to|use|turn on) (the )?(regular|normal|default|usual|full|old|everyday) (mode|view|app|version)\b|\b(regular|normal|default|usual|full) mode\b.*\b(back|on|please)\b/.test(t);
+    if (back && !on && !sw) return R("You're already in Default mode. Say “simple mode” to switch to Simple mode.");
     if (sw || (back && on)) {
       const want = back || /\b(off|disable|stop|leave|exit|out of|get out|quit|no more)\b/.test(t) ? false : true;
       if (want === on) return R(on ? "Simple mode is already on." : "Simple mode is already off.");
@@ -4388,7 +4409,15 @@
     if (rm) return rm;
 
 
-    if (/^(undo|undo that|undo it|undo the last change)\b/.test(t)) return R("", { undo: true });
+    // 12.20: "undo" takes back your last change (the app keeps the list); "undo rent" picks the newest change to Rent.
+    {
+      const um = t.match(/^(?:oops|whoops)?\W*(?:please\W+)?(?:undo|take (?:that|it) back|reverse (?:that|it)|revert (?:that|it))\b(.*)$/);
+      if (um) {
+        const rest = um[1].replace(/\b(that|it|this|the|my|last|latest|change|changes|thing|one|before|again|more|please|pls|what|i|just|did|done|paying|paid|pay|payment|marking|marked|mark|deleting|deleted|delete|on|for|of|to|bill|amount|now|back|too|also|then|you|from)\b/g, " ")
+          .replace(/[^a-z0-9$.' -]/g, " ").replace(/\s+/g, " ").trim().replace(/^[^a-z0-9$]+|[^a-z0-9]+$/g, "");
+        return R("", rest ? { undo: true, undoWhat: rest } : { undo: true });
+      }
+    }
     // Small talk, feelings, and talk about Timely itself (in its personality and mood).
     { const tk = talk(ctx, t); if (tk) return tk; }
     if (/what can you change|what can you set|commands/.test(t)) return commandHelp();

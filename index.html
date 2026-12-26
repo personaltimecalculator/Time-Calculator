@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.19" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.19" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.20" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.20" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -38,7 +38,7 @@
   <div id="capWarn" class="banner warn hidden"></div>
   <div class="t-bubble hidden" id="tBubble" role="status"><span class="t-bub-ic" id="tBubbleIc" aria-hidden="true"></span><p id="tBubbleText"></p><button type="button" class="x" id="tBubbleX" aria-label="Close">✕</button></div>
   <div id="setupBanner" class="banner hidden">
-    <span>👋 Answer a few setup questions so Timely can use your schedule, balances and pay.</span>
+    <span><span data-ic="wave" data-icc="mi-ic"></span>Answer a few setup questions so Timely can use your schedule, balances and pay.</span>
     <button class="btn small" type="button" id="startSetup">Start setup</button>
   </div>
 
@@ -276,7 +276,7 @@
           <div class="btn-row"><button class="btn" type="button" id="billAdd">+ Add a bill</button></div>
         </div>
         <div id="billsCard" class="hidden">
-          <div class="bc-head"><b id="billsTitle">Monthly bills</b><div class="pager"><button type="button" id="billsCalBtn" class="cal-toggle" aria-pressed="false" aria-label="Show calendar">📅</button><button type="button" id="billsPrev" aria-label="Previous month">‹</button><button type="button" id="billsNext" aria-label="Next month">›</button></div></div>
+          <div class="bc-head"><b id="billsTitle">Monthly bills</b><div class="pager"><button type="button" id="billsCalBtn" class="cal-toggle" aria-pressed="false" aria-label="Show calendar"><span data-ic="calendar" class="ib-ic"></span></button><button type="button" id="billsPrev" aria-label="Previous month">‹</button><button type="button" id="billsNext" aria-label="Next month">›</button></div></div>
           <div id="billsCal" class="bills-cal hidden"></div>
           <div id="billsSummary"></div>
         </div>
@@ -580,7 +580,7 @@
           <p class="muted small" id="appVer">Version</p>
           <p class="muted small">The app checks for a new version each time you come back to it. If you still see something old, tap Reload. Your data stays.</p>
           <p class="muted small">Timely is an unofficial planning tool. Your employer's timekeeping and payroll systems are the final source of truth.</p>
-          <div class="btn-row"><button class="btn ghost" type="button" id="reloadApp">🔄 Reload app</button><button class="btn ghost" type="button" id="reportBtn">🐞 Report a problem</button></div>
+          <div class="btn-row"><button class="btn ghost" type="button" id="reloadApp"><span data-ic="reload" data-icc="mi-ic"></span>Reload app</button><button class="btn ghost" type="button" id="reportBtn"><span data-ic="bug" data-icc="mi-ic"></span>Report a problem</button></div>
           <p class="muted small">Errors on your device are sent to the Admin automatically (the screen and the last few taps, never your pay numbers), so they can be fixed.</p>
         </div>
       </div>
@@ -607,8 +607,8 @@
     <div class="chat-panel ask-card" role="dialog" aria-label="Ask Timely">
       <div class="chat-top">
         <h2 class="ask-title"><span id="askHeadIcon"></span><span id="askTitleText">Ask Timely</span></h2>
-        <span class="chat-links" id="timelyLinks"><button type="button" class="icon-btn gear-btn" id="timelyGear" aria-label="Timely options" aria-haspopup="menu" aria-expanded="false">⚙️</button>
-          <span class="gear-menu hidden" id="gearMenu" role="menu"><button type="button" role="menuitem" id="gearSettings" class="simple-only">⚙️ Settings</button><button type="button" role="menuitem" id="tourBtn" class="default-only">🧭 Tour</button><button type="button" role="menuitem" id="copyChat">📋 Copy chat</button><button type="button" role="menuitem" id="clearChat">🗑️ Clear chat</button></span></span>
+        <span class="chat-links" id="timelyLinks"><button type="button" class="icon-btn gear-btn" id="timelyGear" aria-label="Timely options" aria-haspopup="menu" aria-expanded="false"><span data-ic="gear" class="ib-ic"></span></button>
+          <span class="gear-menu hidden" id="gearMenu" role="menu"><button type="button" role="menuitem" id="gearSettings" class="simple-only"><span data-ic="gear" data-icc="mi-ic"></span>Settings</button><button type="button" role="menuitem" id="tourBtn" class="default-only"><span data-ic="compass" data-icc="mi-ic"></span>Tour</button><button type="button" role="menuitem" id="copyChat"><span data-ic="copy" data-icc="mi-ic"></span>Copy chat</button><button type="button" role="menuitem" id="clearChat"><span data-ic="trash" data-icc="mi-ic"></span>Clear chat</button></span></span>
         <button type="button" class="icon-btn" id="chatClose" aria-label="Close chat">✕</button>
       </div>
       <div class="ptabs" role="tablist">
@@ -622,7 +622,7 @@
       <div class="chat" id="chat" aria-live="polite"></div>
       <form id="askForm" class="ask-form">
         <input id="askInput" type="text" autocomplete="off" placeholder="Ask Timely, or say “set UPT to 12h”" />
-        <button class="icon-btn mic hidden" type="button" id="micBtn" aria-label="Ask by voice">🎤</button>
+        <button class="icon-btn mic hidden" type="button" id="micBtn" aria-label="Ask by voice"><span data-ic="mic" class="ib-ic"></span></button>
         <button class="btn" type="submit">Ask</button>
       </form>
       </div>
@@ -630,7 +630,7 @@
         <div id="notesBody" class="notes-body"></div>
       </div>
       <div class="pane hidden" id="paneMsgs">
-        <div class="msg-top"><button type="button" class="icon-btn hidden" id="msgBack" aria-label="Back to all chats">‹</button><b id="msgTitle">Messages</b><button type="button" class="icon-btn hidden" id="msgMute" aria-label="Mute this chat" aria-pressed="false" title="Mute this chat">🔔</button><button type="button" class="icon-btn hidden" id="msgInfo" aria-label="Group info">👥</button></div>
+        <div class="msg-top"><button type="button" class="icon-btn hidden" id="msgBack" aria-label="Back to all chats">‹</button><b id="msgTitle">Messages</b><button type="button" class="icon-btn hidden" id="msgMute" aria-label="Mute this chat" aria-pressed="false" title="Mute this chat"><span data-ic="bell" class="ib-ic"></span></button><button type="button" class="icon-btn hidden" id="msgInfo" aria-label="Group info"><span data-ic="users" class="ib-ic"></span></button></div>
         <div id="msgBody" class="msg-body"></div>
         <div id="msgHelp" class="msg-help hidden"></div>
         <div class="chips hidden" id="msgChips"></div>
@@ -677,7 +677,7 @@
   </div>
 
   <div class="admin-frame hidden" id="adminFrame" aria-hidden="true"></div>
-  <div class="admin-bar hidden" id="adminBar" role="status"><span id="adminBarText"></span><button type="button" id="adminExit">Exit</button></div>
+  <div class="admin-bar hidden" id="adminBar" role="status"><span data-ic="wrench" data-icc="mi-ic"></span><span id="adminBarText"></span><button type="button" id="adminExit">Exit</button></div>
   <div class="sheet-wrap hidden" id="modalWrap">
     <div class="sheet modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="sheet-head"><h2 id="modalTitle">Timely</h2><button type="button" class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
@@ -687,13 +687,13 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.19"></script>
-  <script src="./js/ask.js?v=12.19"></script>
-  <script src="./js/brands.js?v=12.19"></script>
-  <script src="./js/bot.js?v=12.19"></script>
-  <script src="./js/commute.js?v=12.19"></script>
-  <script src="./js/fun.js?v=12.19"></script>
-  <script src="./js/app.js?v=12.19"></script>
+  <div id="updateBar" class="update-bar hidden" role="status"><button type="button" class="update-go" id="updateNow"><span data-ic="sparkle" data-icc="mi-ic"></span>New version ready · <u>Tap to update</u></button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
+  <script src="./js/calc.js?v=12.20"></script>
+  <script src="./js/ask.js?v=12.20"></script>
+  <script src="./js/brands.js?v=12.20"></script>
+  <script src="./js/bot.js?v=12.20"></script>
+  <script src="./js/commute.js?v=12.20"></script>
+  <script src="./js/fun.js?v=12.20"></script>
+  <script src="./js/app.js?v=12.20"></script>
 </body>
 </html>

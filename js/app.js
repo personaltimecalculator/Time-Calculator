@@ -134,10 +134,39 @@
     popcorn: '<path d="M5.5 9.5h13l-1.6 10.2a1.5 1.5 0 0 1-1.5 1.3H8.6a1.5 1.5 0 0 1-1.5-1.3z"/><path class="a" d="M9.7 9.5l.5 11.5M14.3 9.5l-.5 11.5"/><path d="M5.5 9.5c-1-2.2.6-4 2.6-3.5.3-1.9 2.2-2.8 3.9-2 1.7-.8 3.6.1 3.9 2 2-.5 3.6 1.3 2.6 3.5"/>',
     lipstick: '<rect x="8.5" y="13.5" width="7" height="7.5" rx="1"/><path d="M9.6 13.5V10h4.8v3.5"/><path class="a" d="M10.4 10V6.4L13.6 4v6"/>',
     spa: '<path d="M12 19.5c-3.3-1.6-5-4.4-5-7.6 0-1.6.4-3.2 1.3-4.6 1.6 1.3 2.9 2.7 3.7 4.3.8-1.6 2.1-3 3.7-4.3.9 1.4 1.3 3 1.3 4.6 0 3.2-1.7 6-5 7.6z"/><path class="a" d="M12 19.5c-4.6 0-8-1.9-9.2-5 1.9-.5 3.7-.4 5.3.2M12 19.5c4.6 0 8-1.9 9.2-5-1.9-.5-3.7-.4-5.3.2"/>',
+    gear: '<path d="M10.6 5.3L10.8 3.1A9 9 0 0 1 13.2 3.1L13.4 5.3A6.8 6.8 0 0 1 15.7 6.3L17.5 4.9A9 9 0 0 1 19.1 6.5L17.7 8.3A6.8 6.8 0 0 1 18.7 10.6L20.9 10.8A9 9 0 0 1 20.9 13.2L18.7 13.4A6.8 6.8 0 0 1 17.7 15.7L19.1 17.5A9 9 0 0 1 17.5 19.1L15.7 17.7A6.8 6.8 0 0 1 13.4 18.7L13.2 20.9A9 9 0 0 1 10.8 20.9L10.6 18.7A6.8 6.8 0 0 1 8.3 17.7L6.5 19.1A9 9 0 0 1 4.9 17.5L6.3 15.7A6.8 6.8 0 0 1 5.3 13.4L3.1 13.2A9 9 0 0 1 3.1 10.8L5.3 10.6A6.8 6.8 0 0 1 6.3 8.3L4.9 6.5A9 9 0 0 1 6.5 4.9L8.3 6.3A6.8 6.8 0 0 1 10.6 5.3z"/><circle class="a" cx="12" cy="12" r="2.8"/>',
+    bug: '<path d="M9 8.6a3 3 0 0 1 6 0"/><rect x="7" y="8.6" width="10" height="11.9" rx="5"/><path class="a" d="M12 11.5v8.5"/><path d="M7 13H3.8M7 17.2l-2.8 1.6M17 13h3.2M17 17.2l2.8 1.6M7.6 10.2 5 8.4M16.4 10.2 19 8.4M10.2 6 8.8 3.8M13.8 6l1.4-2.2"/>',
+    compass: '<circle cx="12" cy="12" r="8.5"/><path class="a" d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+    copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path class="a" d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/>',
+    mic: '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path class="a" d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3.1M9 20.5h6"/>',
+    key: '<circle cx="7.8" cy="12" r="4.3"/><path class="a" d="M12.1 12h8.4M17.4 12v3M20.5 12v2.4"/><circle class="dot" cx="7.8" cy="12" r="1.1"/>',
+    unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.7-1.6"/><path class="a" d="M12 14.5v2.5"/>',
+    doc: '<path d="M6.5 3.5h7.2l4 4v11.5a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19z"/><path d="M13.5 3.5v4.2h4.2"/><path class="a" d="M9.5 11.5h5M9.5 14.5h5M9.5 17.5h3"/>',
+    calc: '<rect x="5.5" y="3.5" width="13" height="17" rx="2.5"/><rect class="a" x="8.4" y="6.4" width="7.2" height="3.2" rx=".8"/><g class="dot"><circle cx="9.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="14.8" cy="13.2" r="1"/><circle cx="9.2" cy="16.8" r="1"/><circle cx="12" cy="16.8" r="1"/><circle cx="14.8" cy="16.8" r="1"/></g>',
+    reload: '<path d="M19.4 12.6A7.5 7.5 0 1 1 17.3 6.7"/><path class="a" d="M18.6 3.6v4h-4"/>',
+    link: '<path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1 1"/><path class="a" d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1-1"/>',
+    finger: '<path d="M6.4 7A7.6 7.6 0 0 1 19.6 12v1"/><path d="M4.5 12.6c0-1.1.2-2.2.7-3.2"/><path d="M9.1 19.9C8 18 7.5 15.9 7.5 13.6V12a4.5 4.5 0 0 1 9 0v1.6"/><path class="a" d="M12 11.6v2c0 2.6.7 5 2 7"/><path d="M16.4 17.4c-.1 1-.3 2-.6 3"/>',
+    belloff: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path class="a" d="M4 3.8l16 16.4"/>',
+    pin: '<path d="M9 3.5h6l-.9 5.2 3.4 3.2V14h-11v-2.1l3.4-3.2z"/><path class="a" d="M12 14v6.5"/>',
+    reply: '<path d="M9.5 5.5 4 11l5.5 5.5"/><path class="a" d="M4 11h9.5a6 6 0 0 1 6 6v1.5"/>',
+    send: '<path d="M20.5 3.5 3.5 10.4l7 3.1 3.1 7z"/><path class="a" d="M20.5 3.5l-10 10"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path class="a" d="M12 7.3V12l3.2 2"/>',
+    cloudsun: '<path class="a" d="M8.5 2.8v1.6M3.3 8H1.8M4.8 4.3l1.1 1.1M12.2 4.3l-1.1 1.1"/><path class="a" d="M5.1 10.6a3.6 3.6 0 0 1 6.5-3.1"/><path d="M8.9 19.5h8.6a3.3 3.3 0 0 0 .4-6.57A4.9 4.9 0 0 0 8.6 13 3.3 3.3 0 0 0 8.9 19.5z"/>',
+    fog: '<path d="M7 12.5h10a3.4 3.4 0 0 0 .4-6.78A5 5 0 0 0 7.2 6.1 3.4 3.4 0 0 0 7 12.5z"/><path class="a" d="M4 16h16M6.5 19.6h11"/>',
+    rain: '<path d="M7 14.5h10a3.5 3.5 0 0 0 .4-6.98A5.2 5.2 0 0 0 7.2 7.6 3.5 3.5 0 0 0 7 14.5z"/><path class="a" d="M8.6 17.4l-1 2.6M12.6 17.4l-1 2.6M16.6 17.4l-1 2.6"/>',
+    snow: '<path d="M7 14.5h10a3.5 3.5 0 0 0 .4-6.98A5.2 5.2 0 0 0 7.2 7.6 3.5 3.5 0 0 0 7 14.5z"/><g class="a dot"><circle cx="8.2" cy="18" r="1.05"/><circle cx="12" cy="20.2" r="1.05"/><circle cx="15.8" cy="18" r="1.05"/></g>',
+    storm: '<path d="M7 14.5h10a3.5 3.5 0 0 0 .4-6.98A5.2 5.2 0 0 0 7.2 7.6 3.5 3.5 0 0 0 7 14.5z"/><path class="a" d="M12.8 14.5l-2.6 3.6h3.6l-2.4 3.4"/>',
+    thermo: '<path d="M10 14.4V5.5a2 2 0 0 1 4 0v8.9a3.6 3.6 0 1 1-4 0z"/><path class="a" d="M12 9v7.6"/>',
+    folder: '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><path class="a" d="M3.5 11h17"/>',
+    share: '<path d="M8.3 9.5H6.5A1.5 1.5 0 0 0 5 11v8a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-8a1.5 1.5 0 0 0-1.5-1.5h-1.8"/><path class="a" d="M12 14.2V3.5M8.6 6.9 12 3.5l3.4 3.4"/>',
+    live: '<circle cx="12" cy="12" r="7.5"/><circle class="a dot" cx="12" cy="12" r="3.4"/>',
+    save: '<path d="M5 3.5h11l3.5 3.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M7.5 3.5v4.5h7V3.5"/><rect class="a" x="7.5" y="12.5" width="9" height="8" rx="1"/>',
+    lifebuoy: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6"/><path class="a" d="M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/>',
+    trenddn: '<path d="M4 19.5h16"/><path class="a" d="M5 7.5l4.5 4.5 3.5-3L19 15M14.5 15H19v-4.5"/>',
   };
   const ico = (name, cls) => `<svg class="hi${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   // Put the drawn icons in the page (anything with data-ic="name").
-  function fillIcons(root) { qsa("[data-ic]", root).forEach((el) => { if (!el.firstChild) el.innerHTML = ico(el.dataset.ic); }); }
+  function fillIcons(root) { qsa("[data-ic]", root).forEach((el) => { if (!el.firstChild) el.innerHTML = ico(el.dataset.ic, el.dataset.icc); }); }
   // A check mark that draws itself.
   const CHECK = '<svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.2 4.2L19 7"/></svg>';
   const UNX = '<svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7 7l10 10M17 7L7 17"/></svg>';
@@ -510,7 +539,7 @@
             if (e.relatedTarget && el.contains(e.relatedTarget)) return; // from hours to minutes
             const was = el._was; el._was = null;
             const now = balNow()[bk];
-            if (was != null && Math.round(was) !== Math.round(now)) undoBar(`${nm} is now ${D(now)}.`, () => { setBalances({ [bk]: was }); changed(); if (el.__show) el.__show(); toast(`${nm} is back to ${D(was)}.`); });
+            if (was != null && Math.round(was) !== Math.round(now)) undoBar(`${nm} is now ${D(now)}.`, () => { setBalances({ [bk]: was }); changed(); if (el.__show) el.__show(); toast(`${nm} is back to ${D(was)}.`); }, { kind: "bal", bk, name: nm, was, now });
           });
         }
         return;
@@ -747,13 +776,13 @@
     [["upt", b.upt], ["flex", b.flex], ["standard", b.standard]].forEach(([k, v]) => { const el = qs(`.balance-strip [data-bal="${k}"]`); if (el) { const tl = leftTone(k, v); if (el.dataset.tl !== tl) el.dataset.tl = tl; } });
     let warn = "";
     if (A.uptCapMin > 0) {
-      if (b.upt >= A.uptCapMin) warn = `⚠️ UPT is at the ${D(A.uptCapMin)} cap. Anything you earn now is lost until you use some.`;
+      if (b.upt >= A.uptCapMin) warn = `${ico("alert", "mi-ic")} UPT is at the ${D(A.uptCapMin)} cap. Anything you earn now is lost until you use some.`;
       else {
         const r = T.projectRange(today(), today() + 56, S, DAYS, today(), true);
-        if (r.capDate != null) warn = `⚠️ At your schedule, UPT reaches the ${D(A.uptCapMin)} cap on ${fmtD(r.capDate)}.`;
+        if (r.capDate != null) warn = `${ico("alert", "mi-ic")} At your schedule, UPT reaches the ${D(A.uptCapMin)} cap on ${fmtD(r.capDate)}.`;
       }
     }
-    $("capWarn").textContent = warn;
+    $("capWarn").innerHTML = warn;
     $("capWarn").classList.toggle("hidden", !warn);
     $("setupBanner").classList.toggle("hidden", !!S.setupDone || simpleOn());
     if ($("finishSetup")) $("finishSetup").classList.toggle("hidden", !!S.setupDone); // Settings saves on its own once setup is done
@@ -785,7 +814,7 @@
     const chip = (key, label, on) => `<button type="button" class="chip${on ? " on" : ""}" data-pday="${key}" aria-pressed="${on}">${label}</button>`;
     $("pDayQuick").innerHTML = chip("today", "Today", pd === today() && !dayPicking)
       + quick.map((dn) => chip(T.dstr(dn), `${T.WEEKDAYS[T.weekday(dn)]} ${T.parts(dn).d}`, dn === pd && !dayPicking)).join("")
-      + chip("other", other ? `📅 ${T.fmtDate(pd, { noWeekday: true })}` : "📅 Other", other || dayPicking);
+      + chip("other", other ? `${ico("calendar", "mi-ic")} ${T.fmtDate(pd, { noWeekday: true })}` : ico("calendar", "mi-ic") + " Other", other || dayPicking);
     const row = $("pDayQuick"), on = qs(".chip.on", row);
     if (on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, on.offsetLeft - 16);
   }
@@ -1008,7 +1037,7 @@
     if (r.uptUsed || r.flexUsed || r.stdUsed) html += `<p class="note">Planned use in this range: UPT ${D(r.uptUsed)}, Flexible ${D(r.flexUsed)}, Standard ${D(r.stdUsed)} (from the calendar).</p>`;
     if (r.endBal) html += `<p class="muted small">“You'll have” is your balance on ${fmtD(to, true)}${T.autoAdds(S) ? "" : ", counting what you'll earn from today on. Your balances themselves only change when you type them in"}.</p>`;
     else html += `<p class="note">This range is before your balances' date (${fmtD(r.asOf)}), so only earnings are shown.</p>`;
-    if (r.lost > 0) html += `<p class="note warn">⚠️ UPT reaches the ${D(S.accrual.uptCapMin)} cap on <b>${fmtD(r.capDate, true)}</b>. About <b>${D(r.lost)}</b> would be lost unless you use some.</p>`;
+    if (r.lost > 0) html += `<p class="note warn">${ico("alert", "mi-ic")} UPT reaches the ${D(S.accrual.uptCapMin)} cap on <b>${fmtD(r.capDate, true)}</b>. About <b>${D(r.lost)}</b> would be lost unless you use some.</p>`;
     if (r.holidays.length) html += `<p class="note">★ Paid holidays in range: ${r.holidays.map((h) => `${esc(h.name)} (${fmtD(h.dn)})`).join(", ")}.</p>`;
     // Each bank's cell: what that week adds (green), and the balance at the end of the week under it.
     const hm = (m) => { m = Math.round(m); const h = Math.floor(Math.abs(m) / 60), mm = Math.abs(m) % 60; return (m < 0 ? "−" : "") + (h ? `${h}h${mm ? ` ${mm}m` : ""}` : `${mm}m`); };
@@ -1103,7 +1132,7 @@
   // force: a silly moment waves on purpose (a friend came to visit).
   function botWave(force) {
     const f = $("askFab"); if (noFx() || !fabShown(f) || document.body.classList.contains("chat-open") || (force !== true && funBusy())) return;
-    if (!f.querySelector(".fab-hand")) f.insertAdjacentHTML("beforeend", '<span class="fab-hand" aria-hidden="true">👋</span>');
+    if (!f.querySelector(".fab-hand")) f.insertAdjacentHTML("beforeend", '<span class="fab-hand" aria-hidden="true">' + ico("wave") + '</span>');
     playIdle("idle-wave", 1900);
   }
   function wireIdle() {
@@ -1358,15 +1387,16 @@
   const commuteOn = () => !!(commute && !U.adminAs && U.commute && U.msgMe && hasAccess());
   function wxWord(code, night) {
     const c = +code;
-    if (c === 0) return [night ? "🌙" : "☀️", "clear"];
-    if (c <= 2) return [night ? "☁️" : "🌤️", "partly cloudy"];
-    if (c === 3) return ["☁️", "cloudy"];
-    if (c === 45 || c === 48) return ["🌫️", "fog"];
-    if (c >= 51 && c <= 57) return ["🌦️", "drizzle"];
-    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ["🌧️", "rain"];
-    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ["🌨️", "snow"];
-    if (c >= 95) return ["⛈️", "storms"];
-    return ["🌡️", ""];
+    // 12.20: drawn weather icons (names in ICONS), not emoji.
+    if (c === 0) return [night ? "moon" : "sun", "clear"];
+    if (c <= 2) return [night ? "cloud" : "cloudsun", "partly cloudy"];
+    if (c === 3) return ["cloud", "cloudy"];
+    if (c === 45 || c === 48) return ["fog", "fog"];
+    if (c >= 51 && c <= 57) return ["rain", "drizzle"];
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ["rain", "rain"];
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ["snow", "snow"];
+    if (c >= 95) return ["storm", "storms"];
+    return ["thermo", ""];
   }
   // The forecast hour closest to a time ("2026-12-20T18:00" in the place's own time zone, like the phone's).
   const wxKey = (ms) => { const d = new Date(ms + 30 * 60e3), z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:00`; };
@@ -1431,7 +1461,7 @@
     if (!x) return `<div class="card td-card td-wxc" data-td="weather">${head}<p class="td-sub">No shifts in the next week.</p>${setupTripButton()}</div>`;
     const on = x.start <= now, a = on ? null : wxAt(x.start), b = wxAt(x.end);
     const day = (ms) => { const dt = new Date(ms), dn = T.fromYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); return dn === t ? "" : (dn === t + 1 ? "tomorrow" : T.WEEKDAYS[T.weekday(dn)]) + " "; };
-    const part = (lbl, w) => `<div class="td-wx"><span class="td-wx-ic" aria-hidden="true">${w ? w.ic : "·"}</span><span><small>${esc(lbl)}</small>${w ? `<b>${w.temp}°</b> ${esc(w.word)}${w.rain >= 20 ? `<small>${w.rain}% chance${/rain|drizzle|snow|storm/.test(w.word) ? "" : " of rain"}</small>` : ""}` : `<b>—</b>`}</span></div>`;
+    const part = (lbl, w) => `<div class="td-wx"><span class="td-wx-ic" aria-hidden="true">${w ? ico(w.ic) : "·"}</span><span><small>${esc(lbl)}</small>${w ? `<b>${w.temp}°</b> ${esc(w.word)}${w.rain >= 20 ? `<small>${w.rain}% chance${/rain|drizzle|snow|storm/.test(w.word) ? "" : " of rain"}</small>` : ""}` : `<b>—</b>`}</span></div>`;
     let body = "";
     if (a || b) body = `<div class="td-wx-row">${on ? "" : part(`Start ${day(x.start)}${C(x.p.shift.start)}`, a)}${part(`Off ${day(x.end)}${C(x.p.shift.end)}`, b)}</div>`;
     else body = `<p class="td-sub">${U.wxData && U.wxData.fail ? "Can't get the weather right now. It'll try again soon." : U.wxData && U.wxData.hourly ? "No forecast that far ahead yet." : "Getting the weather…"}</p>`;
@@ -1501,7 +1531,7 @@
     return `<div class="card td-card td-balchk" data-td="balcheck"><div class="td-h"><h2>${ico("timer", "h-ic")} Check your balances</h2></div>
       <p class="td-sub">Your PTO posted ${due.post === t ? "today" : `on ${esc(when)}`}. Do these still match your work app?</p>
       <div class="td-balchk-row"><span><small>UPT</small><b>${DS(b.upt)}</b></span><span><small>Flexible</small><b>${DS(b.flex)}</b></span><span><small>Standard</small><b>${DS(b.standard)}</b></span></div>
-      ${due.jan1 && grant ? `<p class="td-sub">🎉 Happy New Year! Your yearly Flexible PTO (+${esc(DS(grant))}) should be in your work app now. Add it when you update.</p>` : ""}
+      ${due.jan1 && grant ? `<p class="td-sub">${ico("fireworks", "mi-ic")} Happy New Year! Your yearly Flexible PTO (+${esc(DS(grant))}) should be in your work app now. Add it when you update.</p>` : ""}
       <div class="btn-row"><button type="button" class="btn small" data-bc="ok">Still right</button><button type="button" class="btn small ghost" data-bc="edit">Update</button></div></div>`;
   }
   function balCheckEdit() {
@@ -1558,11 +1588,11 @@
         const swipeTip = due.some((b) => !b.autopay) && !(U.swipeTip >= 2) ? `<p class="td-sub sw-tip">Tip: swipe a bill right to mark it paid, or left to open it.</p>` : "";
         let und = [];
         try { const tp = T.parts(t); und = T.billsMonth(tp.y, tp.m, S, DAYS, t, U.anytime || {}).undated.filter((b) => !b.paid); } catch (_) { und = []; }
-        const undLine = und.length ? `<p class="td-sub td-nodate">🗓️ No set date, still to pay this month: <b>${esc(und.slice(0, 3).map((b) => b.name).join(", "))}</b>${und.length > 3 ? ` +${und.length - 3} more` : ""}</p>` : "";
+        const undLine = und.length ? `<p class="td-sub td-nodate">${ico("calendar", "mi-ic")} No set date, still to pay this month: <b>${esc(und.slice(0, 3).map((b) => b.name).join(", "))}</b>${und.length > 3 ? ` +${und.length - 3} more` : ""}</p>` : "";
         return `<div class="card td-card" data-td="bills"><div class="td-h"><h2>${ico("receipt", "h-ic")} Bills to pay</h2><button type="button" class="td-link" data-go="bills">All bills →</button></div>
           ${late.length ? `<p class="td-sub"><span class="late">${late.length} past due</span>${soon.length ? ` · ${soon.length} due this week` : ""}</p>` : ""}
           ${due.length ? list.map(billRow).join("") + (more > 0 ? `<button type="button" class="td-link" data-go="bills">+ ${more} more →</button>` : "") + undLine + swipeTip
-            : `<p class="td-empty">${monthAllPaid(t) ? "🎉 Every bill this month is paid." : "✅ Nothing due in the next 7 days."}</p>${undLine}`}</div>`;
+            : `<p class="td-empty">${monthAllPaid(t) ? ico("fireworks", "mi-ic") + " Every bill this month is paid." : ico("check", "mi-ic") + " Nothing due in the next 7 days."}</p>${undLine}`}</div>`;
       },
       // Messages, notifications, Borrowed Funds: the latest of each, not just a count.
       inbox: () => `<div class="td-tiles" id="tdInbox" data-td="inbox">${inboxTiles()}</div>`,
@@ -1690,11 +1720,13 @@
   // are grouped by the part they're on (Bills, Insights, Goals) and move inside it. Simple mode has one page.
   function editBillsModal() {
     const simple = simpleOn(), card = (id) => BL_CARDS.find((c) => c[0] === id) || [id, id, "sparkle", ""];
-    const here = (id) => { const w = card(id)[3]; return !w || w === (simple ? "s" : "d"); };
+    // 12.20: Simple mode only lists the cards it can show: Borrowed Funds when there's an entry, Savings when you have your own jar.
+    const can = (id) => !simple || (id === "iou" ? sbOk() && iouOpen().length > 0 : id === "savings" ? goalsAll().some((g) => !g.shared) : true);
+    const here = (id) => { const w = card(id)[3]; return (!w || w === (simple ? "s" : "d")) && can(id); };
     const grp = (ids) => blOrder().filter((id) => ids.indexOf(id) >= 0 && here(id));
     cardSheet({
       title: "Edit Bills",
-      help: "Drag a card by its handle, or use the arrows, to change the order. Tap the eye to hide a card you don't use. Hiding Savings hides your jars everywhere, and they're kept. This is saved with your account.",
+      help: `Drag a card by its handle, or use the arrows, to change the order. Tap the eye to hide a card you don't use.${here("savings") ? " Hiding Savings hides your jars everywhere, and they're kept." : ""} This is saved with your account.`,
       groups: () => (simple ? [["", grp(["tops", "bills", "iou", "savings"])]] : [["Bills", grp(["bills", "iou"])], ["Insights", grp(["insights"])], ["Goals", grp(["savings", "streak", "badges"])]]),
       card, order: blOrder, hide: blHide, hidden: blHidden, fixed: (id) => id === "bills",
       sub: (id, off) => (id === "savings" ? (off ? "Off. Your jars are kept." : "Jars on Bills and Today") : id === "bills" ? "Always shown" : ""),
@@ -1843,7 +1875,7 @@
       fadeStop(id);
       if (((S.billsPaid || {})[key] || []).indexOf(k) >= 0) { setBillPaid(key, k, false); changed(); }
       billsRedraw();
-    });
+    }, { kind: "paid", key, k, bid: id, name: b ? b.name || "" : "" });
   }
   /* ---------- 12.18: mark several paid ----------
      Press and hold a bill in Your bills to start picking, tap more, then Mark paid marks them all at once,
@@ -1889,7 +1921,7 @@
     undoBar(party ? "Everything's paid! 🎉" : `Marked ${plural(done.length, "bill")} paid.`, () => {
       done.forEach((d) => { fadeStop(d.id); if (((S.billsPaid || {})[d.key] || []).indexOf(d.k) >= 0) setBillPaid(d.key, d.k, false); });
       changed(); billsRedraw();
-    });
+    }, { kind: "many", list: done.map((d) => ({ key: d.key, k: d.k, bid: d.id })), name: plural(done.length, "bill") });
   }
   // 12.18: a new amount (in either bill editor) gets 5 seconds to undo, like Paid and Delete.
   function amountUndo(b, was) {
@@ -1903,7 +1935,7 @@
       changed(); renderBillsList(); renderBills(); if (simpleOn()) renderSimpleBills();
       if (x.shared) sbQueue(0);
       toast(`${x.name || "The bill"} is back to ${MB(+was || 0)}.`);
-    });
+    }, { kind: "amount", bid: b.id, name: b.name || "", was, now: +b.amount || 0 });
   }
   // Take a bill's paid mark off (Mark unpaid, or a swipe on a paid one). A shared one is unpaid for everyone.
   // Within 5 minutes of starting an expired bill again, it undoes that instead (reviveUndo).
@@ -1913,7 +1945,10 @@
     const how = setBillPaid(key, k, false);
     savedRow(row, "sw-ok");
     if (how === "undone") toast(undoneMsg(b));
-    else toast(b ? `Marked ${b.name || "the bill"} (${paidLabel(b, key, k)}) unpaid${b.shared ? " for everyone" : ""}.` : "Marked it unpaid.");
+    else {
+      toast(b ? `Marked ${b.name || "the bill"} (${paidLabel(b, key, k)}) unpaid${b.shared ? " for everyone" : ""}.` : "Marked it unpaid.");
+      undoNote({ kind: "unpaid", key, k, bid: k.split("@")[0], name: b ? b.name || "" : "" }); // 12.20
+    }
   }
   // A cancelled bill (still counting down or already expired) marked paid in Your bills: it starts again today
   // (T.billRevive). Its due date moves to today and the next one comes a period later. Un-marking it within
@@ -2273,7 +2308,7 @@
       ${real ? `<details class="paycheck" open><summary><span>Your stub vs. the estimate</span><span class="muted">details ▾</span></summary>${stubCompareHtml(st, pc)}</details>
         <div class="stub-btns"><button type="button" class="btn ghost small" data-stub-edit="${esc(st.id || "")}">${ico("pencil", "in-ic")}Edit pay stub</button></div>`
       : `<details class="paycheck"><summary><span>Pay stub estimate</span><span class="muted">details ▾</span></summary>${payTable(pc)}${pc.ded.learned ? `<p class="muted small">Income tax fine-tuned from your pay stubs.</p>` : ""}</details>
-        ${canStub ? `<div class="stub-btns"><button type="button" class="btn small" data-stub-add="${pc.ws}">📄 Add your pay stub</button>${S.stubScan ? `<button type="button" class="btn ghost small" data-stub-scan="${pc.ws}">${ico("camera", "in-ic")}Scan it</button>` : ""}<span class="muted small">See how close the estimate was, and Timely learns your real numbers.</span></div>` : ""}`}`;
+        ${canStub ? `<div class="stub-btns"><button type="button" class="btn small" data-stub-add="${pc.ws}">${ico("doc", "mi-ic")} Add your pay stub</button>${S.stubScan ? `<button type="button" class="btn ghost small" data-stub-scan="${pc.ws}">${ico("camera", "in-ic")}Scan it</button>` : ""}<span class="muted small">See how close the estimate was, and Timely learns your real numbers.</span></div>` : ""}`}`;
     $("anytimeFold").classList.toggle("hidden", !S.deductions.anytime || !started);
     if (any > 0) $("anytimeFold").open = true;
     $("anytimeLater").classList.toggle("hidden", !S.deductions.anytime || started);
@@ -2376,12 +2411,12 @@
       : mode === "fit" ? "matched to your pay stub points" : S.taxes.guess ? "a rough guess" : `flat ${+S.taxes.fedPct || 0}% federal, ${+S.taxes.statePct || 0}% state`;
     const list = stubs.slice(0, U.stubsAll ? 104 : 4).map((st) => {
       const tt = T.stubTotals(st), e = stubEstFor(st), dd = tt.net - (+e.net || 0);
-      return `<button type="button" class="stub-row" data-stub-edit="${esc(st.id || "")}"><span class="stub-ic">📄</span><span class="stub-main"><b>${esc(fmtD(T.dnum(st.pay)))}</b><small>${M(tt.gross)} gross · ${M(tt.taxes)} taxes</small></span>
+      return `<button type="button" class="stub-row" data-stub-edit="${esc(st.id || "")}"><span class="stub-ic">${ico("doc")}</span><span class="stub-main"><b>${esc(fmtD(T.dnum(st.pay)))}</b><small>${M(tt.gross)} gross · ${M(tt.taxes)} taxes</small></span>
         <span class="stub-amt"><b>${M(tt.net)}</b><small class="${Math.abs(dd) < 0.5 ? "muted" : dd > 0 ? "c-net" : "late"}">${Math.abs(dd) < 0.5 ? "on the estimate" : `${dd > 0 ? "+" : "−"}${M(Math.abs(dd))} vs. estimate`}</small></span></button>`;
     }).join("");
     const learnLine = !stubs.length ? `<p class="muted small">After payday, add your pay stub. Timely compares it to the estimate and learns your real tax.</p>`
       : mode === "brackets" && S.taxes.learn !== false && (k.fedN || k.stateN)
-        ? `<p class="small">📚 Learned from ${k.n} stub${k.n === 1 ? "" : "s"}: estimates use ${k.fedN ? `<b>${Math.round(k.fed * 100)}%</b> of the federal bracket math` : ""}${k.fedN && k.stateN ? " and " : ""}${k.stateN ? `<b>${Math.round(k.state * 100)}%</b> of California's` : ""}.</p>`
+        ? `<p class="small">${ico("book", "mi-ic")} Learned from ${k.n} stub${k.n === 1 ? "" : "s"}: estimates use ${k.fedN ? `<b>${Math.round(k.fed * 100)}%</b> of the federal bracket math` : ""}${k.fedN && k.stateN ? " and " : ""}${k.stateN ? `<b>${Math.round(k.state * 100)}%</b> of California's` : ""}.</p>`
         : `<p class="muted small">From ${stubs.length} stub${stubs.length === 1 ? "" : "s"}.${mode !== "brackets" ? " Switch Settings → Taxes to the tax brackets so Timely can learn from them." : ""}</p>`;
     const pcts = sp.n ? `<div class="tax-pcts">${[["Federal", sp.fed, "of taxable pay"], ["California", sp.state, "of taxable pay"], ["Social Security", sp.ss], ["Medicare", sp.med], ["SDI", sp.sdi], ["Take-home", sp.net, "of gross"]]
       .filter((x) => x[1] != null).map((x) => `<span class="tax-pct"><b>${x[1]}%</b><small>${x[0]}${x[2] ? ` <i>${x[2]}</i>` : ""}</small></span>`).join("")}</div>` : "";
@@ -2391,10 +2426,10 @@
       <p class="muted small">Your next check: federal tax is ${pct(d.fed || 0, d.taxable)}% and California ${pct(d.state || 0, d.taxable)}% of its ${M(d.taxable || 0)} taxable pay (after benefits and 401(k)). Brackets are for a year of checks like it. Set up as: ${howMode}.</p>
       ${pcts}
       ${learnLine}
-      ${sug.length ? `<div class="tax-sugs">${sug.map((x, i) => `<div class="tax-sug"><span>💡 ${sugText(x)}</span><button type="button" class="btn small" data-sug="${i}">Use it</button></div>`).join("")}</div>` : ""}
+      ${sug.length ? `<div class="tax-sugs">${sug.map((x, i) => `<div class="tax-sug"><span>${ico("bulb", "mi-ic")} ${sugText(x)}</span><button type="button" class="btn small" data-sug="${i}">Use it</button></div>`).join("")}</div>` : ""}
       <div class="stub-list">${list}</div>
-      <div class="stub-btns">${stubs.length > 4 ? `<button type="button" class="link-btn" data-stubs-all>${U.stubsAll ? "Show fewer" : `See all ${stubs.length} stubs`}</button>` : ""}${payStubShown ? "" : `<button type="button" class="btn small" data-stub-add="">📄 Add a pay stub</button>${S.stubScan ? `<button type="button" class="btn ghost small" data-stub-scan="">${ico("camera", "in-ic")}Scan one</button>` : ""}`}</div>
-      <div class="refund"><div class="refund-h"><b>🧮 ${yr} refund check</b><span class="muted small">${rc.ytdFrom ? `from your ${esc(fmtD(T.dnum(rc.ytdFrom)))} stub` : "rough"}</span></div>
+      <div class="stub-btns">${stubs.length > 4 ? `<button type="button" class="link-btn" data-stubs-all>${U.stubsAll ? "Show fewer" : `See all ${stubs.length} stubs`}</button>` : ""}${payStubShown ? "" : `<button type="button" class="btn small" data-stub-add="">${ico("doc", "mi-ic")} Add a pay stub</button>${S.stubScan ? `<button type="button" class="btn ghost small" data-stub-scan="">${ico("camera", "in-ic")}Scan one</button>` : ""}`}</div>
+      <div class="refund"><div class="refund-h"><b>${ico("calc", "mi-ic")} ${yr} refund check</b><span class="muted small">${rc.ytdFrom ? `from your ${esc(fmtD(T.dnum(rc.ytdFrom)))} stub` : "rough"}</span></div>
         <div class="refund-row"><span>Federal</span>${back(rc.fedBack)}</div><div class="refund-row"><span>California</span>${back(rc.stateBack)}</div>
         <details class="why"><summary>How Timely worked it out</summary>
           <ul class="small refund-how">
@@ -2470,7 +2505,7 @@
       const n = (scan.lines || []).length, net = (scan.checks || []).find((c) => c.what === "net");
       const out = [`Read ${n} line${n === 1 ? "" : "s"}${scan.pics ? (scan.pics > 1 ? ` from ${scan.pics} pictures` : "") : " from the text"}.`];
       if (net && net.ok) out.push('<span class="st-ok">✓ They add up to the take-home on the stub.</span>');
-      else if (net) out.push('<span class="late">⚠️ They don\'t add up to the take-home on the stub: a line may be misread or missing.</span>');
+      else if (net) out.push('<span class="late">' + ico("alert", "mi-ic") + ' They don\'t add up to the take-home on the stub: a line may be misread or missing.</span>');
       else out.push("The take-home wasn't found, so it's worked out from the lines.");
       if (Object.keys(chkK).length) out.push("Look closely at the lines marked <b>check</b>.");
       if (scan.moved) out.push(`This is your ${esc(fmtD(pc.payDn))} paycheck (from the stub's pay date).`);
@@ -2715,17 +2750,17 @@
       const isPay = !out && (T.weekday(dn) === +S.payroll.payday);
       const cls = ["bc-cell", out ? "out" : "", st, dn === t ? "today" : "", dn === billsCalDay ? "sel" : ""].filter(Boolean).join(" ");
       const label = `${T.fmtDate(dn, { year: true })}${isPay ? ", payday" : ""}${bl.length ? `, bills: ${bl.map((b) => `${b.name} ${M(b.amount)}${b.paid ? " paid" : ""}`).join(", ")}` : ""}`;
-      h += `<button type="button" class="${cls}" data-bcday="${dn}" aria-label="${esc(label)}"${out ? " disabled" : ""}><span class="d">${T.parts(dn).d}</span>${isPay ? '<span class="bc-pay">💵</span>' : ""}${bl.length ? `<span class="bc-amt">${shortMoney(bl.reduce((a, b) => a + b.amount, 0))}</span>` : ""}</button>`;
+      h += `<button type="button" class="${cls}" data-bcday="${dn}" aria-label="${esc(label)}"${out ? " disabled" : ""}><span class="d">${T.parts(dn).d}</span>${isPay ? '<span class="bc-pay">' + ico("cash", "mi-ic") + '</span>' : ""}${bl.length ? `<span class="bc-amt">${shortMoney(bl.reduce((a, b) => a + b.amount, 0))}</span>` : ""}</button>`;
     }
     h += "</div>";
     const sel = billsCalDay;
     if (sel != null) {
       const bl = byDay[sel] || [], g = pays[sel];
-      h += `<div class="bc-day"><b>${esc(T.fmtDate(sel))}</b>${g && !g.prior ? ` · 💵 payday ≈ +${M(g.deposit)}` : T.weekday(sel) === +S.payroll.payday ? " · 💵 payday" : ""}`;
+      h += `<div class="bc-day"><b>${esc(T.fmtDate(sel))}</b>${g && !g.prior ? ` · ${ico("cash", "mi-ic")} payday ≈ +${M(g.deposit)}` : T.weekday(sel) === +S.payroll.payday ? " · " + ico("cash", "mi-ic") + " payday" : ""}`;
       const full = (b) => (S.bills || []).find((x) => x.id === b.id) || { name: b.name };
       h += bl.length ? bl.map((b) => `<div class="bc-line"><span>${billIconHtml(full(b), "xs")}${esc(b.name)}${b.shared ? " " + ico("users", "mi-ic") : ""}${b.paid ? ` <span class="good">${ico("check", "mi-ic")}\u00a0paid</span>` : b.dueDn < t ? ` <span class="late">${ico("alert", "mi-ic")}\u00a0past due</span>` : ""}${b.autopay ? ' <span class="muted small">autopay</span>' : ""}</span><span>${M(b.amount)}</span></div>`).join("") : '<div class="muted small">No bills due this day.</div>';
       h += "</div>";
-    } else h += '<p class="muted small bc-hint">Tap a day to see its bills. 💵 = payday · <span class="bc-key due"></span> due · <span class="bc-key paid"></span> paid · <span class="bc-key late"></span> past due</p>';
+    } else h += '<p class="muted small bc-hint">Tap a day to see its bills. ' + ico("cash", "mi-ic") + ' = payday · <span class="bc-key due"></span> due · <span class="bc-key paid"></span> paid · <span class="bc-key late"></span> past due</p>';
     box.innerHTML = h;
   }
   // 12.09: "Your bills" shows the list, or the same bills grouped by the paycheck that pays them.
@@ -2752,7 +2787,7 @@
     const r = T.billsMonth(p.y, p.m, S, DAYS, today(), U.anytime);
     renderBillsCal(r, first);
     const neg = (v) => `${v < 0 ? "−" : ""}${M(Math.abs(v))}`;
-    const line = (b) => `<label class="bill-line${b.paid ? " paid" : ""}"><input type="checkbox" data-paid="${esc(b.payKey)}"${b.paid ? " checked" : ""} aria-label="Paid: ${esc(b.name)}" /><span class="nm">${billIconHtml((S.bills || []).find((x) => x.id === b.id) || b, "xs")}${esc(b.name)}<small>${b.undated ? (b.freq === "once" ? "One time · no set date" : "No set date") : b.perCheck ? "Every paycheck" : `Due ${fmtD(b.dueDn)}${b.freq && b.freq !== "month" ? ` · ${FREQ_LABEL[b.freq].toLowerCase()}` : ""}`}${b.autopay ? ` · <span class="auto">autopay</span>` : ""}${b.late ? ` · <span class="late">late${b.fee ? `, +${M(b.fee)} fee` : ""}</span>` : !b.paid && !b.perCheck && !b.undated && b.dueDn < today() ? ` · <span class="late">past due</span>` : ""}${b.remind != null && !b.undated ? ` · 🔔 ${b.remind ? `${b.remind}d before` : "on the day"}` : ""}${b.shared ? ` · 👥 updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}` : ""}${b.final ? ` · <span class="good">🎉 last payment</span>` : ""}</small></span><span class="amt${b.noAmt ? " none" : ""}">${b.noAmt ? "No amount" : `−${M(b.amount)}`}${b.part ? `<small class="pp-of">${M(b.part)} of ${M(b.full)} paid</small>` : ""}</span></label>`;
+    const line = (b) => `<label class="bill-line${b.paid ? " paid" : ""}"><input type="checkbox" data-paid="${esc(b.payKey)}"${b.paid ? " checked" : ""} aria-label="Paid: ${esc(b.name)}" /><span class="nm">${billIconHtml((S.bills || []).find((x) => x.id === b.id) || b, "xs")}${esc(b.name)}<small>${b.undated ? (b.freq === "once" ? "One time · no set date" : "No set date") : b.perCheck ? "Every paycheck" : `Due ${fmtD(b.dueDn)}${b.freq && b.freq !== "month" ? ` · ${FREQ_LABEL[b.freq].toLowerCase()}` : ""}`}${b.autopay ? ` · <span class="auto">autopay</span>` : ""}${b.late ? ` · <span class="late">late${b.fee ? `, +${M(b.fee)} fee` : ""}</span>` : !b.paid && !b.perCheck && !b.undated && b.dueDn < today() ? ` · <span class="late">past due</span>` : ""}${b.remind != null && !b.undated ? ` · ${ico("bell", "mi-ic")} ${b.remind ? `${b.remind}d before` : "on the day"}` : ""}${b.shared ? ` · ${ico("users", "mi-ic")} updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}` : ""}${b.final ? ` · <span class="good">${ico("fireworks", "mi-ic")} last payment</span>` : ""}</small></span><span class="amt${b.noAmt ? " none" : ""}">${b.noAmt ? "No amount" : `−${M(b.amount)}`}${b.part ? `<small class="pp-of">${M(b.part)} of ${M(b.full)} paid</small>` : ""}</span></label>`;
     let h = `<div class="bill-sum"><div class="good"><span>Paychecks ahead</span><strong>${M(r.coming)}</strong></div><div class="bad"><span>Still to pay</span><strong>${M(r.owe)}</strong></div><div class="${r.leftAhead >= 0 ? "gain" : "bad"}"><span>Left over</span><strong>${neg(r.leftAhead)}</strong></div></div>`;
     if (r.total) h += `<p class="muted small">${T.MONTHS_LONG[p.m - 1]} bills: ${M(r.total)}${r.paidTotal ? ` · Paid: ${M(r.paidTotal)}` : ""}. Paychecks are estimates from the Pay tab; past ones aren't shown.</p>`;
     // Bills whose paycheck already came (or that come before any paycheck): pay them from what you have now.
@@ -3041,7 +3076,7 @@
       const p = T.goalPlan(g, S, today());
       return `<div class="goal-num"><b data-odo="goal">${M(p.saved)}</b><span>of ${M(p.target)}${p.by != null ? ` by ${esc(T.fmtDate(p.by, { noWeekday: true, year: true }))}` : ""}</span></div>
         <div class="meter goal-meter" aria-hidden="true"><i style="width:${(p.pct * 100).toFixed(1)}%;background:${goalColor(g)}"></i></div>
-        <p class="small goal-tip">${p.done ? "🎉 You did it! This jar is full." : p.per ? `Put away <b>${M(p.per)}</b> each payday (${p.checks} payday${p.checks === 1 ? "" : "s"} left) to get there by ${esc(T.fmtDate(p.by, { noWeekday: true }))}.` : p.late ? `The date passed with ${M(p.left)} to go. Pick a new date in Edit.` : `${M(p.left)} to go.`}</p>`;
+        <p class="small goal-tip">${p.done ? ico("fireworks", "mi-ic") + " You did it! This jar is full." : p.per ? `Put away <b>${M(p.per)}</b> each payday (${p.checks} payday${p.checks === 1 ? "" : "s"} left) to get there by ${esc(T.fmtDate(p.by, { noWeekday: true }))}.` : p.late ? `The date passed with ${M(p.left)} to go. Pick a new date in Edit.` : `${M(p.left)} to go.`}</p>`;
     };
     const who = (x) => (g.shared && x.by ? ` <span class="muted">· ${x.by.id === me ? "you" : esc(msgName(x.by))}</span>` : "");
     const logHtml = () => {
@@ -3380,7 +3415,7 @@
     } });
     btns.push({ label: "Cancel", cls: "ghost", act: back });
     openModal(x ? `Edit ${x.name}` : "Add an icon", `<div class="bi-modal">
-        <div class="bi-cur"><span id="liPrev"></span><label class="btn ghost small">📷 ${x ? "Change picture" : "Choose a picture"}<input type="file" accept="image/*" id="liFile" hidden /></label></div>
+        <div class="bi-cur"><span id="liPrev"></span><label class="btn ghost small">${ico("camera", "mi-ic")} ${x ? "Change picture" : "Choose a picture"}<input type="file" accept="image/*" id="liFile" hidden /></label></div>
         <label class="field"><span>Name</span><input id="liName" type="text" maxlength="30" placeholder="Like: T-Mobile" value="${esc(x ? x.name : "")}" /></label>
         <label class="field"><span>Category</span><select id="liCat">${opts}</select></label>
         <label class="field"><span>Match words (optional)</span><input id="liWords" type="text" maxlength="200" autocapitalize="off" placeholder="Like: t-mobile, tmobile" value="${esc(x ? x.words || "" : "")}" /></label>
@@ -3396,7 +3431,7 @@
     const cats = libGroups().filter((g) => g.deleted);
     const icons = T.builtIcons().filter((i) => i.over && i.over.deleted && !cats.some((g) => g.id === i.g));
     if (!cats.length && !icons.length) return "";
-    return `<div class="bi-g">Deleted</div><div class="bi-del">${cats.map((g) => `<div class="bi-del-row"><span>📁 ${esc(g.name)} <span class="muted small">(category)</span></span><button type="button" class="link-btn" data-bicatrestore="${esc(g.id)}">Restore</button></div>`).join("")}${icons.map((i) => `<div class="bi-del-row"><span>${builtIconHtml(i.k, T.BILL_ICONS.find((x) => x.k === i.k), "xs")}${esc(i.l)}</span><button type="button" class="link-btn" data-birestore="${esc(i.k)}">Restore</button></div>`).join("")}</div>`;
+    return `<div class="bi-g">Deleted</div><div class="bi-del">${cats.map((g) => `<div class="bi-del-row"><span>${ico("folder", "mi-ic")} ${esc(g.name)} <span class="muted small">(category)</span></span><button type="button" class="link-btn" data-bicatrestore="${esc(g.id)}">Restore</button></div>`).join("")}${icons.map((i) => `<div class="bi-del-row"><span>${builtIconHtml(i.k, T.BILL_ICONS.find((x) => x.k === i.k), "xs")}${esc(i.l)}</span><button type="button" class="link-btn" data-birestore="${esc(i.k)}">Restore</button></div>`).join("")}</div>`;
   }
   // Admin: a built-in category: rename, hide or show, or reset.
   function builtCatEdit(b, c) {
@@ -3448,7 +3483,7 @@
     } });
     btns.push({ label: "Cancel", cls: "ghost", act: back });
     openModal(`Edit ${cur.l}`, `<div class="bi-modal">
-        <div class="bi-cur"><span id="liPrev"></span><div class="btn-row"><label class="btn ghost small">📷 Change picture<input type="file" accept="image/*" id="liFile" hidden /></label><button type="button" class="btn ghost small${img ? "" : " hidden"}" id="liOrig">↺ Original picture</button></div></div>
+        <div class="bi-cur"><span id="liPrev"></span><div class="btn-row"><label class="btn ghost small">${ico("camera", "mi-ic")} Change picture<input type="file" accept="image/*" id="liFile" hidden /></label><button type="button" class="btn ghost small${img ? "" : " hidden"}" id="liOrig">↺ Original picture</button></div></div>
         <label class="field"><span>Name</span><input id="liName" type="text" maxlength="30" value="${esc(cur.l)}" /></label>
         <label class="field"><span>Category</span><select id="liCat">${opts}</select></label>
         <label class="field"><span>More match words (optional)</span><input id="liWords" type="text" maxlength="200" autocapitalize="off" placeholder="Like: t-mobile, tmobile" value="${esc(o.words || "")}" /></label>
@@ -3502,7 +3537,7 @@
     if (pic && /^data:image\//.test(pic)) return `<span ${attrs}><img src="${esc(pic)}" alt="" /></span>`;
     const e = pic && /^e:([^:]+):(#[0-9a-f]{6})$/.exec(pic);
     if (e) return `<span ${attrs} style="background:${e[2]}"><span class="av-e">${esc(e[1])}</span></span>`;
-    if (grp) return `<span ${attrs}><span class="av-e">👥</span></span>`;
+    if (grp) return `<span ${attrs}><span class="av-e av-ic">${ico("users")}</span></span>`;
     const letter = String(p.username || p.id).replace(/^[@#]/, "").charAt(0).toUpperCase();
     return `<span ${attrs} style="background:${avColor(p.id)}"><span class="av-l">${esc(letter)}</span></span>`;
   }
@@ -3536,7 +3571,7 @@
     const prev = () => { const el = $("avPrev"); if (!el) return; AV.__prev = { av: 1, img: pick }; el.innerHTML = pick ? avatarHtml({ id: "__prev", username: me.username || me.id, av: 1 }, "xl") : avatarHtml(Object.assign({}, me, { av: 0 }), "xl"); };
     openModal(grp ? `Picture for ${grp.name}` : who ? `Picture for ${who.username || "#" + who.id}` : "Your picture", `<div class="av-modal">
         <div class="av-top"><span id="avPrev"></span><div class="muted small">${grp ? "Everyone in the group sees it in their chats. Anyone in the group can change it." : who ? "You're changing their profile picture as the Admin. Everyone sees it next to their name." : "People see it next to your messages, in their chats and when you share bills."}</div></div>
-        <div class="btn-row"><label class="btn small">📷 Choose a photo<input type="file" accept="image/*" id="avFile" hidden /></label>${me.av ? '<button type="button" class="btn ghost small" id="avRemove">Remove picture</button>' : ""}</div>
+        <div class="btn-row"><label class="btn small">${ico("camera", "mi-ic")} Choose a photo<input type="file" accept="image/*" id="avFile" hidden /></label>${me.av ? '<button type="button" class="btn ghost small" id="avRemove">Remove picture</button>' : ""}</div>
         <div class="bi-g">Or an emoji</div><div class="av-emojis">${AV_EMOJI.map((e) => `<button type="button" data-ave="${e}">${e}</button>`).join("")}</div>
         <div class="av-colors">${AV_COLORS.map((c) => `<button type="button" data-avc2="${c}" style="background:${c}" aria-label="Color"></button>`).join("")}</div>
       </div>`, [{ label: "Cancel", cls: "ghost", act: () => { delete AV.__prev; closeModal(); } }, { label: "Save", act: () => save(pick || null) }]);
@@ -3579,7 +3614,7 @@
     if (r.me.av) AV[r.me.id] = { av: r.me.av, img }; else delete AV[r.me.id];
     write(KEY_AV, AV); save(); closeModal();
     avPaint([r.me.id]);
-    if ($("avChange")) $("avChange").textContent = r.me.av ? "Change picture" : "📷 Add a picture";
+    if ($("avChange")) $("avChange").innerHTML = r.me.av ? "Change picture" : ico("camera", "mi-ic") + " Add a picture";
     toast(img ? "Picture saved. 📸" : "Picture removed.");
   }
   // The icon for a bill in a message: your own bill with that name if you have one, else the icon it was sent with, else from its name.
@@ -3845,7 +3880,7 @@
     if (!(+b.amount > 0)) return "Put the amount of each payment at the top.";
     const p = T.billPlan(b, S, today());
     if (!p) return "";
-    if (p.done) return `🎉 All ${p.n} payments made.`;
+    if (p.done) return `${ico("fireworks", "mi-ic")} All ${p.n} payments made.`;
     return `${p.made} of ${p.n} paid · <b>${M(p.left)}</b> left${p.last != null ? ` · last one <b>${esc(T.fmtDate(p.last, { noWeekday: true, year: true }))}</b>` : ""}`;
   }
   // 12.11: done with a free trial. Keep it: it's a regular bill from the day it starts charging. Cancel it: it expires
@@ -3954,15 +3989,15 @@
       if (!b.name && (b.amount === "" || b.amount == null)) return "";
       const st = T.billStatus(b, S, t);
       const bits = [];
-      if (st.overdue != null) bits.push(`<span class="late">⚠️ ${esc(fmtD(st.overdue))} bill not paid yet</span>`);
+      if (st.overdue != null) bits.push(`<span class="late">${ico("alert", "mi-ic")} ${esc(fmtD(st.overdue))} bill not paid yet</span>`);
       else if (st.last != null) {
         const by = st.lastRef && (S.billsPaidBy || {})[`${st.lastRef.key}|${st.lastRef.payKey}`];
         const which = st.undated ? (b.freq === "once" ? "" : ` <span class="muted">(for ${esc(monthOf(st.lastKey))})</span>`)
           : st.lastDue != null && st.lastDue !== st.last ? ` <span class="muted">(the ${esc(fmtD(st.lastDue))} ${b.freq === "check" ? "paycheck" : "bill"})</span>` : "";
-        bits.push(`✅ Last paid <b>${esc(fmtD(st.last))}</b>${by ? ` by <b>${esc(by)}</b>` : ""}${which}`);
+        bits.push(`${ico("check", "mi-ic")} Last paid <b>${esc(fmtD(st.last))}</b>${by ? ` by <b>${esc(by)}</b>` : ""}${which}`);
       }
       const ppi = st.state !== "paid" && hasPart(b) ? partInfo(b) : null;
-      if (ppi && ppi.part > 0) bits.push(`💵 <b>${esc(M(ppi.part))}</b> paid so far · <b>${esc(M(ppi.left))}</b> left`); // 12.18
+      if (ppi && ppi.part > 0) bits.push(`${ico("cash", "mi-ic")} <b>${esc(M(ppi.part))}</b> paid so far · <b>${esc(M(ppi.left))}</b> left`); // 12.18
       if (st.undated && st.nextRef) bits.push(b.freq === "once" ? "Not paid yet" : `Not paid yet for ${esc(monthOf(st.nextRef.key))}`);
       else if (st.undated && st.off) bits.push(`Nothing due in ${esc(T.MONTHS_LONG[T.parts(t).m - 1])}`);
       const bx = T.billBalance(b, S, t);
@@ -3974,7 +4009,7 @@
     // The months it's paid in and its pause: "📅 Paid in Mar–Dec only (10 of 12 months) · Paused through Jan 5".
     const planLine = (b) => {
       const bits = [], ms = T.billMonths(b), pz = T.billPause(b, t);
-      if (ms) bits.push(`📅 Paid in <b>${esc(T.monthWords(ms))}</b> only (${ms.length} of 12 months)`);
+      if (ms) bits.push(`${ico("calendar", "mi-ic")} Paid in <b>${esc(T.monthWords(ms))}</b> only (${ms.length} of 12 months)`);
       if (pz) bits.push(pauseHtml(pz));
       const ex = T.billExpires(b);
       if (ex != null) bits.push(`<span class="exp${expGone(b) ? " gone" : ""}">${ico("hourglass", "ex-ic")}Cancelled · ${expGone(b) ? "expired" : "expires"} <b>${esc(dayShort(ex))}</b> (${esc(expWords(b).replace(/^Expire[sd] /, ""))})</span>`);
@@ -3986,13 +4021,13 @@
       if (!x) return "";
       const lim = x.limit != null ? ` · ${M(x.available)} available of ${M(x.limit)}` : "";
       const p = x.type === "plan" ? T.billPlan(b, S, today()) : null;
-      if (p) return p.done ? `🎉 <b>Paid off!</b> All ${p.n} payments made.` : `💳 <b>${p.made} of ${p.n}</b> paid · <b>${M(p.left)}</b> left${p.last != null ? ` · last one <b>${esc(T.fmtDate(p.last, { noWeekday: true, year: true }))}</b>` : ""}`;
-      if (x.done) return `🎉 <b>Paid off!</b> ${M(x.start)} paid down.${lim}`;
+      if (p) return p.done ? `${ico("fireworks", "mi-ic")} <b>Paid off!</b> All ${p.n} payments made.` : `${ico("card", "mi-ic")} <b>${p.made} of ${p.n}</b> paid · <b>${M(p.left)}</b> left${p.last != null ? ` · last one <b>${esc(T.fmtDate(p.last, { noWeekday: true, year: true }))}</b>` : ""}`;
+      if (x.done) return `${ico("fireworks", "mi-ic")} <b>Paid off!</b> ${M(x.start)} paid down.${lim}`;
       const n = x.schedule.length;
-      if (x.type === "open") return `💳 <b>${M(x.left)}</b> balance · no set payoff date${lim}`;
-      if (x.type === "rent") return x.left > 0 ? `🏠 <b>${M(x.left)}</b> past due` : `🏠 <b>Caught up on rent!</b> 🎉`;
-      if (x.type === "end" && x.end != null) return `💳 <b>${M(x.left)}</b> left · last payment <b>${esc(T.fmtDate(x.end, { noWeekday: true, year: true }))}</b> (${n} payment${n === 1 ? "" : "s"})${x.short > 0.01 ? ` · <span class="late">⚠️ those payments leave ${M(x.short)} unpaid</span>` : ""}${lim}`;
-      return `💳 <b>${M(x.left)}</b> left${x.payoffDn != null ? ` · paid off <b>${esc(T.fmtDate(x.payoffDn, { noWeekday: true, year: true }))}</b> (${n} payment${n === 1 ? "" : "s"})` : +b.amount > 0 ? ` · more than ${n} payments to go` : ""}${lim}`;
+      if (x.type === "open") return `${ico("card", "mi-ic")} <b>${M(x.left)}</b> balance · no set payoff date${lim}`;
+      if (x.type === "rent") return x.left > 0 ? `${ico("home", "mi-ic")} <b>${M(x.left)}</b> past due` : `${ico("home", "mi-ic")} <b>Caught up on rent!</b> 🎉`;
+      if (x.type === "end" && x.end != null) return `${ico("card", "mi-ic")} <b>${M(x.left)}</b> left · last payment <b>${esc(T.fmtDate(x.end, { noWeekday: true, year: true }))}</b> (${n} payment${n === 1 ? "" : "s"})${x.short > 0.01 ? ` · <span class="late">${ico("alert", "mi-ic")} those payments leave ${M(x.short)} unpaid</span>` : ""}${lim}`;
+      return `${ico("card", "mi-ic")} <b>${M(x.left)}</b> left${x.payoffDn != null ? ` · paid off <b>${esc(T.fmtDate(x.payoffDn, { noWeekday: true, year: true }))}</b> (${n} payment${n === 1 ? "" : "s"})` : +b.amount > 0 ? ` · more than ${n} payments to go` : ""}${lim}`;
     };
     // 12.11: "Free trial until Mar 3, then $15.99", and "📈 Up $2.00 since Jun 3 (was $10.99)".
     const trialLine = (b) => {
@@ -4010,17 +4045,17 @@
       const ref = st.state === "paid" ? st.lastRef : st.overdueRef || st.nextRef || st.lastRef, when = esc(paidLabel(b, ref.key, ref.payKey));
       const owing = splitOwing(x), each = x.ids.filter((id) => x.shares[id] > 0 && id !== x.payer);
       const now = x.whole && owing.length ? owing.map((o) => `${esc(splitWho(x, o.id))} ${o.id === x.me ? "owe" : "owes"} ${esc(splitWho(x, x.whole))} ${M(o.amt)}`).join(" · ")
-        : each.length ? each.map((id) => `${esc(splitWho(x, id))}${x.paid[id] ? " ✅" : ": not yet"}`).join(" · ") : "";
+        : each.length ? each.map((id) => `${esc(splitWho(x, id))}${x.paid[id] ? " " + ico("check", "mi-ic") : ": not yet"}`).join(" · ") : "";
       const nu = nudgeInfo(b, x, ref); // 12.18
       return `${ico("split", "mi-ic")} Split ${x.sp.how === "even" ? "evenly" : "by set amounts"}: ${parts}. ${pays}${now ? `<br><span class="muted">${when}: ${now}</span>` : ""}${nu ? `<br>${nudgeHtml(b, nu)}` : ""}`;
     };
     const priceLine = (b) => {
       const pc = T.billPriceChange(b, t);
-      return pc ? `${pc.diff > 0 ? "📈 Up" : "📉 Down"} <b>${M(Math.abs(pc.diff))}</b> since ${esc(dayShort(pc.on))} (was ${M(pc.from)})` : "";
+      return pc ? `${pc.diff > 0 ? ico("trend", "mi-ic") + " Up" : ico("trenddn", "mi-ic") + " Down"} <b>${M(Math.abs(pc.diff))}</b> since ${esc(dayShort(pc.on))} (was ${M(pc.from)})` : "";
     };
     const trialBar = (b) => {
       const nm = esc(b.name || "the bill"), link = T.billLink(b.link);
-      return `<div class="be-paybar">${link ? `<a class="be-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-paylink="${esc(b.id)}" aria-label="Go to ${esc(linkHost(link))} for ${nm}">🔗 ${esc(linkHost(link))} ↗</a>` : ""}<button type="button" class="be-pay" data-trkeep="${esc(b.id)}" aria-label="Keep ${nm} after the free trial">✓ Keep it</button><button type="button" class="be-unpay" data-trcancel="${esc(b.id)}" aria-label="Cancel the ${nm} free trial"><span class="un-x" aria-hidden="true">✕&#xFE0E;</span> Cancel trial</button></div>`;
+      return `<div class="be-paybar">${link ? `<a class="be-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-paylink="${esc(b.id)}" aria-label="Go to ${esc(linkHost(link))} for ${nm}">${ico("link", "mi-ic")} ${esc(linkHost(link))} ↗</a>` : ""}<button type="button" class="be-pay" data-trkeep="${esc(b.id)}" aria-label="Keep ${nm} after the free trial">✓ Keep it</button><button type="button" class="be-unpay" data-trcancel="${esc(b.id)}" aria-label="Cancel the ${nm} free trial"><span class="un-x" aria-hidden="true">✕&#xFE0E;</span> Cancel trial</button></div>`;
     };
     // Mark paid / unpaid right here: the past-due one first, else the next one (paying early is fine).
     // A bill with no set date is marked for the month (a one-time one just once).
@@ -4047,9 +4082,9 @@
         else if (st.lastRef) btns.push(`<button type="button" class="be-unpay" data-mkunpaid="${esc(st.lastRef.key)}|${esc(st.lastRef.payKey)}" aria-label="Mark the ${esc(fmtD(st.lastDue))} ${esc(b.name)} bill unpaid"><span class="un-x" aria-hidden="true">✕&#xFE0E;</span> Mark ${esc(T.fmtDate(st.lastDue, { noWeekday: true }))} unpaid</button>`);
       }
       // 12.18: paid part of it ($50 of $120).
-      if (!rv && !rvd && partRefOf(b)) btns.push(`<button type="button" class="be-unpay be-part" data-partbill="${esc(b.id)}" aria-label="Paid part of ${nm}">💵 Paid part…</button>`);
+      if (!rv && !rvd && partRefOf(b)) btns.push(`<button type="button" class="be-unpay be-part" data-partbill="${esc(b.id)}" aria-label="Paid part of ${nm}">${ico("cash", "mi-ic")} Paid part…</button>`);
       const link = T.billLink(b.link);
-      if (link) btns.unshift(`<a class="be-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-paylink="${esc(b.id)}" aria-label="Pay ${esc(b.name || "the bill")} at ${esc(linkHost(link))}">🔗 Pay at ${esc(linkHost(link))} ↗</a>`);
+      if (link) btns.unshift(`<a class="be-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-paylink="${esc(b.id)}" aria-label="Pay ${esc(b.name || "the bill")} at ${esc(linkHost(link))}">${ico("link", "mi-ic")} Pay at ${esc(linkHost(link))} ↗</a>`);
       return btns.length ? `<div class="be-paybar">${btns.join("")}</div>` : "";
     };
     const upd = (b) => b.shared ? `<span class="sb-tag">${ico("users", "mi-ic")} ${esc(sbWith(b))}</span> · updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}`
@@ -4103,7 +4138,7 @@
       return st.state === "paid" && st.lastRef ? `${st.lastRef.key}|${st.lastRef.payKey}` : "";
     };
     const closed = (b) => {
-      const lk = lookOnly(b), open = billExp.has(b.id), more = [["be-look", lk ? `🔒 ${esc(lookWords(b))}` : ""], ["be-trial", trialLine(b)], ["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-price", priceLine(b)], ["be-split", splitLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
+      const lk = lookOnly(b), open = billExp.has(b.id), more = [["be-look", lk ? `${ico("lock", "mi-ic")} ${esc(lookWords(b))}` : ""], ["be-trial", trialLine(b)], ["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-price", priceLine(b)], ["be-split", splitLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
       const yr = S.yearlyCost ? T.billYearly(b, S, t) : null;
       const pz = pausedNow(b), gone = expGone(b), stx = !pz && (b.name || +b.amount) ? T.billStatus(b, S, t) : null, st0 = stx ? stx.state : "";
       // 12.13: a split bill you don't pay shows your part, "of" the whole bill.
@@ -4117,11 +4152,11 @@
       <div class="be-row sw-row${swU ? " sw-un" : ""}"${swR ? ` data-sw-r="${esc(swR)}"` : ""}${swU ? ' data-sw-un="1"' : ""}${rv ? ' data-sw-rv="1"' : ""} data-sw-l="${esc(b.id)}">
         <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${swU ? (revivedNow(b) ? `${UNDO} Undo` : `${UNX} Unpaid`) : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
         <button type="button" class="be-tap sw-fg" data-exp="${esc(b.id)}" aria-expanded="${open}" aria-label="${open ? "Show less" : "Show more"} for ${esc(b.name || "bill")}${b.notes ? " (has notes)" : ""}">
-          ${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}${billPinned(b) ? ' <span class="be-pin" aria-label="(pinned)">📌</span>' : ""}${lookOnly(b) ? ' <span class="be-lock" aria-label="(look only)">🔒</span>' : ""}${open ? `<small>${esc(sum(b))}</small>` : `<small class="be-mini">${mini(b)}</small>`}</span>
+          ${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}${billPinned(b) ? ' <span class="be-pin" aria-label="(pinned)">' + ico("pin", "mi-ic") + '</span>' : ""}${lookOnly(b) ? ' <span class="be-lock" aria-label="(look only)">' + ico("lock", "mi-ic") + '</span>' : ""}${open ? `<small>${esc(sum(b))}</small>` : `<small class="be-mini">${mini(b)}</small>`}</span>
           <span class="be-amt${amt ? "" : " none"}">${amt ? (pp ? `${M(pp.left)}<small class="be-yr be-of">left of ${M(pp.full)}</small>` : part != null ? `${M(part)}<small class="be-yr be-of">of ${M(+b.amount)}</small>` : M(+b.amount)) : "No amount"}${yr != null ? `<small class="be-yr">${MY(yr)}/yr</small>` : ""}</span>
           <span class="be-chev" aria-hidden="true">▾</span>
         </button>
-      </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${noteView(b)}${payBar(b)}<div class="be-acts">${lk ? `<button type="button" class="btn small ghost be-lookb" data-lookwhy="${esc(b.id)}">🔒 Look only</button>` : `<button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">✏️ Edit</button>`}<button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">🕘 History</button><button type="button" class="btn small ghost be-pinb" data-pinbill="${esc(b.id)}" aria-pressed="${billPinned(b)}">📌 ${billPinned(b) ? "Unpin" : "Pin"}</button>${lk ? "" : pz
+      </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${noteView(b)}${payBar(b)}<div class="be-acts">${lk ? `<button type="button" class="btn small ghost be-lookb" data-lookwhy="${esc(b.id)}">${ico("lock", "mi-ic")} Look only</button>` : `<button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">${ico("pencil", "mi-ic")} Edit</button>`}<button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">${ico("history", "mi-ic")} History</button><button type="button" class="btn small ghost be-pinb" data-pinbill="${esc(b.id)}" aria-pressed="${billPinned(b)}">${ico("pin", "mi-ic")} ${billPinned(b) ? "Unpin" : "Pin"}</button>${lk ? "" : pz
         ? `<button type="button" class="btn small ghost be-pz" data-resume="${esc(b.id)}" aria-label="Turn ${esc(b.name || "the bill")} back on">${ico("play")}Turn on</button>`
         : `<button type="button" class="btn small ghost be-pz" data-pause="${esc(b.id)}" aria-label="Pause ${esc(b.name || "the bill")}">${ico("pause")}Pause</button>`}</div></div>` : ""}
     </div>`;
@@ -4201,7 +4236,7 @@
       ${isPlan ? "" : `<label class="be-balance"><span>${T.hasBalance(b) && T.balTypeOf(b) === "rent" ? "Past due amount" : `Balance left to pay off <span class="muted small">(optional: past-due rent, credit card, loan…)</span>`}</span>
         <input type="number" data-f="balance" min="0" step="0.01" inputmode="decimal" placeholder="$0.00" value="${T.hasBalance(b) ? esc(T.billBalance(b, S, today()).left) : ""}" aria-label="Balance left to pay off" /></label>
       ${T.hasBalance(b) ? `<div class="be-baltype">
-        <label>Payoff<select data-f="balType">${[["fixed", "💳 Fixed payments until it's paid off"], ["rent", "🏠 Rent (past due)"], ["end", "📅 Set last payment date"], ["open", "💳 No set payoff date (credit line)"]].map(([k, l]) => `<option value="${k}"${T.balTypeOf(b) === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label>Payoff<select data-f="balType">${[["fixed", "Fixed payments until it's paid off"], ["rent", "Rent (past due)"], ["end", "Set last payment date"], ["open", "No set payoff date (credit line)"]].map(([k, l]) => `<option value="${k}"${T.balTypeOf(b) === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         ${b.balType === "end" ? `<label>Last payment<input type="date" data-f="balEnd" value="${esc(b.balEnd || "")}" /></label>` : ""}
         ${T.balTypeOf(b) === "rent" ? "" : `<label>Credit limit <span class="muted small">(optional)</span><input type="number" data-f="limit" min="0" step="0.01" inputmode="decimal" placeholder="$0.00" value="${esc(b.limit == null ? "" : b.limit)}" /></label>`}
       </div>
@@ -4261,15 +4296,109 @@
   function fadeStop(id) { const f = fading.get(id); if (f) { clearTimeout(f.timer); fading.delete(id); } }
   function billsRedraw() { if (billOpen == null) renderBillsList(); renderBills(); if (simpleOn()) renderSimpleBills(); }
   // A bar at the bottom with an Undo button, for 5 seconds.
-  function undoBar(msg, fn) {
+  // 12.20: d (what changed, as plain data) also goes in the list that "undo" in Timely works from.
+  function undoBar(msg, fn, d) {
     let el = $("undoBar");
     if (!el) { el = document.createElement("div"); el.id = "undoBar"; el.className = "undo-bar"; el.setAttribute("role", "status"); document.body.appendChild(el); }
     const hide = () => { clearTimeout(undoTimer); el.classList.remove("show"); };
+    const lid = d ? undoNote(d) : null;
     el.innerHTML = '<span></span><button type="button" class="btn small">Undo</button>';
     el.querySelector("span").textContent = msg;
-    el.querySelector("button").onclick = () => { hide(); fn(); };
+    el.querySelector("button").onclick = () => { hide(); if (lid) undoDone(lid); fn(); };
     el.classList.add("show");
     clearTimeout(undoTimer); undoTimer = setTimeout(hide, FADE_MS);
+  }
+  /* ---------- 12.20: "undo" by asking ----------
+     The changes with an Undo bar (Paid, several marked paid, a delete, a new amount, a part payment, a fixed
+     balance), marking a bill unpaid, and Timely's own changes go in a short list on this phone (U.undoLog), newest
+     last. Saying "undo" to Timely takes back the newest one from the last hour, and only if that bill or balance is
+     still the way the change left it. Timely's own changes can be undone until the app reloads: their snapshots
+     aren't saved. */
+  const UNDO_MAX = 12, UNDO_AGE = 60 * 60e3;
+  function undoNote(d) {
+    const e = Object.assign({ id: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now() }, d);
+    U.undoLog = (U.undoLog || []).filter((x) => x && Date.now() - x.at < UNDO_AGE).concat([e]).slice(-UNDO_MAX);
+    write(KEY_U, U);
+    return e.id;
+  }
+  function undoDone(id) {
+    const was = U.undoLog || [];
+    U.undoLog = was.filter((x) => x && x.id !== id && x.uid !== id);
+    if (U.undoLog.length !== was.length) write(KEY_U, U);
+  }
+  // Takes one change back if it still can. Returns what Timely says, or null when it changed since.
+  function undoData(e) {
+    const paidOn = (key, k) => ((S.billsPaid || {})[key] || []).indexOf(k) >= 0;
+    const bill = (id) => (S.bills || []).find((x) => x.id === id);
+    const nm = e.name || "The bill", near = (a, b) => Math.abs((+a || 0) - (+b || 0)) < 0.005;
+    if (e.kind === "paid") {
+      if (!paidOn(e.key, e.k)) return null;
+      fadeStop(e.bid); setBillPaid(e.key, e.k, false);
+      if (e.part > 0) setBillPart(e.key, e.k, e.part);
+      changed(); billsRedraw();
+      return e.part > 0 ? `${nm} is unpaid again, with ${MB(e.part)} paid on it.` : `${nm} is unpaid again.`;
+    }
+    if (e.kind === "many") {
+      const on = (e.list || []).filter((d) => paidOn(d.key, d.k));
+      if (!on.length) return null;
+      on.forEach((d) => { fadeStop(d.bid); setBillPaid(d.key, d.k, false); });
+      changed(); billsRedraw();
+      return `${on.length === 1 ? "That bill is" : `Those ${on.length} bills are`} unpaid again.`;
+    }
+    if (e.kind === "unpaid") {
+      if (paidOn(e.key, e.k) || !bill(e.bid)) return null;
+      setBillPaid(e.key, e.k, true); changed(); billsRedraw();
+      return `${nm} is marked paid again.`;
+    }
+    if (e.kind === "del") {
+      const x = T.billTrashList(S, Date.now()).find((y) => y.bill && y.bill.id === e.bid);
+      if (!x || bill(e.bid)) return null;
+      trashRestore(x);
+      return `${nm} is back in your bills.`;
+    }
+    if (e.kind === "amount") {
+      const x = bill(e.bid);
+      if (!x || !near(x.amount, e.now)) return null;
+      x.amount = e.was; x.updated = Date.now();
+      const h = x.hist || [], last = h[h.length - 1];
+      if (last && /^changed the amount due/.test(last.t)) h.pop();
+      if (histShadow && !x.shared && x.id !== billOpen) histShadow.bills[x.id] = histFields(x);
+      changed(); billsRedraw();
+      if (x.shared) sbQueue(0);
+      return `${nm} is back to ${MB(+e.was || 0)}.`;
+    }
+    if (e.kind === "part") {
+      if (paidOn(e.key, e.k) || !near(billPartAt(e.key, e.k), e.now) || !bill(e.bid)) return null;
+      setBillPart(e.key, e.k, e.was);
+      const x = bill(e.bid), h = x.hist || [], last = h[h.length - 1];
+      if (e.now > e.was && last && /^paid .* of it \(/.test(last.t)) h.pop();
+      changed(); billsRedraw();
+      return e.now > e.was ? `Took back the ${MB(e.now - e.was)} paid on ${nm}.` : `${nm} is back to ${MB(e.was)} paid of it.`;
+    }
+    if (e.kind === "bal") {
+      if (Math.round(balNow()[e.bk]) !== Math.round(e.now)) return null;
+      setBalances({ [e.bk]: e.was }); refreshAll();
+      return `${e.name} is back to ${D(e.was)}.`;
+    }
+    return null;
+  }
+  // "undo" in Timely: the newest change, or with what, the newest one whose name has those words ("undo rent").
+  function undoLast(what) {
+    const live = (U.undoLog || []).filter((x) => x && Date.now() - x.at < UNDO_AGE && (x.kind !== "timely" || undoStack[x.uid]));
+    let e = live[live.length - 1];
+    if (what) {
+      const w = String(what).toLowerCase();
+      e = live.slice().reverse().find((x) => x.kind !== "timely" && String(x.name || "").toLowerCase().indexOf(w) >= 0);
+      if (!e) return { html: `I don't see a change to “${esc(what)}” in the last hour.` };
+    }
+    if (!e) return { html: "There's nothing to undo right now. I can take back Paid marks, deletes, new amounts, part payments and fixed balances from the last hour, and my own changes." };
+    undoDone(e.id);
+    const more = live.length > 1;
+    if (e.kind === "timely") return { html: undo(e.uid) ? "↶ Undid my last change." : "There's nothing to undo right now.", more };
+    let said = null;
+    try { said = undoData(e); } catch (_) { said = null; }
+    if (said) return { html: `↶ ${esc(said)}`, more };
+    return { html: `${esc(e.name || "That")} changed since then, so I left it as it is.`, more };
   }
   // 12.18: Copy: a new bill with the same details, named "Rent (copy)". It's yours alone (a copy is never shared)
   // and starts fresh: unpaid, with no notes, history or split.
@@ -4299,7 +4428,7 @@
       S.bills = (S.bills || []).concat([nb]);
       if (histShadow) histShadow.bills[nb.id] = histFields(nb);
       changed(); billsRedraw(); toast(`${nb.name || "The bill"} is back.`);
-    });
+    }, { kind: "del", bid: b.id, name: b.name || "" });
   }
   // Paid from one of Timely's answers. Already paid (on another phone, or a second tap): nothing changes.
   function chatPaid(ref, btn) {
@@ -4353,7 +4482,7 @@
       if (pp) line += ` · ${esc(M(pp.part))} paid`;
       return `<div class="s-row sw-row${cls}${fading.has(b.id) ? (fading.get(b.id).kind === "del" ? " fade-gone" : " fading") : ""}" data-id="${esc(b.id)}"${fading.has(b.id) ? ` style="--fd:-${fadeAt(b.id)}ms"` : ""}${swR ? ` data-sw-r="${esc(swR)}"` : ""}${un ? ' data-sw-un="1"' : ""} data-sw-l="${esc(b.id)}">
         <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${un ? `${UNX} Unpaid` : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
-        <div class="sw-fg s-fg"><button type="button" class="s-main" data-sopen="${esc(b.id)}" aria-label="Open ${esc(b.name || "bill")}"><span class="s-nm">${esc(b.name || "Unnamed bill")}${billPinned(b) ? ' <span class="be-pin" aria-label="(pinned)">📌</span>' : ""}${lookOnly(b) ? ' <span class="be-lock" aria-label="(look only)">🔒</span>' : ""}</span><span class="s-sub">${line}</span>${who(b, st)}</button>
+        <div class="sw-fg s-fg"><button type="button" class="s-main" data-sopen="${esc(b.id)}" aria-label="Open ${esc(b.name || "bill")}"><span class="s-nm">${esc(b.name || "Unnamed bill")}${billPinned(b) ? ' <span class="be-pin" aria-label="(pinned)">' + ico("pin", "mi-ic") + '</span>' : ""}${lookOnly(b) ? ' <span class="be-lock" aria-label="(look only)">' + ico("lock", "mi-ic") + '</span>' : ""}</span><span class="s-sub">${line}</span>${who(b, st)}</button>
           <span class="s-amt${amt ? "" : " none"}">${amt ? (pp ? `${M(pp.left)}<small class="pp-left">left</small>` : M(+b.amount)) : "—"}</span>
           ${ref && !paidGrp ? `<button type="button" class="s-pay" data-spaid="${esc(ref)}" aria-label="Mark ${esc(b.name || "the bill")} paid">Paid</button>` : ""}</div></div>`;
     };
@@ -4388,7 +4517,7 @@
     const M = MB, st = T.billStatus(b, S, today()), nu = nudgeNow(b);
     const when = st.state === "paid" && st.lastRef ? `Paid ✓${st.last != null ? ` · ${esc(fmtD(st.last))}` : ""}` : st.overdue != null ? `<span class="late">Past due · ${esc(fmtD(st.overdue))}</span>`
       : st.undated ? "Due this month" : st.next != null ? `Due ${esc(fmtD(st.next))}` : "No date";
-    openModal(b.name || "Bill", `<div class="s-edit look-sheet"><p class="look-note">🔒 ${esc(lookWords(b))}</p>
+    openModal(b.name || "Bill", `<div class="s-edit look-sheet"><p class="look-note">${ico("lock", "mi-ic")} ${esc(lookWords(b))}</p>
       <div class="look-facts"><div><span>Amount</span><b>${+b.amount > 0 ? M(+b.amount) : "No amount"}</b></div><div><span>When</span><b>${when}</b></div></div>
       ${b.notes ? `<div class="s-notes"><b>Notes</b>${noteView(b)}</div>` : ""}
       ${nu ? nudgeHtml(b, nu, "btn ghost block s-nudge") : ""}
@@ -4431,7 +4560,7 @@
         <label class="field big-field"><span>Remind me (days before it's due)</span><input id="sbRemind" type="number" inputmode="numeric" min="0" max="30" value="${b.remind == null || b.remind === "" ? "" : esc(String(b.remind))}" placeholder="Off" /></label>
         ${b0 && b0.notes ? `<div class="s-notes"><b>Notes</b>${noteView(b0)}</div>` : ""}
         <label class="check big-check"><input type="checkbox" id="sbPin"${b0 && billPinned(b0) ? " checked" : ""} /> Pin it to the top</label>
-        ${b0 && partRefOf(b0) ? `<button type="button" class="btn ghost block" id="sbPart">💵 Paid part of it…</button>` : ""}
+        ${b0 && partRefOf(b0) ? `<button type="button" class="btn ghost block" id="sbPart">${ico("cash", "mi-ic")} Paid part of it…</button>` : ""}
         ${b0 ? `<button type="button" class="btn ghost block" id="sbCopy">Copy this bill</button>` : ""}
         ${b0 ? `<button type="button" class="btn ghost danger block" id="sbDel">${ico("trash")} Delete this bill</button>` : ""}
       </details><p class="wiz-err hidden" id="sbErr"></p></div>`,
@@ -5111,7 +5240,7 @@
   function noteHistModal(b) {
     const h = T.noteHist(b.notesHist), list = h.map((v, i) => [v, i]).reverse();
     const now = b.notes ? `<div class="nh-item nh-now"><div class="nh-h"><b>Now</b>${noteMetaHtml(b) ? ` · ${noteMetaHtml(b)}` : ""}</div><div class="note-text">${noteHtml(b.notes, b.notesFmt, true)}</div></div>` : `<p class="muted small">There are no notes on this bill right now.</p>`;
-    openModal(`🕘 Note history: ${b.name || "Bill"}`, `<div class="nh-list">${now}${list.map(([v, i]) => `<div class="nh-item"><div class="nh-h">${esc(noteWhen(v.at).replace(/^./, (c) => c.toUpperCase()))}${b.shared && v.by ? ` · by <b>${esc(noteWho(v.by))}</b>` : ""}</div>
+    openModal(["history", `Note history: ${b.name || "Bill"}`], `<div class="nh-list">${now}${list.map(([v, i]) => `<div class="nh-item"><div class="nh-h">${esc(noteWhen(v.at).replace(/^./, (c) => c.toUpperCase()))}${b.shared && v.by ? ` · by <b>${esc(noteWho(v.by))}</b>` : ""}</div>
         <div class="note-text">${noteHtml(v.notes, v.fmt, true)}</div><button type="button" class="btn small ghost" data-nhr="${i}">↩&#xFE0E; Put this one back</button></div>`).join("")}</div>
       <p class="muted small">The last ${T.NOTE_HIST_MAX} versions are kept${b.shared ? ", the same for everyone on the bill" : ""}. A version is saved each time someone changes the notes and taps Done.</p>`,
       [{ label: "Close", act: closeModal }]);
@@ -5140,7 +5269,7 @@
     if (!list.length) { closeModal(); toast("Recently Deleted is empty."); renderBillsList(); return; }
     const row = (x, i) => { const n = T.trashDaysLeft(x, now), b = x.bill; return `<div class="tr-item">${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}<small class="muted">${+b.amount > 0 ? `${M(+b.amount)} · ` : ""}Deleted ${esc(ago(x.at))}${x.shared ? " · was shared" : ""} · ${n} day${n === 1 ? "" : "s"} left</small></span>
       <span class="tr-btns"><button type="button" class="btn small" data-trr="${i}" aria-label="Put back ${esc(b.name || "the bill")}">Put back</button><button type="button" class="btn small ghost" data-trd="${i}" aria-label="Delete ${esc(b.name || "the bill")} for good">Delete</button></span></div>`; };
-    openModal("🗑️ Recently Deleted", `<p class="muted small">Bills you remove stay here for ${T.TRASH_DAYS} days, then they're gone for good. Putting one back brings back its notes, history and paid marks.</p>
+    openModal(["trash", "Recently Deleted"], `<p class="muted small">Bills you remove stay here for ${T.TRASH_DAYS} days, then they're gone for good. Putting one back brings back its notes, history and paid marks.</p>
       <div class="tr-list">${list.map(row).join("")}</div>`,
       [{ label: "Empty it", cls: "danger", act: () => {
         if (!window.confirm(`Delete ${list.length === 1 ? "this bill" : `all ${list.length} bills`} for good? This can't be undone.`)) return;
@@ -5229,7 +5358,7 @@
         fadeStop(b.id);
         if (((S.billsPaid || {})[pi.key] || []).indexOf(pi.k) >= 0) setBillPaid(pi.key, pi.k, false);
         setBillPart(pi.key, pi.k, was); changed(); billsRedraw();
-      });
+      }, { kind: "paid", key: pi.key, k: pi.k, bid: b.id, name: b.name || "", part: was });
       return true;
     }
     setBillPart(pi.key, pi.k, tot);
@@ -5239,7 +5368,7 @@
       setBillPart(pi.key, pi.k, was);
       const h = b.hist || [], l = h[h.length - 1]; if (l && /^paid .* of it \(/.test(l.t)) h.pop();
       changed(); billsRedraw();
-    });
+    }, { kind: "part", key: pi.key, k: pi.k, bid: b.id, name: b.name || "", was, now: tot });
     return true;
   }
   function partModal(b) {
@@ -5259,7 +5388,7 @@
     const cl = $("ppClear");
     if (cl) cl.addEventListener("click", () => {
       closeModal(); setBillPart(pi.key, pi.k, 0); changed(); billsRedraw();
-      undoBar(`${nm}: nothing paid on it yet.`, () => { setBillPart(pi.key, pi.k, pi.part); changed(); billsRedraw(); });
+      undoBar(`${nm}: nothing paid on it yet.`, () => { setBillPart(pi.key, pi.k, pi.part); changed(); billsRedraw(); }, { kind: "part", key: pi.key, k: pi.k, bid: b.id, name: b.name || "", was: pi.part, now: 0 });
     });
     const inp = $("ppAmt");
     if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const s = [...document.querySelectorAll("#modalWrap .btn")].find((x) => x.textContent.trim() === "Save"); if (s) s.click(); } });
@@ -5643,7 +5772,7 @@
   // The editor's line about who it's shared with (and who's look-only).
   function sbShareHtml(b) {
     const lk = sbPeople(b).filter((p) => lookOnly(b, p.id)).map(msgName), set = sbPeople(b).length > 1 && !lookOnly(b);
-    return `${ico("users", "mi-ic")} Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it${lk.length ? `, except ${esc(andList(lk))} (look only)` : ""}. They see your changes once you tap Done.</span>${set ? `<br><button type="button" class="link-btn be-lookset" data-lookset="${esc(b.id)}">🔒 Look only…</button>` : ""}`;
+    return `${ico("users", "mi-ic")} Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it${lk.length ? `, except ${esc(andList(lk))} (look only)` : ""}. They see your changes once you tap Done.</span>${set ? `<br><button type="button" class="link-btn be-lookset" data-lookset="${esc(b.id)}">${ico("lock", "mi-ic")} Look only…</button>` : ""}`;
   }
   // 12.18: a reminder to the others on a split bill to pay their part: one a day for each person on each bill.
   const NUDGE_MS = 20 * 3600e3;
@@ -5658,8 +5787,8 @@
     const st = T.billStatus(b, S, today()), ref = st.state === "paid" ? st.lastRef : st.overdueRef || st.nextRef || st.lastRef;
     return ref ? nudgeInfo(b, splitAtRef(b, ref), ref) : null;
   }
-  const nudgeHtml = (b, n, cls) => (n.sent ? `<span class="muted be-nudged">💸 Reminder sent ${esc(ago(n.sent.at))}</span>`
-    : `<button type="button" class="${cls || "link-btn be-nudge"}" data-nudge="${esc(b.id)}">💸 Remind ${esc(andList(n.names))} to pay</button>`);
+  const nudgeHtml = (b, n, cls) => (n.sent ? `<span class="muted be-nudged">${ico("bell", "mi-ic")} Reminder sent ${esc(ago(n.sent.at))}</span>`
+    : `<button type="button" class="${cls || "link-btn be-nudge"}" data-nudge="${esc(b.id)}">${ico("bell", "mi-ic")} Remind ${esc(andList(n.names))} to pay</button>`);
   async function nudgeSend(b, btn) {
     const n = nudgeNow(b);
     if (!n) { toast("Everyone else has paid their part."); return; }
@@ -5927,8 +6056,8 @@
     const people = c.chats.filter((x) => x.with && !mutuals.some((m) => m.id === x.with.id)).map((x) => x.with);
     const pick = (list) => `<div class="g-pick">${list.map((p) => `<button type="button" data-sbp="#${esc(p.id)}" data-nm="${esc(msgName(p))}" aria-pressed="false">${avatarHtml(p, "xs")}${esc(msgName(p))}</button>`).join("")}</div>`;
     openModal(title, `<div class="group-form">
-        ${mutuals.length ? `<div class="muted small">🤝 Your mutuals (you've shared bills before):</div>${pick(mutuals)}` : ""}
-        ${groups.length ? `<div class="muted small">${mutuals.length ? "Or with a group:" : "With a group:"}</div><div class="g-pick">${groups.map((g) => `<button type="button" data-sbg="${esc(g.id)}" aria-pressed="false">👥 ${esc(g.name)}</button>`).join("")}</div>` : ""}
+        ${mutuals.length ? `<div class="muted small">${ico("users", "mi-ic")} Your mutuals (you've shared bills before):</div>${pick(mutuals)}` : ""}
+        ${groups.length ? `<div class="muted small">${mutuals.length ? "Or with a group:" : "With a group:"}</div><div class="g-pick">${groups.map((g) => `<button type="button" data-sbg="${esc(g.id)}" aria-pressed="false">${ico("users", "mi-ic")} ${esc(g.name)}</button>`).join("")}</div>` : ""}
         ${people.length ? `<div class="muted small">${groups.length || mutuals.length ? "Or people you message:" : "With people:"}</div>${pick(people)}` : ""}
         <label>${people.length || groups.length || mutuals.length ? "Anyone else" : "People"} <span class="muted small">(usernames or IDs, separated by commas)</span><input id="sbMore" type="text" autocomplete="off" autocapitalize="off" placeholder="sam, K7Q2MX" /></label>
         <p class="muted small">${note}</p>
@@ -5953,8 +6082,8 @@
       const g = $("modalBody").querySelector("[data-sbg].on"), was = new Set(qsa("#sbLook [data-lk]:checked").map((x) => x.dataset.lk));
       const ppl = g ? [] : qsa("#modalBody [data-sbp].on").map((x) => ({ k: x.dataset.sbp, n: x.dataset.nm || x.dataset.sbp })).concat(msgSplit($("sbMore").value).map((v) => ({ k: v, n: v })));
       box.classList.toggle("hidden", !g && !ppl.length);
-      box.innerHTML = g ? `<p class="muted small">🔒 To make someone in the group look-only, open the bill once it's shared and tap <b>Look only…</b></p>`
-        : `<div class="muted small">🔒 <b>Look only</b>: they see it and mark it paid, but can't change or delete it.</div>${ppl.map((p) => `<label class="notif-switch sb-lk"><span><b>${esc(p.n)}</b></span><input type="checkbox" role="switch" data-lk="${esc(p.k)}"${was.has(p.k) ? " checked" : ""} aria-label="Look only for ${esc(p.n)}" /><i aria-hidden="true"></i></label>`).join("")}`;
+      box.innerHTML = g ? `<p class="muted small">${ico("lock", "mi-ic")} To make someone in the group look-only, open the bill once it's shared and tap <b>Look only…</b></p>`
+        : `<div class="muted small">${ico("lock", "mi-ic")} <b>Look only</b>: they see it and mark it paid, but can't change or delete it.</div>${ppl.map((p) => `<label class="notif-switch sb-lk"><span><b>${esc(p.n)}</b></span><input type="checkbox" role="switch" data-lk="${esc(p.k)}"${was.has(p.k) ? " checked" : ""} aria-label="Look only for ${esc(p.n)}" /><i aria-hidden="true"></i></label>`).join("")}`;
     };
     if (opt && opt.look) $("sbMore").addEventListener("input", lookPaint);
   }
@@ -6297,7 +6426,7 @@
     openModal("Share with others", `<div class="group-form" id="iouShare">
         <p class="iou-sum">${iouLine(x)} <b>${M(iouAmtNow(x))}</b>${x.note ? ` <span class="muted">· ${esc(x.note)}</span>` : ""}${x.status === "settled" ? ` <span class="muted small">(settled)</span>` : ""}</p>
         ${cur.length ? `<div class="muted small">Can see it now:</div><div class="iou-viewers">${cur.map((p) => `<span class="iou-vw">${avatarHtml(p, "xs")}<span>${esc(msgName(p))}</span><button type="button" class="link-btn" data-unshare="${esc(p.id)}" aria-label="Stop sharing with ${esc(msgName(p))}">Remove</button></span>`).join("")}</div>` : ""}
-        ${groups.length ? `<div class="muted small">With a group:</div><div class="g-pick">${groups.map((g) => `<button type="button" data-isg="${esc(g.id)}" aria-pressed="false">👥 ${esc(g.name)}</button>`).join("")}</div>` : ""}
+        ${groups.length ? `<div class="muted small">With a group:</div><div class="g-pick">${groups.map((g) => `<button type="button" data-isg="${esc(g.id)}" aria-pressed="false">${ico("users", "mi-ic")} ${esc(g.name)}</button>`).join("")}</div>` : ""}
         ${people.length ? `<div class="muted small">${groups.length ? "Or people you message:" : "With people you message:"}</div><div class="g-pick">${people.map((p) => `<button type="button" data-isp="#${esc(p.id)}" aria-pressed="false">${avatarHtml(p, "xs")}${esc(msgName(p))}</button>`).join("")}</div>` : ""}
         <label>${people.length || groups.length ? "Anyone else" : "Who"} <span class="muted small">(usernames or IDs, separated by commas)</span><input id="iouShMore" type="text" autocomplete="off" autocapitalize="off" placeholder="sam, K7Q2MX" /></label>
         <p class="muted small">They'll see it under <b>Shared with you</b> in their Borrowed Funds, but can't change it. ${esc(msgName(x.with))} is told and can stop sharing it too.</p>
@@ -6723,7 +6852,7 @@
       [{ label: e0 ? "Save" : bd ? "Add birthday" : "Add event", act: () => keep() }].concat(e0 ? [{ label: "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Cancel", cls: "ghost", act: closeModal }]));
     const alertNote = () => {
       const on2 = $("evAlert").value !== "", ok = S.notify && canNotify() && Notification.permission === "granted" && U.push;
-      $("evAlertNote").textContent = "Turn on notifications in More → Settings to get this alert when Timely is closed. It always shows in the 🔔 list.";
+      $("evAlertNote").textContent = "Turn on notifications in More → Settings to get this alert when Timely is closed. It always shows in the Notifications list.";
       $("evAlertNote").classList.toggle("hidden", !on2 || ok);
     };
     const paint = () => {
@@ -6944,7 +7073,7 @@
     openModal(ev.kind === "bday" ? "Share birthday" : "Share event", `<div class="group-form" id="evShare">
         <p class="iou-sum"><b>${esc(evTitle(ev, s))}</b> <span class="muted">· ${esc(T.fmtDate(s))}${ev.kind === "bday" ? "" : ` · ${esc(evWhen(ev, s))}`}</span></p>
         ${cur.length ? `<div class="muted small">Can see it now:</div><div class="iou-viewers">${cur.map((p) => `<span class="iou-vw">${avatarHtml(p, "xs")}<span>${esc(msgName(p))}</span><button type="button" class="link-btn" data-evunshare="${esc(p.id)}">Stop</button></span>`).join("")}</div>` : ""}
-        ${groups.length ? `<div class="muted small">With a group:</div><div class="g-pick">${groups.map((g) => `<button type="button" data-esg="${esc(g.id)}" aria-pressed="false">👥 ${esc(g.name)}</button>`).join("")}</div>` : ""}
+        ${groups.length ? `<div class="muted small">With a group:</div><div class="g-pick">${groups.map((g) => `<button type="button" data-esg="${esc(g.id)}" aria-pressed="false">${ico("users", "mi-ic")} ${esc(g.name)}</button>`).join("")}</div>` : ""}
         ${people.length ? `<div class="muted small">${groups.length ? "Or people you message:" : "With people you message:"}</div><div class="g-pick">${people.map((p) => `<button type="button" data-esp="#${esc(p.id)}" aria-pressed="false">${avatarHtml(p, "xs")}${esc(msgName(p))}</button>`).join("")}</div>` : ""}
         <label>${people.length || groups.length ? "Anyone else" : "Who"} <span class="muted small">(usernames or IDs, separated by commas)</span><input id="evShMore" type="text" autocomplete="off" autocapitalize="off" placeholder="sam, K7Q2MX" /></label>
         <p class="muted small">They'll see it on their Personal calendar but can't change it. When you change or delete it, it changes for them too. Alerts and countdowns stay each person's own.</p>
@@ -7344,7 +7473,7 @@
   function renderChat(typing) {
     finishChatTyping();
     let al = [];
-    try { al = window.TBAsk.alerts({ S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now() }); } catch (_) { al = []; }
+    try { al = simpleOn() ? [] : window.TBAsk.alerts({ S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now() }); } catch (_) { al = []; } // 12.20: none in Simple mode
     const up = (S.reminders || []).filter((r) => !r.fired).sort((a, b) => a.at - b.at);
     const when = (ms) => new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
     const nHu = al.length + up.length, talked = (U.chat || []).some((m) => m.who === "me"), huFold = talked && nHu > 0 && !huOpen;
@@ -7357,7 +7486,7 @@
     const chat = U.chat && U.chat.length ? U.chat : [{ who: "bot", html: window.TBAsk.help(callName(), S.bot) }];
     const last = chat.length - 1;
     $("chat").innerHTML = chat.map((m, i) => {
-      if (m.who === "me") return m.to ? `<div class="msg me sendto"><small>💬 Message to ${esc(m.to)}</small>${esc(m.text)}</div>` : `<div class="msg me">${esc(m.text)}</div>`;
+      if (m.who === "me") return m.to ? `<div class="msg me sendto"><small>${ico("chat", "mi-ic")} Message to ${esc(m.to)}</small>${esc(m.text)}</div>` : `<div class="msg me">${esc(m.text)}</div>`;
       const btns = [];
       (m.actions || []).forEach((a, j) => btns.push(`<button type="button" class="go" data-go="${i}:${j}">${esc(a.label)}${a.ics ? "" : " →"}</button>`));
       if (m.undoId && undoStack[m.undoId] && !m.undone) btns.push(`<button type="button" class="undo" data-undo="${m.undoId}">↶ Undo</button>`);
@@ -7379,7 +7508,7 @@
     if (modal) return;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const steps = ios
-      ? `<ol><li>Tap the <b>Share</b> button <span class="kbd">⬆︎</span> at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>`
+      ? `<ol><li>Tap the <b>Share</b> button <span class="kbd">${ico("share", "mi-ic")}</span> at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>`
       : `<ol><li>Tap the browser menu <span class="kbd">⋮</span>.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Add</b>.</li></ol>`;
     openModal("Keep me on your Home Screen", `<div class="tip-head">${timely("t-float")}<p>Add me to your Home Screen so I open like an app. It also keeps your saved info safe: ${ios ? "Safari" : "some browsers"} can clear data from websites you don't open for a while.</p></div>${steps}
       <p class="muted small">The Home Screen app keeps its own saved info. To bring this setup over, go to More → Settings → <b>Backup &amp; data</b> → Other ways, tap <b>Copy my data</b>, then paste the code when the Home Screen app opens.</p>`,
@@ -7733,10 +7862,15 @@
     const line = show(1), more = k > 0 ? show(k) : "";
     return `<button type="button" class="srch-row${i === srch.sel ? " on" : ""}" data-sr="${i}" data-k="${it.kind}" id="srchO${i}" role="option" aria-selected="${i === srch.sel}">${it.icon || ""}<span class="srch-tx"><b>${srchMark(f[0].t, r.marks[0])}</b>${line ? `<small>${line}</small>` : ""}${more ? `<small class="srch-snip">${more}</small>` : ""}</span>${it.side ? `<span class="srch-side">${esc(it.side)}</span>` : ""}</button>`;
   }
+  // 12.20: in Simple mode, Search is where Timely is: "Ask Timely" comes first.
+  function srchAsk0Html() {
+    return `<button type="button" class="srch-row srch-ask srch-ask0" data-sask0="1">${drawnTile("bot", "#7c3aed", "nt")}<span class="srch-tx"><b>Ask ${esc(botName())}</b><small>Your bills, your time, settings, anything</small></span></button>`;
+  }
   function srchRecentHtml() {
     const r = (Array.isArray(U.searchRecent) ? U.searchRecent : []).filter((x) => typeof x === "string" && x);
-    if (!r.length) return '<p class="muted small srch-hint">Find bills, messages, events, jars, Borrowed Funds and settings. Try a name, a person, or an amount like $80.</p>';
-    return `<div class="srch-h"><span>Recent</span><button type="button" class="link-btn" data-sclear="1">Clear</button></div>${r.map((q) => `<button type="button" class="srch-recent" data-sq="${esc(q)}">${ico("history", "mi-ic")}<span>${esc(q)}</span></button>`).join("")}`;
+    const top = simpleOn() ? srchAsk0Html() : "";
+    if (!r.length) return top + (simpleOn() ? `<p class="muted small srch-hint">Find a bill or a setting, or ask ${esc(botName())} anything, like “when is rent due?”.</p>` : '<p class="muted small srch-hint">Find bills, messages, events, jars, Borrowed Funds and settings. Try a name, a person, or an amount like $80.</p>');
+    return `${top}<div class="srch-h"><span>Recent</span><button type="button" class="link-btn" data-sclear="1">Clear</button></div>${r.map((q) => `<button type="button" class="srch-recent" data-sq="${esc(q)}">${ico("history", "mi-ic")}<span>${esc(q)}</span></button>`).join("")}`;
   }
   function srchRun() {
     const st = srch, list = $("srchList"); if (!st || !list) return;
@@ -7760,13 +7894,37 @@
       });
     }
     st.res = res.slice(0, 50);
-    st.sel = st.res.length ? 0 : -1;
+    const ans = st.kind === "all" ? srchAnswer(q) : null; // 12.20
+    st.sel = st.res.length && !ans ? 0 : -1;
     const chipName = (k) => (SRCH_CHIPS.find((c) => c[0] === k) || ["", ""])[1];
     const moreHtml = Object.keys(more).map((k) => `<button type="button" class="link-btn srch-more" data-schip="${k}">${more[k]} more in ${esc(chipName(k))}</button>`).join("");
-    const empty = st.res.length ? "" : `<p class="muted srch-none">Nothing matches “${esc(q)}”${st.kind !== "all" ? ` in ${esc(chipName(st.kind))}. <button type="button" class="link-btn" data-schip="all">Search everything</button>` : "."}</p>`;
+    const empty = st.res.length || ans ? "" : `<p class="muted srch-none">Nothing matches “${esc(q)}”${st.kind !== "all" ? ` in ${esc(chipName(st.kind))}. <button type="button" class="link-btn" data-schip="all">Search everything</button>` : "."}</p>`;
     const askRow = `<button type="button" class="srch-row srch-ask" data-sask="1">${drawnTile("bot", "#7c3aed", "nt")}<span class="srch-tx"><b>Ask ${esc(botName())}</b><small>“${esc(q)}”</small></span></button>`;
-    list.innerHTML = empty + st.res.map(srchRow).join("") + (moreHtml ? `<div class="srch-mores">${moreHtml}</div>` : "") + askRow;
+    const sTop = simpleOn() && !ans; // 12.20: in Simple mode, asking Timely comes first
+    list.innerHTML = (ans ? srchAnswerHtml(ans) : "") + (sTop ? askRow : "") + (sTop && st.res.length ? "" : empty) + st.res.map(srchRow).join("") + (moreHtml ? `<div class="srch-mores">${moreHtml}</div>` : "") + (ans || sTop ? "" : askRow);
+    const sb = ans && qs(".sa-body", list);
+    if (sb && sb.scrollHeight > sb.clientHeight + 2) sb.classList.add("long");
     if (st.sel >= 0) $("srchIn").setAttribute("aria-activedescendant", "srchO" + st.sel); else $("srchIn").removeAttribute("aria-activedescendant");
+  }
+  // 12.20: a question typed in Search gets Timely's answer at the top. Read-only: an answer that would change
+  // something, send a message, open a page or need a follow-up waits for "Ask Timely", and its buttons are left out.
+  const SRCH_Q = /^(what|what's|whats|how|how's|hows|when|when's|whens|where|where's|who|who's|whos|why|which|can|could|should|do|does|did|am|is|are|will|would|have|has|tell me)\b/i;
+  function srchLooksAsk(q) { return /\?\s*$/.test(q) || (SRCH_Q.test(q) && q.split(/\s+/).length >= 3); }
+  function srchAnswer(q) {
+    if (!srch || !window.TBAsk || !srchLooksAsk(q)) return null;
+    if (srch.ans && srch.ans.q === q) return srch.ans.r;
+    let r = null;
+    try {
+      const b = botCfg();
+      r = window.TBAsk.answer(q, Object.assign(socialCtx(), { S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now(), memo: {}, voice: b.voice, mood: b.mood !== "auto" ? b.mood : moodAuto, moodAuto: b.mood === "auto", favs: [], simple: simpleOn() }));
+    } catch (_) { r = null; }
+    const ok = r && r.html && !r.fallback && !r.apply && !r.undo && !r.net && !r.sendMsg && !r.notify && !r.simple && !r.textSize && !r.simpleTabs && r.savingsOn == null && !r.restoreBill && !r.pending && !r.auto;
+    srch.ans = { q, r: ok ? r : null };
+    return srch.ans.r;
+  }
+  function srchAnswerHtml(r) {
+    const body = String(r.html).replace(/<button\b[^>]*>[\s\S]*?<\/button>/g, "");
+    return `<div class="srch-answer" role="region" aria-label="${esc(botName())}'s answer"><div class="sa-h">${drawnTile("bot", "#7c3aed", "nt")}<b>${esc(botName())}</b></div><div class="sa-body">${body}</div><button type="button" class="link-btn sa-more" data-sask="1">Ask ${esc(botName())} more ›</button></div>`;
   }
   function srchRemember(q) {
     q = String(q || "").trim().slice(0, 60);
@@ -7794,8 +7952,8 @@
     if (chatOpen()) closeChat();
     srch = { q: "", kind: "all", items: null, res: [], sel: -1, timer: 0 };
     openModal("Search", `<div class="srch">
-      <div class="srch-box">${ico("search", "srch-ic")}<input id="srchIn" type="search" placeholder="Search bills, messages, events…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="srchList" aria-autocomplete="list" /><button type="button" class="srch-x hidden" id="srchX" aria-label="Clear the search">×</button></div>
-      <div class="srch-chips" id="srchChips" role="tablist" aria-label="What to search">${SRCH_CHIPS.filter((c) => c[0] !== "jar" || savingsOn()).map(([k, l]) => `<button type="button" role="tab" data-schip="${k}" aria-selected="${k === "all"}"${k === "all" ? ' class="active"' : ""}>${esc(l)}</button>`).join("")}</div>
+      <div class="srch-box">${ico("search", "srch-ic")}<input id="srchIn" type="search" placeholder="${simpleOn() ? `Search bills or ask ${esc(botName())}…` : "Search bills, messages, events…"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="srchList" aria-autocomplete="list" /><button type="button" class="srch-x hidden" id="srchX" aria-label="Clear the search">×</button></div>
+      <div class="srch-chips${simpleOn() ? " hidden" : ""}" id="srchChips" role="tablist" aria-label="What to search">${SRCH_CHIPS.filter((c) => c[0] !== "jar" || savingsOn()).map(([k, l]) => `<button type="button" role="tab" data-schip="${k}" aria-selected="${k === "all"}"${k === "all" ? ' class="active"' : ""}>${esc(l)}</button>`).join("")}</div>
       <div class="srch-list" id="srchList" role="listbox" aria-label="Results"></div>
     </div>`, [], () => { srch = null; $("modalWrap").classList.remove("srch-mode"); });
     $("modalWrap").classList.add("srch-mode");
@@ -7832,6 +7990,7 @@
       const q = e.target.closest("[data-sq]"); if (q) { inp.value = q.dataset.sq; srch.q = inp.value; srchRun(); inp.focus(); return; }
       if (e.target.closest("[data-sclear]")) { U.searchRecent = []; save(); srchRun(); inp.focus(); return; }
       const c = e.target.closest("[data-schip]"); if (c) { srch.kind = c.dataset.schip; srchRun(); return; }
+      if (e.target.closest("[data-sask0]")) { closeModal(); openChat(); return; }
       if (e.target.closest("[data-sask]")) srchAsk();
     });
     srchRun();
@@ -8305,7 +8464,7 @@
   function bufB64u(buf) { const b = new Uint8Array(buf); let s2 = ""; for (let i = 0; i < b.length; i++) s2 += String.fromCharCode(b[i]); return btoa(s2).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   const bioLabel = () => { const b = bioName(); return b === "a passkey" ? "Passkey" : b.charAt(0).toUpperCase() + b.slice(1); };
   const bioTurnOn = () => (bioName() === "a passkey" ? "Add a passkey" : `Turn on ${bioName()}`);
-  const devIcon = (name) => (/Windows|Mac\b|Linux|Chromebook/.test(String(name)) ? "💻" : "📱");
+  const devIcon = (name) => ico(/Windows|Mac\b|Linux|Chromebook/.test(String(name)) ? "pc" : "phone", "mi-ic");
   async function papi(step, extra) {
     const d = deviceKey();
     try {
@@ -8359,9 +8518,9 @@
     openModal(o.title || "Log in", welcomeBot(say) +
       `<label class="field"><span>Username or User ID</span><input id="clId" type="text" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="like sam_22 or #ABC123" maxlength="24" value="${esc(o.who || "")}" /></label>
       ${withCode ? `<label class="field"><span>Sign-in code</span><input id="clCode" type="text" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16" /></label>` : ""}
-      <p class="muted small">${withCode ? "Your code is on your other device in <b>Settings → Account → 🔑 Sign-in code</b>. Lost it? Ask the Admin for a new one." : `No ${bio} sign-in yet, or on a new phone without it? Use your sign-in code.`}${S.setupDone ? " Logging in replaces what's on this device with your account's data." : ""}</p>
+      <p class="muted small">${withCode ? "Your code is on your other device in <b>Settings → Account → " + ico("key", "mi-ic") + " Sign-in code</b>. Lost it? Ask the Admin for a new one." : `No ${bio} sign-in yet, or on a new phone without it? Use your sign-in code.`}${S.setupDone ? " Logging in replaces what's on this device with your account's data." : ""}</p>
       <p class="wiz-err hidden" id="clErr"></p>`,
-      [...(pk ? [{ label: `🔐 Sign in with ${bio}`, cls: withCode ? "ghost" : "", act: () => go("pk") }] : []),
+      [...(pk ? [{ ic: "finger", label: `Sign in with ${bio}`, cls: withCode ? "ghost" : "", act: () => go("pk") }] : []),
         withCode ? { label: "Log in with code", act: () => go("code") } : { label: "Use a sign-in code", cls: "ghost", act: () => loginModal(Object.assign({}, o, { code: true, who: $("clId").value.trim() })) },
         { label: o.backLabel || "Back", cls: "ghost", act: () => (o.back ? o.back() : closeModal()) }], null, !!o.req);
     const err = (m) => { const e = $("clErr"); if (e) { e.textContent = m; e.classList.remove("hidden"); } };
@@ -8437,7 +8596,7 @@
     if (U.notifAskedAt && Date.now() - U.notifAskedAt < 7 * 864e5) return;
     U.notifAskedAt = Date.now(); write(KEY_U, U);
     openModal("Turn on notifications?", welcomeBot("Want me to let you know about things, even when the site is closed?") +
-      `<ul class="small notif-list"><li>⏰ Your <b>reminders</b></li><li>💬 <b>Messages</b> from others</li></ul><p class="muted small">Your phone will ask you to allow it. You can turn them off anytime: just tell me “notifications off”.</p>`,
+      `<ul class="small notif-list"><li>${ico("alarm", "mi-ic")} Your <b>reminders</b></li><li>${ico("chat", "mi-ic")} <b>Messages</b> from others</li></ul><p class="muted small">Your phone will ask you to allow it. You can turn them off anytime: just tell me “notifications off”.</p>`,
       [{ label: "Allow notifications", act: () => { closeModal(); S.notify = true; save(); const m = askNotify(); if (m) toast(m.replace(/<[^>]+>/g, "")); } }, { label: "Not now", cls: "ghost", act: closeModal }]);
   }
   /* ---------- Account (in Settings): User ID, username = your name ---------- */
@@ -8479,7 +8638,7 @@
       const sz = simpleText(), dark = L.theme !== "light";
       const tb = (k, n) => `<button type="button" class="s-size${sz === k ? " on" : ""}" data-stext="${k}" aria-pressed="${sz === k}"><span style="font-size:${{ s: 15, m: 18, l: 21, xl: 25 }[k]}px">Aa</span>${n}</button>`;
       el.innerHTML = `<p class="q">Text size</p><div class="s-sizes">${tb("m", "Normal")}${tb("l", "Big")}${tb("xl", "Bigger")}</div>
-        <p class="q">Light or dark</p><div class="s-sizes"><button type="button" class="s-size${dark ? "" : " on"}" data-stheme="light" aria-pressed="${!dark}">☀️ Light</button><button type="button" class="s-size${dark ? " on" : ""}" data-stheme="dark" aria-pressed="${dark}">🌙 Dark</button></div>
+        <p class="q">Light or dark</p><div class="s-sizes"><button type="button" class="s-size${dark ? "" : " on"}" data-stheme="light" aria-pressed="${!dark}">${ico("sun", "mi-ic")} Light</button><button type="button" class="s-size${dark ? " on" : ""}" data-stheme="dark" aria-pressed="${dark}">${ico("moon", "mi-ic")} Dark</button></div>
         <p class="muted small">You can also ask ${esc(botName())} for "bigger text" or "smaller text".</p>`;
       return;
     }
@@ -9007,8 +9166,8 @@
         <p class="muted small">This is also your name in the app (“Hi, ${esc(me.username || "…")}”). 3–20 letters, numbers, _ . or -, not case sensitive.</p>
         <div class="acct"><div class="small">${dataLine()}</div></div>
       </div>
-      <div class="acct-sec"><div class="acct-h">🔐 Sign-in &amp; devices</div><div id="acctDevs">${acctDevs ? acctDevsHtml(acctDevs) : '<p class="muted small">Loading…</p>'}</div>
-        <div class="acct-btns"><button type="button" class="btn small ghost" id="acctCode">🔑 Sign-in code</button><button type="button" class="btn small ghost" id="acctUseId">🔄 Switch account</button><button type="button" class="btn small ghost bad-text" id="acctSignOut">🚪 Sign out of this device</button></div></div>`;
+      <div class="acct-sec"><div class="acct-h">${ico("shield", "mi-ic")} Sign-in &amp; devices</div><div id="acctDevs">${acctDevs ? acctDevsHtml(acctDevs) : '<p class="muted small">Loading…</p>'}</div>
+        <div class="acct-btns"><button type="button" class="btn small ghost" id="acctCode">${ico("key", "mi-ic")} Sign-in code</button><button type="button" class="btn small ghost" id="acctUseId">${ico("swap", "mi-ic")} Switch account</button><button type="button" class="btn small ghost bad-text" id="acctSignOut">${ico("leave", "mi-ic")} Sign out of this device</button></div></div>`;
     if (!acctDevs || Date.now() - acctDevs.at > 60e3) acctDevsLoad();
   }
   // Which devices the account is signed in on (2 at most) and its passkeys. Kept for a minute so the card doesn't flicker.
@@ -9024,12 +9183,12 @@
     const devs = d.devices || [], pks = d.passkeys || [], bio = bioName(), max = d.max || 2;
     const row = (x) => `<div class="dev-row${x.here ? " here" : ""}"><span class="dev-ic" aria-hidden="true">${devIcon(x.name)}</span><div class="dev-main"><b>${esc(x.name)}${x.here ? ' <span class="chip good">This device</span>' : ""}</b>
       <small>${x.here ? "Using it now" : `Last used ${esc(msgWhen(x.seen))}`}${x.place ? ` · near ${esc(x.place)}` : ""} · signed in ${esc(admWhen(x.added))}</small></div>${x.here ? "" : `<button type="button" class="link-btn bad-text" data-devoff="${esc(x.h)}">Sign out</button>`}</div>`;
-    const pkRow = (p) => `<div class="dev-row"><span class="dev-ic" aria-hidden="true">🔑</span><div class="dev-main"><b>${esc(p.name)}</b><small>Added ${esc(admWhen(p.created))} · ${p.used ? `last used ${esc(msgWhen(p.used))}` : "not used yet"}</small></div><button type="button" class="link-btn bad-text" data-pkdel="${esc(p.id)}">Remove</button></div>`;
+    const pkRow = (p) => `<div class="dev-row"><span class="dev-ic" aria-hidden="true">${ico("key", "mi-ic")}</span><div class="dev-main"><b>${esc(p.name)}</b><small>Added ${esc(admWhen(p.created))} · ${p.used ? `last used ${esc(msgWhen(p.used))}` : "not used yet"}</small></div><button type="button" class="link-btn bad-text" data-pkdel="${esc(p.id)}">Remove</button></div>`;
     return `<p class="muted small">Your account can be signed in on <b>${max} devices</b> at once. Signing in on another one asks which to sign out.</p>
       <div class="dev-list">${devs.map(row).join("")}${devs.length < max ? `<div class="dev-row open"><span class="dev-ic" aria-hidden="true">＋</span><div class="dev-main"><b>${max - devs.length} open spot</b><small>Log in on another device with your username and ${pks.length ? `${esc(bio)} or ` : ""}sign-in code.</small></div></div>` : ""}</div>
       <div class="acct-h2">${esc(bioLabel())} sign-in</div>
       ${pks.length ? `<div class="dev-list">${pks.map(pkRow).join("")}</div>` : `<p class="muted small">Off. Turn it on to sign in without typing a code. Your face or fingerprint stays on your phone.</p>`}
-      ${pkOk() && pks.length < (d.maxPasskeys || 5) ? `<button type="button" class="btn small" id="acctPkAdd">🔐 ${pks.length ? (bio === "a passkey" ? "Add a passkey on this device" : `Add ${esc(bio)} on this device`) : esc(bioTurnOn())}</button>` : ""}
+      ${pkOk() && pks.length < (d.maxPasskeys || 5) ? `<button type="button" class="btn small" id="acctPkAdd">${ico("finger", "mi-ic")} ${pks.length ? (bio === "a passkey" ? "Add a passkey on this device" : `Add ${esc(bio)} on this device`) : esc(bioTurnOn())}</button>` : ""}
       ${!d.hasCode && !pks.length ? '<p class="small bad-text">You have no sign-in code or passkey yet, so you can only use this account here. Make a sign-in code to be safe.</p>' : ""}`;
   }
   async function acctDevOff(h) {
@@ -9057,7 +9216,7 @@
   function signOutHere(all) {
     const wayBack = (U.msgPk || 0) > 0 || U.hasCode !== false, who = U.msgMe ? ` (<b>${esc(uname() || "#" + U.msgMe.id)}</b>)` : "";
     openModal(all ? "Erase this device?" : "Sign out of this device?", welcomeBot(all ? `This device signs out of your account${who} and erases everything on it, including the access code. Your data stays safe in your account.` : `Your data stays in your account${who}. This device goes back to a fresh start.`) +
-      `<p class="muted small">${wayBack ? `Sign back in anytime with your username and ${(U.msgPk || 0) ? "Face ID or " : ""}sign-in code.` : `Make a sign-in code first (Settings → Account → 🔑 Sign-in code), so you can sign back in.`}</p><p class="wiz-err hidden" id="soErr"></p>`,
+      `<p class="muted small">${wayBack ? `Sign back in anytime with your username and ${(U.msgPk || 0) ? "Face ID or " : ""}sign-in code.` : `Make a sign-in code first (Settings → Account → ${ico("key", "mi-ic")} Sign-in code), so you can sign back in.`}</p><p class="wiz-err hidden" id="soErr"></p>`,
       [{ label: all ? "Erase" : "Sign out", cls: "danger", act: async () => {
         const err = (m) => { $("soErr").textContent = m; $("soErr").classList.remove("hidden"); };
         clearTimeout(dataTimer); dataTimer = null;
@@ -9081,7 +9240,7 @@
   const dataLine = () => {
     const me = U.msgMe || {};
     if (!me.id) return "";
-    return `☁️ Your data is saved to the server under #${esc(me.id)}${U.dataSync ? ` (last matched ${esc(msgWhen(U.dataSync.updated))})` : ""}. ${U.isAdmin ? "You're the <b>Admin</b>: the Admin panel is in <b>More → 🛠 Admin</b>." : "The Admin can see and change it."}`;
+    return `${ico("cloud", "mi-ic")} Your data is saved to the server under #${esc(me.id)}${U.dataSync ? ` (last matched ${esc(msgWhen(U.dataSync.updated))})` : ""}. ${U.isAdmin ? "You're the <b>Admin</b>: the Admin panel is in <b>More → " + ico("wrench", "mi-ic") + " Admin</b>." : "The Admin can see and change it."}`;
   };
   async function showCode() {
     const me = U.msgMe || {};
@@ -9121,32 +9280,32 @@
   function admLockPaint() {
     const t = $("admLockTxt"); if (!t) return;
     const left = admUntil - Date.now();
-    if (left <= 0) { t.textContent = "🔒 Locked"; return; }
+    if (left <= 0) { t.innerHTML = ico("lock", "mi-ic") + " Locked"; return; }
     const m = Math.floor(left / 60e3), sec = Math.floor(left / 1000) % 60;
-    t.textContent = `🔓 Unlocked · locks in ${m}:${String(sec).padStart(2, "0")}`;
+    t.innerHTML = `${ico("unlock", "mi-ic")} Unlocked · locks in ${m}:${String(sec).padStart(2, "0")}`;
   }
-  const ADM_KIND = { "opened the app": "🟢", "created account": "🆕", "signed in on a new phone": "🔑", "wrong sign-in code": "⚠️", locked: "🔒", "signed out": "🚪", "turned on Face ID / fingerprint sign-in": "🔐", "removed a passkey": "🔐" };
-  const admKindIc = (k) => ADM_KIND[k] || (/^signed in/.test(k) ? (/passkey|Face ID/.test(k) ? "🔐" : "🔑") : /^signed out/.test(k) ? "🚪" : "•");
+  const ADM_KIND = { "opened the app": "live", "created account": "user", "signed in on a new phone": "key", "wrong sign-in code": "alert", locked: "lock", "signed out": "leave", "turned on Face ID / fingerprint sign-in": "finger", "removed a passkey": "finger" };
+  const admKindIc = (k) => { const n = ADM_KIND[k] || (/^signed in/.test(k) ? (/passkey|Face ID/.test(k) ? "finger" : "key") : /^signed out/.test(k) ? "leave" : ""); return n ? ico(n) : "•"; };
   const admName = (p) => p ? (p.username || "#" + p.id) : "?";
   const admWhen = (ms) => new Date(ms).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   function admLoginRow(x, withName) {
     return `<div class="adm-line"><span class="adm-ic" aria-hidden="true">${admKindIc(x.kind)}</span><div class="adm-lm"><b>${withName ? `${esc(admName(x.user))} ` : ""}${esc(x.kind)}</b><small>${esc([x.device, x.place].filter(Boolean).join(" · ") || "Unknown device")}</small></div><span class="adm-when">${esc(admWhen(x.at))}</span></div>`;
   }
   function admLogRow(x) {
-    return `<div class="adm-line"><span class="adm-ic" aria-hidden="true">📝</span><div class="adm-lm"><b>${esc(admName(x.admin))} ${esc(x.action)}${x.target ? ` → ${esc(admName(x.target))}` : ""}</b>${x.detail ? `<small>${esc(x.detail)}</small>` : ""}</div><span class="adm-when">${esc(admWhen(x.at))}</span></div>`;
+    return `<div class="adm-line"><span class="adm-ic" aria-hidden="true">${ico("note")}</span><div class="adm-lm"><b>${esc(admName(x.admin))} ${esc(x.action)}${x.target ? ` → ${esc(admName(x.target))}` : ""}</b>${x.detail ? `<small>${esc(x.detail)}</small>` : ""}</div><span class="adm-when">${esc(admWhen(x.at))}</span></div>`;
   }
   function admInviteRow(x) {
     const st = x.status === "open" ? `<span class="chip good">Open · ${esc(x.expires - Date.now() < 864e5 ? "expires today" : `${Math.ceil((x.expires - Date.now()) / 864e5)} days left`)}</span>`
       : x.status === "used" ? `<span class="chip">Used by ${esc(admName(x.usedBy))}${x.usedAt ? ` · ${esc(admWhen(x.usedAt))}` : ""}</span>`
       : `<span class="chip muted">${x.status === "expired" ? "Expired" : "Canceled"}</span>`;
-    return `<div class="adm-line"><span class="adm-ic" aria-hidden="true">🎟️</span><div class="adm-lm"><b>${esc(x.label || "Invite")}</b><small>Made ${esc(admWhen(x.created))}</small>${st}</div>${x.status === "open" ? `<button type="button" class="link-btn" data-inv-cancel="${esc(x.id)}">Cancel</button>` : ""}</div>`;
+    return `<div class="adm-line"><span class="adm-ic" aria-hidden="true">${ico("ticket")}</span><div class="adm-lm"><b>${esc(x.label || "Invite")}</b><small>Made ${esc(admWhen(x.created))}</small>${st}</div>${x.status === "open" ? `<button type="button" class="link-btn" data-inv-cancel="${esc(x.id)}">Cancel</button>` : ""}</div>`;
   }
   // A person's devices: which ones (2 at most) they're signed in on, where, and when each was last used.
   const admDevLine = (d) => `<small class="adm-dev">${devIcon(d.name)} <b>${esc(d.name)}</b>${d.place ? ` · ${esc(d.place)}` : ""} · ${esc(msgWhen(d.seen))}</small>`;
   function admPersonRow(u, me) {
     const devs = u.devices || [], max = (admCache && admCache.us && admCache.us.maxDevices) || 2;
-    const badges = [u.locked ? '<span class="chip bad">🔒 Sign-in locked</span>' : "", !u.updated ? '<span class="chip muted">No data yet</span>' : "", u.admin ? '<span class="chip">Admin</span>' : "", u.simple ? '<span class="chip simple-chip">Simple mode</span>' : "",
-      `<span class="chip${devs.length >= max ? "" : " muted"}">${devs.length} of ${max} devices</span>`, u.passkeys ? `<span class="chip">🔐 ${u.passkeys === 1 ? "Face ID on" : `${u.passkeys} passkeys`}</span>` : ""].join("");
+    const badges = [u.locked ? '<span class="chip bad">' + ico("lock", "mi-ic") + ' Sign-in locked</span>' : "", !u.updated ? '<span class="chip muted">No data yet</span>' : "", u.admin ? '<span class="chip">Admin</span>' : "", u.simple ? '<span class="chip simple-chip">Simple mode</span>' : "",
+      `<span class="chip${devs.length >= max ? "" : " muted"}">${devs.length} of ${max} devices</span>`, u.passkeys ? `<span class="chip">${ico("finger", "mi-ic")} ${u.passkeys === 1 ? "Face ID on" : `${u.passkeys} passkeys`}</span>` : ""].join("");
     return `<button type="button" class="adm-person-row" data-admin="${esc(u.id)}" data-q="${esc((admName(u) + " " + u.id + " " + devs.map((d) => d.name + " " + (d.place || "")).join(" ")).toLowerCase())}">
       ${avatarHtml(u, "sm")}<span class="adm-pm"><b>${esc(u.username || "No username")}${u.id === me ? " (you)" : ""} <span class="muted">#${esc(u.id)}</span></b>
       ${devs.length ? devs.map(admDevLine).join("") : `<small>${u.device ? "Not signed in on any device" : "No sign-ins recorded yet"}</small>`}${badges ? `<span class="adm-badges">${badges}</span>` : ""}</span>
@@ -9157,7 +9316,7 @@
   function admScrollProb() { const c = $("admProblems"); if (c && c.offsetParent) { admGoProb = false; c.scrollIntoView({ block: "start", behavior: noFx() ? "auto" : "smooth" }); c.classList.add("adm-flash"); setTimeout(() => c.classList.remove("adm-flash"), 1600); } }
   const admProbWho = (x) => (x.kind === "server" ? "the server" : (x.users || []).map((p) => (p.gone ? "a removed account" : p.username || "#" + p.id)).join(", ") || "someone");
   function admProbRow(x) {
-    return `<button type="button" class="adm-line adm-prob${x.status === "fixed" ? " fixed" : ""}" data-prob="${x.id}"><span class="adm-ic" aria-hidden="true">${x.status === "fixed" ? "✅" : x.kind === "report" ? "💬" : x.kind === "server" ? "🖥️" : "🐞"}</span>
+    return `<button type="button" class="adm-line adm-prob${x.status === "fixed" ? " fixed" : ""}" data-prob="${x.id}"><span class="adm-ic" aria-hidden="true">${ico(x.status === "fixed" ? "check" : x.kind === "report" ? "chat" : x.kind === "server" ? "pc" : "bug")}</span>
       <span class="adm-lm"><b>${esc(x.msg)}</b><small>${x.n > 1 ? `<b>×${x.n}</b> · ` : ""}${esc(admProbWho(x))}${x.ver ? ` · v${esc(x.ver)}` : ""}${x.detail && x.detail.screen ? ` · ${esc(x.detail.screen)}` : ""}</small></span>
       <span class="adm-when">${esc(x.status === "fixed" ? "fixed" : admWhen(x.last))}</span></button>`;
   }
@@ -9166,12 +9325,12 @@
     if (!x) { toast("That problem is already gone."); return; }
     const d = x.detail || {};
     const row = (k, v) => (v ? `<div class="adm-kv"><span class="muted">${k}</span><span>${v}</span></div>` : "");
-    openModal(x.kind === "report" ? "💬 Problem report" : x.kind === "server" ? "🖥️ Server problem" : "🐞 Error", `<p><b>${esc(x.msg)}</b></p>
+    openModal(x.kind === "report" ? ["chat", "Problem report"] : x.kind === "server" ? ["pc", "Server problem"] : ["bug", "Error"], `<p><b>${esc(x.msg)}</b></p>
       ${d.note ? `<p class="adm-note">${esc(d.note)}</p>` : ""}
       <div class="adm-kvs">${row("Who", esc(admProbWho(x)))}${row("How often", x.n > 1 ? `${x.n} times` : "Once")}${row("First", esc(admWhen(x.first)))}${row("Last", esc(admWhen(x.last)))}${row("Version", x.ver ? esc(x.ver) : "")}${row("Device", esc(d.device || ""))}${row("Screen", esc(d.screen || ""))}${row("Where", d.where ? `<code>${esc(d.where)}</code>` : "")}${row("Status", x.status === "fixed" ? `Fixed ${esc(admWhen(x.fixedAt))}` : "Open")}</div>
       ${(d.crumbs || []).length ? `<p class="muted small">Last taps before it happened:</p><ol class="adm-crumbs">${d.crumbs.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}
       ${d.stack ? `<details class="adm-stack"><summary>Technical details</summary><pre>${esc(d.stack)}</pre></details>` : ""}`,
-      [x.status === "fixed" ? { label: "Open it again", cls: "ghost", act: () => admProbOp("reopen", id) } : { label: "✅ Mark fixed", act: () => admProbOp("fix", id) },
+      [x.status === "fixed" ? { label: "Open it again", cls: "ghost", act: () => admProbOp("reopen", id) } : { ic: "check", label: "Mark fixed", act: () => admProbOp("fix", id) },
         { label: "Copy", cls: "ghost", act: () => copyText(`${x.msg}\n${d.note ? d.note + "\n" : ""}v${x.ver || "?"} · ${d.device || ""} · ${d.screen || ""}\n${d.where || ""}\n${(d.crumbs || []).join(" > ")}\n${d.stack || ""}`, "Copied.") },
         { label: "Delete", cls: "danger", act: () => admProbOp("delete", id) }, { label: "Close", cls: "ghost", act: closeModal }]);
   }
@@ -9183,7 +9342,7 @@
     toast({ fix: "Marked fixed. ✅", reopen: "Open again.", delete: "Deleted.", clear: "Cleared the fixed ones." }[op]);
   }
   /* Admin: backups of everyone's data (made by the server once a week, or by hand), and putting one person's data back. */
-  const BK_KIND = { weekly: ["🗓️", "Weekly"], manual: ["💾", "Made by hand"], before: ["🛟", "Before a restore"] };
+  const BK_KIND = { weekly: ["calendar", "Weekly"], manual: ["save", "Made by hand"], before: ["lifebuoy", "Before a restore"] };
   const admBkKind = (b) => BK_KIND[b.kind] || BK_KIND.manual;
   const admBkSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((+n || 0) / 1024))} KB`);
   const admBkWhen = (ms) => new Date(ms).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -9200,7 +9359,7 @@
   }
   function admBkRow(b, pick) {
     const [ic, kind] = admBkKind(b), tag = pick ? "button" : "div";
-    return `<${tag}${pick ? ` type="button" data-bkey="${esc(b.key)}"` : ""} class="adm-line adm-bk"><span class="adm-ic" aria-hidden="true">${ic}</span>
+    return `<${tag}${pick ? ` type="button" data-bkey="${esc(b.key)}"` : ""} class="adm-line adm-bk"><span class="adm-ic" aria-hidden="true">${ico(ic)}</span>
       <span class="adm-lm"><b>${esc(admBkWhen(b.at))}</b><small>${esc(kind)} · ${b.people} ${b.people === 1 ? "person" : "people"} · ${esc(admBkSize(b.bytes))}</small></span>
       <span class="adm-when">${esc(admBkAge(b.at))}${pick ? ' <span aria-hidden="true">›</span>' : ""}</span></${tag}>`;
   }
@@ -9212,7 +9371,7 @@
       : `<p class="muted small">The server saves a copy of everyone's data ${esc(when)}, kept apart from the database. It keeps the newest ${k.weekly} weekly copies (about ${Math.round(k.weekly / 4.3)} months), your last ${k.manual} made by hand, and ${k.before} made just before a restore. To put someone's data back, tap them in People, then <b>Restore from a backup</b>.</p>
         <div>${list.map((b) => admBkRow(b)).join("") || '<p class="muted small">No backups yet. The server makes the first one at its next hourly check, or tap Back up now.</p>'}</div>
         ${next ? `<p class="muted small">Next weekly backup: ${esc(admBkWhen(+next).replace(/:00(?=\s?[AP]M)/i, ""))}.</p>` : ""}`;
-    return `<div class="card adm-card" id="admBackups"><div class="adm-card-h"><h2>💾 Backups</h2>${bk.error && bk.status === 503 ? "" : '<button type="button" class="btn small" id="admBkNow">Back up now</button>'}</div>${body}</div>`;
+    return `<div class="card adm-card" id="admBackups"><div class="adm-card-h"><h2>${ico("save")} Backups</h2>${bk.error && bk.status === 503 ? "" : '<button type="button" class="btn small" id="admBkNow">Back up now</button>'}</div>${body}</div>`;
   }
   async function admBackupNow(btn) {
     if (btn.disabled) return;
@@ -9260,7 +9419,7 @@
     openModal(`Restore ${who}`, `${intro}${table}
       <p class="small">${esc(who)}'s settings, balances, bills, calendar, pay stubs, goals and reminders go back to how they were in this backup. Anything changed since then is replaced${u.id === (U.msgMe || {}).id ? "" : ". Their phone loads it the next time the site opens"}.</p>
       <p class="muted small">A backup of everyone's data as it is now is made first, so you can undo this by restoring that one (it shows as “Before a restore”).</p><p class="wiz-err hidden" id="bkErr"></p>`,
-      [{ label: "♻️ Restore this backup", act: async (btn) => {
+      [{ ic: "history", label: "Restore this backup", act: async (btn) => {
         if (U.adminAs && U.adminAs.id === u.id) await adminExit(true); // save what's open first, so the restore isn't overwritten
         const w = await aapi("restore", { id: u.id, key: b.key, op: "go" });
         if (w.error) { err(w.error); return; }
@@ -9278,7 +9437,7 @@
     if (admUntil <= Date.now()) {
       el.innerHTML = `<div class="card adm-locked">${timely("t-float")}<h2>Admin panel is locked</h2>
         <p class="muted">${U.pinSet === false ? "Create your 4-digit admin PIN first. Every admin action needs it." : "Enter your 4-digit PIN. It stays unlocked for 15 minutes while you use it."}</p>
-        <button type="button" class="btn" id="admUnlock">${U.pinSet === false ? "Create PIN" : "🔓 Unlock"}</button></div>`;
+        <button type="button" class="btn" id="admUnlock">${U.pinSet === false ? "Create PIN" : ico("unlock", "mi-ic") + " Unlock"}</button></div>`;
       return;
     }
     if (!admCache || force) {
@@ -9292,22 +9451,22 @@
     const tile = (n, label, cls) => `<div class="adm-stat ${cls || ""}"><b data-count="${+n || 0}">${+n || 0}</b><span>${label}</span></div>`;
     const locked = (us.users || []).filter((u) => u.locked);
     const alerts = [
-      ...locked.map((u) => `<div class="adm-alert bad">🔒 <span><b>${esc(admName(u))}</b> is locked after 5 wrong sign-in codes.</span><button type="button" class="btn small" data-approve="${esc(u.id)}">Approve</button></div>`),
-      st.users >= ov.maxUsers ? `<div class="adm-alert">👥 <span>The site is full (${st.users} of ${ov.maxUsers}). New invite codes can't be used until you remove someone.</span></div>` : "",
-      st.bad ? `<div class="adm-alert">⚠️ <span>${st.bad} wrong sign-in ${st.bad === 1 ? "try" : "tries"} in the last 24 hours. See Sign-in history.</span></div>` : "",
-      openProbs.length ? `<div class="adm-alert">🐞 <span>${openProbs.length} open problem${openProbs.length === 1 ? "" : "s"}${openProbs.some((p) => p.kind === "server") ? "" : " from people's phones"}.</span><button type="button" class="btn small" id="admProbGo">See</button></div>` : "",
-      admBkLate(bk) ? `<div class="adm-alert">💾 <span>The weekly backup is late. The last one was ${esc(admWhen(admBkLate(bk)))}.</span><button type="button" class="btn small" id="admBkGo">See</button></div>` : "",
+      ...locked.map((u) => `<div class="adm-alert bad">${ico("lock")} <span><b>${esc(admName(u))}</b> is locked after 5 wrong sign-in codes.</span><button type="button" class="btn small" data-approve="${esc(u.id)}">Approve</button></div>`),
+      st.users >= ov.maxUsers ? `<div class="adm-alert">${ico("users")} <span>The site is full (${st.users} of ${ov.maxUsers}). New invite codes can't be used until you remove someone.</span></div>` : "",
+      st.bad ? `<div class="adm-alert">${ico("alert")} <span>${st.bad} wrong sign-in ${st.bad === 1 ? "try" : "tries"} in the last 24 hours. See Sign-in history.</span></div>` : "",
+      openProbs.length ? `<div class="adm-alert">${ico("bug")} <span>${openProbs.length} open problem${openProbs.length === 1 ? "" : "s"}${openProbs.some((p) => p.kind === "server") ? "" : " from people's phones"}.</span><button type="button" class="btn small" id="admProbGo">See</button></div>` : "",
+      admBkLate(bk) ? `<div class="adm-alert">${ico("save")} <span>The weekly backup is late. The last one was ${esc(admWhen(admBkLate(bk)))}.</span><button type="button" class="btn small" id="admBkGo">See</button></div>` : "",
     ].join("");
     el.innerHTML = `
       <div class="card adm-head"><div><h2>${ico("shield")} Admin panel</h2><span class="small" id="admLockTxt"></span></div>
-        <div class="adm-head-btns"><button type="button" class="icon-btn" id="admRefresh" aria-label="Refresh">↻</button><button type="button" class="btn small ghost" id="admPinChange">Change PIN</button><button type="button" class="btn small" id="admLock">Lock</button></div></div>
+        <div class="adm-head-btns"><button type="button" class="icon-btn" id="admRefresh" aria-label="Refresh"><span class="ib-ic">${ico("reload")}</span></button><button type="button" class="btn small ghost" id="admPinChange">Change PIN</button><button type="button" class="btn small" id="admLock">Lock</button></div></div>
       <div class="adm-stats">${tile(st.users, `People (of ${ov.maxUsers})`)}${tile(st.active, "Active today")}${tile(st.visits, "Visits (24h)")}${tile(st.msgs, "Messages (24h)")}${tile(st.sbills, "Shared bills")}${tile(st.ious, "Borrowed Funds (open)")}${tile(st.invites, "Open invites")}${tile(st.bad, "Failed sign-ins", st.bad ? "bad" : "")}${tile(openProbs.length, "Open problems", openProbs.length ? "bad" : "")}</div>
       ${alerts ? `<div class="adm-alerts">${alerts}</div>` : ""}
       <div class="card adm-card"><div class="adm-card-h"><h2>${ico("user")} People</h2><button type="button" class="btn small ghost" id="admTrySimple" title="See Simple mode on this phone for 5 minutes. Nothing is saved to your account.">Try Simple mode</button></div>
         <input type="search" class="adm-bq" id="admQ" placeholder="Search a name or ID" value="${esc(admQ)}" autocomplete="off" />
         <div id="admPeople">${(us.users || []).map((u) => admPersonRow(u, me)).join("")}</div>
         <p class="muted small">Each person can be signed in on ${(us.maxDevices || 2)} devices: both are listed, with roughly where and when each was last used. Tap someone to sign a device out, log in as them, edit their data, see their bills and sign-ins, or give them a new sign-in code.</p></div>
-      <div class="card adm-card" id="admProblems"><div class="adm-card-h"><h2>🐞 Problems</h2>${fixedProbs ? '<button type="button" class="link-btn" id="admProbClear">Clear fixed</button>' : ""}</div>
+      <div class="card adm-card" id="admProblems"><div class="adm-card-h"><h2>${ico("bug")} Problems</h2>${fixedProbs ? '<button type="button" class="link-btn" id="admProbClear">Clear fixed</button>' : ""}</div>
         <p class="muted small">Errors the app caught on people's phones, problems they reported (Settings → App), and the server's own (like a backup that didn't work). The same error shows once, with how many times it happened.</p>
         <div>${probs.slice(0, admShow.probs).map(admProbRow).join("") || '<p class="muted small">No problems. 🎉</p>'}</div>
         ${probs.length > admShow.probs ? '<button type="button" class="link-btn" data-more="probs">Show more</button>' : ""}</div>
@@ -9315,7 +9474,7 @@
         <p class="muted small">New people need one to make an account. Each code works once.</p>
         <div>${(iv.invites || []).slice(0, 12).map(admInviteRow).join("") || '<p class="muted small">No invites yet.</p>'}</div></div>
       <div class="card adm-card"><div class="adm-card-h"><h2>${ico("wrench")} Tools</h2></div>
-        <div class="adm-tools"><button type="button" class="adm-tool" data-tool="bills"><span>🧾</span>All bills</button><button type="button" class="adm-tool" data-tool="icons"><span>🎨</span>Bill icons</button><button type="button" class="adm-tool" data-tool="broadcast"><span>📣</span>Message everyone</button></div></div>
+        <div class="adm-tools"><button type="button" class="adm-tool" data-tool="bills"><span>${ico("receipt")}</span>All bills</button><button type="button" class="adm-tool" data-tool="icons"><span>${ico("palette")}</span>Bill icons</button><button type="button" class="adm-tool" data-tool="broadcast"><span>${ico("mega")}</span>Message everyone</button></div></div>
       ${admBackupsCard(bk)}
       <div class="card adm-card"><div class="adm-card-h"><h2>${ico("timer")} Sign-in history</h2></div>
         <p class="muted small">When people open the app or sign in, from what device, and roughly where. Kept 4 months.</p>
@@ -9438,7 +9597,7 @@
     const who = (pid) => nameOf(ppl[pid] || { id: pid });
     const freqTxt = (b) => { try { return dueWordsC(b); } catch (_) { return ""; } };
     const facts = (b) => [M(+b.amount || 0), b.freq === "check" ? "every paycheck" : `due ${freqTxt(b)}`, b.autopay ? "autopay" : "", b.balance != null ? `${M(b.balance)} left` : ""].filter(Boolean).join(" · ");
-    const link = (b) => b.link ? ` <a class="adm-blink" href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">🔗 pay link</a>` : "";
+    const link = (b) => b.link ? ` <a class="adm-blink" href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">${ico("link", "mi-ic")} pay link</a>` : "";
     const withTxt = (x, owner) => {
       const others = (x.with || []).filter((p) => p.id !== owner);
       const names = others.map((p) => `<span class="adm-who">${avatarHtml(p, "xs")}${esc(nameOf(p))}</span>`).join("");
@@ -9446,10 +9605,10 @@
     };
     const billRow = (b, owner) => {
       const x = b.shared ? SH[b.shared] : null;
-      return `<div class="adm-bill">${billIconHtml(b, "xs")}<div class="adm-bm"><b>${esc(b.name || "Bill")}</b><small>${esc(facts(b))}${link(b)}</small>${b.shared ? `<small class="adm-sh">👥 ${x ? `Shared with ${withTxt(x, owner)}` : "Shared (no longer live)"}</small>` : ""}</div></div>`;
+      return `<div class="adm-bill">${billIconHtml(b, "xs")}<div class="adm-bm"><b>${esc(b.name || "Bill")}</b><small>${esc(facts(b))}${link(b)}</small>${b.shared ? `<small class="adm-sh">${ico("users", "mi-ic")} ${x ? `Shared with ${withTxt(x, owner)}` : "Shared (no longer live)"}</small>` : ""}</div></div>`;
     };
     const sharedRow = (x) => `<div class="adm-bill">${billIconHtml(x.bill, "xs")}<div class="adm-bm"><b>${esc(x.bill.name || "Bill")}</b><small>${esc(facts(x.bill))}${link(x.bill)}</small>
-      <small class="adm-sh">👥 ${x.group ? `Group <b>${esc(x.group.name || "")}</b>: ` : ""}${(x.with || []).map((p) => `<span class="adm-who">${avatarHtml(p, "xs")}${esc(nameOf(p))}</span>`).join("") || '<span class="muted">nobody</span>'}</small>
+      <small class="adm-sh">${ico("users", "mi-ic")} ${x.group ? `Group <b>${esc(x.group.name || "")}</b>: ` : ""}${(x.with || []).map((p) => `<span class="adm-who">${avatarHtml(p, "xs")}${esc(nameOf(p))}</span>`).join("") || '<span class="muted">nobody</span>'}</small>
       <small class="muted">Started by ${esc(who(x.createdBy))} · updated ${esc(msgWhen(x.updated))} by ${esc(who(x.by))}</small></div></div>`;
     const person = (u) => {
       const n = u.bills.length, sh = u.bills.filter((b) => b.shared).length;
@@ -9555,7 +9714,7 @@
         if (u.id === (U.msgMe || {}).id && !U.adminAs) { applyData(out, w2.updated); if (on !== on0) simpleApply(on); }
         toast(`Saved for ${who}. Their phone picks it up the next time it checks in.`);
         admCache = null; renderAdminPanel(true);
-      } }, { label: "🔑 New sign-in code", cls: "ghost", act: () => adminNewCode(u) }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+      } }, { ic: "key", label: "New sign-in code", cls: "ghost", act: () => adminNewCode(u) }, { label: "Cancel", cls: "ghost", act: closeModal }]);
     $("asSizes").addEventListener("click", (e) => { const b = e.target.closest("[data-astext]"); if (!b) return; text = b.dataset.astext; $("asSizes").innerHTML = sizes(); });
     wireSimpleTabsSeg("asTabs", (v) => { tabs = v; });
   }
@@ -9573,14 +9732,14 @@
     const u = r.user || { id };
     const isMe = u.id === (U.msgMe || {}).id;
     const btns = [];
-    if (!isMe) btns.push({ label: "👤 Log in as them", act: async () => { const g = await aapi("get", { id: u.id, as: true }); if (g.error) { toast(g.error); return; } adminLogin(u, g.data); } });
-    btns.push({ label: "✏️ Edit data", cls: isMe ? "" : "ghost", act: () => adminEdit(u, r.data, r.updated, r.by) });
-    btns.push({ label: "🧾 Their bills", cls: "ghost", act: () => adminBills(u.id) });
-    btns.push({ label: "🗂 Their tabs", cls: "ghost", act: () => adminTabs(u, r.data) });
-    { const inf = admCache && (admCache.us.users || []).find((x) => x.id === u.id); btns.push({ label: `🔆 Simple mode${(inf ? inf.simple : u.moff) ? " (on)" : ""}`, cls: "ghost", act: () => adminSimple(u, r.data, !!(inf ? inf.simple : u.moff)) }); }
-    btns.push({ label: "🕘 Sign-in history", cls: "ghost", act: () => adminLogins(u) });
-    btns.push({ label: "♻️ Restore from a backup", cls: "ghost", act: () => adminRestore(u) });
-    if (!isMe) btns.push({ label: "🔔 Send notification", cls: "ghost", act: () => {
+    if (!isMe) btns.push({ ic: "user", label: "Log in as them", act: async () => { const g = await aapi("get", { id: u.id, as: true }); if (g.error) { toast(g.error); return; } adminLogin(u, g.data); } });
+    btns.push({ ic: "pencil", label: "Edit data", cls: isMe ? "" : "ghost", act: () => adminEdit(u, r.data, r.updated, r.by) });
+    btns.push({ ic: "receipt", label: "Their bills", cls: "ghost", act: () => adminBills(u.id) });
+    btns.push({ ic: "tabs", label: "Their tabs", cls: "ghost", act: () => adminTabs(u, r.data) });
+    { const inf = admCache && (admCache.us.users || []).find((x) => x.id === u.id); btns.push({ ic: "eye", label: `Simple mode${(inf ? inf.simple : u.moff) ? " (on)" : ""}`, cls: "ghost", act: () => adminSimple(u, r.data, !!(inf ? inf.simple : u.moff)) }); }
+    btns.push({ ic: "history", label: "Sign-in history", cls: "ghost", act: () => adminLogins(u) });
+    btns.push({ ic: "history", label: "Restore from a backup", cls: "ghost", act: () => adminRestore(u) });
+    if (!isMe) btns.push({ ic: "bell", label: "Send notification", cls: "ghost", act: () => {
       openModal(`Notify ${u.username || "#" + u.id}`, `<label class="field"><span>Message</span><input id="admNote" type="text" maxlength="200" placeholder="Like: Your schedule changed" /></label>
         <p class="muted small">It pops up on their phone from <b>${esc((U.msgMe || {}).username || "Admin")}</b>, if they turned notifications on.</p><p class="wiz-err hidden" id="admNoteErr"></p>`,
         [{ label: "Send", act: async () => {
@@ -9593,7 +9752,7 @@
         } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
       setTimeout(() => $("admNote") && $("admNote").focus(), 50);
     } });
-    if (!isMe) btns.push({ label: u.av ? "🖼 Change their picture" : "🖼 Add a picture for them", cls: "ghost", act: async () => {
+    if (!isMe) btns.push({ ic: "camera", label: u.av ? "Change their picture" : "Add a picture for them", cls: "ghost", act: async () => {
       // Get their current picture first, so the editor starts from it.
       if (u.av && (!AV[u.id] || AV[u.id].av !== u.av)) {
         const p = await mapi("avatars", { ids: [u.id] });
@@ -9604,15 +9763,15 @@
       avatarModal(null, { id: u.id, username: u.username, av: u.av || 0 });
     } });
     const info = admCache && (admCache.us.users || []).find((x) => x.id === u.id);
-    if (!isMe && info && info.locked) btns.unshift({ label: "✅ Approve sign-in (new code)", act: () => { closeModal(); adminApprove(u.id); } });
-    if (info && info.passkeys) btns.push({ label: `🔐 Remove passkeys (${info.passkeys})`, cls: "ghost", act: async () => {
+    if (!isMe && info && info.locked) btns.unshift({ ic: "check", label: "Approve sign-in (new code)", act: () => { closeModal(); adminApprove(u.id); } });
+    if (info && info.passkeys) btns.push({ ic: "finger", label: `Remove passkeys (${info.passkeys})`, cls: "ghost", act: async () => {
       if (!confirm(`Remove ${admName(u)}'s Face ID / fingerprint sign-in? Use this for a lost phone. They sign in with a sign-in code and can turn it on again.`)) return;
       const w = await aapi("pkreset", { id: u.id });
       if (w.error) { toast(w.error); return; }
       toast(`Removed ${w.removed} passkey${w.removed === 1 ? "" : "s"}.`); admCache = null; await renderAdminPanel(true); adminUserMenu(u.id);
     } });
-    if (!isMe) btns.push({ label: "🔑 New sign-in code", cls: "ghost", act: () => adminNewCode(u) });
-    if (!isMe) btns.push({ label: "🗑 Delete user", cls: "danger", act: async () => {
+    if (!isMe) btns.push({ ic: "key", label: "New sign-in code", cls: "ghost", act: () => adminNewCode(u) });
+    if (!isMe) btns.push({ ic: "trash", label: "Delete user", cls: "danger", act: async () => {
       if (!confirm(`Delete #${u.id}${u.username ? ` (${u.username})` : ""}? This removes their ID, saved data and messages. It can't be undone.`)) return;
       const w = await aapi("delete", { id: u.id });
       if (w.error) { toast(w.error); return; }
@@ -9620,8 +9779,8 @@
       closeModal(); toast(`Deleted #${u.id}.`); renderAdminPanel(true);
     } });
     btns.push({ label: "Close", cls: "ghost", act: closeModal });
-    openModal(`#${u.id}${u.username ? ` ${u.username}` : ""}`, `<div class="adm-who-card">${avatarHtml(u, "")}<div><b>${esc(u.username || "No username")}</b><small class="muted">#${esc(u.id)}${info && info.seen ? ` · seen ${esc(msgWhen(info.seen))}` : ""}</small>${info && info.locked ? '<span class="chip bad">🔒 Sign-in locked after 5 wrong codes</span>' : ""}</div></div>
-      ${info ? `<div class="adm-devs"><div class="acct-h2">Signed in on ${(info.devices || []).length} of ${(admCache.us.maxDevices || 2)} devices${info.passkeys ? ` · 🔐 ${info.passkeys} passkey${info.passkeys === 1 ? "" : "s"}` : ""}${info.hasCode ? "" : " · no sign-in code"}</div>
+    openModal(`#${u.id}${u.username ? ` ${u.username}` : ""}`, `<div class="adm-who-card">${avatarHtml(u, "")}<div><b>${esc(u.username || "No username")}</b><small class="muted">#${esc(u.id)}${info && info.seen ? ` · seen ${esc(msgWhen(info.seen))}` : ""}</small>${info && info.locked ? '<span class="chip bad">' + ico("lock", "mi-ic") + ' Sign-in locked after 5 wrong codes</span>' : ""}</div></div>
+      ${info ? `<div class="adm-devs"><div class="acct-h2">Signed in on ${(info.devices || []).length} of ${(admCache.us.maxDevices || 2)} devices${info.passkeys ? ` · ${ico("finger", "mi-ic")} ${info.passkeys} passkey${info.passkeys === 1 ? "" : "s"}` : ""}${info.hasCode ? "" : " · no sign-in code"}</div>
         ${(info.devices || []).map((d) => `<div class="dev-row"><span class="dev-ic" aria-hidden="true">${devIcon(d.name)}</span><div class="dev-main"><b>${esc(d.name)}</b><small>${d.place ? `Near ${esc(d.place)} · ` : ""}last used ${esc(msgWhen(d.seen))} · signed in ${esc(admWhen(d.added))}</small></div><button type="button" class="link-btn bad-text" data-adevoff="${esc(d.h)}">Sign out</button></div>`).join("") || '<p class="muted small">Not signed in anywhere right now. They can log in with their username and sign-in code.</p>'}</div>` : ""}
       <p class="small">${dataSummary(r.data)}</p>
       <p class="muted small">${r.updated ? `Last saved ${esc(msgWhen(r.updated))}${r.by && r.by !== u.id ? " by Admin" : ""}. ` : ""}<b>Log in as them</b> opens the whole app with their data (a red border shows you're in Admin mode); changes save to them. <b>Edit data</b> shows every setting with its name.</p>`, btns);
@@ -9638,13 +9797,13 @@
   // Every setting, with the name people know it by. Types: text, num, hrs (minutes), hnum (hours), time, date, bool, days, weekday,
   // or a list of choices. hrs and hnum are typed as hours + minutes. An optional 4th item is the unit shown with the box.
   const ADM_FORM = [
-    ["👤 Profile", [["name", "Name", "text"], ["setupDone", "Setup finished", "bool"]]],
-    ["⏱️ Time balances", [["balances.upt", "UPT", "hrs"], ["balances.flex", "Flexible PTO", "hrs"], ["balances.standard", "Standard PTO", "hrs"], ["balances.asOf", "Balances as of", "date"], ["accrual.autoAdd", "Add what they earn on its own", "bool"]]],
-    ["🛡️ Safeguards", [["safeguard.upt", "Always keep UPT", "hrs"], ["safeguard.flex", "Always keep Flexible PTO", "hrs"], ["safeguard.standard", "Always keep Standard PTO", "hrs"]]],
-    ["📅 Work schedule", [["schedule.days", "Work days", "days"], ["schedule.start", "Shift starts", "time"], ["schedule.end", "Shift ends", "time"], ["schedule.lunchStart", "Lunch starts", "time"], ["schedule.lunchMin", "Lunch length", "num", "min"], ["schedule.kind", "Shift type", ["night", "day"]], ["schedule.maxConsecutive", "Max days in a row", "num", "days"], ["schedule.grace", "Grace periods on", "bool"], ["schedule.sosGrace", "Start grace (±)", "num", "min"], ["schedule.lunchGrace", "Lunch grace (±)", "num", "min"], ["schedule.eosGrace", "End grace (±)", "num", "min"]]],
-    ["💵 Pay details", [["pay.base", "Pay rate", "num", "$/hr"], ["pay.diffs.night", "Night shift differential", "num", "$/hr"], ["pay.diffs.day", "Day shift differential", "num", "$/hr"], ["pay.otMult", "Overtime multiplier", "num", "×"], ["pay.dtMult", "Double time multiplier", "num", "×"], ["pay.dailyOtAfterMin", "Daily overtime after", "hrs"], ["pay.dailyDtAfterMin", "Double time after", "hrs"], ["pay.weeklyOtAfterMin", "Weekly overtime after", "hrs"], ["pay.holidayEligible", "Gets Holiday Pay", "bool"], ["pay.holidayHours", "Holiday Pay time", "hnum"], ["pay.holidayPremMult", "Holiday premium multiplier", "num", "×"], ["pay.raiseRate", "New pay rate after a raise", "num", "$/hr"], ["pay.raiseFrom", "Raise starts", "date"], ["payroll.payday", "Payday", "weekday"]]],
-    ["🧾 Deductions & taxes", [["deductions.k401Pct", "401(k)", "num", "%"], ["deductions.benefits", "Benefits per paycheck", "num", "$"], ["taxes.fedPct", "Federal tax", "num", "%"], ["taxes.statePct", "State tax", "num", "%"], ["taxes.ssPct", "Social Security", "num", "%"], ["taxes.medicarePct", "Medicare", "num", "%"], ["taxes.sdiPct", "State disability", "num", "%"]]],
-    ["📈 Time off earning", [["accrual.uptPerHour", "UPT earned per hour worked", "num", "min"], ["accrual.uptCapMin", "UPT cap", "hrs"], ["accrual.flexWeekly", "Flexible PTO each week", "hrs"], ["accrual.standardWeekly", "Standard PTO each week", "hrs"], ["accrual.flexYearGrant", "Flexible PTO grant on Jan 1", "hrs"], ["accrual.flexCapMin", "Flexible PTO cap (0 = none)", "hrs"], ["accrual.standardCapMin", "Standard PTO cap (0 = none)", "hrs"]]],
+    [ico("user", "mi-ic") + " Profile", [["name", "Name", "text"], ["setupDone", "Setup finished", "bool"]]],
+    [ico("timer", "mi-ic") + " Time balances", [["balances.upt", "UPT", "hrs"], ["balances.flex", "Flexible PTO", "hrs"], ["balances.standard", "Standard PTO", "hrs"], ["balances.asOf", "Balances as of", "date"], ["accrual.autoAdd", "Add what they earn on its own", "bool"]]],
+    [ico("shield", "mi-ic") + " Safeguards", [["safeguard.upt", "Always keep UPT", "hrs"], ["safeguard.flex", "Always keep Flexible PTO", "hrs"], ["safeguard.standard", "Always keep Standard PTO", "hrs"]]],
+    [ico("calendar", "mi-ic") + " Work schedule", [["schedule.days", "Work days", "days"], ["schedule.start", "Shift starts", "time"], ["schedule.end", "Shift ends", "time"], ["schedule.lunchStart", "Lunch starts", "time"], ["schedule.lunchMin", "Lunch length", "num", "min"], ["schedule.kind", "Shift type", ["night", "day"]], ["schedule.maxConsecutive", "Max days in a row", "num", "days"], ["schedule.grace", "Grace periods on", "bool"], ["schedule.sosGrace", "Start grace (±)", "num", "min"], ["schedule.lunchGrace", "Lunch grace (±)", "num", "min"], ["schedule.eosGrace", "End grace (±)", "num", "min"]]],
+    [ico("cash", "mi-ic") + " Pay details", [["pay.base", "Pay rate", "num", "$/hr"], ["pay.diffs.night", "Night shift differential", "num", "$/hr"], ["pay.diffs.day", "Day shift differential", "num", "$/hr"], ["pay.otMult", "Overtime multiplier", "num", "×"], ["pay.dtMult", "Double time multiplier", "num", "×"], ["pay.dailyOtAfterMin", "Daily overtime after", "hrs"], ["pay.dailyDtAfterMin", "Double time after", "hrs"], ["pay.weeklyOtAfterMin", "Weekly overtime after", "hrs"], ["pay.holidayEligible", "Gets Holiday Pay", "bool"], ["pay.holidayHours", "Holiday Pay time", "hnum"], ["pay.holidayPremMult", "Holiday premium multiplier", "num", "×"], ["pay.raiseRate", "New pay rate after a raise", "num", "$/hr"], ["pay.raiseFrom", "Raise starts", "date"], ["payroll.payday", "Payday", "weekday"]]],
+    [ico("receipt", "mi-ic") + " Deductions & taxes", [["deductions.k401Pct", "401(k)", "num", "%"], ["deductions.benefits", "Benefits per paycheck", "num", "$"], ["taxes.fedPct", "Federal tax", "num", "%"], ["taxes.statePct", "State tax", "num", "%"], ["taxes.ssPct", "Social Security", "num", "%"], ["taxes.medicarePct", "Medicare", "num", "%"], ["taxes.sdiPct", "State disability", "num", "%"]]],
+    [ico("trend", "mi-ic") + " Time off earning", [["accrual.uptPerHour", "UPT earned per hour worked", "num", "min"], ["accrual.uptCapMin", "UPT cap", "hrs"], ["accrual.flexWeekly", "Flexible PTO each week", "hrs"], ["accrual.standardWeekly", "Standard PTO each week", "hrs"], ["accrual.flexYearGrant", "Flexible PTO grant on Jan 1", "hrs"], ["accrual.flexCapMin", "Flexible PTO cap (0 = none)", "hrs"], ["accrual.standardCapMin", "Standard PTO cap (0 = none)", "hrs"]]],
   ];
   const FREQ_NAMES = { month: "Every month", twice: "Twice a month", check: "Every paycheck", biweekly: "Every 2 weeks", bimonth: "Every 2 months", quarter: "Every 3 months", half: "Every 6 months", year: "Every year", once: "One time", custom: "Custom" };
   function setPath(o, path, v) { const k = path.split("."); let x = o; for (let i = 0; i < k.length - 1; i++) { if (!x[k[i]] || typeof x[k[i]] !== "object") x[k[i]] = {}; x = x[k[i]]; } x[k[k.length - 1]] = v; }
@@ -9670,10 +9829,10 @@
     const rem = (r, i) => `<div class="adm-row" data-rem="${i}"><input type="text" data-rk="text" value="${esc(r.text || "")}" /><span class="muted small">${esc(new Date(r.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}${r.fired ? " (done)" : ""}</span><button type="button" class="link-btn" data-rm="1">Remove</button></div>`;
     const dkeys = Object.keys(D0 || {}).sort();
     const day = (k) => { const d = D0[k] || {}; return `<div class="adm-row" data-day="${esc(k)}"><b class="small">${esc(T.fmtDate(T.dnum(k)) || k)}</b><input type="text" data-dk="kind" value="${esc(d.kind || "")}" placeholder="Kind" /><span class="muted small">${esc([d.start, d.end].filter(Boolean).join("–"))}</span><button type="button" class="link-btn" data-rm="1">Remove</button></div>`; };
-    return `<details class="adm-sec" open><summary>🧾 Bills (${(S0.bills || []).length})</summary><div id="admBills">${(S0.bills || []).map(bill).join("")}</div><button type="button" class="link-btn" id="admAddBill">+ Add a bill</button></details>
-      <details class="adm-sec"><summary>🏦 Loans taken from pay (${(S0.deductions.loans || []).length})</summary><div id="admLoans">${(S0.deductions.loans || []).map(loan).join("")}</div></details>
-      <details class="adm-sec"><summary>⏰ Reminders (${(S0.reminders || []).length})</summary>${(S0.reminders || []).map(rem).join("") || '<p class="muted small">None.</p>'}</details>
-      <details class="adm-sec"><summary>🗓️ Calendar days changed (${dkeys.length})</summary>${dkeys.map(day).join("") || '<p class="muted small">None.</p>'}</details>`;
+    return `<details class="adm-sec" open><summary>${ico("receipt", "mi-ic")} Bills (${(S0.bills || []).length})</summary><div id="admBills">${(S0.bills || []).map(bill).join("")}</div><button type="button" class="link-btn" id="admAddBill">+ Add a bill</button></details>
+      <details class="adm-sec"><summary>${ico("landmark", "mi-ic")} Loans taken from pay (${(S0.deductions.loans || []).length})</summary><div id="admLoans">${(S0.deductions.loans || []).map(loan).join("")}</div></details>
+      <details class="adm-sec"><summary>${ico("alarm", "mi-ic")} Reminders (${(S0.reminders || []).length})</summary>${(S0.reminders || []).map(rem).join("") || '<p class="muted small">None.</p>'}</details>
+      <details class="adm-sec"><summary>${ico("calendar", "mi-ic")} Calendar days changed (${dkeys.length})</summary>${dkeys.map(day).join("") || '<p class="muted small">None.</p>'}</details>`;
   }
   function adminEdit(u, data, updated, by) {
     const S0 = T.withDefaults((data || {}).S || {}), D0 = JSON.parse(JSON.stringify((data || {}).DAYS || {}));
@@ -9684,7 +9843,7 @@
       <p class="muted small">Times are hours and minutes. Percents are plain numbers (6 means 6%). Only what you change gets saved.</p>
       ${ADM_FORM.map(([title, fields], i) => `<details class="adm-sec"${i < 2 ? " open" : ""}><summary>${title}</summary><div class="grid2">${fields.map((f) => admField(f, S0)).join("")}</div></details>`).join("")}
       ${admRows(S0, D0)}
-      <details class="adm-sec"><summary>🔧 Advanced: raw data</summary><p class="muted small">S is their settings, balances, pay and bills. DAYS is each calendar day they changed. Edits here replace everything above.</p><textarea id="admJson" class="adm-json" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(JSON.stringify({ S: (data || {}).S || {}, DAYS: (data || {}).DAYS || {} }, null, 1))}</textarea></details>
+      <details class="adm-sec"><summary>${ico("wrench", "mi-ic")} Advanced: raw data</summary><p class="muted small">S is their settings, balances, pay and bills. DAYS is each calendar day they changed. Edits here replace everything above.</p><textarea id="admJson" class="adm-json" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(JSON.stringify({ S: (data || {}).S || {}, DAYS: (data || {}).DAYS || {} }, null, 1))}</textarea></details>
       <p class="wiz-err hidden" id="admErr"></p></div>`, [{ label: "Save changes", act: async () => {
         const err = (m) => { $("admErr").textContent = m; $("admErr").classList.remove("hidden"); };
         let out;
@@ -9772,7 +9931,7 @@
     document.body.classList.toggle("admin-mode", on);
     $("adminFrame").classList.toggle("hidden", !on);
     $("adminBar").classList.toggle("hidden", !on);
-    if (on) $("adminBarText").textContent = `🛠 Admin mode · #${U.adminAs.id}${U.adminAs.username ? ` ${U.adminAs.username}` : ""}`;
+    if (on) $("adminBarText").textContent = `Admin mode · #${U.adminAs.id}${U.adminAs.username ? ` ${U.adminAs.username}` : ""}`;
   }
   async function adminSave() {
     clearTimeout(admTimer); admTimer = null;
@@ -9860,7 +10019,7 @@
     {
       $("msgBody").innerHTML = `<details class="me-card"${me.username ? "" : " open"}>
         <summary class="me-sum">${avatarHtml(me, "sm")}<span class="me-nm"><b>${esc(me.username || "You")}</b> <span class="muted small">#${esc(me.id || "")}</span></span><span class="link-btn me-ed">Your profile <span class="me-chev" aria-hidden="true">▾</span></span></summary>
-        <div class="row me-pic">${avatarHtml(me, "lg")}<div><b>${esc(me.username || "#" + (me.id || ""))}</b><br><button type="button" class="link-btn" id="avChange">${me.av ? "Change picture" : "📷 Add a picture"}</button></div></div>
+        <div class="row me-pic">${avatarHtml(me, "lg")}<div><b>${esc(me.username || "#" + (me.id || ""))}</b><br><button type="button" class="link-btn" id="avChange">${me.av ? "Change picture" : ico("camera", "mi-ic") + " Add a picture"}</button></div></div>
         <div class="row"><span class="muted">Your ID</span><span class="tag" id="myTag">#${esc(me.id || "")}</span><button type="button" class="link-btn" id="copyId">Copy</button></div>
         <div class="row"><span class="muted">Username</span><input id="unameIn" type="text" maxlength="20" autocomplete="off" autocapitalize="off" placeholder="Pick one (optional)" value="${esc(me.username || "")}" /><button type="button" class="btn small" id="unameSave">Save</button></div>
         <div class="muted small">Share your username or ID so people can message you. Your username is also your name in the app. More account options are in <b>More → Settings</b>.</div>
@@ -9871,6 +10030,8 @@
     }
     await msgLoadList();
   }
+  // 12.20: a poll result or bill message starts with a marker; the chat list draws it as an icon.
+  function msgPreview(t) { const s = String(t), m = /^(📊|🧾)\s*/.exec(s); return m ? `${ico(m[1] === "📊" ? "chart" : "receipt", "mi-ic")} ${esc(s.slice(m[0].length))}` : esc(s); }
   async function msgLoadList() {
     if (simpleOn()) return;
     const r = await mapi("chats");
@@ -9886,8 +10047,8 @@
     msgSig = sig;
     msgPeople = r.chats.filter((c) => c.with).map((c) => c.with);
     el.innerHTML = r.chats.length ? r.chats.map((c) => `<button type="button" class="chat-row" data-with="${c.group ? `g:${esc(c.group.id)}` : `#${esc(c.with.id)}`}">
-        <span class="who">${c.group ? `${groupAv(c.group, "sm")}${esc(c.group.name)} <span class="muted small g-size">· ${c.group.size} ${c.group.size === 1 ? "person" : "people"}</span>` : `${avatarHtml(c.with, "sm")}${esc(msgName(c.with))}`}${c.mention ? '<span class="dot at" title="You were mentioned" aria-label="You were mentioned">@</span>' : ""}${c.unread ? `<span class="dot${c.muted && !c.mention ? " muted" : ""}">${c.unread}</span>` : ""}${c.muted ? '<span class="mute-ic" title="Muted" aria-label="Muted">🔕</span>' : ""}</span><span class="when">${esc(msgWhen(c.last.at))}</span>
-        <span class="last">${c.last.from === (U.msgMe || {}).id && !/^@|^#/.test(c.last.text) ? "You: " : ""}${esc(c.last.text || "No messages yet")}</span></button>`).join("")
+        <span class="who">${c.group ? `${groupAv(c.group, "sm")}${esc(c.group.name)} <span class="muted small g-size">· ${c.group.size} ${c.group.size === 1 ? "person" : "people"}</span>` : `${avatarHtml(c.with, "sm")}${esc(msgName(c.with))}`}${c.mention ? '<span class="dot at" title="You were mentioned" aria-label="You were mentioned">@</span>' : ""}${c.unread ? `<span class="dot${c.muted && !c.mention ? " muted" : ""}">${c.unread}</span>` : ""}${c.muted ? '<span class="mute-ic" title="Muted" aria-label="Muted">' + ico("belloff", "mi-ic") + '</span>' : ""}</span><span class="when">${esc(msgWhen(c.last.at))}</span>
+        <span class="last">${c.last.from === (U.msgMe || {}).id && !/^@|^#/.test(c.last.text) ? "You: " : ""}${c.last.text ? msgPreview(c.last.text) : "No messages yet"}</span></button>`).join("")
       : '<p class="muted">No messages yet. Enter someone\'s username or ID above to start.</p>';
   }
   async function msgShowChat(who) {
@@ -9922,7 +10083,7 @@
     if (!msgWith) return;
     const t = new Date(Date.now() + 864e5), d = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const p = pre || {};
-    openModal(`⏰ Reminder in ${msgWith.g ? msgWith.name : msgName(msgWith)}`, `<div class="group-form">
+    openModal(["alarm", `Reminder in ${msgWith.g ? msgWith.name : msgName(msgWith)}`], `<div class="group-form">
         <label>Remind everyone to…<input id="remText" type="text" maxlength="200" autocomplete="off" placeholder="Pay rent, trash night, Venmo me…" value="${esc(p.text || "")}" /></label>
         <div class="rem-when"><label>Day<input id="remDate" type="date" value="${esc(p.date || d)}" /></label><label>Time<input id="remTime" type="time" value="${esc(p.time || "09:00")}" /></label></div>
         <label>Repeat<select id="remRepeat"><option value="none">Just once</option><option value="day">Every day</option><option value="week">Every week</option><option value="month">Every month</option></select></label>
@@ -9966,7 +10127,7 @@
   }
   function msgMutePaint() {
     const b = $("msgMute"); if (!b) return;
-    b.textContent = msgMuted ? "🔕" : "🔔";
+    b.innerHTML = `<span class="ib-ic">${ico(msgMuted ? "belloff" : "bell")}</span>`;
     b.setAttribute("aria-pressed", String(msgMuted));
     b.setAttribute("aria-label", msgMuted ? "Muted. Tap to unmute this chat" : "Mute this chat");
     b.title = msgMuted ? "Muted: tap to unmute" : "Mute this chat";
@@ -9981,7 +10142,7 @@
     msgSel = null; msgSig = "";
     msgRender(Object.assign({ messages: $("msgBody")._msgs }, $("msgBody")._r));
     const t = msgReply.text.length > 70 ? msgReply.text.slice(0, 69).trimEnd() + "…" : msgReply.text;
-    $("msgReplyTxt").innerHTML = `↩️ Replying to <b>${esc(msgNameIn(m.from) === "You" ? "yourself" : msgNameIn(m.from))}</b>: ${esc(t)}`;
+    $("msgReplyTxt").innerHTML = `${ico("reply", "mi-ic")} Replying to <b>${esc(msgNameIn(m.from) === "You" ? "yourself" : msgNameIn(m.from))}</b>: ${esc(t)}`;
     $("msgReplyBar").classList.remove("hidden");
     $("msgInput").focus();
   }
@@ -10032,9 +10193,9 @@
     }
     const bub = (m) => {
       const mine = m.from === me, ty = (m.meta && m.meta.type) || "";
-      if (ty === "pollres") return `<div class="msg-rem msg-pollres" data-mid="${m.id}"><span class="rem-tag">📊 Poll result</span>${esc(m.text.replace(/^📊\s*/, ""))}<small>${esc(msgWhen(m.at))}</small></div>`;
+      if (ty === "pollres") return `<div class="msg-rem msg-pollres" data-mid="${m.id}"><span class="rem-tag">${ico("chart", "mi-ic")} Poll result</span>${esc(m.text.replace(/^📊\s*/, ""))}<small>${esc(msgWhen(m.at))}</small></div>`;
       if (m.meta && m.meta.type === "event") return `<div class="msg-event" data-mid="${m.id}">${esc(m.text)} <small>${esc(msgWhen(m.at))}</small></div>`;
-      if (m.meta && m.meta.type === "reminder") return `<div class="msg-rem" data-mid="${m.id}"><span class="rem-tag">⏰ Reminder${m.meta.repeat && m.meta.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[m.meta.repeat] || "")}` : ""}</span>${esc(m.text.replace(/^⏰\s*/, ""))}<small>Set by ${esc(m.meta.by === me ? "you" : msgName(people[m.meta.by] || (msgWith && !msgWith.g && msgWith.id === m.meta.by ? msgWith : { id: m.meta.by })))} · ${esc(msgWhen(m.at))}</small></div>`;
+      if (m.meta && m.meta.type === "reminder") return `<div class="msg-rem" data-mid="${m.id}"><span class="rem-tag">${ico("alarm", "mi-ic")} Reminder${m.meta.repeat && m.meta.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[m.meta.repeat] || "")}` : ""}</span>${esc(m.text.replace(/^⏰\s*/, ""))}<small>Set by ${esc(m.meta.by === me ? "you" : msgName(people[m.meta.by] || (msgWith && !msgWith.g && msgWith.id === m.meta.by ? msgWith : { id: m.meta.by })))} · ${esc(msgWhen(m.at))}</small></div>`;
       if (m.meta && m.meta.type === "unsent") return `<div class="msg-unsent${mine ? "" : " theirs"}" data-mid="${m.id}">${esc(nameOf(m.from))} unsent a message <small>${esc(msgWhen(m.at))}</small></div>`;
       const from = msgWith && msgWith.g && !mine ? `<span class="bub-from">${esc(msgName(people[m.from] || { id: m.from }))}</span>` : "";
       const bill = m.meta && m.meta.bill, rq = m.meta && m.meta.reply;
@@ -10044,10 +10205,10 @@
       let inner = ty === "poll" ? msgPollHtml(m, me, nameOf) : stk || msgAtHtml(m.text);
       if (bill) {
         const a = window.TBAsk.billActions(bill, tctx());
-        inner = `<span class="bill-tag">${billIconHtml(msgBillLook(bill), "xs")}${({ remind: "Bill reminder", suggest: "💡 Bill idea", share: "Shared bill" })[bill.note] || "Bill"}</span>${esc(m.text.replace(/^🧾\s*/, ""))}` +
-          (mine ? "" : `<span class="bill-acts">${a.have ? '<button type="button" disabled>✅ In your bills</button>' : `<button type="button" data-askq="${esc(a.add)}">➕ Add to my bills</button>`}<button type="button" data-askq="${esc(a.remind)}">⏰ Remind me</button></span>`);
+        inner = `<span class="bill-tag">${billIconHtml(msgBillLook(bill), "xs")}${({ remind: "Bill reminder", suggest: "Bill idea", share: "Shared bill" })[bill.note] || "Bill"}</span>${esc(m.text.replace(/^🧾\s*/, ""))}` +
+          (mine ? "" : `<span class="bill-acts">${a.have ? '<button type="button" disabled>' + ico("check", "mi-ic") + ' In your bills</button>' : `<button type="button" data-askq="${esc(a.add)}">${ico("plus", "mi-ic")} Add to my bills</button>`}<button type="button" data-askq="${esc(a.remind)}">${ico("alarm", "mi-ic")} Remind me</button></span>`);
       }
-      let h = `<div class="bub${mine ? " mine" : ""}${bill ? " bill" : ""}${ty === "poll" ? " poll" : ""}${stk ? " sticker" : ""}" data-mid="${m.id}">${from}${quote}${m.pinned ? "📌 " : ""}${inner}<small>${esc(msgWhen(m.at))}${m.edited ? " · Edited" : ""}</small></div>`;
+      let h = `<div class="bub${mine ? " mine" : ""}${bill ? " bill" : ""}${ty === "poll" ? " poll" : ""}${stk ? " sticker" : ""}" data-mid="${m.id}">${from}${quote}${m.pinned ? ico("pin", "mi-ic") + " " : ""}${inner}<small>${esc(msgWhen(m.at))}${m.edited ? " · Edited" : ""}</small></div>`;
       if (!mine) {
         // Their picture sits by the last message in a row from them; earlier ones keep the space.
         const nx = r.messages[r.messages.indexOf(m) + 1], last = !nx || nx.from !== m.from || msgNotBub(nx) || (nx.meta && nx.meta.type === "unsent");
@@ -10071,18 +10232,18 @@
         const myRe = (m.re || {})[me] || "", fresh = mine && Date.now() - m.at < editMs;
         h += `<div class="bub-react${side}" role="group" aria-label="React to this message">${reacts.map((e) => `<button type="button" data-react="${esc(e)}" data-rmid="${m.id}" aria-pressed="${myRe === e}"${myRe === e ? ' class="on"' : ""}>${esc(e)}</button>`).join("")}</div>`;
         if (re.length) h += `<div class="bub-who${side}">${re.map((id) => `${esc(m.re[id])} ${esc(nameOf(id))}`).join(" · ")}</div>`;
-        h += `<div class="bub-acts${side}"><button type="button" data-reply="${m.id}">↩️ Reply</button><button type="button" data-pin="${m.id}" data-on="${m.pinned ? 0 : 1}">${m.pinned ? "Unpin" : "📌 Pin"}</button>${ty ? "" : `<button type="button" data-copy="${m.id}">Copy</button><button type="button" data-mkev="${m.id}">📅 Add to calendar</button>`}${mine ? (fresh ? `${ty ? "" : `<button type="button" data-edit="${m.id}">Edit</button>`}<button type="button" data-unsend="${m.id}">Unsend</button>` : `<button type="button" data-del="${m.id}">Delete</button>`) : ""}</div>`;
+        h += `<div class="bub-acts${side}"><button type="button" data-reply="${m.id}">${ico("reply", "mi-ic")} Reply</button><button type="button" data-pin="${m.id}" data-on="${m.pinned ? 0 : 1}">${ico("pin", "mi-ic")} ${m.pinned ? "Unpin" : "Pin"}</button>${ty ? "" : `<button type="button" data-copy="${m.id}">Copy</button><button type="button" data-mkev="${m.id}">${ico("calplus", "mi-ic")} Add to calendar</button>`}${mine ? (fresh ? `${ty ? "" : `<button type="button" data-edit="${m.id}">Edit</button>`}<button type="button" data-unsend="${m.id}">Unsend</button>` : `<button type="button" data-del="${m.id}">Delete</button>`) : ""}</div>`;
       }
       return h;
     };
     const body = $("msgBody");
     const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
     const rems = r.reminders || [];
-    const remBox = rems.length ? `<details class="rems"${msgRemOpen ? " open" : ""}><summary>⏰ ${rems.length} reminder${rems.length === 1 ? "" : "s"} set · next ${esc(rems[0].when)}</summary>${rems.map((x) => `<div class="rem-row"><span><b>${esc(x.text)}</b><small>${esc(x.when)}${x.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[x.repeat])}` : ""} · set by ${esc(x.by === me ? "you" : msgName(people[x.by] || (msgWith && !msgWith.g && msgWith.id === x.by ? msgWith : { id: x.by })))}</small></span><button type="button" class="link-btn" data-rcancel="${esc(x.id)}">Cancel</button></div>`).join("")}</details>` : "";
+    const remBox = rems.length ? `<details class="rems"${msgRemOpen ? " open" : ""}><summary>${ico("alarm", "mi-ic")} ${rems.length} reminder${rems.length === 1 ? "" : "s"} set · next ${esc(rems[0].when)}</summary>${rems.map((x) => `<div class="rem-row"><span><b>${esc(x.text)}</b><small>${esc(x.when)}${x.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[x.repeat])}` : ""} · set by ${esc(x.by === me ? "you" : msgName(people[x.by] || (msgWith && !msgWith.g && msgWith.id === x.by ? msgWith : { id: x.by })))}</small></span><button type="button" class="link-btn" data-rcancel="${esc(x.id)}">Cancel</button></div>`).join("")}</details>` : "";
     // 12.19: your messages waiting to be sent later (only you see them): send one now or cancel it.
     const lats = r.later || [];
-    const latBox = lats.length ? `<details class="rems laters"${msgLatOpen ? " open" : ""}><summary>📨 ${lats.length === 1 ? "1 message waiting to send" : `${lats.length} messages waiting · next ${esc(msgWhen(lats[0].at))}`}</summary>${lats.map((x) => `<div class="rem-row"><span class="rem-tx"><b>${esc(x.text)}</b><small>${esc(msgWhen(x.at))}${x.meta && x.meta.reply ? " · a reply" : ""} · only you can see this</small></span><span class="lat-acts"><button type="button" class="link-btn" data-lsend="${esc(x.id)}">Send now</button><button type="button" class="link-btn danger" data-lcancel="${esc(x.id)}">Cancel</button></span></div>`).join("")}</details>` : "";
-    body.innerHTML = remBox + latBox + (pins.length ? `<div class="pins"><b>📌 Pinned (${pins.length}/${r.pins || 10})</b>${pins.map((m) => `<div>${esc(m.text)}</div>`).join("")}</div>` : "") +
+    const latBox = lats.length ? `<details class="rems laters"${msgLatOpen ? " open" : ""}><summary>${ico("send", "mi-ic")} ${lats.length === 1 ? "1 message waiting to send" : `${lats.length} messages waiting · next ${esc(msgWhen(lats[0].at))}`}</summary>${lats.map((x) => `<div class="rem-row"><span class="rem-tx"><b>${esc(x.text)}</b><small>${esc(msgWhen(x.at))}${x.meta && x.meta.reply ? " · a reply" : ""} · only you can see this</small></span><span class="lat-acts"><button type="button" class="link-btn" data-lsend="${esc(x.id)}">Send now</button><button type="button" class="link-btn danger" data-lcancel="${esc(x.id)}">Cancel</button></span></div>`).join("")}</details>` : "";
+    body.innerHTML = remBox + latBox + (pins.length ? `<div class="pins"><b>${ico("pin", "mi-ic")} Pinned (${pins.length}/${r.pins || 10})</b>${pins.map((m) => `<div>${esc(m.text)}</div>`).join("")}</div>` : "") +
       `<div class="bubbles">${r.messages.length ? r.messages.map(bub).join("") : '<p class="muted">Say hi! 👋</p>'}</div>
       <div class="keep-note">Each chat keeps the last ${r.keep || 100} messages plus ${r.pins || 10} pinned. Press and hold a message to reply, react, pin or copy it, or add it to your calendar. Your own can be edited or unsent for ${r.editMin || 15} minutes.</div>`;
     body._msgs = r.messages; body._r = { keep: r.keep, pins: r.pins, reminders: r.reminders, seen: r.seen, editMin: r.editMin, reacts: r.reacts, later: r.later, muted: r.muted }; body._rems = rems;
@@ -10119,7 +10280,7 @@
       return `<button type="button" class="poll-opt${mine === i ? " on" : ""}${win ? " win" : ""}" data-vote="${i}" data-vmid="${m.id}" aria-pressed="${mine === i}"${p.closed ? " disabled" : ""} style="--p:${pct}%"><span class="po-row"><span class="po-txt">${mine === i ? "✓ " : ""}${esc(o)}</span><b>${l.length}</b></span>${l.length ? `<span class="po-who">${esc(l.map(nameOf).join(", "))}</span>` : ""}</button>`;
     }).join("");
     const when = p.closed ? "Closed" : p.ends ? `Closes ${msgWhen(p.ends)}` : "Open";
-    return `<span class="poll-q">📊 ${esc(x.q || "")}</span><span class="poll-opts">${rows}</span><span class="poll-foot">${ids.length} vote${ids.length === 1 ? "" : "s"} · ${esc(when)}${!p.closed && m.from === me ? ` <button type="button" class="link-btn" data-pclose="${m.id}">Close poll</button>` : ""}</span>`;
+    return `<span class="poll-q">${ico("chart", "mi-ic")} ${esc(x.q || "")}</span><span class="poll-opts">${rows}</span><span class="poll-foot">${ids.length} vote${ids.length === 1 ? "" : "s"} · ${esc(when)}${!p.closed && m.from === me ? ` <button type="button" class="link-btn" data-pclose="${m.id}">Close poll</button>` : ""}</span>`;
   }
   // 12.19: a Timely sticker: a character with a face ("bao:love"), drawn here.
   function ownKey(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -10138,7 +10299,7 @@
       $("stkChars").innerHTML = TB.CHAR_ORDER.map((c) => `<button type="button" class="stk-ch${c === stkChar ? " on" : ""}" data-stkc="${c}" aria-pressed="${c === stkChar}" aria-label="${esc(TB.CHARS[c].name)}" title="${esc(TB.CHARS[c].name)}">${TB.svg({ char: c, mood: "happy", noHoliday: true, cls: "stk-mini" })}</button>`).join("");
       $("stkFaces").innerHTML = TB.MOOD_ORDER.map((md) => `<button type="button" class="stk-face" data-stk="${stkChar}:${md}" aria-label="Send ${esc(TB.CHARS[stkChar].name)}, ${esc(TB.MOODS[md].toLowerCase())}">${TB.svg({ char: stkChar, mood: md, noHoliday: true, cls: "stk-pick" })}<small>${esc(TB.MOODS[md])}</small></button>`).join("");
     };
-    openModal("🙂 Send a sticker", `<div class="stk-sheet"><div class="stk-chars" id="stkChars" role="group" aria-label="Character"></div><div class="stk-faces" id="stkFaces"></div><p class="muted small">Tap a face to send it.</p></div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }]);
+    openModal(["react", "Send a sticker"], `<div class="stk-sheet"><div class="stk-chars" id="stkChars" role="group" aria-label="Character"></div><div class="stk-faces" id="stkFaces"></div><p class="muted small">Tap a face to send it.</p></div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }]);
     paint();
     $("stkChars").onclick = (e) => { const b = e.target.closest("[data-stkc]"); if (b) { stkChar = b.dataset.stkc; paint(); } };
     $("stkFaces").onclick = async (e) => {
@@ -10157,10 +10318,10 @@
   function msgPollModal() {
     if (!msgWith) return;
     const w = msgWith, inp = (i) => `<input class="poll-in" type="text" maxlength="60" autocomplete="off" placeholder="Choice ${i}" aria-label="Choice ${i}" />`;
-    openModal("📊 New poll", `<div class="group-form poll-form">
+    openModal(["chart", "New poll"], `<div class="group-form poll-form">
         <label>Question<input id="pollQ" type="text" maxlength="140" autocomplete="off" placeholder="Pizza or tacos?" /></label>
         <div class="poll-ins" id="pollOpts">${inp(1)}${inp(2)}</div>
-        <button type="button" class="link-btn" id="pollAdd">➕ Add a choice</button>
+        <button type="button" class="link-btn" id="pollAdd">${ico("plus", "mi-ic")} Add a choice</button>
         <label>Closes<select id="pollEnds"><option value="">When I close it</option><option value="60">In 1 hour</option><option value="180">In 3 hours</option><option value="1440">In 1 day</option><option value="4320">In 3 days</option><option value="10080">In 1 week</option><option value="pick">Pick a day and time…</option></select></label>
         <div class="rem-when hidden" id="pollPick"><label>Day<input id="pollDate" type="date" value="${msgTomorrow()}" /></label><label>Time<input id="pollTime" type="time" value="18:00" /></label></div>
         <p class="muted small">Everyone in the chat picks one choice and can change it, and everyone sees who picked what. When it closes, ${esc(botName())} posts the result here.</p>
@@ -10196,7 +10357,7 @@
     if (msgEditing) { toast("Save or cancel your edit first."); return; }
     if (!text) { toast("Type your message first, then tap Send later."); $("msgInput").focus(); return; }
     const w = msgWith, rp = msgReply;
-    openModal("📨 Send later", `<div class="group-form">
+    openModal(["send", "Send later"], `<div class="group-form">
         <div class="later-prev">${esc(text)}</div>
         <label>Send it<select id="latWhen"><option value="60">In 1 hour</option><option value="180">In 3 hours</option><option value="tom9" selected>Tomorrow at 9 AM</option><option value="pick">Pick a day and time…</option></select></label>
         <div class="rem-when hidden" id="latPick"><label>Day<input id="latDate" type="date" value="${msgTomorrow()}" /></label><label>Time<input id="latTime" type="time" value="09:00" /></label></div>
@@ -10225,12 +10386,12 @@
     let h = { note: "", q: "", replies: [] };
     if (last && last.from !== me) { try { h = window.TBAsk.msgHelp(last.text, tctx(), last.meta); } catch (_) {} }
     const help = $("msgHelp");
-    const billBtns = h.bill && !(last.meta && last.meta.bill) ? `${h.add ? ` <button type="button" data-askq="${esc(h.add)}">➕ Add it</button>` : ""} <button type="button" data-askq="${esc(h.remind)}">⏰ Remind me</button>` : "";
+    const billBtns = h.bill && !(last.meta && last.meta.bill) ? `${h.add ? ` <button type="button" data-askq="${esc(h.add)}">${ico("plus", "mi-ic")} Add it</button>` : ""} <button type="button" data-askq="${esc(h.remind)}">${ico("alarm", "mi-ic")} Remind me</button>` : "";
     help.innerHTML = h.note ? `${timely("")}<div>${esc(h.note)}${h.q ? ` <button type="button" data-askq="${esc(h.q)}">Ask Timely →</button>` : ""}${billBtns}</div>` : "";
     help.classList.toggle("hidden", !h.note);
     const chips = (last && last.from !== me ? h.replies : []).map((x) => ({ label: x, fill: x }))
-      .concat([{ label: "⏰ Reminder", share: "remind" }, { label: "📨 Send later", share: "later" }, { label: "📊 Poll", share: "poll" }, { label: "🙂 Sticker", share: "sticker" }, { label: "🧾 Bill", share: "bill" }, { label: "📅 Share my week", share: "week" }, { label: "🏖️ Next day off", share: "off" }, { label: "🕓 When I get off", share: "getoff" }]);
-    $("msgChips").innerHTML = chips.map((c) => `<button type="button" ${c.share ? `data-share="${c.share}"` : `data-fill="${esc(c.fill)}"`}>${esc(c.label)}</button>`).join("");
+      .concat([{ ic: "alarm", label: "Reminder", share: "remind" }, { ic: "send", label: "Send later", share: "later" }, { ic: "chart", label: "Poll", share: "poll" }, { ic: "react", label: "Sticker", share: "sticker" }, { ic: "receipt", label: "Bill", share: "bill" }, { ic: "calendar", label: "Share my week", share: "week" }, { ic: "couch", label: "Next day off", share: "off" }, { ic: "clock", label: "When I get off", share: "getoff" }]);
+    $("msgChips").innerHTML = chips.map((c) => `<button type="button" ${c.share ? `data-share="${c.share}"` : `data-fill="${esc(c.fill)}"`}>${c.ic ? ico(c.ic, "mi-ic") + " " : ""}${esc(c.label)}</button>`).join("");
     $("msgChips").classList.remove("hidden");
   }
   // 12.14: your reaction shows at once; the same one again takes it back. Then the server's copy.
@@ -10356,7 +10517,7 @@
       if (b.dataset.share === "sticker") { msgStickerModal(); return; }
       if (b.dataset.share === "bill") {
         const list = (S.bills || []).filter((x) => x.name).slice(0, 10);
-        $("msgChips").innerHTML = list.map((x) => `<button type="button" data-pickbill="${esc(x.id)}">${billIconHtml(x, "xs")}${esc(x.name)}</button>`).join("") + '<button type="button" data-billtype="1">✏️ Type one</button>' + back;
+        $("msgChips").innerHTML = list.map((x) => `<button type="button" data-pickbill="${esc(x.id)}">${billIconHtml(x, "xs")}${esc(x.name)}</button>`).join("") + '<button type="button" data-billtype="1">' + ico("pencil", "mi-ic") + ' Type one</button>' + back;
         return;
       }
       if (b.dataset.billback) { msgHelpRender($("msgBody")._msgs || []); return; }
@@ -10364,7 +10525,7 @@
       if (b.dataset.pickbill) {
         msgPick = (S.bills || []).find((x) => x.id === b.dataset.pickbill);
         if (!msgPick) return;
-        $("msgChips").innerHTML = `<button type="button" data-billnote="remind">⏰ Remind them</button><button type="button" data-billnote="suggest">💡 Suggest it</button><button type="button" data-billnote="share">📤 Just share it</button>${back}`;
+        $("msgChips").innerHTML = `<button type="button" data-billnote="remind">${ico("alarm", "mi-ic")} Remind them</button><button type="button" data-billnote="suggest">${ico("bulb", "mi-ic")} Suggest it</button><button type="button" data-billnote="share">${ico("share", "mi-ic")} Just share it</button>${back}`;
         return;
       }
       if (b.dataset.billnote && msgPick) {
@@ -10615,7 +10776,7 @@
     $("msgForm").classList.add("hidden"); $("msgHelp").classList.add("hidden"); $("msgChips").classList.add("hidden"); $("msgInfo").classList.add("hidden"); $("msgMute").classList.add("hidden"); $("msgAt").classList.add("hidden");
     $("msgTitle").innerHTML = groupAv(g, "xs") + esc(g.name);
     $("msgBody").innerHTML = `<div class="group-form">
-      <div class="row me-pic g-pic">${groupAv(g, "lg")}<button type="button" class="link-btn" data-gpic="1">${g.av ? "Change group picture" : "📷 Add a group picture"}</button></div>
+      <div class="row me-pic g-pic">${groupAv(g, "lg")}<button type="button" class="link-btn" data-gpic="1">${g.av ? "Change group picture" : ico("camera", "mi-ic") + " Add a group picture"}</button></div>
       <form id="gRename" class="new-chat"><input id="gNameIn" type="text" maxlength="30" autocomplete="off" value="${esc(g.name)}" aria-label="Group name" /><button class="btn small" type="submit">Rename</button></form>
       <div class="muted small">${g.members.length} ${g.members.length === 1 ? "person" : "people"}</div>
       <div class="g-members">${g.members.map((p) => `<div class="g-member"><span>${avatarHtml(p, "xs")}${esc(msgName(p))}${p.id === me ? " (you)" : ""}${p.id === g.owner ? ' <span class="muted small">· made the group</span>' : ""}${p.moff ? ' <span class="chip muted moff-chip">Messages off</span>' : ""}</span>${p.id === me ? `<button type="button" class="link-btn danger" data-gremove="${esc(p.id)}">Leave</button>` : owner ? `<button type="button" class="link-btn danger" data-gremove="${esc(p.id)}" data-gname="${esc(msgName(p))}">Remove</button>` : ""}</div>`).join("")}</div>
@@ -10706,45 +10867,53 @@
   function deviceKey() { if (!U.dev) { U.dev = { id: rand(20), secret: rand(32) }; write(KEY_U, U); } return U.dev; }
   function keyBytes(b64) { const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4)); return Uint8Array.from(s, (c) => c.charCodeAt(0)); }
   /* ---------- notification settings: which kinds come to the phone, and quiet hours ---------- */
-  // Saved with your data, so both your devices use the same settings. Turned-off kinds still show in the 🔔 list.
+  // Saved with your data, so both your devices use the same settings. Turned-off kinds still show in the Notifications list.
   const NOTIF_KINDS = [
-    ["msg", "💬", "Messages", "When someone messages you"],
-    ["group", "👥", "Group chats", "New messages in your groups"],
-    ["sbill", "🧾", "Shared bills", "When a bill you share is paid, added or removed. Changes only show in 🔔"],
-    ["sevent", "📅", "Shared events", "When someone shares an event with you, or deletes one. Changes only show in 🔔"],
-    ["sjar", "🫙", "Shared savings jars", "When someone shares a jar with you, fills one or deletes one. Money in and out only shows in 🔔"],
-    ["iou", "🤝", "Borrowed Funds", "When an entry shared with you changes"],
-    ["due", "📅", "Bill due dates", "7, 3 and 1 days before, and on the day, at noon"],
-    ["rem", "⏰", "Reminders", "The ones you set with Timely"],
-    ["shift", "🕒", "Shift starting soon", "Before each shift, with a warning when your UPT is low"],
-    ["pay", "💵", "Payday", "At 9 AM on payday"],
-    ["admin", "📣", "From the Admin", "Notes and messages to everyone"],
-    ["sec", "🔐", "Sign-in alerts", "When your account signs in on another device"],
-    ["prob", "🐞", "Problem reports", "Errors and reports from people's devices and the server (Admin only)"],
+    ["msg", "chat", "Messages", "When someone messages you"],
+    ["group", "users", "Group chats", "New messages in your groups"],
+    ["sbill", "receipt", "Shared bills", "When a bill you share is paid, added or removed. Changes only show in the Notifications list"],
+    ["sevent", "calstar", "Shared events", "When someone shares an event with you, or deletes one. Changes only show in the Notifications list"],
+    ["sjar", "jar", "Shared savings jars", "When someone shares a jar with you, fills one or deletes one. Money in and out only shows in the Notifications list"],
+    ["iou", "coins", "Borrowed Funds", "When an entry shared with you changes"],
+    ["due", "calendar", "Bill due dates", "7, 3 and 1 days before, and on the day, at noon"],
+    ["rem", "alarm", "Reminders", "The ones you set with Timely"],
+    ["shift", "clock", "Shift starting soon", "Before each shift, with a warning when your UPT is low"],
+    ["pay", "cash", "Payday", "At 9 AM on payday"],
+    ["admin", "mega", "From the Admin", "Notes and messages to everyone"],
+    ["sec", "shield", "Sign-in alerts", "When your account signs in on another device"],
+    ["prob", "bug", "Problem reports", "Errors and reports from people's devices and the server (Admin only)"],
   ];
   const hmMin = (v) => { const m = /^(\d\d):(\d\d)$/.exec(v || ""); return m ? +m[1] * 60 + +m[2] : null; };
   function np() {
     const p = S.notifPrefs && typeof S.notifPrefs === "object" ? S.notifPrefs : {}, q = p.quiet || {};
     const night = (S.schedule || {}).kind === "night";
     return { off: Array.isArray(p.off) ? p.off.filter((k) => NOTIF_KINDS.some((x) => x[0] === k)) : [], lead: [15, 30, 60, 120].includes(+p.lead) ? +p.lead : 60,
-      lowUpt: [0, 120, 240, 480, 600].includes(+p.lowUpt) ? +p.lowUpt : 240, payAmt: !!p.payAmt,
+      lowUpt: [0, 120, 240, 480, 600].includes(+p.lowUpt) ? +p.lowUpt : 240, payAmt: !!p.payAmt, priv: !!p.priv, wq: !!p.wq,
       quiet: { on: !!q.on, from: hmMin(q.from) != null ? q.from : night ? "07:00" : "22:00", to: hmMin(q.to) != null ? q.to : night ? "15:00" : "07:00", rem: q.rem !== false } };
   }
   // Only what changed is saved, so a change here combines cleanly with one made on your other device.
   function npSet(change) { S.notifPrefs = Object.assign({}, S.notifPrefs && typeof S.notifPrefs === "object" ? S.notifPrefs : {}, change); save(); queueSync(true); }
   const notifWants = (kind) => !np().off.includes(kind);
   // Quiet right now (on this phone's clock)? Reminders can come through anyway.
+  // 12.20: with Quiet during shifts, also while you're at work (your reminders and the shift heads-up still come).
   function quietNow(kind) {
-    const q = np().quiet;
+    const p = np(), q = p.quiet;
+    if (p.wq && kind !== "rem" && kind !== "shift" && workQuietOk()) { const now = Date.now(); if (workWins().some((w) => now >= w[0] && now < w[1])) return true; }
     if (!q.on || (kind === "rem" && q.rem)) return false;
     const d = new Date(), m = d.getHours() * 60 + d.getMinutes(), a = hmMin(q.from), b = hmMin(q.to);
     return a < b ? m >= a && m < b : m >= a || m < b;
   }
+  // Simple mode has no shift times, so Quiet during shifts isn't there.
+  const workQuietOk = () => !!S.setupDone && !simpleOn() && !U.adminAs;
+  const workWins = () => T.workWindows(S, DAYS, today(), Date.now());
   function prefsForServer() {
     const p = np();
     let tz = "America/Los_Angeles";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (_) { /* old browser */ }
-    return { off: p.off, quiet: p.quiet.on && p.quiet.from !== p.quiet.to ? { from: p.quiet.from, to: p.quiet.to, rem: p.quiet.rem } : null, tz };
+    const out = { off: p.off, quiet: p.quiet.on && p.quiet.from !== p.quiet.to ? { from: p.quiet.from, to: p.quiet.to, rem: p.quiet.rem } : null, tz };
+    if (p.priv) out.priv = true; // 12.20
+    if (p.wq && workQuietOk()) out.work = workWins();
+    return out;
   }
   // Heads-ups sent by the server at the right time, even with the app closed: before each shift (the next 2 weeks)
   // and on the next paydays. Turned-off kinds aren't sent at all.
@@ -10807,6 +10976,7 @@
   function notify(title, body, kind) {
     if (!S.notify || !canNotify() || Notification.permission !== "granted") return;
     if (kind && (!notifWants(kind) || quietNow(kind))) return;
+    if (np().priv) { title = T.hideAmounts(title); body = T.hideAmounts(body); } // 12.20: Private alerts
     const opt = { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "timely-" + Date.now() };
     const plain = () => { try { new Notification(title, opt); } catch (_) {} };
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
@@ -10818,10 +10988,10 @@
     if (!canNotify()) {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       return ios && !window.navigator.standalone
-        ? "<br>📱 On iPhone, notifications only work from the Home Screen app: tap <b>Share → Add to Home Screen</b>, open it from there, then say “notifications on” again. Until then you'll still get my red badge and pop-ups."
+        ? "<br>" + ico("phone", "mi-ic") + " On iPhone, notifications only work from the Home Screen app: tap <b>Share → Add to Home Screen</b>, open it from there, then say “notifications on” again. Until then you'll still get my red badge and pop-ups."
         : "<br>This browser can't show notifications, but you'll still get my red badge and pop-ups.";
     }
-    if (Notification.permission === "denied") return "<br>⚠️ Notifications are blocked for this site. Turn them on in your browser or phone settings, then say “notifications on” again.";
+    if (Notification.permission === "denied") return "<br>" + ico("alert", "mi-ic") + " Notifications are blocked for this site. Turn them on in your browser or phone settings, then say “notifications on” again.";
     if (Notification.permission === "default") {
       try {
         let done = false;
@@ -10841,14 +11011,14 @@
     let msg, can = true, on = false;
     if (!canNotify()) {
       can = false;
-      msg = ios && !home ? "📱 On iPhone, phone notifications only work from the Home Screen app. In Safari tap <b>Share → Add to Home Screen</b>, open the site from that new icon, log in, then turn this on there."
+      msg = ios && !home ? ico("phone", "mi-ic") + " On iPhone, phone notifications only work from the Home Screen app. In Safari tap <b>Share → Add to Home Screen</b>, open the site from that new icon, log in, then turn this on there."
         : "This browser can't show notifications. Try Chrome or Safari, or add the site to your Home Screen.";
     } else if (Notification.permission === "denied") {
       can = false;
-      msg = ios ? "⚠️ Notifications are blocked. On iPhone go to <b>Settings → Notifications → Timely</b> and turn on <b>Allow Notifications</b>, then come back here." : "⚠️ Notifications are blocked for this site. Allow them in your browser's site settings (tap the icon next to the web address), then come back here.";
+      msg = ios ? ico("alert", "mi-ic") + " Notifications are blocked. On iPhone go to <b>Settings → Notifications → Timely</b> and turn on <b>Allow Notifications</b>, then come back here." : ico("alert", "mi-ic") + " Notifications are blocked for this site. Allow them in your browser's site settings (tap the icon next to the web address), then come back here.";
     } else {
       on = !!S.notify && Notification.permission === "granted";
-      msg = on ? (U.push ? "✅ On. Reminders and messages will show up on this phone, even when the site is closed." : "✅ On while the site is open. If they don't come when the site is closed, turn this off and on again.") : "Off. Turn it on and your phone will ask you to allow notifications.";
+      msg = on ? (U.push ? ico("check", "mi-ic") + " On. Reminders and messages will show up on this phone, even when the site is closed." : ico("check", "mi-ic") + " On while the site is open. If they don't come when the site is closed, turn this off and on again.") : "Off. Turn it on and your phone will ask you to allow notifications.";
     }
     t.checked = on; t.disabled = !can;
     $("notifStatus").innerHTML = msg;
@@ -10867,19 +11037,25 @@
       const extra = k === "shift" && want ? `<div class="np-extra"><label>Heads-up <select data-np="lead">${[[15, "15 minutes"], [30, "30 minutes"], [60, "1 hour"], [120, "2 hours"]].map(([v, l]) => opt(v, l, p.lead)).join("")}</select> before</label>
           <label>Warn when UPT is under <select data-np="lowUpt">${[[0, "never"], [120, "2 hours"], [240, "4 hours"], [480, "8 hours"], [600, "10 hours"]].map(([v, l]) => opt(v, l, p.lowUpt)).join("")}</select></label></div>`
         : k === "pay" && want ? `<div class="np-extra"><label class="np-check"><input type="checkbox" data-np="payAmt"${p.payAmt ? " checked" : ""} /> Show my estimated take-home in it</label></div>` : "";
-      return `<div class="np-row${want ? "" : " off"}"><label class="np-main"><span class="np-ic" aria-hidden="true">${ic}</span><span class="np-txt"><b>${name}</b><small>${sub}</small></span>
+      return `<div class="np-row${want ? "" : " off"}"><label class="np-main"><span class="np-ic" aria-hidden="true">${ico(ic)}</span><span class="np-txt"><b>${name}</b><small>${sub}</small></span>
         <input type="checkbox" role="switch" data-kind="${k}"${want ? " checked" : ""} /><i aria-hidden="true"></i></label>${extra}</div>`;
     };
     const q = p.quiet;
+    // 12.20: Private alerts, and Quiet during shifts (not in Simple mode: it has no shift times).
+    const sw = (f, ic, name, sub, on) => `<div class="np-row${on ? "" : " off"}"><label class="np-main"><span class="np-ic" aria-hidden="true">${ico(ic)}</span><span class="np-txt"><b>${name}</b><small>${sub}</small></span>
+        <input type="checkbox" role="switch" data-np="${f}"${on ? " checked" : ""} /><i aria-hidden="true"></i></label></div>`;
     el.innerHTML = `<div class="acct-h2">Notify me about</div>
       <div class="np-list">${NOTIF_KINDS.map(row).join("")}</div>
+      <div class="acct-h2">Privacy</div>
+      ${sw("priv", "lock", "Private alerts", "Leave dollar amounts out of phone notifications, like “Rent ($•••) is due”. The Notifications list in the app still shows them", p.priv)}
       <div class="acct-h2">Quiet hours</div>
-      <div class="np-row${q.on ? "" : " off"}"><label class="np-main"><span class="np-ic" aria-hidden="true">🌙</span><span class="np-txt"><b>Quiet hours</b><small>Notifications wait, then come as one summary when quiet hours end</small></span>
+      <div class="np-row${q.on ? "" : " off"}"><label class="np-main"><span class="np-ic" aria-hidden="true">${ico("moon")}</span><span class="np-txt"><b>Quiet hours</b><small>Notifications wait, then come as one summary when quiet hours end</small></span>
         <input type="checkbox" role="switch" data-np="quietOn"${q.on ? " checked" : ""} /><i aria-hidden="true"></i></label>
         ${q.on ? `<div class="np-extra np-times"><label>From <input type="time" data-np="from" value="${esc(q.from)}" /></label><label>to <input type="time" data-np="to" value="${esc(q.to)}" /></label>
           <label class="np-check"><input type="checkbox" data-np="rem"${q.rem ? " checked" : ""} /> Let my reminders through</label>
           ${(S.schedule || {}).kind === "night" ? '<small class="muted">Night shift: set it to when you sleep, like 7:00 AM to 3:00 PM.</small>' : ""}</div>` : ""}</div>
-      <p class="muted small">These are saved with your account, so your other device uses them too. Everything still shows in the 🔔 list in the app.</p>`;
+      ${workQuietOk() ? sw("wq", "work", "Quiet during shifts", "Notifications wait while you're at work, then come as one summary when your shift ends. Your reminders still come through", p.wq) : ""}
+      <p class="muted small">These are saved with your account, so your other device uses them too. Everything still shows in the Notifications list in the app.</p>`;
   }
   function wireNotifPrefs() {
     const el = $("notifPrefs"); if (!el) return;
@@ -10887,7 +11063,7 @@
       const x = e.target, k = x.dataset.kind, f = x.dataset.np, p = np();
       if (k) { const off = p.off.filter((y) => y !== k); if (!x.checked) off.push(k); npSet({ off }); }
       else if (f === "lead" || f === "lowUpt") npSet({ [f]: +x.value });
-      else if (f === "payAmt") npSet({ payAmt: x.checked });
+      else if (f === "payAmt" || f === "priv" || f === "wq") npSet({ [f]: x.checked });
       else if (f === "quietOn") npSet({ quiet: Object.assign({}, p.quiet, { on: x.checked }) });
       else if (f === "rem") npSet({ quiet: Object.assign({}, p.quiet, { rem: x.checked }) });
       else if ((f === "from" || f === "to") && hmMin(x.value) != null) npSet({ quiet: Object.assign({}, p.quiet, { [f]: x.value }) });
@@ -10941,7 +11117,7 @@
   }
   // Returns false when it can't show right now (a window or the chat is open).
   function showBubble(msg, ms) {
-    if (modal || chatOpen() || ($("tour") && !$("tour").classList.contains("hidden"))) return false;
+    if (simpleOn() || modal || chatOpen() || ($("tour") && !$("tour").classList.contains("hidden"))) return false; // 12.20: no button to talk from in Simple mode
     $("tBubbleText").textContent = msg;
     const b = $("tBubble"); fabTuck(false); b.classList.remove("hidden", "out");
     placeBubble();
@@ -11017,6 +11193,7 @@
     if (!undoStack[id]) return false;
     restore(undoStack[id]);
     delete undoStack[id];
+    undoDone(id);
     chat.forEach((x) => { if (x.undoId === id) x.undone = true; });
     refreshAll();
     return true;
@@ -11062,8 +11239,9 @@
     // "When can I leave?" answers get UPT / Flexible / Standard switches that redo the answer.
     if (r.banks) msg.banks = { q, memo: JSON.parse(JSON.stringify(U.memo || {})) };
     if (r.undo) {
-      msg.html = undo() ? "Undid the last change." : "There's nothing to undo right now.";
-      msg.chips = [];
+      const u = undoLast(r.undoWhat);
+      msg.html = u.html;
+      msg.chips = u.more ? ["Undo the one before"] : [];
     }
     if (r.apply) {
       const id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -11079,7 +11257,7 @@
           if (JSON.stringify(S) === s0) delete undoStack[id]; // nothing else changed: nothing to undo
         }
         if (S.theme !== th0 && THEMES[S.theme]) setLook({ theme: S.theme });
-        if (undoStack[id]) msg.undoId = id;
+        if (undoStack[id]) { msg.undoId = id; undoNote({ kind: "timely", uid: id }); }
       } catch (err) {
         restore(undoStack[id]);
         delete undoStack[id];
@@ -11392,9 +11570,10 @@
     $("modalWrap").classList.remove("srch-mode");
     document.body.classList.toggle("wizard-mode", !!required);
     $("modalClose").classList.toggle("hidden", !!required);
-    $("modalTitle").textContent = title;
+    // 12.20: a title can be [icon, text], so it gets a drawn icon in place of an emoji.
+    if (Array.isArray(title)) $("modalTitle").innerHTML = `${ico(title[0], "mi-ic")} ${esc(title[1])}`; else $("modalTitle").textContent = title;
     $("modalBody").innerHTML = body;
-    $("modalBtns").innerHTML = buttons.map((b, i) => `<button type="button" class="btn ${b.cls || ""}" data-mb="${i}">${esc(b.label)}</button>`).join("");
+    $("modalBtns").innerHTML = buttons.map((b, i) => `<button type="button" class="btn ${b.cls || ""}" data-mb="${i}">${b.ic ? ico(b.ic, "mi-ic") + " " : ""}${esc(b.label)}</button>`).join("");
     modal.buttons = buttons;
     $("modalWrap").classList.remove("hidden");
   }
@@ -11543,7 +11722,7 @@
   // The Backup screen's notes, which depend on having an account.
   function backupNote() {
     const acct = !!(U.msgMe && U.msgMe.id);
-    if ($("bkNote")) $("bkNote").textContent = acct ? "☁️ Your data is saved with your account, so it's there whenever you sign in, on any device, and the server keeps a backup every week. Export a backup file if you'd like your own copy too."
+    if ($("bkNote")) $("bkNote").innerHTML = acct ? ico("cloud", "mi-ic") + " Your data is saved with your account, so it's there whenever you sign in, on any device, and the server keeps a backup every week. Export a backup file if you'd like your own copy too."
       : "Your data is stored only on this device until you have an account. iPhone Safari can clear saved data for sites you haven't opened in a while, so export a backup now and then.";
     if ($("xferNote")) $("xferNote").textContent = acct ? "To use your account on another device, just sign in there. A data code copies your settings, balances and calendar to a device that isn't signed in. Loading a code or a backup file here replaces your data on every device you're signed in on."
       : "Move everything to the Home Screen app or another device. Copy your data code here, then paste it on the other one. The code holds your settings, balances and calendar, so only share it with yourself.";
@@ -12366,7 +12545,8 @@
 
   // Updates. A Home Screen app comes back where it was instead of starting over, so it checks for a new version
   // each time you come back to it, and every half hour while it's open. When one is ready it reloads by itself
-  // the next time you come back (unless you're in the middle of something), or you can tap Refresh right away.
+  // the next time you come back (unless you're in the middle of something), or you can tap the "New version ready"
+  // line right away. 12.20: Simple mode gets no line; the new version just loads the next time the app opens.
   // Everything is already saved on the phone, and anything not sent to the server yet goes up after the reload.
   const appVersion = (() => { const el = document.querySelector('script[src*="app.js"]'); const m = el && el.src.match(/v=([\d.]+)/); return m ? m[1] : ""; })();
   if ($("appVer")) $("appVer").textContent = appVersion ? `Version ${appVersion}` : "";
@@ -12377,7 +12557,7 @@
   function showUpdate() {
     if (updateReady) return;
     updateReady = true;
-    $("updateBar").classList.remove("hidden");
+    if (!simpleOn()) $("updateBar").classList.remove("hidden");
   }
   async function checkUpdate() {
     if (!swReg) return false;
@@ -12394,6 +12574,9 @@
   });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => {
+      // A new version that took over while the app is open (the worker updates itself) also counts.
+      const hadCtl = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtl) showUpdate(); });
       navigator.serviceWorker.register("./sw.js").then((reg) => {
         swReg = reg;
         reg.addEventListener("updatefound", () => {
