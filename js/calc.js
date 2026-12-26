@@ -1749,6 +1749,14 @@
     const key = `${y}-${pad(m)}`;
     const paid = ((s.billsPaid || {})[key]) || [];
     const late = ((s.billsLate || {})[key]) || {};
+    // 12.18: part of it paid ($50 of $120): the row's amount is what's left ($70); full is what it costs and part
+    // what's paid so far. Month and paycheck totals keep the full amount. A bill marked paid has no part.
+    const partMap = ((s.billsPart || {})[key]) || {};
+    const partOf = (row) => {
+      const pp = round2(+partMap[row.payKey] || 0);
+      if (pp > 0 && !row.paid && row.amount > 0) { row.full = row.amount; row.part = Math.min(pp, row.amount); row.amount = round2(row.amount - row.part); }
+      return row;
+    };
     // One bill in one month: late fees (if any) are added to what it costs.
     const mk = (b, amt, payKey, dueDn, perCheck) => {
       const has = Object.prototype.hasOwnProperty.call(late, payKey), fee = has ? round2(+late[payKey] || 0) : 0;
@@ -1759,7 +1767,7 @@
       if (!(+b.amount > 0)) row.noAmt = true;
       if (b.shared) row.shared = b.shared;
       if (perCheck) row.perCheck = true;
-      return row;
+      return partOf(row);
     };
     const all = paychecksInRange(first - 35, last, s, days, today);
     const inMonth = all.filter((p) => p.payDn >= first);
@@ -1815,20 +1823,21 @@
         }
       }
       const row = mk(Object.assign({}, b, { autopay: false }), round2(+b.amount || 0), b.id, null, false);
-      row.undated = true; row.late = false; row.fee = 0; row.amount = row.base;
+      row.undated = true; row.late = false; row.fee = 0; row.amount = row.base; delete row.full; delete row.part; partOf(row);
       undated.push(row);
     });
     let carry = 0;
+    const fullOf = (b) => (b.full != null ? b.full : b.amount);
     groups.forEach((g) => {
       g.bills.sort((a, b) => a.dueDn - b.dueDn);
-      g.total = round2(g.bills.reduce((t, b) => t + b.amount, 0));
+      g.total = round2(g.bills.reduce((t, b) => t + fullOf(b), 0));
       g.left = round2((g.prior ? 0 : g.deposit) - g.total);
     });
     const shown = groups.filter((g) => !g.prior || g.bills.length);
     const income = round2(groups.filter((g) => !g.prior).reduce((t, g) => t + g.deposit, 0));
-    const undatedTotal = round2(undated.reduce((t, b) => t + b.amount, 0)), undatedOwe = round2(undated.filter((b) => !b.paid).reduce((t, b) => t + b.amount, 0));
-    const total = round2(bills.reduce((t, b) => t + b.amount, 0) + undatedTotal);
-    const paidTotal = round2(bills.filter((b) => b.paid).reduce((t, b) => t + b.amount, 0) + undatedTotal - undatedOwe);
+    const undatedTotal = round2(undated.reduce((t, b) => t + fullOf(b), 0)), undatedOwe = round2(undated.filter((b) => !b.paid).reduce((t, b) => t + b.amount, 0));
+    const total = round2(bills.reduce((t, b) => t + fullOf(b), 0) + undatedTotal);
+    const paidTotal = round2(bills.reduce((t, b) => t + (b.paid ? b.amount : b.part || 0), 0) + undatedTotal - undatedOwe);
     // Looking ahead (paychecks are estimates, so past ones aren't shown):
     // bills paid from checks that already came are "early" (pay them from what you have now),
     // the rest go with the paychecks still to come.
@@ -1878,8 +1887,9 @@
     r.undated.forEach((u) => rows.push(Object.assign({}, u, { dueDn: r.last })));
     const src = new Map((s.bills || []).map((b) => [b.id, b]));
     const byCat = {};
-    rows.forEach((b) => { const k = spendCat(src.get(b.id) || b); byCat[k] = round2((byCat[k] || 0) + b.amount); b.cat = k; });
-    const total = round2(rows.reduce((t, b) => t + b.amount, 0)), paid = round2(rows.filter((b) => b.paid).reduce((t, b) => t + b.amount, 0));
+    const fullOf = (b) => (b.full != null ? b.full : b.amount); // 12.18: a bill paid in part counts in full
+    rows.forEach((b) => { const k = spendCat(src.get(b.id) || b); byCat[k] = round2((byCat[k] || 0) + fullOf(b)); b.cat = k; });
+    const total = round2(rows.reduce((t, b) => t + fullOf(b), 0)), paid = round2(rows.reduce((t, b) => t + (b.paid ? b.amount : b.part || 0), 0));
     return { y, m, key: r.key, total, paid, unpaid: round2(total - paid), income: r.income, byCat, bills: rows.sort((a, b) => a.dueDn - b.dueDn) };
   }
   // The day a bill started counting: when it was added (its id holds the time it was made), or the first month

@@ -2724,6 +2724,18 @@
     if (on) st.S.billsPaidOn[`${key}|${payKey}`] = T.dstr(today); else delete st.S.billsPaidOn[`${key}|${payKey}`];
     if (was !== !!on) adjustCash(st, (on ? -1 : 1) * (+amount || 0), today);
   };
+  // 12.18: part of a bill paid: billsPart[month][payKey] is what's paid so far (0 clears it). It comes out of the
+  // money you told me you have, like paying a bill does.
+  const setPart = (st, key, payKey, amt, today) => {
+    const was = +(((st.S.billsPart || {})[key] || {})[payKey]) || 0, now = amt > 0 ? Math.round(amt * 100) / 100 : 0;
+    const all = Object.assign({}, st.S.billsPart || {}), m = Object.assign({}, all[key] || {});
+    if (now) m[payKey] = now; else delete m[payKey];
+    if (Object.keys(m).length) all[key] = m; else delete all[key];
+    st.S.billsPart = all;
+    adjustCash(st, -(now - was), today);
+  };
+  // "I paid $50 on electric", "put $50 toward rent", "made a $50 payment on the phone bill": part of a bill (12.18).
+  const PART_RE = /^(?:ok(?:ay)?,? |so |and )?(?:i(?: have|'ve)? )?(?:just |already |only )?(?:paid|payed|put|sent|made(?: a)?)\s+\$?\s?(\d[\d,]*(?:\.\d{1,2})?)(?!\s*(?:%|percent))(?:\s*(?:dollars|bucks))?(?:\s+payment)?\s+(?:on|of|to|toward|towards|for|into|against)\b/;
   const setLate = (st, key, payKey, fee, today) => {
     if (fee > 0) adjustCash(st, -fee, today);
     st.S.billsLate = Object.assign({}, st.S.billsLate || {});
@@ -2997,7 +3009,7 @@
       if (name) return addBillReply(ctx, { name, amount: p.amount, due: p.due, due2: p.due2, freq: p.freq, every: p.every, unit: p.unit, date: p.date, autopay: p.autopay, balance: p.balance, balType: p.balType, balEnd: p.balEnd, limit: p.limit });
     }
     // "Chase credit card $250": an existing bill with a new amount.
-    if (b && !q && /\$\s?\d/.test(t) && !/\b(paid|pay|unpaid|remind|remove|delete|left|have|afford|spend|need)\b/.test(t)) {
+    if (b && !q && /\$\s?\d/.test(t) && !/\b(paid|pay|unpaid|remind|remove|delete|left|have|afford|spend|need)\b/.test(t) && !PART_RE.test(t)) {
       const p = parseBill(t, ctx.today);
       const nm = billName(p.rest), bn = String(b.name).toLowerCase();
       // "Chase credit card" isn't "Capital One Credit": a new bill that shares a word.
@@ -3009,7 +3021,7 @@
       }
     }
     // "Mark all bills paid", "I paid all my bills".
-    if (has && /\b(mark|set|make)\b.*\b(all|every|everything|remaining|rest)\b.*\bpaid\b|\bi (paid|have paid|'ve paid|already paid) (all|every|everything|the rest)\b|\ball (my |the )?bills (are )?paid\b/.test(t) && !/\b(un ?paid|not paid)\b/.test(t)) {
+    if (has && /\b(mark|set|make)\b.*\b(all|every|everything|remaining|rest)\b.*\bpaid\b|\bi (paid|have paid|'ve paid|already paid) (all|every|everything|the rest)\b|\ball (my |the )?bills (are )?paid\b/.test(t) && !/\b(un ?paid|not paid)\b/.test(t) && !(b && /\b(?:the )?rest of (?!(?:my|the|this|them|it|all)\b)/.test(t))) {
       const r = monthOf(ctx, ctx.today);
       const un = r.bills.filter((x) => !x.paid && !(x.perCheck && x.dueDn > ctx.today) && (/\b(remaining|rest|all|every)\b/.test(t) ? x.dueDn <= r.first + 40 : true));
       if (!un.length) return R("Everything this month is already marked paid. ✅", { chips: ["How much are my bills?"] });
@@ -3058,6 +3070,33 @@
         chips: ["No late fee", "$25 late fee"], memo: { topic: "latefee", key: mKey(row.dueDn), payKey: row.payKey, id: b.id, name: b.name, skip: [] },
       });
     }
+    // 12.18: part of a bill: "I paid $50 on electric", "paid $50 of my electric bill", "put $50 toward rent",
+    // "I made a $50 payment on the phone bill", "I paid electric $50". Paying what's left marks it paid.
+    const partM = b && !q ? (PART_RE.exec(t)
+      || /^(?:i )?(?:just )?paid (?:the |my )?[a-z][\w' .&-]*?\s+\$\s?(\d[\d,]*(?:\.\d{1,2})?)(?: (?:today|yesterday|so far|already))?\W*$/.exec(t)) : null;
+    if (partM && !/\b(late|fee)\b/.test(t)) {
+      const amt = Math.round(+partM[1].replace(/,/g, "") * 100) / 100, row = billRow(ctx, b);
+      const memo2 = { topic: "bill", id: b.id, name: b.name };
+      if (row && amt > 0) {
+        const key = mKey(row.dueDn), full = row.full != null ? row.full : row.amount, was = row.part || 0;
+        if (row.paid) return R(`<b>${esc(b.name)}</b> is already marked paid${row.undated ? "" : ` (the ${md(row.dueDn)} one)`}.`, { chips: ["What bills are unpaid?"], memo: memo2 });
+        if (b.shared) return R(`<b>${esc(b.name)}</b> is shared, so it's marked paid in full, or split. Say “I paid ${esc(b.name)}” once it's all paid.`, { chips: [`I paid ${b.name}`], actions: [OPEN_BILLS], memo: memo2 });
+        if (!(full > 0)) return R(`<b>${esc(b.name)}</b> doesn't have an amount yet, so I can't tell what's left. Tell me what it is, like “${esc(b.name)} is $120”.`, { chips: [`${b.name} is $…`], memo: memo2 });
+        const tot = Math.round((was + amt) * 100) / 100;
+        if (tot >= full - 0.005) {
+          const extra = tot - full > 0.005 ? ` That's ${M(tot - full)} more than was due.` : "";
+          return R(`${was ? "That's the rest of it: " : ""}<b>${esc(b.name)}</b> (${M(full)}) is marked paid. ✅${extra}`, {
+            apply: (st2) => { setPart(st2, key, row.payKey, 0, ctx.today); setPaid(st2, key, row.payKey, true, full, ctx.today); }, chips: ["Undo", "What bills are unpaid?"], memo: {} });
+        }
+        return R(`Got it: <b>${M(amt)}</b> paid on <b>${esc(b.name)}</b>. <b>${M(full - tot)}</b> left${row.undated ? " this month" : `, due ${md(row.dueDn)}`}.`, {
+          apply: (st2) => setPart(st2, key, row.payKey, tot, ctx.today), chips: ["Undo", `I paid the rest of ${b.name}`], actions: [OPEN_BILLS], memo: memo2 });
+      }
+    }
+    // "How much is left on electric?" after paying part of it.
+    if (b && q && /\b(left|remaining|still owe|owe|rest)\b/.test(t) && !T.hasBalance(b)) {
+      const row = billRow(ctx, b);
+      if (row && !row.paid && row.part > 0) return R(`You've paid <b>${M(row.part)}</b> of <b>${esc(b.name)}</b> (${M(row.full)}). <b>${M(row.amount)}</b> left${row.undated ? " this month" : `, due ${md(row.dueDn)}`}.`, { chips: [`I paid the rest of ${b.name}`], memo: { topic: "bill", id: b.id, name: b.name } });
+    }
     // A balance being paid down: "how much is left on my credit card?", "credit card balance is $2,500".
     if (b && q && /\b(left|remaining|balance|paid off|pay (it )?off|payoff|how long|when will|owe|how many (more )?payments)\b/.test(t) && !/\b(paid it|i paid)\b/.test(t)) {
       if (T.hasBalance(b)) return R(balanceLine(ctx, b, ctx.S), { chips: [`I paid ${b.name}`, `${b.name} balance is $…`], actions: [OPEN_BILLS], memo: { topic: "bill", id: b.id, name: b.name } });
@@ -3080,7 +3119,7 @@
         const tmp = { S: JSON.parse(JSON.stringify(ctx.S)) }; after(tmp);
         return R(`Marked <b>${esc(b.name)}</b> (${M(row.amount)}) paid. ✅<br>${balanceLine(ctx, b, tmp.S)}`, { apply: after, chips: ["Undo", "What bills are unpaid?"], memo: {} });
       }
-      return R(`Marked <b>${esc(b.name)}</b> (${M(row.amount)}) paid. ✅${left.length ? ` Still to pay this month: ${M(left.reduce((a, x) => a + x.amount, 0))}.` : " Every bill this month is paid! 🎉"}`,
+      return R(`${row.part > 0 ? `Marked <b>${esc(b.name)}</b> paid: the last ${M(row.amount)} of ${M(row.full)}.` : `Marked <b>${esc(b.name)}</b> (${M(row.amount)}) paid.`} ✅${left.length ? ` Still to pay this month: ${M(left.reduce((a, x) => a + x.amount, 0))}.` : " Every bill this month is paid! 🎉"}`,
         { apply: (st2) => setPaid(st2, mKey(row.dueDn), row.payKey, true, row.amount, ctx.today), chips: ["Undo", "What bills are unpaid?"], memo: {} });
     }
     if (b && !q && /%|\bapr\b|\binterest\b/.test(t) && !balanceIn(` ${t} `)) return R(`I don't track interest. When your statement shows a new balance, just tell me, like “${esc(b.name)} balance is $2,500”, and I'll update it.`, { chips: [`${b.name} balance is $…`], actions: [OPEN_BILLS] });
@@ -4222,6 +4261,21 @@
     }
     return null;
   }
+  // 12.18: Savings on or off ("hide savings", "turn off my jars", "show savings"). The jars are kept either way.
+  // Only short commands count, so "how much is in my savings" or "save $500" are left alone.
+  function savingsSwitch(t, ctx) {
+    if (!/\b(savings?|jars?)\b/.test(t) || /\$|\d/.test(t)) return null;
+    const h = ((ctx.S && ctx.S.billCards) || {}).hide, on = !(Array.isArray(h) && h.indexOf("savings") >= 0);
+    const N = "(?:(?:the|my|all|those|these) )?(?:savings?(?: (?:goals?|jars?))?|jars?)";
+    const P = "^(?:please |can you |could you |i want to |i'd like to |let's )?";
+    const OFF = new RegExp(`${P}(?:(?:turn|switch|shut) off|hide|disable|remove|get rid of|take away) ${N}(?: (?:for now|please))?\\W*$|${P}(?:turn|switch|shut) ${N} off\\W*$|^${N} off\\W*$|^no (?:more )?${N}\\W*$|^i don't (?:use|need|want) ${N}\\W*$`);
+    const ON = new RegExp(`${P}(?:(?:turn|switch) (?:back )?on|show|unhide|enable|bring back|restore|put back) ${N}(?: (?:again|please))?\\W*$|${P}(?:turn|switch) ${N} (?:back )?on\\W*$|^${N} (?:back )?on\\W*$`);
+    const off = OFF.test(t), show = !off && ON.test(t);
+    if (!off && !show) return null;
+    const open = { label: "Open Savings", go: "bills", sub: ctx.simple ? "list" : "goals" };
+    if (off) return on ? R("Savings is off. Your jars are kept: say “show savings” to bring them back.", { savingsOn: false }) : R("Savings is already off. Say “show savings” to turn it back on.");
+    return on ? R("Savings is already on.", { actions: [open] }) : R("Savings is back on.", { savingsOn: true, actions: [open] });
+  }
   function inner(t, ctx) {
     ctx.memo = ctx.memo || {};
     const memo = ctx.memo;
@@ -4235,6 +4289,8 @@
     { const tc = teaching(ctx, t); if (tc) return tc; }
     // 12.17: Simple mode on or off (either mode), and what Simple mode answers its own way.
     { const sm = simpleMode(t, ctx); if (sm) return sm; }
+    // 12.18: Savings on or off.
+    { const sv = savingsSwitch(t, ctx); if (sv) return sv; }
     // "I was 7 minutes late", "left 20 min early": same as clocking in/out at that time.
     {
       const lm = /\b(\d{1,3})\s*(?:min(?:ute)?s?|m)\s+(late|early)\b/.exec(t);

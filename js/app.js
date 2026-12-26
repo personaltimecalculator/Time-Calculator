@@ -207,6 +207,9 @@
   const SERVER = "https://timely-server.timecalc.workers.dev";
   const today = () => T.todayNum();
   const D = T.fmtDur, C = T.fmtClock, M = T.money;
+  // 12.18: Whole dollars (Settings › Bills, off at first): money on the Bills tab and in Today's bills without the
+  // cents. A function that draws bills starts with `const M = MB;`.
+  const MB = (x) => (S.wholeDollars ? T.money(Math.round(+x || 0)).replace(/\.00$/, "") : T.money(x));
   let S, DAYS, U;
   let firstRun = false;
   let booting = true;
@@ -499,6 +502,17 @@
           else setPath(S, el.dataset.k, v);
           changed();
         });
+        // 12.18: a fixed balance gets 5 seconds to undo, once you're done with the boxes.
+        if (bk) {
+          const nm = { upt: "UPT", flex: "Flexible PTO", standard: "Standard PTO" }[bk] || bk;
+          el.addEventListener("focusin", () => { if (el._was == null) el._was = balNow()[bk]; });
+          el.addEventListener("focusout", (e) => {
+            if (e.relatedTarget && el.contains(e.relatedTarget)) return; // from hours to minutes
+            const was = el._was; el._was = null;
+            const now = balNow()[bk];
+            if (was != null && Math.round(was) !== Math.round(now)) undoBar(`${nm} is now ${D(now)}.`, () => { setBalances({ [bk]: was }); changed(); if (el.__show) el.__show(); toast(`${nm} is back to ${D(was)}.`); });
+          });
+        }
         return;
       }
       if (el.classList.contains("daypick")) return;
@@ -535,8 +549,10 @@
     set("acctSub", me ? `#${me.id}${me.username ? ` · ${me.username}` : ""}` : "Not signed in");
     set("notifSub", S.notify && typeof Notification !== "undefined" && Notification.permission === "granted" ? "On" : "Off");
     set("lookSub", lookSubText());
-    set("billSetSub", S.yearlyCost ? "Yearly cost on" : "Yearly cost off");
+    set("billSetSub", `${S.yearlyCost ? "Yearly cost on" : "Yearly cost off"} · Savings ${savingsOn() ? "on" : "off"}${S.wholeDollars ? " · Whole dollars" : ""}`);
     if ($("yearlyToggle")) $("yearlyToggle").checked = !!S.yearlyCost;
+    if ($("savingsToggle")) $("savingsToggle").checked = savingsOn();
+    if ($("wholeToggle")) $("wholeToggle").checked = !!S.wholeDollars;
     set("advSub", simpleOn() ? "Simple mode on" : S.stubScan ? "Pay stub scan on" : "Pay stub scan off");
     if ($("stubScanToggle")) $("stubScanToggle").checked = !!S.stubScan;
     if ($("simpleToggle")) $("simpleToggle").checked = simpleOn();
@@ -1291,10 +1307,12 @@
   // The cards on Today, in the order they come out of the box. Edit Today (per phone) can move or hide them.
   const TD_CARDS = [["balcheck", "Weekly balance check-in", "timer"], ["shift", "Your shift", "work"], ["weather", "Commute & weather", "sun"], ["pay", "Next paycheck", "cash"], ["week", "This week", "calendar"], ["count", "Countdowns", "hourglass"], ["bills", "Bills to pay", "receipt"],
     ["inbox", "Messages and notifications", "chat"], ["goals", "Savings and streak", "jar"], ["tips", "Heads-ups from your helper", "bot"], ["quick", "Shortcuts", "sparkle"]];
-  function tdOrder() {
-    const ids = TD_CARDS.map((c) => c[0]);
-    const o = (((L.today || {}).order) || []).filter((x, i, arr) => ids.indexOf(x) >= 0 && arr.indexOf(x) === i);
-    // A card added in a later version goes after the card it follows out of the box.
+  function tdOrder() { return cardOrder(TD_CARDS, (L.today || {}).order); }
+  // A saved order of cards, tidied: unknown or repeated ones dropped, and a card added in a later version goes after
+  // the card it follows out of the box.
+  function cardOrder(list, saved) {
+    const ids = list.map((c) => c[0]);
+    const o = (Array.isArray(saved) ? saved : []).filter((x, i, arr) => ids.indexOf(x) >= 0 && arr.indexOf(x) === i);
     ids.forEach((id, i) => { if (o.indexOf(id) >= 0) return; const prev = ids.slice(0, i).reverse().find((x) => o.indexOf(x) >= 0); o.splice(prev ? o.indexOf(prev) + 1 : 0, 0, id); });
     return o;
   }
@@ -1305,6 +1323,23 @@
   const TD_OFF = ["weather", "pay", "inbox"], TD_V = 3, TD_ADDED = [[2, ["weather", "pay"]], [3, ["inbox"]]];
   const tdHide = () => (L.today && Array.isArray(L.today.hide) ? L.today.hide : TD_OFF).slice();
   const tdHidden = (id) => tdHide().indexOf(id) >= 0;
+  // 12.18: the cards on the Bills tab, moved and hidden with Edit Bills (saved with your account: S.billCards {order, hide}).
+  // [id, name, icon, where]: "s" only in Simple mode, "d" only in Default mode. Your bills can't be hidden.
+  // Hiding Savings turns the jars off everywhere (Bills, Today, Search). They're kept, and shared ones still sync.
+  const BL_CARDS = [["tops", "Due this week and left this month", "calendar", "s"], ["bills", "Your bills", "receipt", ""], ["iou", "Borrowed Funds", "coins", ""],
+    ["insights", "Insights", "chart", "d"], ["savings", "Savings", "jar", ""], ["streak", "On-time streak", "flame", "d"], ["badges", "Badges", "medal", "d"]];
+  function blOrder() { return cardOrder(BL_CARDS, (S.billCards || {}).order); }
+  function blHide() { const h = (S.billCards || {}).hide; return (Array.isArray(h) ? h : []).filter((x, i, a) => x !== "bills" && a.indexOf(x) === i); }
+  function blHidden(id) { return blHide().indexOf(id) >= 0; }
+  function savingsOn() { return !blHidden("savings"); }
+  // The jars to show: none while Savings is off.
+  function goalsShown() { return savingsOn() ? goalsAll() : []; }
+  // Savings on or off, from Timely, Settings or the Admin's sheet (Edit Bills keeps its own copy of the list).
+  function setSavings(on) {
+    const h = blHide().filter((x) => x !== "savings");
+    if (!on) h.push("savings");
+    S.billCards = { order: blOrder(), hide: h }; changed();
+  }
   if (L.today && L.today.v !== TD_V) {
     const was = +L.today.v || 1, add = TD_ADDED.filter((x) => x[0] > was).reduce((t, x) => t.concat(x[1]), []);
     L.today = Object.assign({}, L.today, { hide: tdHide().filter((x) => add.indexOf(x) < 0).concat(add), v: TD_V }); saveLook();
@@ -1508,14 +1543,14 @@
       week: () => weekStripHtml(t, now),
       // Bills due: swipe right to mark one paid, left to open it.
       bills: () => {
-        const due = todayBills(t);
+        const M = MB, due = todayBills(t);
         const billRow = (b) => {
           const full = (S.bills || []).find((x) => x.id === b.id) || b;
           const ref = `${esc(b.key)}|${esc(b.payKey)}`;
           return `<div class="td-bill sw-row" data-tdbill="${esc(b.id)}"${b.autopay ? "" : ` data-sw-r="${ref}"`} data-sw-l="${esc(b.id)}">
             <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${CHECK} Paid</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
             <div class="sw-fg">${b.autopay ? `<span class="td-check auto" title="Autopay">${ico("repeat")}</span>` : `<button type="button" class="td-check" data-tdpaid="${ref}" aria-label="Mark ${esc(b.name)} paid">${CHECK}</button>`}${billIconHtml(full, "xs")}<button type="button" class="td-bn" data-billgo="${esc(b.id)}"><b>${esc(b.name)}</b><small>${todayDue(b.dueDn, t)}${b.autopay ? " · autopay" : ""}</small></button>
-            <span class="td-amt">${M(+b.amount || 0)}</span></div></div>`;
+            <span class="td-amt">${M(+b.amount || 0)}${b.part ? '<small class="pp-left">left</small>' : ""}</span></div></div>`;
         };
         // Coming up first (today, tomorrow, this week), then anything past due; long lists fold into "N more".
         const soon = due.filter((b) => b.dueDn >= t), late = due.filter((b) => b.dueDn < t);
@@ -1607,7 +1642,7 @@
   }
   // Your savings jar (the one you added to last) and your on-time streak.
   function todayGoalHtml(t) {
-    const gl = goalsAll();
+    const gl = goalsShown();
     let sk = null; try { sk = streakInfo(); } catch (_) { sk = null; }
     if (!gl.length && !(sk && sk.months)) return "";
     const open = gl.filter((g) => !T.goalPlan(g, S, t).done), g = (open.length ? open : gl).slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))[0] || null;
@@ -1641,46 +1676,91 @@
   // Edit Today: drag the cards into your order (or use the arrows) and hide the ones you don't use. Kept on this phone.
   function editTodayModal() {
     const name = (id) => (TD_CARDS.find((c) => c[0] === id) || [id, id])[1];
-    const row = (id) => { const c = TD_CARDS.find((x) => x[0] === id), off = tdHidden(id), nm = esc(c[1]);
-      return `<li class="et-row${off ? " off" : ""}" data-et="${id}"><span class="et-grip" aria-hidden="true">${ico("grip")}</span>${ico(c[2], "et-ic")}<span class="et-nm">${nm}${off ? "<small>Hidden</small>" : ""}</span>
-        <button type="button" class="et-btn" data-etmv="-1" aria-label="Move ${nm} up">${ico("up")}</button><button type="button" class="et-btn" data-etmv="1" aria-label="Move ${nm} down">${ico("down")}</button>
-        <button type="button" class="et-btn et-eye" data-eteye aria-pressed="${!off}" aria-label="${off ? "Show" : "Hide"} ${nm}">${ico(off ? "eyeoff" : "eye")}</button></li>`; };
-    const keep = (order, hide) => { L.today = { order, hide, v: TD_V }; saveLook(); renderToday(); };
-    const paint = () => { const ul = $("etList"); if (ul) ul.innerHTML = tdOrder().map(row).join(""); };
-    openModal("Edit Today", `<p class="muted small">Drag a card by its handle, or use the arrows, to change the order. Tap the eye to hide a card you don't use. This is saved on this phone.</p><ul class="et-list" id="etList"></ul>`,
-      [{ label: "Done", act: closeModal }, { label: "Reset", cls: "ghost", act: () => { delete L.today; saveLook(); paint(); renderToday(); toast("Today is back to how it came."); } }]);
+    cardSheet({
+      title: "Edit Today",
+      help: "Drag a card by its handle, or use the arrows, to change the order. Tap the eye to hide a card you don't use. This is saved on this phone.",
+      groups: () => [["", tdOrder()]], card: (id) => TD_CARDS.find((c) => c[0] === id) || [id, id, "sparkle"],
+      order: tdOrder, hide: tdHide, hidden: tdHidden,
+      keep: (order, hide) => { L.today = { order, hide, v: TD_V }; saveLook(); renderToday(); },
+      reset: () => { delete L.today; saveLook(); renderToday(); return "Today is back to how it came."; },
+      said: (id, shown) => (shown ? `${name(id)} is back on Today.` : `${name(id)} is hidden. Tap the eye again to bring it back.`),
+    });
+  }
+  // 12.18: Edit Bills: the same sheet for the Bills tab's cards, saved with your account. In Default mode the cards
+  // are grouped by the part they're on (Bills, Insights, Goals) and move inside it. Simple mode has one page.
+  function editBillsModal() {
+    const simple = simpleOn(), card = (id) => BL_CARDS.find((c) => c[0] === id) || [id, id, "sparkle", ""];
+    const here = (id) => { const w = card(id)[3]; return !w || w === (simple ? "s" : "d"); };
+    const grp = (ids) => blOrder().filter((id) => ids.indexOf(id) >= 0 && here(id));
+    cardSheet({
+      title: "Edit Bills",
+      help: "Drag a card by its handle, or use the arrows, to change the order. Tap the eye to hide a card you don't use. Hiding Savings hides your jars everywhere, and they're kept. This is saved with your account.",
+      groups: () => (simple ? [["", grp(["tops", "bills", "iou", "savings"])]] : [["Bills", grp(["bills", "iou"])], ["Insights", grp(["insights"])], ["Goals", grp(["savings", "streak", "badges"])]]),
+      card, order: blOrder, hide: blHide, hidden: blHidden, fixed: (id) => id === "bills",
+      sub: (id, off) => (id === "savings" ? (off ? "Off. Your jars are kept." : "Jars on Bills and Today") : id === "bills" ? "Always shown" : ""),
+      keep: (order, hide) => { S.billCards = { order, hide }; changed(); },
+      reset: () => { delete S.billCards; changed(); return "Bills is back to how it came."; },
+      said: (id, shown) => (id === "savings" ? (shown ? "Savings is back on." : "Savings is off. Your jars are kept: tap the eye again to bring them back.")
+        : shown ? `${card(id)[1]} is back on Bills.` : `${card(id)[1]} is hidden. Tap the eye again to bring it back.`),
+    });
+  }
+  // The sheet behind Edit Today and Edit Bills. o.groups() gives [label, ids in order] for each list, and a card moves
+  // inside its own list: o.order() is the whole order, so cards in other lists keep their places. o.fixed(id): can't hide.
+  function cardSheet(o) {
+    const fixed = (id) => !!(o.fixed && o.fixed(id));
+    const row = (id, solo) => {
+      const c = o.card(id), off = !fixed(id) && o.hidden(id), nm = esc(c[1]), sub = o.sub ? o.sub(id, off) : "", tag = off && !sub ? "Hidden" : sub;
+      return `<li class="et-row${off ? " off" : ""}" data-et="${id}">${solo ? '<span class="et-grip et-na" aria-hidden="true"></span>' : `<span class="et-grip" aria-hidden="true">${ico("grip")}</span>`}${ico(c[2], "et-ic")}<span class="et-nm">${nm}${tag ? `<small>${esc(tag)}</small>` : ""}</span>
+        ${solo ? "" : `<button type="button" class="et-btn" data-etmv="-1" aria-label="Move ${nm} up">${ico("up")}</button><button type="button" class="et-btn" data-etmv="1" aria-label="Move ${nm} down">${ico("down")}</button>`}
+        ${fixed(id) ? '<span class="et-btn et-na" aria-hidden="true"></span>' : `<button type="button" class="et-btn et-eye" data-eteye aria-pressed="${!off}" aria-label="${off ? "Show" : "Hide"} ${nm}">${ico(off ? "eyeoff" : "eye")}</button>`}</li>`;
+    };
+    const paint = () => {
+      const box = $("etGroups"); if (!box) return;
+      box.innerHTML = o.groups().map(([lb, ids], gi) => (ids.length ? `${lb ? `<p class="et-grp">${esc(lb)}</p>` : ""}<ul class="et-list" data-etg="${gi}"${gi === 0 ? ' id="etList"' : ""}>${ids.map((id) => row(id, ids.length < 2)).join("")}</ul>` : "")).join("");
+    };
+    // Put a card at place `to` in its list: the list's cards trade the places they hold in the whole order.
+    const moveIn = (gi, id, to) => {
+      const g = o.groups()[gi], ids = g ? g[1].slice() : [], from = ids.indexOf(id);
+      if (from < 0 || to < 0 || to >= ids.length || to === from) return false;
+      const order = o.order(), slots = ids.map((x) => order.indexOf(x)).sort((a, b) => a - b);
+      ids.splice(from, 1); ids.splice(to, 0, id);
+      slots.forEach((s, k) => { order[s] = ids[k]; });
+      o.keep(order, o.hide()); return true;
+    };
+    openModal(o.title, `<p class="muted small">${o.help}</p><div id="etGroups"></div>`,
+      [{ label: "Done", act: closeModal }, { label: "Reset", cls: "ghost", act: () => { const msg = o.reset(); paint(); toast(msg); } }]);
     paint();
-    const ul = $("etList");
-    ul.addEventListener("click", (e) => {
+    const box = $("etGroups");
+    box.addEventListener("click", (e) => {
       const li = e.target.closest(".et-row"); if (!li) return;
-      const id = li.dataset.et, order = tdOrder(), hide = tdHide();
+      const id = li.dataset.et, gi = +li.closest(".et-list").dataset.etg;
       const mv = e.target.closest("[data-etmv]");
       if (mv) {
-        const i = order.indexOf(id), j = i + +mv.dataset.etmv;
-        if (j < 0 || j >= order.length) return;
-        order.splice(i, 1); order.splice(j, 0, id); keep(order, hide); paint();
-        const b = qs(`#etList [data-et="${id}"] [data-etmv="${mv.dataset.etmv}"]`); if (b) b.focus();
+        const ids = (o.groups()[gi] || ["", []])[1];
+        if (!moveIn(gi, id, ids.indexOf(id) + +mv.dataset.etmv)) return;
+        paint();
+        const b = qs(`#etGroups [data-et="${id}"] [data-etmv="${mv.dataset.etmv}"]`); if (b) b.focus();
         buzz(8); return;
       }
-      if (e.target.closest("[data-eteye]")) {
-        const k = hide.indexOf(id);
+      if (e.target.closest("[data-eteye]") && !fixed(id)) {
+        const hide = o.hide(), k = hide.indexOf(id);
         if (k >= 0) hide.splice(k, 1); else hide.push(id);
-        keep(order, hide); paint();
-        const b = qs(`#etList [data-et="${id}"] [data-eteye]`); if (b) b.focus();
-        toast(k >= 0 ? `${name(id)} is back on Today.` : `${name(id)} is hidden. Tap the eye again to bring it back.`);
+        o.keep(o.order(), hide); paint();
+        const b = qs(`#etGroups [data-et="${id}"] [data-eteye]`); if (b) b.focus();
+        toast(o.said(id, k >= 0));
       }
     });
-    // Dragging by the handle: the row follows your finger, the others make room, and the order is saved when you let go.
+    // Dragging by the handle: the row follows your finger, the others in its list make room, and the order is saved when you let go.
     let drag = null;
-    ul.addEventListener("pointerdown", (e) => {
-      const g = e.target.closest(".et-grip"); if (!g || drag) return;
-      const li = g.closest(".et-row"); e.preventDefault();
+    box.addEventListener("pointerdown", (e) => {
+      const g = e.target.closest(".et-grip:not(.et-na)"); if (!g || drag) return;
+      const li = g.closest(".et-row"), ul = li.closest(".et-list"); e.preventDefault();
       const rows = qsa(".et-row", ul), r0 = li.getBoundingClientRect();
-      drag = { li, id: li.dataset.et, y0: e.clientY, h: r0.height + 6, from: rows.indexOf(li), to: rows.indexOf(li), rows, pid: e.pointerId };
+      drag = { li, ul, gi: +ul.dataset.etg, id: li.dataset.et, y0: e.clientY, h: r0.height + 6, from: rows.indexOf(li), to: rows.indexOf(li), rows, pid: e.pointerId };
       try { g.setPointerCapture(e.pointerId); } catch (_) { /* old browsers */ }
       li.classList.add("dragging"); ul.classList.add("sorting"); buzz(10);
     });
-    ul.addEventListener("pointermove", (e) => {
+    box.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.pid) return;
       const dy = e.clientY - drag.y0, n = drag.rows.length;
       drag.li.style.transform = `translateY(${dy}px)`;
@@ -1691,11 +1771,11 @@
     const drop = (e) => {
       if (!drag || (e && e.pointerId !== drag.pid)) return;
       const d = drag; drag = null;
-      d.rows.forEach((r) => { r.style.transform = ""; }); d.li.classList.remove("dragging"); ul.classList.remove("sorting");
-      if (d.to !== d.from) { const order = tdOrder(); order.splice(order.indexOf(d.id), 1); order.splice(d.to, 0, d.id); keep(order, tdHide()); }
+      d.rows.forEach((r) => { r.style.transform = ""; }); d.li.classList.remove("dragging"); d.ul.classList.remove("sorting");
+      if (d.to !== d.from) moveIn(d.gi, d.id, d.to);
       paint();
     };
-    ul.addEventListener("pointerup", drop); ul.addEventListener("pointercancel", drop);
+    box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
   }
   function wireToday() {
     $("todayBody").addEventListener("click", (e) => {
@@ -1763,6 +1843,66 @@
       fadeStop(id);
       if (((S.billsPaid || {})[key] || []).indexOf(k) >= 0) { setBillPaid(key, k, false); changed(); }
       billsRedraw();
+    });
+  }
+  /* ---------- 12.18: mark several paid ----------
+     Press and hold a bill in Your bills to start picking, tap more, then Mark paid marks them all at once,
+     with one Undo for all of them. Only bills with something to pay now can be picked. */
+  const billSel = { on: false, ids: new Set(), eat: false };
+  function selStart(id) {
+    if (billOpen) closeBillEditor();
+    billExp.clear();
+    billSel.on = true; billSel.ids = new Set([id]);
+    // Letting go of the press that started it isn't a tap on the bill.
+    billSel.eat = true;
+    document.addEventListener("pointerup", () => setTimeout(() => { billSel.eat = false; }, 150), { once: true, capture: true });
+    buzz(14); renderBillsList();
+  }
+  function selEnd() { if (!billSel.on) return; billSel.on = false; billSel.ids.clear(); if ($("billsList")) renderBillsList(); else selBar(); }
+  function selBar() {
+    let el = $("selBar");
+    if (!billSel.on) { if (el) el.classList.remove("show"); return; }
+    if (!el) {
+      el = document.createElement("div"); el.id = "selBar"; el.className = "sel-bar"; el.setAttribute("role", "toolbar"); el.setAttribute("aria-label", "Bills you picked");
+      el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.sel === "pay") selPay(b); else selEnd(); });
+      document.body.appendChild(el);
+    }
+    const refs = selRefs(), sum = refs.reduce((t, r) => { const b = (S.bills || []).find((x) => x.id === r.split("|")[1].split("@")[0]); return t + (b ? +b.amount || 0 : 0); }, 0), n = refs.length;
+    el.innerHTML = `<span><span><b>${n}</b> picked</span>${sum ? `<small>${MB(sum)}</small>` : ""}</span><button type="button" class="btn small" data-sel="pay"${n ? "" : " disabled"}>✓ Mark ${n > 1 ? `all ${n}` : "it"} paid</button><button type="button" class="btn small ghost" data-sel="x">Cancel</button>`;
+    el.classList.add("show");
+  }
+  function selRefs() { return [...billSel.ids].map((id) => { const r = qs(`#billsList .bill-edit.closed[data-id="${CSS.escape(id)}"]`); return r ? r.dataset.selr || "" : ""; }).filter(Boolean); }
+  function selPay(btn) { const refs = selRefs(); billSel.on = false; billSel.ids.clear(); payMany(refs, btn); }
+  // Several bills marked paid at once (they fade like one does), with one Undo for all of them.
+  function payMany(refs, from) {
+    const done = [];
+    refs.forEach((ref) => {
+      const [key, k] = ref.split("|");
+      if (!key || !k || ((S.billsPaid || {})[key] || []).indexOf(k) >= 0 || done.some((d) => d.k === k)) return;
+      done.push({ key, k, id: k.split("@")[0], was: monthAllPaid(null, key) });
+    });
+    if (!done.length) { renderBillsList(); return; }
+    done.forEach((d) => { setBillPaid(d.key, d.k, true); holdBill(d.k); fadeStart(d.id, "paid"); });
+    const party = done.some((d) => !d.was && monthAllPaid(null, d.key));
+    changed(); billsRedraw();
+    if (party) allPaidParty(done[0].key, from); else { celebrate(from); sfx("paid"); }
+    undoBar(party ? "Everything's paid! 🎉" : `Marked ${plural(done.length, "bill")} paid.`, () => {
+      done.forEach((d) => { fadeStop(d.id); if (((S.billsPaid || {})[d.key] || []).indexOf(d.k) >= 0) setBillPaid(d.key, d.k, false); });
+      changed(); billsRedraw();
+    });
+  }
+  // 12.18: a new amount (in either bill editor) gets 5 seconds to undo, like Paid and Delete.
+  function amountUndo(b, was) {
+    undoBar(`${b.name || "The bill"} is now ${MB(+b.amount || 0)}.`, () => {
+      const x = (S.bills || []).find((y) => y.id === b.id); if (!x) return;
+      x.amount = was; x.updated = Date.now();
+      // Undone in time: the change comes off the bill's history too, instead of a change and a change back.
+      const h = x.hist || [], last = h[h.length - 1];
+      if (last && /^changed the amount due/.test(last.t) && Date.now() - last.at < FADE_MS + 2000) h.pop();
+      if (histShadow && !x.shared && x.id !== billOpen) histShadow.bills[x.id] = histFields(x);
+      changed(); renderBillsList(); renderBills(); if (simpleOn()) renderSimpleBills();
+      if (x.shared) sbQueue(0);
+      toast(`${x.name || "The bill"} is back to ${MB(+was || 0)}.`);
     });
   }
   // Take a bill's paid mark off (Mark unpaid, or a swipe on a paid one). A shared one is unpaid for everyone.
@@ -1876,7 +2016,7 @@
     const reset = (el) => { el.classList.remove("swiping", "sw-r", "sw-l"); const fg = qs(".sw-fg", el); if (fg) fg.style.transform = ""; };
     box.addEventListener("pointerdown", (e) => {
       let el = e.target.closest(".sw-row");
-      if (!el || e.button > 0 || e.target.closest("input, select, textarea, a, [contenteditable]") || el.classList.contains("sw-done")) return;
+      if (!el || e.button > 0 || box.classList.contains("selecting") || e.target.closest("input, select, textarea, a, [contenteditable]") || el.classList.contains("sw-done")) return;
       if (el.classList.contains("sw-ok")) {
         // Still showing the last swipe's check mark: draw it as it is now, then swipe that (the same bill only).
         const id = el.dataset.swL;
@@ -2597,6 +2737,7 @@
     qsa(".bl-view button").forEach((x) => { const on = x.dataset.blview === v; x.classList.toggle("active", on); x.setAttribute("aria-selected", on); });
   }
   function renderBills() {
+    const M = MB;
     paintBlView();
     if (blView() !== "check") return; // nothing to work out while the list is showing
     const first = billsMonthDn(), p = T.parts(first), tp = T.parts(today());
@@ -2611,7 +2752,7 @@
     const r = T.billsMonth(p.y, p.m, S, DAYS, today(), U.anytime);
     renderBillsCal(r, first);
     const neg = (v) => `${v < 0 ? "−" : ""}${M(Math.abs(v))}`;
-    const line = (b) => `<label class="bill-line${b.paid ? " paid" : ""}"><input type="checkbox" data-paid="${esc(b.payKey)}"${b.paid ? " checked" : ""} aria-label="Paid: ${esc(b.name)}" /><span class="nm">${billIconHtml((S.bills || []).find((x) => x.id === b.id) || b, "xs")}${esc(b.name)}<small>${b.undated ? (b.freq === "once" ? "One time · no set date" : "No set date") : b.perCheck ? "Every paycheck" : `Due ${fmtD(b.dueDn)}${b.freq && b.freq !== "month" ? ` · ${FREQ_LABEL[b.freq].toLowerCase()}` : ""}`}${b.autopay ? ` · <span class="auto">autopay</span>` : ""}${b.late ? ` · <span class="late">late${b.fee ? `, +${M(b.fee)} fee` : ""}</span>` : !b.paid && !b.perCheck && !b.undated && b.dueDn < today() ? ` · <span class="late">past due</span>` : ""}${b.remind != null && !b.undated ? ` · 🔔 ${b.remind ? `${b.remind}d before` : "on the day"}` : ""}${b.shared ? ` · 👥 updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}` : ""}${b.final ? ` · <span class="good">🎉 last payment</span>` : ""}</small></span><span class="amt${b.noAmt ? " none" : ""}">${b.noAmt ? "No amount" : `−${M(b.amount)}`}</span></label>`;
+    const line = (b) => `<label class="bill-line${b.paid ? " paid" : ""}"><input type="checkbox" data-paid="${esc(b.payKey)}"${b.paid ? " checked" : ""} aria-label="Paid: ${esc(b.name)}" /><span class="nm">${billIconHtml((S.bills || []).find((x) => x.id === b.id) || b, "xs")}${esc(b.name)}<small>${b.undated ? (b.freq === "once" ? "One time · no set date" : "No set date") : b.perCheck ? "Every paycheck" : `Due ${fmtD(b.dueDn)}${b.freq && b.freq !== "month" ? ` · ${FREQ_LABEL[b.freq].toLowerCase()}` : ""}`}${b.autopay ? ` · <span class="auto">autopay</span>` : ""}${b.late ? ` · <span class="late">late${b.fee ? `, +${M(b.fee)} fee` : ""}</span>` : !b.paid && !b.perCheck && !b.undated && b.dueDn < today() ? ` · <span class="late">past due</span>` : ""}${b.remind != null && !b.undated ? ` · 🔔 ${b.remind ? `${b.remind}d before` : "on the day"}` : ""}${b.shared ? ` · 👥 updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}` : ""}${b.final ? ` · <span class="good">🎉 last payment</span>` : ""}</small></span><span class="amt${b.noAmt ? " none" : ""}">${b.noAmt ? "No amount" : `−${M(b.amount)}`}${b.part ? `<small class="pp-of">${M(b.part)} of ${M(b.full)} paid</small>` : ""}</span></label>`;
     let h = `<div class="bill-sum"><div class="good"><span>Paychecks ahead</span><strong>${M(r.coming)}</strong></div><div class="bad"><span>Still to pay</span><strong>${M(r.owe)}</strong></div><div class="${r.leftAhead >= 0 ? "gain" : "bad"}"><span>Left over</span><strong>${neg(r.leftAhead)}</strong></div></div>`;
     if (r.total) h += `<p class="muted small">${T.MONTHS_LONG[p.m - 1]} bills: ${M(r.total)}${r.paidTotal ? ` · Paid: ${M(r.paidTotal)}` : ""}. Paychecks are estimates from the Pay tab; past ones aren't shown.</p>`;
     // Bills whose paycheck already came (or that come before any paycheck): pay them from what you have now.
@@ -2798,6 +2939,8 @@
     { id: "goal", name: "Goal reached", hint: "Fill a savings jar all the way.", ic: "target", c: "#f43f5e" },
     { id: "bigweek", name: "Big week", hint: "Work 45 hours or more in one week.", ic: "work", c: "#f59e0b" },
   ];
+  // Badges for saving, left out of the grid while Savings is off (ones you earned stay earned).
+  const SAVE_BADGES = ["jar", "saved100", "saved1k", "goal"];
   function badgesEarned() {
     const out = new Set(), t = today(), bills = S.bills || [];
     if (Object.keys(S.billsPaid || {}).some((k) => (S.billsPaid[k] || []).length)) out.add("first");
@@ -2848,7 +2991,7 @@
     return `<button type="button" class="badge${when ? " got" : ""}" data-badge="${b.id}" style="--bc:${b.c}" aria-label="${esc(b.name)}: ${when ? "earned" : "not earned yet"}"><span class="bd-med" aria-hidden="true">${ico(when ? b.ic : "lock")}</span><small>${esc(b.name)}</small></button>`;
   }
   function jarCard(g) {
-    const p = T.goalPlan(g, S, today());
+    const M = MB, p = T.goalPlan(g, S, today());
     return `<button type="button" class="jar-card${p.done ? " done" : ""}${g.shared ? " shared" : ""}" data-goal="${esc(g.id)}"${g.shared ? ` aria-label="${esc(g.name || "Savings")}, shared with ${esc(jarWith(g, true))}"` : ""}>${g.shared ? `<span class="jar-sh" aria-hidden="true">${ico("users")}</span>` : ""}${jarSvg(p.pct, goalColor(g))}<b>${esc(g.name || "Savings")}</b><small>${M(p.saved)} of ${M(p.target)} · ${Math.round(p.pct * 100)}%</small>${p.done ? '<span class="jar-tag good">Reached!</span>' : p.per ? `<span class="jar-tag">${M(p.per)} each payday</span>` : p.late ? '<span class="jar-tag late">Past its date</span>' : ""}</button>`;
   }
   function streakHtml(sk) {
@@ -2868,10 +3011,14 @@
     const jars = gl.length ? `<div class="jar-grid">${gl.map(jarCard).join("")}<button type="button" class="jar-card add" data-gnew>${ico("plus")}<b>New goal</b></button></div>`
       : `<div class="goal-empty">${jarSvg(0.4, JAR_COLORS[0], "demo")}<p>Save for something: a trip, a new phone, a cushion for slow weeks. Add money as you go and watch the jar fill up.</p><button type="button" class="btn" data-gnew>+ Start a savings goal</button></div>`;
     let sk = null; try { sk = streakInfo(); } catch (_) { sk = null; }
-    const got = BADGES.filter((b) => (S.badges || {})[b.id]).length;
-    el.innerHTML = `<div class="card goals-card"><div class="card-head"><h2>${ico("jar", "h-ic")} Savings goals</h2></div>${jars}</div>
-      ${sk ? streakHtml(sk) : ""}
-      <div class="card badge-card"><div class="card-head"><h2>${ico("medal", "h-ic")} Badges</h2><span class="muted small">${got} of ${BADGES.length}</span></div><div class="badge-grid">${BADGES.map(badgeHtml).join("")}</div></div>
+    // 12.18: the cards in your Edit Bills order, without the hidden ones. With Savings off, no savings badges either.
+    const bl = savingsOn() ? BADGES : BADGES.filter((b) => SAVE_BADGES.indexOf(b.id) < 0), got = bl.filter((b) => (S.badges || {})[b.id]).length;
+    const parts = {
+      savings: () => `<div class="card goals-card"><div class="card-head"><h2>${ico("jar", "h-ic")} Savings goals</h2></div>${jars}</div>`,
+      streak: () => (sk ? streakHtml(sk) : ""),
+      badges: () => `<div class="card badge-card"><div class="card-head"><h2>${ico("medal", "h-ic")} Badges</h2><span class="muted small">${got} of ${bl.length}</span></div><div class="badge-grid">${bl.map(badgeHtml).join("")}</div></div>`,
+    };
+    el.innerHTML = `${blOrder().filter((id) => parts[id] && !blHidden(id)).map((id) => parts[id]()).join("")}
       <p class="fineprint">Goals and badges are saved with your account. Money in a goal is only a note for you: Timely never moves money.</p>`;
   }
   // One goal: add money (the jar fills and coins drop in), take some out, see what you added lately.
@@ -3569,6 +3716,10 @@
     return out;
   }
   const billReal = (b) => !!(String(b.name || "").trim() || +b.amount > 0);
+  // 12.18: pinned bills come first in Your bills and on Simple mode's Bills page. Pins are yours alone
+  // (S.billPins), even on a shared bill.
+  function billPinned(b) { return !!b && (S.billPins || []).indexOf(b.id) >= 0; }
+  function setPin(id, on) { const l = (S.billPins || []).filter((x) => x !== id && (S.bills || []).some((b) => b.id === x)); if (on) l.push(id); S.billPins = l; }
   // The bills Your bills shows, filtered and in order. The one being edited always stays.
   function billsShown() {
     const v = billsView(), t = today(), n = bvCount(v), all = S.bills || [];
@@ -3608,7 +3759,7 @@
       new: (a, c) => born(c) - born(a),
       yrHi: (a, c) => (yr(a) == null) - (yr(c) == null) || (yr(c) || 0) - (yr(a) || 0),
     }[v.sort];
-    let list = base.slice().sort((a, c) => unnamed(a) - unnamed(c) || cmp(a, c) || idx.get(a) - idx.get(c));
+    let list = base.slice().sort((a, c) => unnamed(a) - unnamed(c) || billPinned(c) - billPinned(a) || cmp(a, c) || idx.get(a) - idx.get(c));
     if (v.yearly !== "mix") {
       const yr = (b) => !unnamed(b) && (b.freq || "month") === "year";
       const top = list.filter(yr), rest = list.filter((b) => !yr(b));
@@ -3738,8 +3889,21 @@
     }
     return bits.join(" ");
   }
+  // 12.13: a split bill's parts for one due date: what each person's part is, and whose part is paid.
+  function splitAtRef(b, ref) {
+    const sp = T.billSplit(b), me = (U.msgMe || {}).id, ppl = sbPeople(b);
+    if (!sp || !ref || !me || !b.shared || ppl.length < 2) return null;
+    const t = ref.key + "|" + ref.payKey.slice(b.id.length);
+    if (!T.splitOn(sp, t)) return null;
+    const ids = ppl.map((p) => p.id), shares = T.splitShares(sp, ids, T.billAmountAt(b, t)), m = (U.sbMarks || {})[b.shared.id] || { w: {}, p: {} };
+    const whole = t in m.w ? m.w[t] : null, paid = {};
+    ids.forEach((id) => { paid[id] = (t + "|" + id) in m.p || (whole != null && id === whole); });
+    return { sp, t, ids, ppl, shares, me, mine: shares[me] || 0, payer: sp.payer, whole, paid, iPay: sp.payer === me };
+  }
   function renderBillsList() {
-    const t = today();
+    const M = MB, t = today();
+    // 12.18: a bill you can only look at opens as its details, not the editor.
+    if (billOpen) { const ob = (S.bills || []).find((x) => x.id === billOpen); if (ob && lookOnly(ob)) { billOpen = null; billExp.add(ob.id); } }
     if ($("billsHelp")) $("billsHelp").classList.toggle("hidden", (S.bills || []).length >= 3);
     const days = (sel) => Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${+sel === i + 1 ? " selected" : ""}>${ordN(i + 1)}</option>`).join("");
     const when = (b) => {
@@ -3782,16 +3946,7 @@
     const monthOf = (key) => T.MONTHS_LONG[+key.slice(5, 7) - 1];
     // 12.13: a split bill's parts for one of its paid marks (ref: { key, payKey }): { sp, t, ids, shares, me, mine,
     // payer (who pays the bill itself), whole (who marked the whole bill paid), paid: id -> part paid }.
-    const splitAt = (b, ref) => {
-      const sp = T.billSplit(b), me = (U.msgMe || {}).id, ppl = sbPeople(b);
-      if (!sp || !ref || !me || !b.shared || ppl.length < 2) return null;
-      const t = ref.key + "|" + ref.payKey.slice(b.id.length);
-      if (!T.splitOn(sp, t)) return null;
-      const ids = ppl.map((p) => p.id), shares = T.splitShares(sp, ids, T.billAmountAt(b, t)), m = (U.sbMarks || {})[b.shared.id] || { w: {}, p: {} };
-      const whole = t in m.w ? m.w[t] : null, paid = {};
-      ids.forEach((id) => { paid[id] = (t + "|" + id) in m.p || (whole != null && id === whole); });
-      return { sp, t, ids, ppl, shares, me, mine: shares[me] || 0, payer: sp.payer, whole, paid, iPay: sp.payer === me };
-    };
+    const splitAt = splitAtRef;
     const splitWho = (x, id) => (id === x.me ? "you" : msgName(x.ppl.find((p) => p.id === id) || { id }));
     // Who still owes the one who paid the whole bill: [{ id, amt }].
     const splitOwing = (x) => (x.whole ? x.ids.filter((id) => id !== x.whole && x.shares[id] > 0 && !x.paid[id]).map((id) => ({ id, amt: x.shares[id] })) : []);
@@ -3806,6 +3961,8 @@
           : st.lastDue != null && st.lastDue !== st.last ? ` <span class="muted">(the ${esc(fmtD(st.lastDue))} ${b.freq === "check" ? "paycheck" : "bill"})</span>` : "";
         bits.push(`✅ Last paid <b>${esc(fmtD(st.last))}</b>${by ? ` by <b>${esc(by)}</b>` : ""}${which}`);
       }
+      const ppi = st.state !== "paid" && hasPart(b) ? partInfo(b) : null;
+      if (ppi && ppi.part > 0) bits.push(`💵 <b>${esc(M(ppi.part))}</b> paid so far · <b>${esc(M(ppi.left))}</b> left`); // 12.18
       if (st.undated && st.nextRef) bits.push(b.freq === "once" ? "Not paid yet" : `Not paid yet for ${esc(monthOf(st.nextRef.key))}`);
       else if (st.undated && st.off) bits.push(`Nothing due in ${esc(T.MONTHS_LONG[T.parts(t).m - 1])}`);
       const bx = T.billBalance(b, S, t);
@@ -3854,7 +4011,8 @@
       const owing = splitOwing(x), each = x.ids.filter((id) => x.shares[id] > 0 && id !== x.payer);
       const now = x.whole && owing.length ? owing.map((o) => `${esc(splitWho(x, o.id))} ${o.id === x.me ? "owe" : "owes"} ${esc(splitWho(x, x.whole))} ${M(o.amt)}`).join(" · ")
         : each.length ? each.map((id) => `${esc(splitWho(x, id))}${x.paid[id] ? " ✅" : ": not yet"}`).join(" · ") : "";
-      return `${ico("split", "mi-ic")} Split ${x.sp.how === "even" ? "evenly" : "by set amounts"}: ${parts}. ${pays}${now ? `<br><span class="muted">${when}: ${now}</span>` : ""}`;
+      const nu = nudgeInfo(b, x, ref); // 12.18
+      return `${ico("split", "mi-ic")} Split ${x.sp.how === "even" ? "evenly" : "by set amounts"}: ${parts}. ${pays}${now ? `<br><span class="muted">${when}: ${now}</span>` : ""}${nu ? `<br>${nudgeHtml(b, nu)}` : ""}`;
     };
     const priceLine = (b) => {
       const pc = T.billPriceChange(b, t);
@@ -3888,6 +4046,8 @@
         if (undo(st.lastRef)) btns.push(undoBtn(st.lastRef));
         else if (st.lastRef) btns.push(`<button type="button" class="be-unpay" data-mkunpaid="${esc(st.lastRef.key)}|${esc(st.lastRef.payKey)}" aria-label="Mark the ${esc(fmtD(st.lastDue))} ${esc(b.name)} bill unpaid"><span class="un-x" aria-hidden="true">✕&#xFE0E;</span> Mark ${esc(T.fmtDate(st.lastDue, { noWeekday: true }))} unpaid</button>`);
       }
+      // 12.18: paid part of it ($50 of $120).
+      if (!rv && !rvd && partRefOf(b)) btns.push(`<button type="button" class="be-unpay be-part" data-partbill="${esc(b.id)}" aria-label="Paid part of ${nm}">💵 Paid part…</button>`);
       const link = T.billLink(b.link);
       if (link) btns.unshift(`<a class="be-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-paylink="${esc(b.id)}" aria-label="Pay ${esc(b.name || "the bill")} at ${esc(linkHost(link))}">🔗 Pay at ${esc(linkHost(link))} ↗</a>`);
       return btns.length ? `<div class="be-paybar">${btns.join("")}</div>` : "";
@@ -3918,7 +4078,8 @@
       if (s === "Monthly · no set date") s = "No set date";
       // Unpaid: one is still to pay this month (autopay ones pay themselves, so they say autopay).
       const owed = st.undated ? !!st.nextRef : b.freq !== "check" && !b.autopay && st.next != null && st.next <= mEnd;
-      const tag = st.overdue != null ? `<span class="late">${ico("alert", "mi-ic")}${nb(" past due")}</span>` : st.state === "paid" ? `<span class="good">${ico("check", "mi-ic")}${nb(" paid")}</span>` : owed ? "unpaid" : auto ? "autopay" : "";
+      const ppi = owed && hasPart(b) ? partInfo(b) : null, ppd = ppi && ppi.part > 0 ? `<span class="pp-tag">${esc(nb(`${M(ppi.part)} paid`))}</span>` : "";
+      const tag = st.overdue != null ? `<span class="late">${ico("alert", "mi-ic")}${nb(" past due")}</span>${ppd ? sep + ppd : ""}` : st.state === "paid" ? `<span class="good">${ico("check", "mi-ic")}${nb(" paid")}</span>` : owed ? ppd || "unpaid" : auto ? "autopay" : "";
       const sx = splitAt(b, st.state === "paid" ? st.lastRef : st.overdueRef || st.nextRef || st.lastRef);
       // Your part shows as the amount (see closed()); what the others owe you goes after paid.
       let spl = "";
@@ -3942,22 +4103,25 @@
       return st.state === "paid" && st.lastRef ? `${st.lastRef.key}|${st.lastRef.payKey}` : "";
     };
     const closed = (b) => {
-      const open = billExp.has(b.id), more = [["be-trial", trialLine(b)], ["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-price", priceLine(b)], ["be-split", splitLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
+      const lk = lookOnly(b), open = billExp.has(b.id), more = [["be-look", lk ? `🔒 ${esc(lookWords(b))}` : ""], ["be-trial", trialLine(b)], ["be-plan", planLine(b)], ["be-bal", balLine(b)], ["be-price", priceLine(b)], ["be-split", splitLine(b)], ["be-paid", paidLine(b)], ["be-upd", upd(b)]].filter((x) => x[1]);
       const yr = S.yearlyCost ? T.billYearly(b, S, t) : null;
       const pz = pausedNow(b), gone = expGone(b), stx = !pz && (b.name || +b.amount) ? T.billStatus(b, S, t) : null, st0 = stx ? stx.state : "";
       // 12.13: a split bill you don't pay shows your part, "of" the whole bill.
       const sxa = stx && b.shared ? splitAt(b, stx.state === "paid" ? stx.lastRef : stx.overdueRef || stx.nextRef || stx.lastRef) : null, part = sxa && !sxa.iPay ? sxa.mine : null;
+      const ppi = hasPart(b) ? partInfo(b) : null, pp = ppi && ppi.part > 0 ? ppi : null; // 12.18: shows $70 left of $120
       const state = gone && st0 !== "late" ? "" : st0;
       const rv = canRevive(b), swU = rv ? "" : unswipeRef(b), swR = rv ? `rv|${b.id}` : swU || swipeRef(b), amt = +b.amount > 0;
-      return `<div class="bill-edit closed${open ? " expanded" : ""}${state ? " st-" + state : ""}${pz ? " paused" : ""}${gone ? " expired" : ""}" data-id="${esc(b.id)}">
+      // 12.18: what a press and hold can pick to mark paid with others (something to pay now, nothing special).
+      const selR = !rv && !swU && !pz && !gone ? swipeRef(b) : "";
+      return `<div class="bill-edit closed${open ? " expanded" : ""}${state ? " st-" + state : ""}${pz ? " paused" : ""}${gone ? " expired" : ""}${billSel.on && selR && billSel.ids.has(b.id) ? " sel" : ""}" data-id="${esc(b.id)}"${selR ? ` data-selr="${esc(selR)}"` : ""}>
       <div class="be-row sw-row${swU ? " sw-un" : ""}"${swR ? ` data-sw-r="${esc(swR)}"` : ""}${swU ? ' data-sw-un="1"' : ""}${rv ? ' data-sw-rv="1"' : ""} data-sw-l="${esc(b.id)}">
         <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${swU ? (revivedNow(b) ? `${UNDO} Undo` : `${UNX} Unpaid`) : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
         <button type="button" class="be-tap sw-fg" data-exp="${esc(b.id)}" aria-expanded="${open}" aria-label="${open ? "Show less" : "Show more"} for ${esc(b.name || "bill")}${b.notes ? " (has notes)" : ""}">
-          ${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}${open ? `<small>${esc(sum(b))}</small>` : `<small class="be-mini">${mini(b)}</small>`}</span>
-          <span class="be-amt${amt ? "" : " none"}">${amt ? (part != null ? `${M(part)}<small class="be-yr be-of">of ${M(+b.amount)}</small>` : M(+b.amount)) : "No amount"}${yr != null ? `<small class="be-yr">${MY(yr)}/yr</small>` : ""}</span>
+          ${billIconHtml(b)}<span class="nm">${esc(b.name || "Unnamed bill")}${billPinned(b) ? ' <span class="be-pin" aria-label="(pinned)">📌</span>' : ""}${lookOnly(b) ? ' <span class="be-lock" aria-label="(look only)">🔒</span>' : ""}${open ? `<small>${esc(sum(b))}</small>` : `<small class="be-mini">${mini(b)}</small>`}</span>
+          <span class="be-amt${amt ? "" : " none"}">${amt ? (pp ? `${M(pp.left)}<small class="be-yr be-of">left of ${M(pp.full)}</small>` : part != null ? `${M(part)}<small class="be-yr be-of">of ${M(+b.amount)}</small>` : M(+b.amount)) : "No amount"}${yr != null ? `<small class="be-yr">${MY(yr)}/yr</small>` : ""}</span>
           <span class="be-chev" aria-hidden="true">▾</span>
         </button>
-      </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${noteView(b)}${payBar(b)}<div class="be-acts"><button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">✏️ Edit</button><button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">🕘 History</button>${pz
+      </div>${open ? `<div class="be-more">${more.map(([c, x]) => `<small class="${c}">${x}</small>`).join("")}${noteView(b)}${payBar(b)}<div class="be-acts">${lk ? `<button type="button" class="btn small ghost be-lookb" data-lookwhy="${esc(b.id)}">🔒 Look only</button>` : `<button type="button" class="btn small" data-open="${esc(b.id)}" aria-label="Edit ${esc(b.name || "bill")}">✏️ Edit</button>`}<button type="button" class="btn small ghost be-hist" data-hist="${esc(b.id)}">🕘 History</button><button type="button" class="btn small ghost be-pinb" data-pinbill="${esc(b.id)}" aria-pressed="${billPinned(b)}">📌 ${billPinned(b) ? "Unpin" : "Pin"}</button>${lk ? "" : pz
         ? `<button type="button" class="btn small ghost be-pz" data-resume="${esc(b.id)}" aria-label="Turn ${esc(b.name || "the bill")} back on">${ico("play")}Turn on</button>`
         : `<button type="button" class="btn small ghost be-pz" data-pause="${esc(b.id)}" aria-label="Pause ${esc(b.name || "the bill")}">${ico("pause")}Pause</button>`}</div></div>` : ""}
     </div>`;
@@ -4044,11 +4208,12 @@
       <p class="muted small be-balnote">${({ fixed: "Each payment you mark paid comes off the balance until it's paid off.", rent: "Each payment you mark paid comes off what's past due. Rent keeps coming every month, so there's no last payment date.", end: "Payments stop after the last payment date.", open: "Payments you mark paid come off the balance, and the payments keep going. Update the balance from your statement when you use the card." })[T.balTypeOf(b)]} The amount above is the payment due each time.</p>` : ""}`}
       </div>
       ${noteEditor(b)}
-      <div class="be-share">${b.shared ? `${ico("users", "mi-ic")} Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it. They see your changes once you tap Done.</span>`
+      <div class="be-share">${b.shared ? sbShareHtml(b)
         : `<button type="button" class="link-btn" data-share="${esc(b.id)}">${ico("users", "mi-ic")} Share this bill</button>${upd(b) && b.name ? ` <span class="muted small">· ${upd(b)}</span>` : ""}`}</div>
       ${splitBox(b)}
       <div class="be-foot">
         <button type="button" class="btn ghost be-rm" data-rm="${esc(b.id)}">${b.shared ? "Remove…" : "Remove"}</button>
+        ${billReal(b) ? `<button type="button" class="btn ghost be-copy" data-copybill="${esc(b.id)}">Copy</button>` : ""}
         <button type="button" class="btn be-done" data-done="${esc(b.id)}">Done</button>
       </div>
     </div>`;
@@ -4058,7 +4223,7 @@
     const nTrash = T.billTrashList(S, Date.now()).length;
     const trash = nTrash ? `<div class="bills-trash"><button type="button" class="link-btn" data-trash="1">${ico("trash", "mi-ic")} Recently Deleted (${nTrash})</button></div>` : "";
     // 12.09: the swipe tip shows once, here, until the first swipe (Today's goes away then too).
-    const tip = !billOpen && !(U.swipeTip >= 2) && bv.list.some((b) => !b.autopay && +b.amount > 0) ? '<p class="muted small sw-tip bl-tip">Tip: swipe a bill right to mark it paid, or left to open it.</p>' : "";
+    const tip = !billOpen && !(U.swipeTip >= 2) && bv.list.some((b) => !b.autopay && +b.amount > 0) ? '<p class="muted small sw-tip bl-tip">Tip: swipe a bill right to mark it paid, or left to open it. Press and hold one to pick several.</p>' : "";
     // 12.11: what they cost in a year, all together (Settings → Bills → Show yearly cost).
     const yt = S.yearlyCost && bv.list.length ? T.billsYearly(Object.assign({}, S, { bills: bv.list }), t) : null;
     const yrLine = yt && yt.n ? `<div class="bl-yearly"><span>${bv.n ? `These ${yt.n} bill${yt.n === 1 ? "" : "s"}` : `Your ${yt.n} bill${yt.n === 1 ? "" : "s"}`} cost about</span><b>${MY(yt.total)} a year</b></div>` : "";
@@ -4076,6 +4241,8 @@
     if (bar) { const h = bv.total >= 2 || bv.n || bv.v.sort !== "day" || bv.v.yearly !== "mix" ? billsBarHtml(bv) : ""; if (bar._h !== h) { bar._h = h; bar.innerHTML = h; } }
     $("billsList").innerHTML = rows || (bv.total ? `<p class="bill-empty">${bv.iousOnly ? "Your bills are hidden while only Borrowed Funds is picked." : "No bills match your filters."} <button type="button" class="link-btn" data-bf="clear">Clear filters</button></p>` : `<p class="bill-empty">No bills yet.</p>`) + (bv.list.length ? "" : trash);
     const iou = $("iouCard"); if (iou) iou.classList.toggle("bf-hide", bv.n > 0 && bv.v.type.indexOf("ious") < 0);
+    $("billsList").classList.toggle("selecting", billSel.on);
+    selBar();
   }
   /* ---------- 12.17: Paid and Delete wait 5 seconds, fading, with an Undo (both modes) ---------- */
   // A bill marked paid stays where it is for 5 seconds, slowly fading, then goes to the folded Paid group at the bottom.
@@ -4103,6 +4270,17 @@
     el.querySelector("button").onclick = () => { hide(); fn(); };
     el.classList.add("show");
     clearTimeout(undoTimer); undoTimer = setTimeout(hide, FADE_MS);
+  }
+  // 12.18: Copy: a new bill with the same details, named "Rent (copy)". It's yours alone (a copy is never shared)
+  // and starts fresh: unpaid, with no notes, history or split.
+  function billCopy(b) {
+    const c = JSON.parse(JSON.stringify(b));
+    Object.keys(c).forEach((k) => { if (/^notes/.test(k) || ["shared", "hist", "split", "updated"].indexOf(k) >= 0) delete c[k]; });
+    c.id = "b" + Date.now().toString(36);
+    c.name = `${String(b.name || "Bill").trim().slice(0, 33)} (copy)`;
+    c.updated = Date.now();
+    S.bills = (S.bills || []).concat([c]);
+    return c;
   }
   // Delete your own bill: it goes to Recently Deleted, with 5 seconds to undo.
   function billDelete(b) {
@@ -4133,7 +4311,7 @@
   // Big rows (name, amount, due date, paid or not) with a big Paid button, what's due this week and left this month,
   // Borrowed Funds (when there's any), and your own savings jars. Swiping works as usual.
   function renderSimpleBills() {
-    const box = $("simpleBills"); if (!box || !simpleOn()) return;
+    const M = MB, box = $("simpleBills"); if (!box || !simpleOn()) return;
     const t = today(), me = (U.msgMe || {}).id, p = T.parts(t);
     // What's due this week and left this month (this month's bills, and next month's due within the week).
     let rowsM = []; try { rowsM = T.billsMonth(p.y, p.m, S, DAYS, t, U.anytime || {}).bills; } catch (_) { rowsM = []; }
@@ -4171,10 +4349,12 @@
       }
       const un = paidGrp && st.lastRef ? `${st.lastRef.key}|${st.lastRef.payKey}` : "";
       const swR = un || ref;
+      const ppi = !paidGrp && st.state !== "paid" && hasPart(b) ? partInfo(b) : null, pp = ppi && ppi.part > 0 ? ppi : null; // 12.18
+      if (pp) line += ` · ${esc(M(pp.part))} paid`;
       return `<div class="s-row sw-row${cls}${fading.has(b.id) ? (fading.get(b.id).kind === "del" ? " fade-gone" : " fading") : ""}" data-id="${esc(b.id)}"${fading.has(b.id) ? ` style="--fd:-${fadeAt(b.id)}ms"` : ""}${swR ? ` data-sw-r="${esc(swR)}"` : ""}${un ? ' data-sw-un="1"' : ""} data-sw-l="${esc(b.id)}">
         <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${un ? `${UNX} Unpaid` : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
-        <div class="sw-fg s-fg"><button type="button" class="s-main" data-sopen="${esc(b.id)}" aria-label="Open ${esc(b.name || "bill")}"><span class="s-nm">${esc(b.name || "Unnamed bill")}</span><span class="s-sub">${line}</span>${who(b, st)}</button>
-          <span class="s-amt${amt ? "" : " none"}">${amt ? M(+b.amount) : "—"}</span>
+        <div class="sw-fg s-fg"><button type="button" class="s-main" data-sopen="${esc(b.id)}" aria-label="Open ${esc(b.name || "bill")}"><span class="s-nm">${esc(b.name || "Unnamed bill")}${billPinned(b) ? ' <span class="be-pin" aria-label="(pinned)">📌</span>' : ""}${lookOnly(b) ? ' <span class="be-lock" aria-label="(look only)">🔒</span>' : ""}</span><span class="s-sub">${line}</span>${who(b, st)}</button>
+          <span class="s-amt${amt ? "" : " none"}">${amt ? (pp ? `${M(pp.left)}<small class="pp-left">left</small>` : M(+b.amount)) : "—"}</span>
           ${ref && !paidGrp ? `<button type="button" class="s-pay" data-spaid="${esc(ref)}" aria-label="Mark ${esc(b.name || "the bill")} paid">Paid</button>` : ""}</div></div>`;
     };
     const all = T.billOrder((S.bills || []).filter(billReal));
@@ -4182,7 +4362,7 @@
     const main = all.filter((b) => !isPaid(b)), paidL = all.filter(isPaid);
     // Unpaid first by due date; ones with nothing due soon after.
     const dueOf = (b) => { const st = T.billStatus(b, S, t); return st.overdue != null ? st.overdue : st.next != null ? st.next : 1e9; };
-    main.sort((a, c) => dueOf(a) - dueOf(c));
+    main.sort((a, c) => billPinned(c) - billPinned(a) || dueOf(a) - dueOf(c));
     const rowsH = main.map((b) => row(b, false));
     fading.forEach((f, id) => { if (f.kind === "del" && f.bill && !(S.bills || []).some((x) => x.id === id)) rowsH.splice(Math.min(f.pos == null ? rowsH.length : f.pos, rowsH.length), 0, row(f.bill, false).replace('<div class="s-row', '<div inert class="s-row')); });
     const nTrash = T.billTrashList(S, Date.now()).length;
@@ -4191,14 +4371,43 @@
     // Borrowed Funds, only when there's any; your own savings jars.
     const ious = sbOk() ? iouOpen() : [];
     const iouH = ious.length ? `<div class="card s-card"><h2>Borrowed Funds</h2>${ious.map((x) => `<div class="s-row s-iou"><div class="s-fg"><span class="s-main"><span class="s-nm">${iouLine(x)}</span>${x.note ? `<span class="s-sub">${esc(x.note)}</span>` : ""}</span><span class="s-amt">${M(x.amount)}</span><button type="button" class="s-pay" data-siou="${esc(x.id)}">Paid back</button></div></div>`).join("")}</div>` : "";
-    const jars = goalsAll().filter((g) => !g.shared);
+    const jars = savingsOn() ? goalsAll().filter((g) => !g.shared) : [];
     const jarH = jars.length ? `<div class="card s-card"><h2>Savings</h2>${jars.map((g) => { const gp = T.goalPlan(g, S, t); return `<div class="s-row s-jar"><div class="s-fg"><span class="s-main"><span class="s-nm">${esc(g.name || "Savings")}</span><span class="s-sub">${M(gp.saved)}${gp.target > 0 ? ` of ${M(gp.target)}` : ""}${gp.done ? " · Done ✓" : ""}</span></span><button type="button" class="s-pay" data-sjar="${esc(g.id)}">Add money</button></div></div>`; }).join("")}</div>` : "";
-    box.innerHTML = `<div class="card s-card s-bills">${tops}${list}<button type="button" class="btn block s-add" data-sadd="1">+ Add a bill</button>${nTrash ? `<button type="button" class="link-btn s-trash" data-trash="1">${ico("trash", "mi-ic")} Recently Deleted (${nTrash})</button>` : ""}</div>${iouH}${jarH}`;
+    // 12.18: the cards in your Edit Bills order. Due this week sits inside the bills card when it comes right before it.
+    const ord = blOrder().filter((id) => ["tops", "bills", "iou", "savings"].indexOf(id) >= 0 && !blHidden(id)), topIn = ord[ord.indexOf("bills") - 1] === "tops";
+    const pieces = {
+      tops: topIn ? "" : tops.replace('class="s-tops"', 'class="s-tops s-alone"'),
+      bills: `<div class="card s-card s-bills">${topIn ? tops : ""}${list}<button type="button" class="btn block s-add" data-sadd="1">+ Add a bill</button>${nTrash ? `<button type="button" class="link-btn s-trash" data-trash="1">${ico("trash", "mi-ic")} Recently Deleted (${nTrash})</button>` : ""}</div>`,
+      iou: iouH, savings: jarH,
+    };
+    box.innerHTML = ord.map((id) => pieces[id]).join("");
   }
   // Simple mode's bill editor: name, amount, how often and when. The rest is under More options.
+  // 12.18: Simple mode's sheet for a bill you can only look at: what it is, its notes, and your own reminder and pin.
+  function lookSheet(b) {
+    const M = MB, st = T.billStatus(b, S, today()), nu = nudgeNow(b);
+    const when = st.state === "paid" && st.lastRef ? `Paid ✓${st.last != null ? ` · ${esc(fmtD(st.last))}` : ""}` : st.overdue != null ? `<span class="late">Past due · ${esc(fmtD(st.overdue))}</span>`
+      : st.undated ? "Due this month" : st.next != null ? `Due ${esc(fmtD(st.next))}` : "No date";
+    openModal(b.name || "Bill", `<div class="s-edit look-sheet"><p class="look-note">🔒 ${esc(lookWords(b))}</p>
+      <div class="look-facts"><div><span>Amount</span><b>${+b.amount > 0 ? M(+b.amount) : "No amount"}</b></div><div><span>When</span><b>${when}</b></div></div>
+      ${b.notes ? `<div class="s-notes"><b>Notes</b>${noteView(b)}</div>` : ""}
+      ${nu ? nudgeHtml(b, nu, "btn ghost block s-nudge") : ""}
+      <label class="field big-field"><span>Remind me (days before it's due)</span><input id="sbRemind" type="number" inputmode="numeric" min="0" max="30" value="${b.remind == null || b.remind === "" ? "" : esc(String(b.remind))}" placeholder="Off" /></label>
+      <label class="check big-check"><input type="checkbox" id="sbPin"${billPinned(b) ? " checked" : ""} /> Pin it to the top</label>
+      <button type="button" class="btn ghost block" id="sbCopy">Copy this bill</button></div>`,
+    [{ label: "Done", act: () => {
+      const rm = $("sbRemind").value, pin = $("sbPin").checked;
+      if (rm === "") delete b.remind; else b.remind = Math.max(0, Math.min(30, Math.round(+rm)));
+      if (pin !== billPinned(b)) setPin(b.id, pin);
+      closeModal(); changed(); billsRedraw();
+    } }]);
+    $("sbCopy").addEventListener("click", () => { closeModal(); const c = billCopy(b); changed(); billsRedraw(); simpleBillEdit(c.id); toast("Copied. The copy is yours alone, so change what you like."); });
+    const nb = qs("#modalBody [data-nudge]"); if (nb) nb.addEventListener("click", () => nudgeSend(b, nb));
+  }
   function simpleBillEdit(id) {
     const b0 = id ? (S.bills || []).find((x) => x.id === id) : null;
     if (id && !b0) return;
+    if (b0 && lookOnly(b0)) { lookSheet(b0); return; } // 12.18
     const b = b0 ? JSON.parse(JSON.stringify(b0)) : { id: "b" + Date.now().toString(36), name: "", amount: "", due: 1, freq: "month" };
     const FQ = [["month", "Every month"], ["biweekly", "Every 2 weeks"], ["check", "Every paycheck"], ["year", "Once a year"], ["once", "One time"]];
     const fqs = FQ.some((x) => x[0] === (b.freq || "month")) ? FQ : FQ.concat([[b.freq, FREQ_LABEL[b.freq] || "Other"]]);
@@ -4211,7 +4420,8 @@
         : `<label class="field big-field"><span>${f === "once" ? "Due on" : "Next due"}</span><input id="sbStart" type="date" value="${esc(billStartFor(Object.assign({}, b, { freq: f })))}" /></label>`;
     };
     const sharedNote = b.shared ? `<p class="muted small">Shared with ${esc(sbPeople(b).filter((x) => x.id !== (U.msgMe || {}).id).map(msgName).join(", ") || "others")}. Changes show for everyone.</p>` : "";
-    openModal(b0 ? b.name || "Bill" : "Add a bill", `<div class="s-edit">${sharedNote}
+    const nu = b0 ? nudgeNow(b0) : null; // 12.18: remind the others on a split bill to pay their part
+    openModal(b0 ? b.name || "Bill" : "Add a bill", `<div class="s-edit">${sharedNote}${nu ? nudgeHtml(b0, nu, "btn ghost block s-nudge") : ""}
       <label class="field big-field"><span>Name</span><input id="sbName" type="text" maxlength="40" value="${esc(b.name || "")}" placeholder="Like Rent or Phone" /></label>
       <label class="field big-field"><span>Amount ($)</span><input id="sbAmt" type="number" inputmode="decimal" min="0" step="0.01" value="${+b.amount > 0 ? esc(String(b.amount)) : ""}" /></label>
       <label class="field big-field"><span>How often</span><select id="sbFreq">${fqs.map(([k, n]) => `<option value="${k}"${(b.freq || "month") === k ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
@@ -4220,26 +4430,37 @@
         <label class="check big-check"><input type="checkbox" id="sbAuto"${b.autopay ? " checked" : ""} /> It pays itself (autopay)</label>
         <label class="field big-field"><span>Remind me (days before it's due)</span><input id="sbRemind" type="number" inputmode="numeric" min="0" max="30" value="${b.remind == null || b.remind === "" ? "" : esc(String(b.remind))}" placeholder="Off" /></label>
         ${b0 && b0.notes ? `<div class="s-notes"><b>Notes</b>${noteView(b0)}</div>` : ""}
+        <label class="check big-check"><input type="checkbox" id="sbPin"${b0 && billPinned(b0) ? " checked" : ""} /> Pin it to the top</label>
+        ${b0 && partRefOf(b0) ? `<button type="button" class="btn ghost block" id="sbPart">💵 Paid part of it…</button>` : ""}
+        ${b0 ? `<button type="button" class="btn ghost block" id="sbCopy">Copy this bill</button>` : ""}
         ${b0 ? `<button type="button" class="btn ghost danger block" id="sbDel">${ico("trash")} Delete this bill</button>` : ""}
       </details><p class="wiz-err hidden" id="sbErr"></p></div>`,
       [{ label: "Save", act: () => {
         const nm = $("sbName").value.trim(), a = $("sbAmt").value === "" ? "" : Math.round(+$("sbAmt").value * 100) / 100, f = $("sbFreq").value;
         if (!nm) { $("sbErr").textContent = "Give it a name."; $("sbErr").classList.remove("hidden"); $("sbName").focus(); return; }
         if (a !== "" && !(a >= 0)) { $("sbErr").textContent = "The amount should be a number."; $("sbErr").classList.remove("hidden"); return; }
-        const tgt = b0 || b;
+        const tgt = b0 || b, amt0 = b0 ? b0.amount : "";
         tgt.name = nm; tgt.amount = a; tgt.freq = f; tgt.autopay = $("sbAuto").checked;
+        setPin(tgt.id, $("sbPin").checked);
         const rm = $("sbRemind").value; if (rm === "") delete tgt.remind; else tgt.remind = Math.max(0, Math.min(30, Math.round(+rm)));
         if (f === "month" && $("sbDue")) { tgt.due = +$("sbDue").value; delete tgt.start; }
         else if ($("sbStart") && $("sbStart").value) tgt.start = $("sbStart").value;
         tgt.updated = Date.now();
         if (!b0) S.bills = (S.bills || []).concat([tgt]);
         closeModal(); changed(); billsRedraw();
-        toast(b0 ? "Saved." : `Added ${nm}.`);
+        // 12.18: a new amount gets the same 5-second Undo as Paid and Delete.
+        if (b0 && amt0 !== "" && amt0 != null && +amt0 !== +a) amountUndo(tgt, amt0);
+        else toast(b0 ? "Saved." : `Added ${nm}.`);
       } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
     whenH();
     $("sbFreq").addEventListener("change", whenH);
     const del = $("sbDel");
     if (del) del.addEventListener("click", () => { closeModal(); if (b0.shared) sbRemoveModal(b0); else billDelete(b0); });
+    const spt = $("sbPart");
+    if (spt) spt.addEventListener("click", () => { closeModal(); partModal(b0); });
+    const cp = $("sbCopy");
+    if (cp) cp.addEventListener("click", () => { closeModal(); const c = billCopy(b0); changed(); billsRedraw(); simpleBillEdit(c.id); toast("Copied. The copy is yours alone, so change what you like."); });
+    const nb = qs("#modalBody [data-nudge]"); if (nb) nb.addEventListener("click", () => nudgeSend(b0, nb));
     if (!b0) setTimeout(() => $("sbName").focus(), 60);
   }
   // 12.17: no double taps. A second tap on the same button right after the first is ignored (a bill marked twice,
@@ -4461,6 +4682,39 @@
     });
     $("billsList").addEventListener("input", edit);
     $("billsList").addEventListener("change", edit);
+    // 12.18: Undo for a new amount: what it was when you started typing, offered once you're done with the box.
+    const amtWas = new Map();
+    $("billsList").addEventListener("focusin", (e) => { const a = e.target.closest && e.target.closest('[data-f="amount"]'); const r = a && a.closest(".bill-edit"); if (r && !amtWas.has(r.dataset.id)) { const b = (S.bills || []).find((x) => x.id === r.dataset.id); if (b) amtWas.set(b.id, b.amount); } });
+    $("billsList").addEventListener("change", (e) => {
+      const a = e.target.closest && e.target.closest('[data-f="amount"]'), r = a && a.closest(".bill-edit"); if (!r || !amtWas.has(r.dataset.id)) return;
+      const was = amtWas.get(r.dataset.id), b = (S.bills || []).find((x) => x.id === r.dataset.id); amtWas.delete(r.dataset.id);
+      if (b && was !== "" && was != null && b.amount !== "" && +was !== +b.amount) amountUndo(b, was);
+    });
+    // 12.18: press and hold a bill to pick several, then mark them all paid together.
+    let hold = null;
+    const unhold = () => { if (hold) { clearTimeout(hold.t); hold = null; } };
+    $("billsList").addEventListener("pointerdown", (e) => {
+      if (billSel.on || e.button > 0 || billOpen) return;
+      const row = e.target.closest(".bill-edit.closed[data-selr]");
+      if (!row || e.target.closest("input, select, textarea, a, .be-more")) return;
+      unhold();
+      hold = { x: e.clientX, y: e.clientY, t: setTimeout(() => { hold = null; $("billsList").dispatchEvent(new Event("pointercancel")); selStart(row.dataset.id); }, 550) };
+    });
+    $("billsList").addEventListener("pointermove", (e) => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) unhold(); });
+    $("billsList").addEventListener("pointerup", unhold);
+    $("billsList").addEventListener("pointercancel", unhold);
+    $("billsList").addEventListener("contextmenu", (e) => { if (billSel.on || hold) e.preventDefault(); });
+    // While picking, a tap picks or un-picks a bill (and nothing else happens).
+    $("billsList").addEventListener("click", (e) => {
+      if (!billSel.on) return;
+      const row = e.target.closest(".bill-edit.closed"); if (!row) return;
+      e.preventDefault(); e.stopPropagation();
+      if (billSel.eat) { billSel.eat = false; return; }
+      if (!row.dataset.selr) { toast("That one has nothing to pay right now."); return; }
+      const id = row.dataset.id;
+      if (billSel.ids.has(id)) billSel.ids.delete(id); else billSel.ids.add(id);
+      row.classList.toggle("sel", billSel.ids.has(id)); buzz(6); selBar();
+    }, true);
     noteWire($("billsList"));
     $("billsList").addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || !e.target.dataset || !e.target.dataset.f) return;
@@ -4505,6 +4759,28 @@
       if (e.target.closest("[data-done]")) { closeBillEditor(); renderBillsList(); renderBills(); sbQueue(0); return; }
       const hs = e.target.closest("[data-hist]");
       if (hs) { const b = (S.bills || []).find((x) => x.id === hs.dataset.hist); if (b) billHistory(b); return; }
+      const pt = e.target.closest("[data-partbill]");
+      if (pt) { const b = (S.bills || []).find((x) => x.id === pt.dataset.partbill); if (b) partModal(b); return; }
+      // 12.18: pin to the top, and copy a bill.
+      const nd = e.target.closest("[data-nudge]");
+      if (nd) { const b = (S.bills || []).find((x) => x.id === nd.dataset.nudge); if (b) nudgeSend(b, nd); return; }
+      const lw = e.target.closest("[data-lookwhy]");
+      if (lw) { const b = (S.bills || []).find((x) => x.id === lw.dataset.lookwhy); if (b) toast(lookWords(b)); return; }
+      const ls = e.target.closest("[data-lookset]");
+      if (ls) { const b = (S.bills || []).find((x) => x.id === ls.dataset.lookset); if (b) lookSetModal(b); return; }
+      const pn = e.target.closest("[data-pinbill]");
+      if (pn) {
+        const b = (S.bills || []).find((x) => x.id === pn.dataset.pinbill); if (!b) return;
+        const on = !billPinned(b); setPin(b.id, on); changed(); renderBillsList();
+        toast(on ? `${b.name || "The bill"} is pinned to the top.` : `${b.name || "The bill"} isn't pinned anymore.`); return;
+      }
+      const cpb = e.target.closest("[data-copybill]");
+      if (cpb) {
+        const b = (S.bills || []).find((x) => x.id === cpb.dataset.copybill); if (!b) return;
+        closeBillEditor(); const c = billCopy(b); billOpen = c.id; changed(); renderBillsList(); renderBills();
+        const r = document.querySelector("#billsList .bill-edit.open"); if (r) { r.scrollIntoView({ block: "nearest" }); const n = r.querySelector('[data-f="name"]'); if (n) n.focus(); }
+        toast("Copied. The copy is yours alone, so change what you like."); return;
+      }
       const ic = e.target.closest("[data-icon]");
       if (ic) { const b = (S.bills || []).find((x) => x.id === ic.dataset.icon); if (b) billIconModal(b); return; }
       const sh = e.target.closest("[data-share]");
@@ -4900,8 +5176,93 @@
     if (was !== !!on && T.cashNow(S, today())) {
       const [y, m] = key.split("-").map(Number);
       const rm = T.billsMonth(y, m, S, DAYS, today(), U.anytime), row = rm.bills.concat(rm.undated || []).find((b) => b.payKey === k);
-      if (row) S.cash = Object.assign({}, S.cash, { amount: Math.max(0, Math.round((+S.cash.amount + (on ? -1 : 1) * row.amount) * 100) / 100) });
+      // 12.18: a part already paid came out when it was paid, so only the rest goes now (or comes back).
+      const amt = row ? (row.paid ? Math.max(0, row.amount - billPartAt(key, k)) : row.amount) : 0;
+      if (row) S.cash = Object.assign({}, S.cash, { amount: Math.max(0, Math.round((+S.cash.amount + (on ? -1 : 1) * amt) * 100) / 100) });
     }
+  }
+  /* ---------- 12.18: part of a bill paid ----------
+     "$50 of a $120 bill": S.billsPart[month][payKey] is what's paid so far on that one. Its row then shows "$70 left",
+     the month's "left to pay" counts $70, and paying the rest marks it paid. Your own bills only: a shared one is
+     paid in full or split. Marking it paid keeps the part, so marking it unpaid again goes back to "$70 left". */
+  function billPartAt(key, k) { return +(((S.billsPart || {})[key] || {})[k]) || 0; }
+  function hasPart(b) { const m = S.billsPart || {}; return !!b && Object.keys(m).some((key) => Object.keys(m[key] || {}).some((k) => k === b.id || k.indexOf(b.id + "@") === 0)); }
+  function setBillPart(key, k, amt) {
+    const was = billPartAt(key, k), now = amt > 0 ? Math.round(amt * 100) / 100 : 0;
+    const all = Object.assign({}, S.billsPart), m = Object.assign({}, all[key]);
+    if (now) m[k] = now; else delete m[k];
+    if (Object.keys(m).length) all[key] = m; else delete all[key];
+    S.billsPart = all;
+    // Money you told Timely you have: what you paid comes out of it (and goes back in if it's undone).
+    if (was !== now && T.cashNow(S, today())) S.cash = Object.assign({}, S.cash, { amount: Math.max(0, Math.round((+S.cash.amount - (now - was)) * 100) / 100) });
+  }
+  // The one a part goes toward: the one past due, else the next one (however far ahead). "" when there's none.
+  function partRefOf(b) {
+    const t = today();
+    if (!b || b.shared || b.freq === "check" || !(+b.amount > 0) || T.trialOn(b, t) || pausedNow(b) || expGone(b)) return "";
+    const st = T.billStatus(b, S, t);
+    if (st.undated) return st.nextRef ? `${st.nextRef.key}|${st.nextRef.payKey}` : "";
+    if (b.autopay) return "";
+    const to = st.overdueRef || st.nextRef, bx = T.billBalance(b, S, t);
+    return to && !(bx && bx.done) ? `${to.key}|${to.payKey}` : "";
+  }
+  // What's paid on that one: { ref, key, k, part, full, left, dueDn, undated } (part is 0 before any is paid), or null.
+  function partInfo(b) {
+    const ref = partRefOf(b); if (!ref) return null;
+    const [key, k] = ref.split("|"), [y, m] = key.split("-").map(Number);
+    let r; try { r = T.billsMonth(y, m, S, DAYS, today(), U.anytime || {}); } catch (_) { return null; }
+    const row = r.bills.concat(r.undated || []).find((x) => x.payKey === k);
+    if (!row || row.paid || !(row.amount > 0 || row.part > 0)) return null;
+    return { ref, key, k, part: row.part || 0, full: row.full != null ? row.full : row.amount, left: row.amount, dueDn: row.dueDn, undated: !!row.undated };
+  }
+  // Pay part of it (from the sheet or Timely's button). All of what's left: it's marked paid.
+  function partPay(b, amt, from) {
+    const pi = partInfo(b); if (!pi || !(amt > 0)) return false;
+    const was = pi.part, tot = Math.round((was + amt) * 100) / 100, nm = b.name || "The bill";
+    if (tot >= pi.full - 0.005) {
+      const before = monthAllPaid(null, pi.key);
+      setBillPart(pi.key, pi.k, 0); setBillPaid(pi.key, pi.k, true); fadeStart(b.id, "paid");
+      changed(); billsRedraw();
+      const party = !before && monthAllPaid(null, pi.key);
+      if (party) allPaidParty(pi.key, from); else { celebrate(from); sfx("paid"); }
+      undoBar(party ? "Everything's paid! 🎉" : `That's the rest of ${nm}: it's paid.`, () => {
+        fadeStop(b.id);
+        if (((S.billsPaid || {})[pi.key] || []).indexOf(pi.k) >= 0) setBillPaid(pi.key, pi.k, false);
+        setBillPart(pi.key, pi.k, was); changed(); billsRedraw();
+      });
+      return true;
+    }
+    setBillPart(pi.key, pi.k, tot);
+    histAdd(b, `paid ${M(amt)} of it (${M(pi.full - tot)} left)`);
+    changed(); billsRedraw(); buzz(10);
+    undoBar(`Paid ${MB(amt)} on ${nm}. ${MB(pi.full - tot)} left.`, () => {
+      setBillPart(pi.key, pi.k, was);
+      const h = b.hist || [], l = h[h.length - 1]; if (l && /^paid .* of it \(/.test(l.t)) h.pop();
+      changed(); billsRedraw();
+    });
+    return true;
+  }
+  function partModal(b) {
+    const pi = partInfo(b);
+    if (!pi) { toast(b && b.shared ? "A shared bill is marked paid in full, or split." : "There's nothing to pay on it right now."); return; }
+    const nm = b.name || "the bill";
+    openModal(`Paid part of ${esc(nm)}`, `<div class="pp-sheet"><p class="muted">${pi.undated ? "Due this month" : `Due ${esc(fmtD(pi.dueDn))}`} · <b>${esc(MB(pi.full))}</b>${pi.part ? `<br>Paid so far <b>${esc(MB(pi.part))}</b> · <b>${esc(MB(pi.left))}</b> left` : ""}</p>
+      <label class="field big-field"><span>How much did you pay?</span><input id="ppAmt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="${esc(T.money(Math.min(50, pi.left)))}" /></label>
+      <p class="wiz-err hidden" id="ppErr"></p>
+      ${pi.part ? `<button type="button" class="link-btn" id="ppClear">Start over: nothing paid on it yet</button>` : ""}</div>`,
+      [{ label: "Save", act: () => {
+        const v = Math.round(+$("ppAmt").value * 100) / 100;
+        if (!(v > 0)) { $("ppErr").textContent = "Type how much you paid, like 50."; $("ppErr").classList.remove("hidden"); $("ppAmt").focus(); return; }
+        closeModal(); partPay(b, v);
+      } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    setTimeout(() => { const i = $("ppAmt"); if (i) i.focus(); }, 60);
+    const cl = $("ppClear");
+    if (cl) cl.addEventListener("click", () => {
+      closeModal(); setBillPart(pi.key, pi.k, 0); changed(); billsRedraw();
+      undoBar(`${nm}: nothing paid on it yet.`, () => { setBillPart(pi.key, pi.k, pi.part); changed(); billsRedraw(); });
+    });
+    const inp = $("ppAmt");
+    if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const s = [...document.querySelectorAll("#modalWrap .btn")].find((x) => x.textContent.trim() === "Save"); if (s) s.click(); } });
   }
   /* ---------- Bill history ----------
      Every bill keeps what changed on it and who did it, for 12 months: paid / unpaid, the amount due, the due date,
@@ -5265,10 +5626,52 @@
   const SB_OPTIONAL = ["due", "due2", "start", "balance", "balAsOf", "balType", "apr", "balEnd", "limit", "noDate", "months", "pauses", "expires", "every", "unit", "notes", "notesFmt", "planN", "trial", "trialKept", "was", "split"].concat(NOTE_META);
   const noteKeep = new Set(); // shared bills whose older notes were just put back: the server keeps the version before too
   const sbSig = (b) => JSON.stringify(sbFields(b));
-  const sbMeta = (r) => ({ id: r.id, version: r.version, updated: r.updated, by: r.by, group: r.group, with: r.with, snap: sbSig(r.bill) });
+  const sbMeta = (r) => ({ id: r.id, version: r.version, updated: r.updated, by: r.by, group: r.group, with: r.with, look: Array.isArray(r.look) ? r.look : [], snap: sbSig(r.bill) });
   const sbOk = () => !!(SERVER && U.msgMe && !U.adminAs);
   T.splitAs(() => (U.adminAs ? null : (U.msgMe || {}).id || null));
   const sbPeople = (b) => (b && b.shared && Array.isArray(b.shared.with) ? b.shared.with : []).filter((p) => p && p.id);
+  // 12.18: look-only people on a shared bill (b.shared.look: their IDs). They see it and its notes and mark it paid
+  // (their own part of a split one), but can't change it, delete it or stop sharing it. The server checks it too.
+  const lookOnly = (b, uid) => !!(b && b.shared && Array.isArray(b.shared.look) && b.shared.look.indexOf(uid || (U.msgMe || {}).id) >= 0);
+  const andList = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
+  const lookWords = (b) => {
+    const w = sbPeople(b).filter((p) => p.id !== (U.msgMe || {}).id && !lookOnly(b, p.id)).map(msgName);
+    return `You can look at “${b.name || "this bill"}” and mark it paid, but only ${w.length ? andList(w) : "the others on it"} can change it.`;
+  };
+  // Put the server's copy of a shared bill back: a change made here by someone who can only look at it.
+  function sbReset(b, r) { ["icon", "link"].concat(SB_OPTIONAL).forEach((k) => delete b[k]); Object.assign(b, r.bill, { shared: sbMeta(r) }); if (U.noteBase) delete U.noteBase[b.id]; }
+  // The editor's line about who it's shared with (and who's look-only).
+  function sbShareHtml(b) {
+    const lk = sbPeople(b).filter((p) => lookOnly(b, p.id)).map(msgName), set = sbPeople(b).length > 1 && !lookOnly(b);
+    return `${ico("users", "mi-ic")} Shared with <b>${esc(sbWith(b, true))}</b><br><span class="muted small">Updated ${esc(ago(b.shared.updated))} by ${esc(sbBy(b))}. Anyone it's shared with can change, delete or unshare it${lk.length ? `, except ${esc(andList(lk))} (look only)` : ""}. They see your changes once you tap Done.</span>${set ? `<br><button type="button" class="link-btn be-lookset" data-lookset="${esc(b.id)}">🔒 Look only…</button>` : ""}`;
+  }
+  // 12.18: a reminder to the others on a split bill to pay their part: one a day for each person on each bill.
+  const NUDGE_MS = 20 * 3600e3;
+  function nudgeInfo(b, x, ref) {
+    if (!x || !ref || !b.shared || !sbOk()) return null;
+    const owe = x.ids.filter((id) => id !== x.me && id !== x.payer && id !== x.whole && !x.paid[id] && (x.shares[id] || 0) > 0);
+    if (!owe.length) return null;
+    const s = (U.nudged || {})[b.shared.id];
+    return { t: x.t, label: paidLabel(b, ref.key, ref.payKey), names: owe.map((id) => msgName(x.ppl.find((p) => p.id === id) || { id })), sent: s && Date.now() - s.at < NUDGE_MS ? s : null };
+  }
+  function nudgeNow(b) {
+    const st = T.billStatus(b, S, today()), ref = st.state === "paid" ? st.lastRef : st.overdueRef || st.nextRef || st.lastRef;
+    return ref ? nudgeInfo(b, splitAtRef(b, ref), ref) : null;
+  }
+  const nudgeHtml = (b, n, cls) => (n.sent ? `<span class="muted be-nudged">💸 Reminder sent ${esc(ago(n.sent.at))}</span>`
+    : `<button type="button" class="${cls || "link-btn be-nudge"}" data-nudge="${esc(b.id)}">💸 Remind ${esc(andList(n.names))} to pay</button>`);
+  async function nudgeSend(b, btn) {
+    const n = nudgeNow(b);
+    if (!n) { toast("Everyone else has paid their part."); return; }
+    if (btn) btn.disabled = true;
+    const r = await mapi("bnudge", { id: b.shared.id, tick: n.t, label: n.label });
+    const keep = {};
+    Object.keys(U.nudged || {}).forEach((k) => { if (Date.now() - U.nudged[k].at < 2 * NUDGE_MS) keep[k] = U.nudged[k]; });
+    U.nudged = keep;
+    if (r.ok || r.next) { U.nudged[b.shared.id] = { at: r.ok ? Date.now() : r.next - NUDGE_MS }; write(KEY_U, U); }
+    if (btn && btn.isConnected) { if (r.ok || r.next) btn.outerHTML = nudgeHtml(b, { sent: U.nudged[b.shared.id] }); else btn.disabled = false; }
+    toast(r.ok ? `Sent ${andList((r.to || []).map(msgName))} a reminder to pay their part.` : r.error || "Couldn't send the reminder. Try again.");
+  }
   let sbAt = 0, sbBusy = false, sbTimer = null;
   // Take the server's copy of each shared bill: new ones are added, changes copied in, deleted ones removed,
   // unshared ones (or ones you were taken off) become your own private bill.
@@ -5297,8 +5700,8 @@
           if (U.noteBase) delete U.noteBase[loc.id]; // their notes now, not the ones you started from
           if (byOther) notes.push(`${msgName(r.by)} updated “${r.bill.name}”.`);
           ch = true;
-        } else if (JSON.stringify([loc.shared.with, loc.shared.group]) !== JSON.stringify([r.with, r.group])) {
-          Object.assign(loc.shared, { with: r.with, group: r.group }); ch = true;
+        } else if (JSON.stringify([loc.shared.with, loc.shared.group, loc.shared.look || []]) !== JSON.stringify([r.with, r.group, r.look || []])) {
+          Object.assign(loc.shared, { with: r.with, group: r.group, look: r.look || [] }); ch = true;
         }
         const now = S.bills.find((b) => b.shared && b.shared.id === r.id);
         if (now && paidReconcile(now, r)) ch = true;
@@ -5448,6 +5851,7 @@
         const keepN = noteKeep.has(b.id);
         const r = await mapi("bupdate", { id: b.shared.id, version: b.shared.version, bill: f, full: true, fields: 4, commit: true, noteKeep: keepN || undefined });
         if (r.ok && r.shared) { noteKeep.delete(b.id); b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); paidReconcile(b, r.shared); S.updatedAt = Date.now(); write(KEY_S, S); if (billOpen !== b.id) renderBillsList(); renderBills(); break; }
+        if (r.look && r.shared) { sbReset(b, r.shared); paidReconcile(b, r.shared); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills(); toast(r.error || lookWords(b)); break; } // 12.18
         if (r.conflict && r.shared && r.shared.status === "live") { sbMerge(b, f, r.shared); save(); renderBillsList(); renderBills(); continue; }
         if (r.conflict && r.shared) { sbApply([r.shared], true); save(); renderBillsList(); renderBills(); } else if (r.error && !/reach the server/.test(r.error)) toast(r.error);
         break;
@@ -5516,30 +5920,43 @@
   }
   // Pick who to share something with: your mutuals, a group, people you message, or usernames and IDs.
   // send({ group } or { to: [...] }) shares it; true when it went.
-  async function sharePickModal(title, note, send) {
+  async function sharePickModal(title, note, send, opt) {
     const [c] = await Promise.all([mapi("chats"), mutualsFresh()]);
     if (c.error) { toast(c.error); return; }
     const groups = c.chats.filter((x) => x.group).map((x) => x.group), mutuals = (S.mutuals || []).filter((m) => m.id !== (U.msgMe || {}).id);
     const people = c.chats.filter((x) => x.with && !mutuals.some((m) => m.id === x.with.id)).map((x) => x.with);
-    const pick = (list) => `<div class="g-pick">${list.map((p) => `<button type="button" data-sbp="#${esc(p.id)}" aria-pressed="false">${avatarHtml(p, "xs")}${esc(msgName(p))}</button>`).join("")}</div>`;
+    const pick = (list) => `<div class="g-pick">${list.map((p) => `<button type="button" data-sbp="#${esc(p.id)}" data-nm="${esc(msgName(p))}" aria-pressed="false">${avatarHtml(p, "xs")}${esc(msgName(p))}</button>`).join("")}</div>`;
     openModal(title, `<div class="group-form">
         ${mutuals.length ? `<div class="muted small">🤝 Your mutuals (you've shared bills before):</div>${pick(mutuals)}` : ""}
         ${groups.length ? `<div class="muted small">${mutuals.length ? "Or with a group:" : "With a group:"}</div><div class="g-pick">${groups.map((g) => `<button type="button" data-sbg="${esc(g.id)}" aria-pressed="false">👥 ${esc(g.name)}</button>`).join("")}</div>` : ""}
         ${people.length ? `<div class="muted small">${groups.length || mutuals.length ? "Or people you message:" : "With people:"}</div>${pick(people)}` : ""}
         <label>${people.length || groups.length || mutuals.length ? "Anyone else" : "People"} <span class="muted small">(usernames or IDs, separated by commas)</span><input id="sbMore" type="text" autocomplete="off" autocapitalize="off" placeholder="sam, K7Q2MX" /></label>
         <p class="muted small">${note}</p>
+        ${opt && opt.look ? '<div class="sb-look hidden" id="sbLook"></div>' : ""}
       </div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Share", act: async () => {
         const g = $("modalBody").querySelector("[data-sbg].on");
         const to = qsa("#modalBody [data-sbp].on").map((x) => x.dataset.sbp).concat(msgSplit($("sbMore").value));
         if (!g && !to.length) { toast("Pick a group or someone to share it with."); return; }
-        await send(g ? { group: g.dataset.sbg } : { to });
+        const look = g ? [] : qsa("#sbLook [data-lk]:checked").map((x) => x.dataset.lk);
+        await send(g ? { group: g.dataset.sbg } : Object.assign({ to }, look.length ? { look } : {}));
       } }]);
     $("modalBody").onclick = (e) => {
       const t = e.target.closest("[data-sbg],[data-sbp]"); if (!t) return;
       if (t.dataset.sbg) qsa("#modalBody [data-sbg], #modalBody [data-sbp]").forEach((x) => { if (x !== t) { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); } });
       else qsa("#modalBody [data-sbg]").forEach((x) => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
       t.classList.toggle("on"); t.setAttribute("aria-pressed", t.classList.contains("on"));
+      lookPaint();
     };
+    // 12.18: a Look only switch for each person picked, off unless turned on. For a group it's set on the bill after.
+    const lookPaint = () => {
+      const box = $("sbLook"); if (!box) return;
+      const g = $("modalBody").querySelector("[data-sbg].on"), was = new Set(qsa("#sbLook [data-lk]:checked").map((x) => x.dataset.lk));
+      const ppl = g ? [] : qsa("#modalBody [data-sbp].on").map((x) => ({ k: x.dataset.sbp, n: x.dataset.nm || x.dataset.sbp })).concat(msgSplit($("sbMore").value).map((v) => ({ k: v, n: v })));
+      box.classList.toggle("hidden", !g && !ppl.length);
+      box.innerHTML = g ? `<p class="muted small">🔒 To make someone in the group look-only, open the bill once it's shared and tap <b>Look only…</b></p>`
+        : `<div class="muted small">🔒 <b>Look only</b>: they see it and mark it paid, but can't change or delete it.</div>${ppl.map((p) => `<label class="notif-switch sb-lk"><span><b>${esc(p.n)}</b></span><input type="checkbox" role="switch" data-lk="${esc(p.k)}"${was.has(p.k) ? " checked" : ""} aria-label="Look only for ${esc(p.n)}" /><i aria-hidden="true"></i></label>`).join("")}`;
+    };
+    if (opt && opt.look) $("sbMore").addEventListener("input", lookPaint);
   }
   async function sbShareModal(b) {
     if (!sbOk()) { toast(U.adminAs ? "Exit the person you're logged in as first." : "To share bills you need an account. Open Messages to make one."); return; }
@@ -5549,8 +5966,37 @@
       if (r.error) { toast(r.error); return; }
       b.shared = sbMeta(r.shared); noteMetaFrom(b, r.shared.bill); mutualAdd(mutualsFrom(r.shared)); mutualTouch(mutualsFrom(r.shared));
       S.updatedAt = Date.now(); save(); closeModal(); renderBillsList(); renderBills();
-      toast(`Shared “${b.name}” with ${sbWith(b, true)}.`);
+      const lk = sbPeople(b).filter((p) => lookOnly(b, p.id)).map(msgName);
+      toast(`Shared “${b.name}” with ${sbWith(b, true)}.${lk.length ? ` ${andList(lk)} can only look at it and mark it paid.` : ""}`);
+    }, { look: true });
+  }
+  // 12.18: who's look-only on a shared bill, changed from its editor (anyone who can change the bill can).
+  function lookSetModal(b) {
+    const me = (U.msgMe || {}).id, ppl = sbPeople(b).filter((p) => p.id !== me);
+    const paint = () => ppl.map((p) => { const on = lookOnly(b, p.id); return `<label class="notif-switch sb-lk"><span><span class="sb-lkn">${avatarHtml(p, "xs")}<b>${esc(msgName(p))}</b></span><small class="muted">${on ? "Can look and mark it paid" : "Can change it"}</small></span><input type="checkbox" role="switch" data-lku="${esc(p.id)}"${on ? " checked" : ""} aria-label="Look only for ${esc(msgName(p))}" /><i aria-hidden="true"></i></label>`; }).join("");
+    openModal(`Look only: “${b.name}”`, `<div class="group-form"><p class="muted small">Someone who's look-only sees the bill and its notes and can mark it paid (their own part, on a split bill). They can't change it, delete it or stop sharing it.</p><div id="lkList" class="sb-lookl">${paint()}</div></div>`, [{ label: "Done", act: () => closeModal() }]);
+    $("lkList").addEventListener("change", async (e) => {
+      const x = e.target.closest("[data-lku]"); if (!x) return;
+      x.disabled = true;
+      const r = await mapi("blook", { id: b.shared.id, user: "#" + x.dataset.lku, on: x.checked });
+      if (r.ok && r.shared) { Object.assign(b.shared, { look: r.shared.look || [], updated: r.shared.updated, by: r.shared.by }); S.updatedAt = Date.now(); save(); }
+      else toast(r.error || "Couldn't change it. Try again.");
+      if ($("lkList")) $("lkList").innerHTML = paint();
+      const sh = qs("#billsList .bill-edit.open .be-share"); if (sh && billOpen === b.id) sh.innerHTML = sbShareHtml(b);
     });
+  }
+  // 12.18: what Timely just changed on a bill you can only look at goes back. Paid marks aren't part of the bill, and
+  // your own reminder days stay on your phone, so those still work.
+  function lookKeep(list) {
+    let words = "";
+    list.forEach((was) => {
+      const i = (S.bills || []).findIndex((x) => x.id === was.id), now = i >= 0 ? S.bills[i] : null;
+      if (now && now.shared && sbSig(now) === sbSig(was)) return;
+      if (now) { const rm = now.remind; S.bills[i] = was; if (rm == null || rm === "") delete was.remind; else was.remind = rm; }
+      else { S.bills = (S.bills || []).concat([was]); S.billsTrash = (S.billsTrash || []).filter((y) => !(y && y.bill && y.bill.id === was.id)); }
+      words = words || lookWords(was);
+    });
+    return words;
   }
   function sbRemoveModal(b) {
     const go = async (mode) => {
@@ -5751,7 +6197,7 @@
   }
   let iouOpenId = null;
   function renderIous() {
-    const box = $("iouBody"); if (!box) return;
+    const M = MB, box = $("iouBody"); if (!box) return;
     if (!sbOk()) {
       box.innerHTML = `<p class="muted small">${U.adminAs ? "Exit the person you're logged in as to see your Borrowed Funds." : "Keep track of money you borrow from or lend to friends. You both see it and either of you can update it, and you can share an entry so others can see it. You need an account for this."}</p>
         ${U.adminAs ? "" : `<div class="btn-row"><button class="btn ghost" type="button" data-iou-acct>Create account or log in</button></div>`}`;
@@ -7093,7 +7539,7 @@
     tabsCard: "tabs tab bar order hide show reorder",
     botCard: "studio character helper mood personality accessories",
     notifCard: "notifications alerts push reminders quiet hours",
-    billSetCard: "bills yearly cost",
+    billSetCard: "bills yearly cost savings jars goals turn off savings whole dollars cents round",
     setSchedule: "schedule shifts work days hours start end lunch",
     setBalances: "balances upt pto flex vacation sick hours left",
     setSafeguard: "safeguards minimum keep warn low balance",
@@ -7125,8 +7571,8 @@
         fields: [{ t: b.name || "Bill", w: 1 }, { t: line, w: 0.55 }, { t: cat, w: 0.4 }, { t: b.notes || "", w: 0.45, snip: true, pre: "Notes:" }, { t: b.shared ? srchOne(sbWith(b)) : "", w: 0.4 }],
         open: () => noteOpen("bill:" + b.id) });
     });
-    // Savings jars.
-    goalsAll().forEach((g) => {
+    // Savings jars (none while Savings is off).
+    goalsShown().forEach((g) => {
       const line = ["Jar", T.money(+g.saved || 0) + (+g.target ? " of " + T.money(+g.target) : "")].join(" · ");
       add({ kind: "jar", chip: "jar", icon: drawnTile("jar", goalColor(g), "nt"),
         fields: [{ t: g.name || "Jar", w: 1 }, { t: line, w: 0.55 }, { t: g.shared ? "shared" : "", w: 0.3 }],
@@ -7349,7 +7795,7 @@
     srch = { q: "", kind: "all", items: null, res: [], sel: -1, timer: 0 };
     openModal("Search", `<div class="srch">
       <div class="srch-box">${ico("search", "srch-ic")}<input id="srchIn" type="search" placeholder="Search bills, messages, events…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="srchList" aria-autocomplete="list" /><button type="button" class="srch-x hidden" id="srchX" aria-label="Clear the search">×</button></div>
-      <div class="srch-chips" id="srchChips" role="tablist" aria-label="What to search">${SRCH_CHIPS.map(([k, l]) => `<button type="button" role="tab" data-schip="${k}" aria-selected="${k === "all"}"${k === "all" ? ' class="active"' : ""}>${esc(l)}</button>`).join("")}</div>
+      <div class="srch-chips" id="srchChips" role="tablist" aria-label="What to search">${SRCH_CHIPS.filter((c) => c[0] !== "jar" || savingsOn()).map(([k, l]) => `<button type="button" role="tab" data-schip="${k}" aria-selected="${k === "all"}"${k === "all" ? ' class="active"' : ""}>${esc(l)}</button>`).join("")}</div>
       <div class="srch-list" id="srchList" role="listbox" aria-label="Results"></div>
     </div>`, [], () => { srch = null; $("modalWrap").classList.remove("srch-mode"); });
     $("modalWrap").classList.add("srch-mode");
@@ -9057,12 +9503,14 @@
     let text = ["s", "m", "l", "xl"].indexOf(sp.text) >= 0 ? sp.text : "l", tabs = T.simpleTabs(S0);
     const hrs = (v) => (v == null || v === "" ? "" : String(Math.round(((+v || 0) / 60) * 100) / 100));
     const b0 = S0.balances || {};
+    const savHide = (s) => (s && s.billCards && Array.isArray(s.billCards.hide) ? s.billCards.hide : []), sav0 = savHide(S0).indexOf("savings") < 0;
     const sizes = () => [["m", "Normal"], ["l", "Big"], ["xl", "Bigger"]].map(([k, n]) => `<button type="button" class="s-size${text === k ? " on" : ""}" data-astext="${k}" aria-pressed="${text === k}"><span style="font-size:${{ m: 18, l: 21, xl: 25 }[k]}px">Aa</span>${n}</button>`).join("");
     openModal(`Simple mode · ${who}`, `<div class="adm-simple">
       <label class="notif-switch"><span><b>Simple mode</b><small class="muted">Just Time and Bills, with bigger text and buttons. Messages are off for them while it's on. Nothing is deleted.</small></span><input type="checkbox" id="asOn" role="switch"${on0 ? " checked" : ""} /><i aria-hidden="true"></i></label>
       <p class="q">Text size in Simple mode</p><div class="s-sizes" id="asSizes">${sizes()}</div>
       <p class="q">Tabs in Simple mode</p>${simpleTabsSeg("asTabs", tabs)}
       <p class="muted small">Hiding a tab only hides it: Timely still answers about it, and bill alerts still come.</p>
+      <label class="notif-switch"><span><b>Savings</b><small class="muted">Their savings jars on Bills, Today and Search, in either mode. Off hides them, and the jars are kept.</small></span><input type="checkbox" id="asSav" role="switch"${sav0 ? " checked" : ""} /><i aria-hidden="true"></i></label>
       <p class="q">Pay and balances</p>
       <div class="grid2"><label class="field"><span>Pay per hour ($)</span><input id="asBase" type="number" min="0" step="0.01" inputmode="decimal" value="${+S0.pay.base > 0 ? esc(String(S0.pay.base)) : ""}" /></label>
         <label class="field"><span>Shift differential ($ an hour)</span><input id="asDiff" type="number" min="0" step="0.01" inputmode="decimal" value="${+((S0.pay.diffs || {})[kind] || 0) > 0 ? esc(String(S0.pay.diffs[kind])) : ""}" /></label></div>
@@ -9087,6 +9535,9 @@
         const cur = g.data && g.data.S ? g.data.S : T.withDefaults(null);
         const nS = Object.assign({}, cur, { simple: Object.assign({}, cur.simple || {}, { text, tabs }) });
         delete nS.simple.bills;
+        // 12.18: Savings for them, only when it changed (the rest of their Edit Bills choices stay).
+        const sav = $("asSav").checked, h0 = savHide(cur);
+        if (sav !== (h0.indexOf("savings") < 0)) nS.billCards = Object.assign({}, cur.billCards || {}, { hide: h0.filter((x) => x !== "savings").concat(sav ? [] : ["savings"]) });
         if (base != null || diff != null) {
           nS.pay = Object.assign({}, cur.pay || {});
           if (base != null) nS.pay.base = Math.round(base * 100) / 100;
@@ -10343,10 +10794,16 @@
       undoStack[id] = snapshot();
       try {
         const st = { S, DAYS, plan: U.plan }, th0 = S.theme;
+        const lk0 = (S.bills || []).filter((x) => lookOnly(x)).map((x) => JSON.parse(JSON.stringify(x))), s0 = lk0.length ? JSON.stringify(S) : ""; // 12.18
         r.apply(st);
         S = st.S; DAYS = st.DAYS; U.plan = st.plan;
+        const stuck = lookKeep(lk0);
+        if (stuck) {
+          msg.html = `🔒 ${esc(stuck)}`; msg.chips = [];
+          if (JSON.stringify(S) === s0) delete undoStack[id]; // nothing else changed: nothing to undo
+        }
         if (S.theme !== th0 && THEMES[S.theme]) setLook({ theme: S.theme });
-        msg.undoId = id;
+        if (undoStack[id]) msg.undoId = id;
       } catch (err) {
         restore(undoStack[id]);
         delete undoStack[id];
@@ -10357,6 +10814,7 @@
     if (r.simple) setTimeout(() => simpleSet(r.simple === "on", "timely"), 900);
     if (r.textSize) textStep(r.textSize);
     if (r.simpleTabs) { S.simple = Object.assign({}, S.simple, { tabs: r.simpleTabs }); delete S.simple.bills; save(); applyTabs(); }
+    if (r.savingsOn != null) setSavings(!!r.savingsOn);
     if (r.restoreBill) { const x = T.billTrashList(S, Date.now()).find((y) => y.bill.id === r.restoreBill); if (x) trashRestore(x); else msg.html = "That bill isn't in Recently Deleted anymore."; }
     if (r.pending) { U.pendingAsk = r.pending; U.pendingQ = q; }
     if (r.notify === "on" && simpleOn() && iosSafari()) msg.html += homeSteps();
@@ -11094,7 +11552,7 @@
   }
   function showTab(tab, sub, bsub) {
     if (sub === "backup") sub = "setup"; // the old Backup page
-    if (tab !== "bills" || (bsub && bsub !== "list")) { billHold.ids.clear(); if (billOpen) closeBillEditor(); } // leaving the bills: done editing
+    if (tab !== "bills" || (bsub && bsub !== "list")) { billHold.ids.clear(); if (billOpen) closeBillEditor(); selEnd(); } // leaving the bills: done editing
     // Plan and Earn live together under the Time tab; "time" opens whichever you used last.
     if (tab === "time") tab = U.timeSub === "earn" ? "earn" : "plan";
     if (simpleOn()) {
@@ -11158,10 +11616,21 @@
     const o = tabOrder(), i = o.indexOf(bar(a)), j = o.indexOf(bar(b));
     return i < 0 || j < 0 ? "" : j > i ? "r" : "l";
   }
+  // 12.18: hiding Insights, or all of Goals, with Edit Bills takes its button away (with both gone, the whole bar).
+  function billsSubOn(b) { return b === "insights" ? !blHidden("insights") : b === "goals" ? ["savings", "streak", "badges"].some((x) => !blHidden(x)) : true; }
   function paintBillsSub() {
-    const b = ["list", "insights", "goals"].indexOf(U.billsSub) >= 0 ? U.billsSub : "list";
+    let b = ["list", "insights", "goals"].indexOf(U.billsSub) >= 0 ? U.billsSub : "list";
+    if (!billsSubOn(b)) { b = "list"; U.billsSub = "list"; }
     qsa("#tab-bills [data-bp]").forEach((el) => el.classList.toggle("hidden", el.dataset.bp !== b));
-    qsa(".bills-seg button").forEach((x) => { const on = x.dataset.bsub === b; x.classList.toggle("active", on); x.setAttribute("aria-selected", on); });
+    qsa(".bills-seg button").forEach((x) => { const on = x.dataset.bsub === b; x.classList.toggle("active", on); x.setAttribute("aria-selected", on); x.classList.toggle("hidden", !billsSubOn(x.dataset.bsub)); });
+    const seg = qs("#tab-bills .bills-seg"); if (seg) seg.classList.toggle("hidden", !billsSubOn("insights") && !billsSubOn("goals"));
+    // The Bills part: Your bills and Borrowed Funds in your order, and Borrowed Funds can be hidden.
+    const a = $("billsEditCard"), c = $("iouCard");
+    if (a && c) {
+      c.classList.toggle("bl-off", blHidden("iou"));
+      const o = blOrder(), iouFirst = o.indexOf("iou") < o.indexOf("bills"), nowFirst = !!(c.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (iouFirst !== nowFirst) { if (iouFirst) a.parentNode.insertBefore(c, a); else c.parentNode.insertBefore(a, c); }
+    }
   }
   function renderActive() {
     if (U.tab !== "pay") U.lastCounted = null;
@@ -11397,6 +11866,10 @@
       changed(); renderBillsList();
       toast(S.yearlyCost ? "Your bills now show what they cost in a year." : "Yearly cost is off.");
     });
+    // 12.18: Savings on or off, and Edit Bills at the bottom of the Bills tab.
+    $("savingsToggle").addEventListener("change", (e) => { setSavings(e.target.checked); toast(e.target.checked ? "Savings is back on." : "Savings is off. Your jars are kept."); });
+    $("billsEdit").addEventListener("click", editBillsModal);
+    $("wholeToggle").addEventListener("change", (e) => { S.wholeDollars = e.target.checked; changed(); billsRedraw(); toast(S.wholeDollars ? "Bills now show whole dollars, like $120." : "Bills show the cents again."); });
     // 12.16: pay stub scan, off until it's turned on here.
     $("simpleToggle").addEventListener("change", async (e) => {
       const on = e.target.checked;

@@ -2751,3 +2751,54 @@ body.s-trying.one-tab .undo-bar { bottom: calc(74px + env(safe-area-inset-bottom
 .warn-row:has(.notif-switch input:not(:checked)) .dur { opacity: .45; }
 .simple-chip { background: rgba(var(--acc-rgb), .16); color: var(--text); }
 .adm-simple .notif-switch { margin: 4px 0 8px; }
+
+/* ---------- 12.18: Edit Bills ---------- */
+.bl-edit { display: flex; justify-content: center; margin: 2px 0 14px; }
+.bl-off { display: none !important; }
+.et-grp { margin: 14px 0 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.et-grp + .et-list { margin-top: 6px; }
+.et-na { visibility: hidden; }
+.et-grip.et-na { width: 28px; padding: 0; flex: none; }
+.s-tops.s-alone { margin: 0; }
+/* Cards in the Goals part and on Simple mode's Bills page get the same gap as cards on a tab. */
+#goalsBody:not(.hidden), #simpleBills:not(.hidden) { display: grid; gap: 14px; }
+#goalsBody > .fineprint { padding-top: 0; }
+
+/* 12.18: pins, Copy, picking several bills */
+.be-pin { font-size: 12px; margin-left: 2px; vertical-align: 1px; }
+.be-foot .be-copy { margin-right: auto; }
+.be-foot .be-rm + .be-copy { margin-left: 8px; }
+#billsList.selecting .bill-edit.closed { transition: box-shadow .15s ease, opacity .15s ease; }
+#billsList.selecting .bill-edit.closed:not([data-selr]) { opacity: .5; }
+#billsList.selecting .bill-edit.closed[data-selr] .be-tap::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; }
+#billsList.selecting .bill-edit.closed.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+#billsList.selecting .bill-edit.closed.sel .be-tap::before { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+#billsList.selecting .sw-bg { visibility: hidden; }
+.sel-bar { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--card); color: var(--text); box-shadow: 0 8px 28px rgba(0,0,0,.28), 0 0 0 1px var(--line); opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity .18s ease, transform .18s ease; }
+.sel-bar.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.sel-bar > span { white-space: nowrap; margin-right: 4px; display: grid; line-height: 1.2; min-width: 0; }
+.sel-bar > span small { color: var(--muted); font-size: .85em; }
+.sel-bar .btn { min-height: 38px; white-space: nowrap; }
+.undo-bar.show ~ .sel-bar.show, .sel-bar.show:has(~ .undo-bar.show) { bottom: calc(140px + env(safe-area-inset-bottom)); }
+#billsList .bill-edit.closed[data-selr] { -webkit-touch-callout: none; }
+/* 12.18: part of a bill paid */
+.pp-tag { color: #f59e0b; font-weight: 700; }
+.pp-left { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; line-height: 1.1; }
+.bill-line .amt .pp-of { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+.pp-sheet p { margin: 0 0 12px; }
+/* 12.18: look-only shared bills and the split-bill reminder */
+.be-lock { font-size: .8em; }
+#billsList .be-more .be-look { color: var(--text); }
+.be-split .be-nudge { padding: 4px 0 0; font-size: inherit; }
+.be-nudged { display: inline-block; padding-top: 4px; }
+.s-edit .s-nudge, .s-edit .be-nudged { margin: 0 0 10px; }
+.sb-look { display: grid; gap: 6px; margin-top: 4px; }
+.sb-look.hidden { display: none; }
+.sb-lookl { display: grid; gap: 4px; }
+.sb-lk .sb-lkn { display: inline-flex; align-items: center; gap: 6px; }
+.look-sheet .look-note { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+.look-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.look-facts > div { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: grid; gap: 2px; }
+.look-facts span { font-size: .8em; color: var(--muted); }
+.group-form .notif-switch.sb-lk { display: flex; font-size: 14px; font-weight: 400; }
+.group-form .notif-switch.sb-lk input { padding: 0; border: 0; }

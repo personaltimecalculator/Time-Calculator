@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.17" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.17" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.18" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.18" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -288,6 +288,7 @@
       </div>
       <div id="insBody" data-bp="insights" class="hidden"></div>
       <div id="goalsBody" data-bp="goals" class="hidden"></div>
+      <div class="bl-edit"><button type="button" class="td-edit" id="billsEdit"><span data-ic="pencil"></span>Edit Bills</button></div>
       <p class="fineprint" data-bp="list">Bills are saved with your account and never change your Pay tab. Shared bills sync with the people you share them with, paid marks included: marking one paid marks it paid for everyone. Borrowed Funds entries are seen by both people on them, and by anyone they share one with (who can't change it).</p>
     </section>
 
@@ -376,6 +377,9 @@
         <details class="card setup" id="billSetCard">
           <summary><h2><span class="sec-ic" data-ic="receipt"></span>Bills</h2><small class="set-sub" id="billSetSub"></small></summary>
           <label class="notif-switch"><span><b>Show yearly cost</b><small class="muted">What each bill costs in a year, and all of them together, in Your bills</small></span><input type="checkbox" id="yearlyToggle" role="switch" /><i aria-hidden="true"></i></label>
+          <label class="notif-switch"><span><b>Savings</b><small class="muted">Savings jars on Bills, Today and Search. Off hides them, and your jars are kept.</small></span><input type="checkbox" id="savingsToggle" role="switch" /><i aria-hidden="true"></i></label>
+          <label class="notif-switch"><span><b>Whole dollars</b><small class="muted">Show $120 instead of $120.00 on Bills and in Today's bills. Pay stays exact.</small></span><input type="checkbox" id="wholeToggle" role="switch" /><i aria-hidden="true"></i></label>
+          <p class="muted small">To move or hide the cards on the Bills tab, tap <b>Edit Bills</b> at the bottom of it.</p>
         </details>
         <details class="card setup" id="setSchedule">
           <summary><h2><span class="sec-ic" data-ic="calendar"></span>Your schedule</h2><small class="set-sub" id="subSchedule"></small></summary>
@@ -683,12 +687,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.17"></script>
-  <script src="./js/ask.js?v=12.17"></script>
-  <script src="./js/brands.js?v=12.17"></script>
-  <script src="./js/bot.js?v=12.17"></script>
-  <script src="./js/commute.js?v=12.17"></script>
-  <script src="./js/fun.js?v=12.17"></script>
-  <script src="./js/app.js?v=12.17"></script>
+  <script src="./js/calc.js?v=12.18"></script>
+  <script src="./js/ask.js?v=12.18"></script>
+  <script src="./js/brands.js?v=12.18"></script>
+  <script src="./js/bot.js?v=12.18"></script>
+  <script src="./js/commute.js?v=12.18"></script>
+  <script src="./js/fun.js?v=12.18"></script>
+  <script src="./js/app.js?v=12.18"></script>
 </body>
 </html>
