@@ -147,7 +147,7 @@
     const chips = [];
     [].concat(ml ? ml.chips : [], ctx.favs || [], ["Am I working this week?", "Next paycheck?"]).forEach((c) => { if (c && chips.indexOf(c) < 0) chips.push(c); });
     return A(`${hello}${ml ? " " + ml.html : ""} ${todayLine(ctx)}${note ? " " + note : ""}${ask ? " " + ask : ""}`,
-      `Today is ${longDate(ctx.today)}.<br>Balances: UPT <b>${D(b.upt)}</b> · Flexible <b>${D(b.flex)}</b> · Standard <b>${D(b.standard)}</b>.`,
+      `Today is ${longDate(ctx.today)}.<br>Balances: UPT ${TL(ctx, "upt", b.upt)} · Flexible ${TL(ctx, "flex", b.flex)} · Standard ${TL(ctx, "standard", b.standard)}.`,
       { chips: chips.slice(0, 3), small: true, memo: asked ? { topic: "howareyou" } : undefined, mood: ml ? moodOf(ctx) : "happy" });
   }
   function today(ctx) {
@@ -196,6 +196,15 @@
   }
 
   /* ---------- balances ---------- */
+  // 12.17: time left in a balance, colored like the balance tiles: orange under its warning line (Settings › Safeguards),
+  // red under 15 minutes when the line is on, and red with a warning sign below zero (always).
+  function TL(ctx, kind, min) {
+    const w = ((ctx.S && ctx.S.warn) || {})[kind === "std" ? "standard" : kind];
+    if (min < 0) return `<b class="tl-neg">${D(min)} ⚠️</b>`;
+    if (w && w.on && min < 15) return `<b class="tl-low">${D(min)}</b>`;
+    if (w && w.on && min < (+w.at || 0)) return `<b class="tl-warn">${D(min)}</b>`;
+    return `<b>${D(min)}</b>`;
+  }
   function balances(ctx, kind) {
     const b = balNow(ctx), blk = ctx.S.accrual.uptBlock;
     const usable = Math.floor(b.upt / blk) * blk;
@@ -203,11 +212,11 @@
     const since = asOf < ctx.today ? (T.autoAdds(ctx.S) ? `You entered your balances on ${fd(asOf)}; I added what you've earned and subtracted what you've used since.`
       : `You entered your balances on ${fd(asOf)}. I don't add what you earn, only take off time you've used since, so update them when you check your work app.`) : "";
     if (kind) {
-      return A(`You have <b>${D(b[kind])}</b> of ${NAME[kind]}.`,
+      return A(`You have ${TL(ctx, kind, b[kind])} of ${NAME[kind]}.`,
         [kind === "upt" && usable !== b.upt ? `${D(usable)} is usable (UPT is used in ${blk}-minute blocks).` : "", since].filter(Boolean).join("<br>"),
         { chips: [`${SHORT[kind]} by Dec 31?`, `Set my ${SHORT[kind]} to …`], memo: { topic: "earn", kind } });
     }
-    return A(`UPT <b>${D(b.upt)}</b> · Flexible <b>${D(b.flex)}</b> · Standard <b>${D(b.standard)}</b><br>Total: <b>${D(b.upt + b.flex + b.standard)}</b> (PTO: ${D(b.flex + b.standard)})`,
+    return A(`UPT ${TL(ctx, "upt", b.upt)} · Flexible ${TL(ctx, "flex", b.flex)} · Standard ${TL(ctx, "standard", b.standard)}<br>Total: <b>${D(b.upt + b.flex + b.standard)}</b> (PTO: ${D(b.flex + b.standard)})`,
       [usable !== b.upt ? `UPT usable: ${D(usable)} (used in ${blk}-minute blocks).` : "", since, "Tap a balance at the top of the page to correct it."].filter(Boolean).join("<br>"),
       { chips: ["UPT by Dec 31?", "When will I have 20 hours Flexible?"] });
   }
@@ -433,7 +442,7 @@
       if (r.lunchSafe) det.push(`Your time runs out at ${C(r.lunchSafe.from)}, during lunch. Clock back in at ${C(r.shift.le)} and leave at ${C(r.lunchSafe.to)} to be safe.`);
       if (r.beforeLunch) det.push("You leave before lunch, so the 30-minute lunch counts as part of the time you're out.");
       if (co.short) det.push(`To call off the whole shift you'd need ${D(co.short)} more.`);
-      if (r.sameShiftUpt && r.plan.upt) det.push(`UPT left after you clock out: <b>${D(Math.max(0, r.b.rawUpt + r.sameShiftUpt - r.plan.upt))}</b>.`);
+      if (r.sameShiftUpt && r.plan.upt) det.push(`UPT left after you clock out: ${TL(ctx, "upt", Math.max(0, r.b.rawUpt + r.sameShiftUpt - r.plan.upt))}.`);
       det.push(`You'd work ${D(r.worked)} and earn ${D(r.earned)} UPT.${rate ? ` Pay: about ${M((r.worked / 60) * (rate + diff))} for time worked${r.plan.flex + r.plan.standard ? ` + ${M(((r.plan.flex + r.plan.standard) / 60) * (rate + (S.pay.diffOnPto ? diff : 0)))} PTO` : ""}.` : ""}`);
       offer = { go: { label: "Open the leave planner", go: "plan", day: future ? T.dstr(d0) : null }, say: `Opening the leave planner for ${wd}.`, ask: `Want me to open the leave planner set to ${wd}?` };
       chips = ["If I leave at 3 AM?", `Can I call off ${wd}?`];
@@ -1219,7 +1228,7 @@
       const op = has(t, /^add\b|\bplus\b|\bmore\b|\bearned\b/) ? "add" : has(t, /\b(subtract|minus|used|take away|remove)\b/) ? "sub" : "set";
       const cur = balNow(ctx)[kind];
       const v = Math.max(0, op === "add" ? cur + amount : op === "sub" ? cur - amount : amount);
-      return done(`${NAME[kind]} balance: ${D(cur)} → <b>${D(v)}</b> (as of today).`, (st) => { rollBalances(st, ctx); st.S.balances[kind] = v; });
+      return done(`${NAME[kind]} balance: ${D(cur)} → ${TL(ctx, kind, v)} (as of today).`, (st) => { rollBalances(st, ctx); st.S.balances[kind] = v; });
     }
 
     // Leave planner priority: "save Flexible first", "use UPT first", "don't use Standard".
@@ -1573,7 +1582,7 @@
       }
     }
     let d = `<ul>${rows.join("")}</ul>`;
-    d += `Left after: UPT ${D(Math.max(0, b.upt - total.upt))} · Flexible ${D(Math.max(0, b.flex - total.flex))} · Standard ${D(Math.max(0, b.standard - total.standard))}`;
+    d += `Left after: UPT ${TL(ctx, "upt", Math.max(0, b.upt - total.upt))} · Flexible ${TL(ctx, "flex", Math.max(0, b.flex - total.flex))} · Standard ${TL(ctx, "standard", Math.max(0, b.standard - total.standard))}`;
     if (first > ctx.today) d += ` (counting what you'll earn before ${md(first)})`;
     d += ".";
     if (rate && covered) d += lost < 0.005 ? "<br>Fully paid: PTO covers it all." : `<br>About <b>${M(lost)}</b> less pay (UPT is unpaid).`;
@@ -2856,7 +2865,9 @@
       chips: [`Remind me about ${name}`, "What are my bills?"], actions: [OPEN_BILLS], memo: {},
     });
   }
-  const unpaidList = (rows) => rows.map((b) => `<li>${esc(b.name)}: ${M(b.amount)} · ${b.perCheck ? `paycheck ${md(b.dueDn)}` : `due ${fd(b.dueDn)}`}${b.dueDn < 0 ? "" : ""}</li>`).join("");
+  // 12.17: a Paid button on each bill that's still to pay (not for ones paid from each paycheck, or autopay).
+  const paidBtn = (b) => (b.paid || b.perCheck || b.autopay || !b.payKey ? "" : ` <button type="button" class="t-paid" data-tpaid="${mKey(b.dueDn)}|${esc(b.payKey)}" aria-label="Mark ${esc(b.name)} paid">Paid</button>`);
+  const unpaidList = (rows) => rows.map((b) => `<li>${esc(b.name)}: ${M(b.amount)} · ${b.perCheck ? `paycheck ${md(b.dueDn)}` : `due ${fd(b.dueDn)}`}${paidBtn(b)}</li>`).join("");
 
   function billsAI(ctx, t, dates) {
     const S = ctx.S, memo = ctx.memo || {};
@@ -3154,8 +3165,11 @@
     // "What's due this week?", "bills due next week"
     if (has && /\b(due|bills?|pay)\b/.test(t) && /\b(this|next) week\b|\bbefore (my )?(next )?pay ?(day|check)\b/.test(t) && !/\bswap|cover|shift/.test(t)) {
       if (/\bbefore\b/.test(t)) return howMuchNeed(ctx, "before payday", null, cashOf(ctx));
-      const ws = T.weekStartOf(ctx.today, S.payroll.weekStart) + (/\bnext week\b/.test(t) ? 7 : 0);
-      const rows = monthOf(ctx, ws).bills.concat(monthOf(ctx, ws + 6).bills).filter((x, i, arr) => !x.paid && x.dueDn >= ws && x.dueDn <= ws + 6 && arr.findIndex((y) => y.payKey === x.payKey && y.dueDn === x.dueDn) === i);
+      // Simple mode has no pay weeks: "this week" is the next 7 days plus what's still unpaid from earlier this month,
+      // as its Bills tab counts it. The usual mode goes by your pay week.
+      const thisWk = !/\bnext week\b/.test(t), roll = !!ctx.simple;
+      const ws = (roll ? ctx.today : T.weekStartOf(ctx.today, S.payroll.weekStart)) + (thisWk ? 0 : 7);
+      const rows = monthOf(ctx, ws).bills.concat(monthOf(ctx, ws + 6).bills, roll && thisWk ? monthOf(ctx, ctx.today).bills : []).filter((x, i, arr) => !x.paid && x.dueDn <= ws + 6 && (x.dueDn >= ws || (roll && thisWk && !x.perCheck && x.dueDn < ws && T.parts(x.dueDn).m === T.parts(ctx.today).m)) && arr.findIndex((y) => y.payKey === x.payKey && y.dueDn === x.dueDn) === i).sort((x, y) => x.dueDn - y.dueDn);
       const lbl = /\bnext week\b/.test(t) ? "next week" : "this week";
       return R(rows.length ? `Due ${lbl} (${md(ws)} – ${md(ws + 6)}): <b>${M(rows.reduce((x, y) => x + y.amount, 0))}</b><ul>${rows.map((x) => billLine(ctx, x)).join("")}</ul>` : `Nothing unpaid is due ${lbl}. 👍`, { chips: ["How much do I need?", "What bills are unpaid?"], actions: [OPEN_BILLS] });
     }
@@ -3191,7 +3205,7 @@
     if (!BILL_WORDS.test(t)) return null;
     if (/^(?:can you |please )?(?:open|go to|take me to|pull up|bring up|switch to)\b/.test(t)) return null;
     if (!has) return R("You haven't added any bills yet. Tell me, like “add rent $900 due the 1st” or “add gas $40 every paycheck”, or open the <b>Bills</b> tab.", { actions: [OPEN_BILLS] });
-    if (!rate) return R("Add your pay per hr first, and I can match your bills to your paychecks.", { actions: [{ label: "Set my pay", go: "setup", open: "setPay" }] });
+    if (!rate && !ctx.simple) return R("Add your pay per hr first, and I can match your bills to your paychecks.", { actions: [{ label: "Set my pay", go: "setup", open: "setPay" }] });
     const p = T.parts(dates.length ? dates[0] : ctx.today);
     const next = /\bnext month\b/.test(t);
     const y = next ? (p.m === 12 ? p.y + 1 : p.y) : p.y, m = next ? (p.m % 12) + 1 : p.m;
@@ -3243,11 +3257,13 @@
     return null;
   }
   const leftTxt = (v) => (v < 0 ? `<b class="bad">short ${M(-v)}</b>` : `<b>${M(v)}</b>`);
-  const billLine = (ctx, b) => `<li>${b.paid ? "✅ " : b.dueDn < ctx.today && !b.perCheck ? "⚠️ " : ""}${esc(b.name)}: ${M(b.amount)} · ${b.perCheck ? `paycheck ${md(b.dueDn)}` : `due ${fd(b.dueDn)}`}${b.paid ? " (paid)" : ""}</li>`;
+  const billLine = (ctx, b) => `<li>${b.paid ? "✅ " : b.dueDn < ctx.today && !b.perCheck ? "⚠️ " : ""}${esc(b.name)}: ${M(b.amount)} · ${b.perCheck ? `paycheck ${md(b.dueDn)}` : `due ${fd(b.dueDn)}`}${b.paid ? " (paid)" : paidBtn(b)}</li>`;
   // "How much are my bills?": what's still to pay, what's coming in, what's left.
   function billsOverview(ctx, r, future) {
     const mon = T.MONTHS_LONG[r.m - 1];
     const un = r.bills.filter((x) => !x.paid);
+    // 12.17: Simple mode has no paychecks: just what's still to pay.
+    if (ctx.simple) return A(`<b>${mon}: ${M(r.owe)} still to pay</b> (${plural(un.length, "bill")}${r.paidTotal ? `, ${M(r.paidTotal)} already paid` : ""}).`, `<ul>${r.bills.map((b) => billLine(ctx, b)).join("")}</ul>Monthly total: ${M(r.total)}.`, { actions: [OPEN_BILLS], chips: ["What's due this week?"] });
     let h = `<b>${mon}: ${M(r.owe)} still to pay</b> (${plural(un.length, "bill")}${r.paidTotal ? `, ${M(r.paidTotal)} already paid` : ""}).<br>Paychecks ${future ? "in" : "still coming in"} ${mon}: about ${M(r.coming)}.<br>Left over: ${leftTxt(r.leftAhead)}.`;
     const nowOwe = r.early.filter((x) => !x.paid);
     if (!future && nowOwe.length) h += `<br>Due before your next paycheck: <b>${M(r.earlyOwe)}</b> (${nowOwe.map((x) => esc(x.name)).join(", ")}), from the money you have now.`;
@@ -3280,7 +3296,8 @@
       if (row.paid) return R(`${esc(b.name)} is already paid this month ✅. The next one is ${M(+b.amount || 0)}.`, { chips: ["How much do I need?"] });
       const g = r.ahead.find((x) => x.bills.some((y) => y.payKey === row.payKey));
       let h = `You need <b>${M(row.amount)}</b> for ${esc(b.name)}, ${row.undated ? "any time this month (it has no set date)" : row.perCheck ? `from your ${md(row.dueDn)} paycheck` : `due ${fd(row.dueDn)}`}.`;
-      if (g && !g.prior) h += g.left >= 0 ? ` Your ${md(g.payDn)} check (about ${M(g.deposit)}) covers it, with ${M(g.left)} left after its bills.` : ` Your ${md(g.payDn)} check (about ${M(g.deposit)}) comes up <b>${M(-g.left)}</b> short for everything due before the next one.`;
+      if (ctx.simple) { /* no paychecks in Simple mode */ }
+      else if (g && !g.prior) h += g.left >= 0 ? ` Your ${md(g.payDn)} check (about ${M(g.deposit)}) covers it, with ${M(g.left)} left after its bills.` : ` Your ${md(g.payDn)} check (about ${M(g.deposit)}) comes up <b>${M(-g.left)}</b> short for everything due before the next one.`;
       else h += ` Your next paycheck comes after that, so pay it from the money you have now.`;
       return R(h, { chips: [`I paid ${b.name}`, `Remind me about ${b.name}`] });
     }
@@ -3345,7 +3362,7 @@
     let h = `<b>${esc(b.name)}</b> is ${row.noAmt ? "an amount you haven't set," : M(row.base)} ${billWhen(ctx, b)}${mono && !row.undated ? ` (this month: ${fd(row.dueDn)})` : ""}${b.autopay && !row.undated ? ", on autopay" : ""}.`;
     const which = mono ? "This month's" : `The ${md(row.dueDn)} one`;
     h += row.paid ? ` ${which} is paid${row.autopay && !row.late ? " (autopay)" : row.late ? " (late)" : ""}. ✅` : row.dueDn < ctx.today ? ` ⚠️ ${which} isn't marked paid yet.` : ` ${which} isn't paid yet.`;
-    let d = row.undated ? "It has no set date: pay it any time this month." : g ? `It's paid from your ${fd(g.payDn)} paycheck.` : "No paycheck lands before it's due this month.";
+    let d = row.undated ? "It has no set date: pay it any time this month." : ctx.simple ? "" : g ? `It's paid from your ${fd(g.payDn)} paycheck.` : "No paycheck lands before it's due this month.";
     if (row.fee) d += `<br>Late fee this month: ${M(row.fee)}.`;
     d += row.remind != null && !row.undated ? `<br>🔔 Reminder: ${row.remind === 0 ? "on the day it's due" : `${plural(row.remind, "day")} before`}.` : "";
     if (row.paid && b.freq !== "check" && b.freq !== "once") {
@@ -4051,7 +4068,7 @@
   function answer(q, ctx) {
     ctx.memo = ctx.memo || {};
     const memo0 = ctx.memo;
-    const r = understand(q, ctx);
+    const r = simpleGuard(understand(q, ctx), ctx);
     const hi = r._hi;
     delete r._hi;
     delete ctx._hi;
@@ -4111,6 +4128,100 @@
     r._q = ac.text;
     return r;
   }
+  // 12.17: Simple mode. Turning it on or off works from either mode, with no questions asked. In Simple mode: bigger or
+  // smaller text, hide or show the Bills tab, Settings, the sign-in code, earnings before taxes (no paycheck answers),
+  // and what's off (messages, calendar events, shared jars, the schedule).
+  const SHIFT_N = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  // 12.17: paychecks are off in Simple mode (no Pay tab). Earnings before taxes still work.
+  function simplePayOff() {
+    return R("Paycheck questions are off in Simple mode. I can tell you what a shift pays before taxes, like “how much for a shift?”", { chips: ["How much for a shift?", "How much for 4 shifts?"] });
+  }
+  // An answer that's really about paychecks (the Pay tab, what a check covers, cash what-ifs) says so instead.
+  const PAY_TOPICS = ["pay", "scenario", "money", "cash", "stretch"];
+  function simpleGuard(r, ctx) {
+    if (!ctx.simple || !r || r.simple || r.pending) return r;
+    const pay = (r.memo && PAY_TOPICS.indexOf(r.memo.topic) >= 0) || (r.actions || []).some((a) => a && (a.go === "pay" || a.go === "earn"))
+      || /take[- ]home|\bgross\b|safe to spend|until payday|before payday/i.test(String(r.html || "").replace(/<[^>]+>/g, ""));
+    return pay ? Object.assign(simplePayOff(), { _hi: r._hi }) : r;
+  }
+  function simpleMode(t, ctx) {
+    const S = ctx.S, on = !!ctx.simple;
+    const sw = /\bsimple( mode)?\b/.test(t) && /\b(turn|switch|put|go|set|enable|disable|start|stop|leave|exit|use|get out|quit|on|off)\b/.test(t);
+    const back = /\b(back to|go to|switch to|use|turn on) (the )?(regular|normal|default|usual|full|old|everyday) (mode|view|app|version)\b|\b(regular|normal|default|usual|full) mode\b.*\b(back|on|please)\b/.test(t);
+    if (sw || (back && on)) {
+      const want = back || /\b(off|disable|stop|leave|exit|out of|get out|quit|no more)\b/.test(t) ? false : true;
+      if (want === on) return R(on ? "Simple mode is already on." : "Simple mode is already off.");
+      return R(want ? "Simple mode is on." : "Simple mode is off. Everything's back.", { simple: want ? "on" : "off", memo: {} });
+    }
+    const bigger = /\b(bigger|larger|increase|enlarge|zoom in|make .*\b(big|large))\b/.test(t), smaller = /\b(smaller|decrease|shrink|zoom out|make .*\bsmall)\b/.test(t);
+    if ((bigger || smaller) && /\b(text|font|words|letters|writing|print|size)\b/.test(t) && !/\bbill|jar|shift\b/.test(t)) return R(bigger ? "Bigger text it is." : "Smaller text it is.", { textSize: bigger ? 1 : -1 });
+    const rb = /\b(restore|bring back|put back|undelete|recover|get back)\b\s*(?:the |my |a )?(.*?)\s*(?:bill)?\s*(?:i deleted|that i deleted|from (?:the )?(?:trash|recently deleted))?\W*$/.exec(t);
+    if (rb && !/\btab\b|\bsimple\b/.test(t)) {
+      const now = ctx.now || Date.now(), list = T.billTrashList(S, now);
+      const want = rb[2].replace(/\b(deleted|removed|old|last|bills?)\b/g, " ").replace(/\s+/g, " ").trim(), about = /\b(bills?|deleted|trash)\b/.test(t);
+      const hit = want ? list.filter((x) => { const n = String(x.bill.name || "").toLowerCase(); return n && (n.indexOf(want) >= 0 || want.indexOf(n) >= 0); }) : about ? list.slice(0, 1) : [];
+      if (!about && !hit.length) return null; // "when do I get back from break": not about a bill
+      if (!list.length) return R("Recently Deleted is empty: there's no bill to bring back.");
+      if (hit.length === 1) return R(`Put back <b>${esc(hit[0].bill.name || "the bill")}</b>.`, { restoreBill: hit[0].bill.id, memo: {} });
+      if (want && !hit.length) return R(`I don't see <b>${esc(want)}</b> in Recently Deleted. It has ${list.map((x) => esc(x.bill.name || "a bill")).join(", ")}.`, { chips: list.slice(0, 3).map((x) => `Bring back ${x.bill.name || "the bill"}`) });
+      return R(`Which one? ${hit.map((x) => esc(x.bill.name || "a bill")).join(", ")}.`, { chips: hit.slice(0, 3).map((x) => `Bring back ${x.bill.name || "the bill"}`) });
+    }
+    if (!on) return null;
+    { // 12.17: which tabs show: both, Time only or Bills only. Hiding one only hides its tab: I still answer about it.
+      const cur = T.simpleTabs(S), NM = { time: "Time", bills: "Bills" };
+      const OPEN = { time: { label: "Open Time", go: "plan" }, bills: { label: "Open bills", go: "bills" } };
+      const HIDE = /\b(hide|remove|get rid of|turn off|take away|close)\b( the| my)?/, SHOW = /\b(show|unhide|bring back|turn on|add|open)\b( the| my)?/;
+      const tabQ = (w) => new RegExp(`${HIDE.source} ${w} tab\\b|^(please )?hide( the| my)? ${w}\\W*$`), tabS = (w) => new RegExp(`${SHOW.source} ${w} tab\\b|^(please )?(show|unhide|bring back)( the| my)? ${w}\\W*$`);
+      let want = null;
+      const only = /^(please )?(?:(?:show|use|switch to|set|keep)(?: me)? )?(?:(?:the|my) )?(time|bills?)(?: tab)? only\W*$|^(please )?(?:show |keep )?only(?: the| my)? (time|bills?)(?: tab)?\W*$/.exec(t);
+      if (only) want = /time/.test(only[0]) ? "time" : "bills";
+      else if (/^(please )?(show|use|turn on|bring back|i want) (me )?(the )?both( tabs)?\W*$|^both tabs\W*$|\b(show|use|turn on) (the )?(time and bills|bills and time)( tabs)?\b/.test(t)) want = "both";
+      else if (tabQ("bills?").test(t)) want = cur === "bills" ? "!bills" : "time";
+      else if (tabQ("time").test(t)) want = cur === "time" ? "!time" : "bills";
+      else if (tabS("bills?").test(t)) want = cur === "time" ? "both" : "=bills";
+      else if (tabS("time").test(t)) want = cur === "bills" ? "both" : "=time";
+      if (want === "!bills" || want === "!time") { const k = want.slice(1); return R(`${NM[k]} is your only tab, so it stays. Say “${k === "bills" ? "time only" : "bills only"}” to switch, or “show both tabs”.`); }
+      if (want === "=bills" || want === "=time") { const k = want.slice(1); return R(`Here's ${NM[k] === "Bills" ? "Bills" : "Time"}.`, { auto: true, actions: [OPEN[k]] }); }
+      if (want && want === cur) return R(want === "both" ? "Both tabs already show: Time and Bills." : `Only the ${NM[want]} tab shows already. Say “show both tabs” to bring the other one back.`);
+      if (want === "both") return R("Both tabs show now: Time and Bills.", { simpleTabs: "both" });
+      if (want) return R(`Only the ${NM[want]} tab shows now. I can still answer about your ${want === "time" ? "bills" : "time"}. Say “show both tabs” to bring the other one back.`, { simpleTabs: want, auto: true, actions: [OPEN[want]] });
+    }
+    if (/\b(sign[- ]?in|log ?in|login|account) code\b|\bmy code\b|\bcode (to|for) (sign|log)/.test(t)) return R("Your sign-in code is in Settings → Account.", { auto: true, actions: [{ label: "Account", go: "setup", open: "acctCard" }] });
+    if (/\bquiet (hours|time)\b|\bdo not disturb\b/.test(t)) return R("Quiet hours are in Settings → Notifications.", { auto: true, actions: [{ label: "Quiet hours", go: "setup", open: "notifCard" }] });
+    if (/^(?:(?:please |can you |could you )?(?:open|show|go to|take me to|pull up|bring up)\s+)?(?:my |the )?settings?( page| menu)?\W*$|\b(open|change|show) (my |the )?settings\b/.test(t)) return R("Here are your settings.", { auto: true, actions: [{ label: "Settings", go: "setup" }] });
+    if (/\b(messages?|msgs?|dms?|inbox|group chats?|chats?)\b|\b(send|text|message) (a |an )?(message|msg|text)\b|\btext (him|her|them|my)\b/.test(t) && !/\bbigger|smaller\b/.test(t)) return R("Messages are off in Simple mode.");
+    if (/\b(events?|birthdays?|countdowns?|appointments?|personal calendar)\b/.test(t)) return R("Calendar events are off in Simple mode.");
+    if (/\bjars?\b/.test(t) && /\bshar/.test(t)) return R("Shared jars are off in Simple mode.");
+    if (/\b(pay ?checks?|pay ?days?|pay ?stubs?|stubs?|take[- ]?home|net pay|after tax(es)?|withholding|deductions?|direct deposit|w-?2|401 ?k|tax (refund|return)|refund|taxes)\b/.test(t.replace(/\b(before|pre)[- ]tax(es)?\b/g, ""))) return simplePayOff();
+    if (/\b(am i|are we|do i) (work|working|on)\b|\bmy schedule\b|\bwhat days do i work\b|\bnext shift\b|\bwork (tomorrow|today|tonight)\b/.test(t)) return R("There's no schedule in Simple mode. I count 40 hours a week in 10-hour shifts.");
+    // Pay per hour.
+    if (/\b(pay|rate|wage)\b.*\b(per|an|a|each) hour\b|\bhourly (rate|pay|wage)\b|\b(make|earn|get) (an|a|per) hour\b|\bmy (pay )?rate\b/.test(t) && !/\d/.test(t)) {
+      const base = +S.pay.base || 0, diff = +((S.pay.diffs || {})[S.schedule.kind] || 0);
+      if (!(base > 0)) return R("What's your pay per hour? Just type the number, like 18.50.", { pending: "pay", keepAsk: true, memo: {} });
+      return R(`You make <b>${M(base)}</b> an hour${diff ? `, plus a ${M(diff)} an hour shift differential` : ""}, before taxes.`, { chips: ["How much for a shift?", "Change my pay"], actions: [{ label: "Pay settings", go: "setup", open: "setPay" }] });
+    }
+    // Earnings: a shift, N shifts or days, N hours, or a week (40 hours). Always before taxes.
+    const em = /\b(how much|what)\b.*\b(earn|make|get paid|get|pay|paid)\b|\bearn(ings)?\b|\bhow much (for|is|does|would)\b.*\b(shifts?|hours?|week|days?|nights?)\b/.test(t);
+    if (em) {
+      const hm = /(\d+(?:\.\d+)?)\s*(?:-\s*)?(?:hours?|hrs?|h)\b/.exec(t), sm = new RegExp(`\\b(\\d+|${Object.keys(SHIFT_N).join("|")})\\s+(?:more\\s+)?(?:shifts?|days?|nights?)\\b`).exec(t);
+      const wk = /\b(a|per|this|each|one|1) week\b|\bweekly\b/.test(t), one = /\b(a|per|my|one|each|this|that|1) shift\b|\bper day\b|\ba day\b/.test(t);
+      let hours = null, label = "";
+      const sh = T.shiftTimes(S), shiftH = sh ? Math.round(((sh.end - sh.start - (sh.lunchMin || 0)) / 60) * 100) / 100 : 10;
+      if (hm) { hours = +hm[1]; label = `${plural(hours, "hour")}`; }
+      else if (sm && !(one && !/^\d+$/.test(sm[1]) && SHIFT_N[sm[1]] === 1)) { const n = /^\d+$/.test(sm[1]) ? +sm[1] : SHIFT_N[sm[1]]; hours = n * shiftH; label = `${plural(n, "shift")} (${plural(Math.round(hours * 100) / 100, "hour")})`; }
+      else if (wk) { hours = 40; label = "A week (40 hours)"; }
+      else if (one) { hours = shiftH; label = `A ${Math.round(shiftH * 100) / 100}-hour shift`; }
+      if (hours != null && hours > 0 && hours <= 400) {
+        const base = +S.pay.base || 0;
+        if (!(base > 0)) return R("What's your pay per hour? Just type the number, like 18.50.", { pending: "pay", keepAsk: true, memo: {} });
+        const diff = +((S.pay.diffs || {})[S.schedule.kind] || 0), rate = base + diff;
+        const cap = label.charAt(0).toUpperCase() + label.slice(1);
+        return A(`${cap}: about <b>${M(Math.round(hours * rate * 100) / 100)}</b> before taxes.`, `At ${M(base)} an hour${diff ? ` plus ${M(diff)} an hour shift differential` : ""}.`,
+          { chips: ["How much for a shift?", "How much for 4 shifts?"] });
+      }
+    }
+    return null;
+  }
   function inner(t, ctx) {
     ctx.memo = ctx.memo || {};
     const memo = ctx.memo;
@@ -4122,6 +4233,8 @@
     }
     // Teaching Timely, and what it learned ("when I say X I mean Y", "what have you learned?").
     { const tc = teaching(ctx, t); if (tc) return tc; }
+    // 12.17: Simple mode on or off (either mode), and what Simple mode answers its own way.
+    { const sm = simpleMode(t, ctx); if (sm) return sm; }
     // "I was 7 minutes late", "left 20 min early": same as clocking in/out at that time.
     {
       const lm = /\b(\d{1,3})\s*(?:min(?:ute)?s?|m)\s+(late|early)\b/.exec(t);

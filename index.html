@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.16" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.16" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.17" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.17" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -51,7 +51,7 @@
 
     <!-- ============ PLAN ============ -->
     <section id="tab-plan" class="tab" aria-label="Time: Plan">
-      <div class="seg wide time-seg" role="tablist" aria-label="Time">
+      <div class="seg wide time-seg s-hide" role="tablist" aria-label="Time">
         <button type="button" role="tab" data-tsub="plan" class="active" aria-selected="true"><span data-ic="leave"></span>Plan</button>
         <button type="button" role="tab" data-tsub="earn" aria-selected="false"><span data-ic="hourglass"></span>Earn</button>
       </div>
@@ -120,7 +120,7 @@
         <div id="pResult" class="result"></div>
       </div>
 
-      <details class="card fold" id="aCard">
+      <details class="card fold s-hide" id="aCard">
         <summary class="card-head"><h2>Shift check</h2><span class="fold-hint">Check my punches</span></summary>
         <p class="muted small">Enter your real punches to see any UPT charge, UPT earned and overtime.</p>
         <div class="grid2">
@@ -138,7 +138,7 @@
 
     <!-- ============ EARN ============ -->
     <section id="tab-earn" class="tab" aria-label="Time: Earn">
-      <div class="seg wide time-seg" role="tablist" aria-label="Time">
+      <div class="seg wide time-seg s-hide" role="tablist" aria-label="Time">
         <button type="button" role="tab" data-tsub="plan" aria-selected="false"><span data-ic="leave"></span>Plan</button>
         <button type="button" role="tab" data-tsub="earn" class="active" aria-selected="true"><span data-ic="hourglass"></span>Earn</button>
       </div>
@@ -267,6 +267,7 @@
         <button type="button" role="tab" data-bsub="insights" aria-selected="false"><span data-ic="chart"></span>Insights</button>
         <button type="button" role="tab" data-bsub="goals" aria-selected="false"><span data-ic="jar"></span>Goals</button>
       </div>
+      <div id="simpleBills" class="simple-only" data-bp="list"></div>
       <div class="card" id="billsEditCard" data-bp="list">
         <div class="card-head"><h2>Your bills</h2><div class="seg mini bl-view" role="tablist" aria-label="Show your bills"><button type="button" role="tab" data-blview="list">List</button><button type="button" role="tab" data-blview="check">By paycheck</button></div></div>
         <p class="muted small" id="billsHelp">Add what you pay, how often (monthly, every paycheck, every 2 weeks, yearly…) and when it's due. The amount and due date can be left blank. Tick Autopay for bills that pay themselves. Or just tell Timely, like “add rent $900 due the 1st”.</p>
@@ -292,6 +293,7 @@
 
     <!-- ============ MORE ============ -->
     <section id="tab-more" class="tab" aria-label="More">
+      <div class="simple-head simple-only"><button type="button" class="btn" id="simpleDone">Done</button></div>
       <div class="seg wide sub" id="moreNav">
         <button type="button" data-sub="rules" class="active">Rules</button>
         <button type="button" data-sub="setup">Settings</button>
@@ -405,8 +407,8 @@
           <div class="bal-row"><span><span class="dot upt"></span>UPT</span><span class="dur" data-k="balances.upt"></span></div>
           <div class="bal-row"><span><span class="dot flex"></span>Flexible PTO</span><span class="dur" data-k="balances.flex"></span></div>
           <div class="bal-row"><span><span class="dot std"></span>Standard PTO</span><span class="dur" data-k="balances.standard"></span></div>
-          <label class="check"><input type="checkbox" data-k="accrual.autoAdd" /> Add what I earn on its own</label>
-          <label class="check"><input type="checkbox" data-k="balances.checkIn" /> Ask me to check them once a week (on Today, after PTO posts)</label>
+          <label class="check s-hide"><input type="checkbox" data-k="accrual.autoAdd" /> Add what I earn on its own</label>
+          <label class="check s-hide"><input type="checkbox" data-k="balances.checkIn" /> Ask me to check them once a week (on Today, after PTO posts)</label>
           <p class="muted small" id="asOfNote"></p>
         </details>
 
@@ -417,6 +419,11 @@
           <div class="bal-row"><span><span class="dot flex"></span>Flexible PTO</span><span class="dur" data-k="safeguard.flex"></span></div>
           <div class="bal-row"><span><span class="dot std"></span>Standard PTO</span><span class="dur" data-k="safeguard.standard"></span></div>
           <p class="muted small">The Leave planner, Call off and Timely never plan past these. UPT starts at 15 minutes; set any of them to 0 to turn it off.</p>
+          <p class="q">Warning lines</p>
+          <p class="muted small">Time left under a line shows <b class="tl-warn">orange</b>, and under 15 minutes <b class="tl-low">red</b>. Below zero is always red with a warning sign.</p>
+          <div class="bal-row warn-row"><span><span class="dot upt"></span>UPT</span><span class="warn-ctl"><span class="dur" data-k="warn.upt.at"></span><label class="notif-switch sw-mini"><input type="checkbox" data-k="warn.upt.on" role="switch" aria-label="UPT warning line" /><i aria-hidden="true"></i></label></span></div>
+          <div class="bal-row warn-row"><span><span class="dot flex"></span>Flexible PTO</span><span class="warn-ctl"><span class="dur" data-k="warn.flex.at"></span><label class="notif-switch sw-mini"><input type="checkbox" data-k="warn.flex.on" role="switch" aria-label="Flexible PTO warning line" /><i aria-hidden="true"></i></label></span></div>
+          <div class="bal-row warn-row"><span><span class="dot std"></span>Standard PTO</span><span class="warn-ctl"><span class="dur" data-k="warn.standard.at"></span><label class="notif-switch sw-mini"><input type="checkbox" data-k="warn.standard.on" role="switch" aria-label="Standard PTO warning line" /><i aria-hidden="true"></i></label></span></div>
         </details>
 
         <details class="card setup" id="setAccrual">
@@ -439,13 +446,14 @@
           <summary><h2><span class="sec-ic" data-ic="cash"></span>Pay rates</h2><small class="set-sub" id="subPay"></small></summary>
           <div class="grid2">
             <label class="field"><span>Pay per hr ($)</span><input type="number" min="0" step="0.01" inputmode="decimal" data-k="pay.base" data-type="num" /></label>
-            <label class="field"><span>Overtime multiplier</span><input type="number" min="1" step="0.1" data-k="pay.otMult" data-type="num" /></label>
-            <label class="field"><span>Double time multiplier</span><input type="number" min="1" step="0.1" data-k="pay.dtMult" data-type="num" /></label>
-            <label class="field"><span>Holiday premium multiplier</span><input type="number" min="1" step="0.1" data-k="pay.holidayPremMult" data-type="num" /></label>
+            <label class="field s-hide"><span>Overtime multiplier</span><input type="number" min="1" step="0.1" data-k="pay.otMult" data-type="num" /></label>
+            <label class="field s-hide"><span>Double time multiplier</span><input type="number" min="1" step="0.1" data-k="pay.dtMult" data-type="num" /></label>
+            <label class="field s-hide"><span>Holiday premium multiplier</span><input type="number" min="1" step="0.1" data-k="pay.holidayPremMult" data-type="num" /></label>
           </div>
           <p class="q">Shift pay per hr, by shift type ($)</p>
           <div id="diffList"></div>
-          <button type="button" class="link-btn" id="addDiff">+ Add shift type</button>
+          <button type="button" class="link-btn s-hide" id="addDiff">+ Add shift type</button>
+          <div class="s-hide">
           <label class="check"><input type="checkbox" data-k="pay.diffOnOtDt" /> Multiply the differential on overtime and double time</label>
           <label class="check"><input type="checkbox" data-k="pay.diffOnPto" /> Pay the differential on PTO hours</label>
           <label class="check"><input type="checkbox" data-k="pay.diffOnHoliday" /> Pay the differential on Holiday Pay hours</label>
@@ -463,6 +471,7 @@
           <div class="grid2">
             <label class="field"><span>New pay per hr ($)</span><input type="number" min="0" step="0.01" data-k="pay.raiseRate" data-type="num" /></label>
             <label class="field"><span>Starting</span><input type="date" data-k="pay.raiseFrom" /></label>
+          </div>
           </div>
         </details>
 
@@ -559,7 +568,8 @@
         </details>
         <details class="card setup" id="advCard">
           <summary><h2><span class="sec-ic" data-ic="wrench"></span>Advanced</h2><small class="set-sub" id="advSub"></small></summary>
-          <label class="notif-switch"><span><b>Pay stub scan</b><small class="muted">Fills in a pay stub from a photo or screenshots, for you to check. It's read on your phone; pictures are never sent or kept. The first scan downloads about 4.5 MB (turning this off removes it).</small></span><input type="checkbox" id="stubScanToggle" role="switch" /><i aria-hidden="true"></i></label>
+          <label class="notif-switch s-hide"><span><b>Pay stub scan</b><small class="muted">Fills in a pay stub from a photo or screenshots, for you to check. It's read on your phone; pictures are never sent or kept. The first scan downloads about 4.5 MB (turning this off removes it).</small></span><input type="checkbox" id="stubScanToggle" role="switch" /><i aria-hidden="true"></i></label>
+          <label class="notif-switch" id="simpleRow"><span><b>Simple mode</b><small class="muted">Just Time and Bills, with bigger text and buttons. Messages are off while it's on. Nothing is deleted, and you can turn it off here anytime.</small></span><input type="checkbox" id="simpleToggle" role="switch" /><i aria-hidden="true"></i></label>
         </details>
         <button class="btn block" type="button" id="finishSetup">Done</button>
         <div class="card app-card">
@@ -595,7 +605,7 @@
       <div class="chat-top">
         <h2 class="ask-title"><span id="askHeadIcon"></span><span id="askTitleText">Ask Timely</span></h2>
         <span class="chat-links" id="timelyLinks"><button type="button" class="icon-btn gear-btn" id="timelyGear" aria-label="Timely options" aria-haspopup="menu" aria-expanded="false">⚙️</button>
-          <span class="gear-menu hidden" id="gearMenu" role="menu"><button type="button" role="menuitem" id="tourBtn">🧭 Tour</button><button type="button" role="menuitem" id="copyChat">📋 Copy chat</button><button type="button" role="menuitem" id="clearChat">🗑️ Clear chat</button></span></span>
+          <span class="gear-menu hidden" id="gearMenu" role="menu"><button type="button" role="menuitem" id="gearSettings" class="simple-only">⚙️ Settings</button><button type="button" role="menuitem" id="tourBtn" class="default-only">🧭 Tour</button><button type="button" role="menuitem" id="copyChat">📋 Copy chat</button><button type="button" role="menuitem" id="clearChat">🗑️ Clear chat</button></span></span>
         <button type="button" class="icon-btn" id="chatClose" aria-label="Close chat">✕</button>
       </div>
       <div class="ptabs" role="tablist">
@@ -623,7 +633,7 @@
         <div class="chips hidden" id="msgChips"></div>
         <div id="msgEditBar" class="msg-editbar hidden"><span>Editing message</span><button type="button" id="msgEditX">Cancel</button></div>
         <form id="msgForm" class="ask-form hidden">
-          <input id="msgInput" type="text" autocomplete="off" maxlength="500" placeholder="Message" />
+          <input id="msgInput" type="text" autocomplete="off" maxlength="500" placeholder="Message" data-ph="Message" />
           <button class="btn" type="submit" id="msgSendBtn">Send</button>
         </form>
       </div>
@@ -673,12 +683,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.16"></script>
-  <script src="./js/ask.js?v=12.16"></script>
-  <script src="./js/brands.js?v=12.16"></script>
-  <script src="./js/bot.js?v=12.16"></script>
-  <script src="./js/commute.js?v=12.16"></script>
-  <script src="./js/fun.js?v=12.16"></script>
-  <script src="./js/app.js?v=12.16"></script>
+  <script src="./js/calc.js?v=12.17"></script>
+  <script src="./js/ask.js?v=12.17"></script>
+  <script src="./js/brands.js?v=12.17"></script>
+  <script src="./js/bot.js?v=12.17"></script>
+  <script src="./js/commute.js?v=12.17"></script>
+  <script src="./js/fun.js?v=12.17"></script>
+  <script src="./js/app.js?v=12.17"></script>
 </body>
 </html>

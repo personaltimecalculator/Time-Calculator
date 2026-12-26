@@ -278,6 +278,11 @@
       balances: { upt: 0, flex: 0, standard: 0, asOf: null, checkIn: true },
       // Safeguards: time the planner always leaves you (minutes). Settings → Safeguards.
       safeguard: { upt: 15, flex: 0, standard: 0 },
+      // 12.17: warning lines (Settings → Safeguards). Time left under a balance's line shows orange, and under 15 minutes
+      // red, when its line is on. Below zero is always red with a warning sign.
+      warn: { upt: { on: true, at: 60 }, flex: { on: false, at: 60 }, standard: { on: false, at: 60 } },
+      // 12.17: Simple mode's own settings for the account: the Bills tab shown or hidden, and its text size.
+      simple: { tabs: "both", text: "" },
       accrual: {
         // autoAdd: add what you earn (UPT from shifts, weekly PTO, the Jan 1 grant) to your balances on its own.
         // Off: balances stay what you typed, minus time you use on the calendar.
@@ -323,6 +328,12 @@
       return out;
     }
     return over === undefined || over === null ? base : over;
+  }
+  // 12.17: the tabs Simple mode shows: "both", "time" (Time only) or "bills" (Bills only). The first test builds saved
+  // bills: false (hide Bills) before the three-way choice, so that still means Time only.
+  function simpleTabs(S) {
+    const sp = (S && S.simple) || {};
+    return sp.tabs === "time" || sp.tabs === "bills" ? sp.tabs : sp.bills === false ? "time" : "both";
   }
   function withDefaults(saved) {
     const s = merge(defaultSettings(), saved || {});
@@ -2883,7 +2894,7 @@
     stableStr, hashOf, syncBase, mergeList, mergePack, headsUps,
     TAX_YEARS, taxYear, bracketTax, fedTable, fedWithholding, caWithholding, fedYearTax, caYearTax, taxBrackets, stubTaxable, taxLearn, taxFitSettings,
     stubFromEstimate, stubTotals, stubFlat, stubCompare, STUB_ROWS, weekForPayday, stubForWeek, otPremium, stubPcts, stubSuggest, yearTaxCheck,
-    searchNorm, searchPrep, searchDist, searchHit, searchMatch, searchRank, searchSnippet,
+    searchNorm, searchPrep, searchDist, searchHit, searchMatch, searchRank, searchSnippet, simpleTabs,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = TB;
   else root.TB = TB;

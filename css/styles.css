@@ -2652,3 +2652,102 @@ body[data-theme="light"] .bill-edit .be-mini .tri { color: #7e22ce; }
 }
 .st-tag { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--orange); margin-left: 3px; }
 .st-ok { color: var(--green); font-weight: 700; }
+
+/* ---------- 12.17: Simple mode ---------- */
+body:not(.simple) .simple-only { display: none !important; }
+body.simple .default-only, body.simple .s-hide { display: none !important; }
+body.simple :is(#bellBtn, #msgBtn, #tabMsgs, #tabNotes, #moreNav, #finishSetup, #sub-rules, #sub-admin, #tabsCard, #botCard, #billSetCard, .bills-seg, #setSchedule, #setAccrual, #setDeductions, #setTaxes, #setPayroll, #setBackup, #bills-seg, #billsEditCard, #iouCard, #insBody, #goalsBody, #tab-bills > .fineprint) { display: none !important; }
+body:not(.simple) #themeBtn:not(.pic-btn) { display: none !important; }
+body.one-tab .tabbar { display: none; }
+body.simple .chat-pop .ptabs { display: none; } /* only "Ask Timely" is left there */
+/* Bills only: no time balances in the header */
+body.s-billsonly :is(.balance-strip, #setBalances, #setSafeguard) { display: none !important; }
+body.simple .btn { min-height: 46px; font-size: 16px; }
+body.simple #tab-more .field :is(input, select) { min-height: 46px; font-size: 17px; }
+.simple-head { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: -6px 2px 10px; }
+.simple-try { position: fixed; bottom: calc(86px + env(safe-area-inset-bottom)); left: 12px; z-index: 62; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.simple-try .btn { min-height: 32px; padding: 0 12px; }
+/* The Bills tab in Simple mode */
+.s-card h2 { margin: 0 0 8px; font-size: 20px; }
+.s-tops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.s-top { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--card2); }
+.s-top span { color: var(--muted); font-size: 14px; }
+.s-top b { font-size: 17px; }
+.s-top.late b { color: var(--red); }
+.s-row { border-top: 1px solid var(--line); }
+#sBillsList > .s-row:first-child, .s-card > h2 + .s-row { border-top: 0; }
+/* A row: the name and its lines on the left (names wrap to two lines); the amount, and under it the button, on the right. */
+.s-fg { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px 2px; background: var(--card-solid, var(--card)); }
+.s-main { grid-column: 1; grid-row: 1 / span 2; min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.s-fg > .s-amt { grid-column: 2; grid-row: 1; justify-self: end; }
+.s-fg > .s-pay { grid-column: 2; grid-row: 2; justify-self: end; }
+.s-fg > .s-amt:last-child, .s-fg > .s-pay:nth-child(2) { grid-row: 1 / span 2; }
+.s-nm { display: -webkit-box; overflow: hidden; font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.s-sub { color: var(--muted); font-size: 15px; }
+.s-sub .late { color: var(--red); font-weight: 700; }
+.s-who { color: var(--muted); font-size: 13px; }
+.s-row.paid .s-sub { color: var(--green); }
+.s-amt { font-size: 18px; font-weight: 800; white-space: nowrap; }
+.s-amt.none { color: var(--muted); font-weight: 600; }
+.s-pay { flex: 0 0 auto; min-width: 78px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: #16a34a; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+.s-pay:disabled { opacity: .6; }
+.s-iou .s-pay, .s-jar .s-pay { background: rgb(var(--acc-rgb)); color: var(--on-acc, #fff); min-width: 0; font-size: 16px; }
+.s-add { margin-top: 12px; min-height: 52px; font-size: 17px; }
+.s-trash { display: flex; align-items: center; gap: 6px; margin: 12px auto 0; }
+.s-empty { padding: 8px 0; color: var(--muted); font-size: 16px; }
+.s-edit .big-field > span { font-size: 15px; }
+.s-edit .big-field :is(input, select) { min-height: 50px; font-size: 18px; }
+.big-check { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 16px; }
+.s-more-opts { margin-top: 8px; }
+.s-more-opts > summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
+.s-notes { display: grid; gap: 4px; margin: 8px 0 12px; }
+.s-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.s-size { display: grid; place-items: center; gap: 2px; min-height: 62px; border: 2px solid var(--line); border-radius: 14px; background: var(--card2); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+.s-size.on { border-color: rgb(var(--acc-rgb)); background: rgba(var(--acc-rgb), .14); }
+/* Timely in Simple mode: short answers with a More button */
+.msg.s-clip:not(.s-open) .msg-body { max-height: 8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.s-more { display: block; margin-top: 4px; padding: 4px 0; border: 0; background: none; color: rgb(var(--acc-rgb)); font: inherit; font-weight: 700; cursor: pointer; }
+.s-steps ol { margin: 6px 0 8px; padding-left: 20px; }
+.s-steps li { margin: 3px 0; }
+.t-paid { margin-left: 8px; padding: 3px 11px; border: 1px solid #16a34a; border-radius: 999px; background: transparent; color: var(--green); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; vertical-align: 1px; }
+.t-paid:disabled { opacity: .7; cursor: default; }
+
+/* ---------- 12.17: Paid and Delete fade for 5 seconds, with an Undo (both modes) ---------- */
+@keyframes bill-fade { to { opacity: .3; } }
+@keyframes bill-gone { 0% { opacity: 1; max-height: 240px; } 88% { opacity: 0; max-height: 240px; } 100% { opacity: 0; max-height: 0; } }
+.fading { animation: bill-fade 5s linear var(--fd, 0ms) forwards; }
+.fade-gone { overflow: hidden; pointer-events: none; animation: bill-gone 5s ease-in var(--fd, 0ms) forwards; }
+.undo-bar { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 61; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px; border-radius: 14px; background: #000; color: #fff; font-size: 14px; opacity: 0; pointer-events: none; transform: translate(-50%, 20px); transition: .2s ease; }
+.undo-bar.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.undo-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.undo-bar .btn { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: 0; background: #fff; color: #000; font-weight: 800; }
+body.one-tab .undo-bar { bottom: calc(24px + env(safe-area-inset-bottom)); }
+/* The try bar sits bottom left, above the tab bar, clear of the header and Search; an Undo shows above it. */
+body.one-tab .simple-try { bottom: calc(24px + env(safe-area-inset-bottom)); }
+body.s-trying .undo-bar { bottom: calc(136px + env(safe-area-inset-bottom)); }
+body.s-trying.one-tab .undo-bar { bottom: calc(74px + env(safe-area-inset-bottom)); }
+.paid-group { margin-top: 8px; border-top: 1px solid var(--line); }
+.paid-group > summary { display: flex; align-items: center; gap: 8px; padding: 12px 4px; color: var(--muted); font-weight: 700; list-style: none; cursor: pointer; }
+.paid-group > summary::-webkit-details-marker { display: none; }
+.paid-group > summary::after { content: "›"; margin-left: auto; font-size: 20px; transition: transform .2s; }
+.paid-group[open] > summary::after { transform: rotate(90deg); }
+.paid-group > :is(.bill-edit, .s-row) { opacity: .72; }
+
+/* ---------- 12.17: time-left colors ---------- */
+.tl-warn { color: var(--orange); font-weight: 700; }
+.tl-low, .tl-neg { color: var(--red); font-weight: 700; }
+.tl-ic { width: 1em; height: 1em; margin-left: 2px; vertical-align: -.15em; }
+.balance-strip [data-tl="warn"] strong { color: var(--orange); }
+.balance-strip :is([data-tl="low"], [data-tl="neg"]) strong { color: var(--red); }
+.balance-strip [data-tl="neg"] strong::after { content: " ⚠"; }
+/* Warning lines: the name on the left; the time and its switch on the right (under the name when it doesn't fit). */
+.warn-row { row-gap: 8px; }
+.warn-row > span:first-child { flex: 1 0 100%; } /* the name on its own line, so all three rows look the same */
+.warn-ctl { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+.warn-row .notif-switch.sw-mini { flex: 0 0 auto; padding: 0; }
+.notif-switch.sw-mini i { width: 44px; height: 26px; }
+.notif-switch.sw-mini i::after { width: 20px; height: 20px; }
+.notif-switch.sw-mini input:checked + i::after { transform: translateX(18px); }
+.warn-row:has(.notif-switch input:not(:checked)) .dur { opacity: .45; }
+.simple-chip { background: rgba(var(--acc-rgb), .16); color: var(--text); }
+.adm-simple .notif-switch { margin: 4px 0 8px; }

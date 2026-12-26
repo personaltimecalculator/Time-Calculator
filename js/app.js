@@ -370,7 +370,8 @@
     b.dataset.tone = t;
     b.dataset.bg = BGS[L.bg] ? L.bg : "plain";
     b.dataset.cards = CARD_STYLES[L.cards] ? L.cards : "rounded";
-    b.dataset.text = TEXT_SIZES[L.text] ? L.text : "m";
+    b.dataset.text = simpleOn() ? simpleText() : TEXT_SIZES[L.text] ? L.text : "m";
+    b.classList.toggle("simple", simpleOn());
     b.dataset.motion = motion();
     b.dataset.fab = ["s", "m", "l"].indexOf(L.fab.size) >= 0 ? L.fab.size : "m";
     b.classList.toggle("compact", !!L.compact);
@@ -536,8 +537,9 @@
     set("lookSub", lookSubText());
     set("billSetSub", S.yearlyCost ? "Yearly cost on" : "Yearly cost off");
     if ($("yearlyToggle")) $("yearlyToggle").checked = !!S.yearlyCost;
-    set("advSub", S.stubScan ? "Pay stub scan on" : "Pay stub scan off");
+    set("advSub", simpleOn() ? "Simple mode on" : S.stubScan ? "Pay stub scan on" : "Pay stub scan off");
     if ($("stubScanToggle")) $("stubScanToggle").checked = !!S.stubScan;
+    if ($("simpleToggle")) $("simpleToggle").checked = simpleOn();
     const bc = botCfg(), bn = botName(), cn = TB.CHARS[bc.char].name;
     set("botSub", `${bn}${bn !== cn ? ` (${cn})` : ""} · ${TB.VOICES[bc.voice].label}`);
     set("botCardTitle", `${bn} studio`);
@@ -726,6 +728,7 @@
     $("hdrUptU").textContent = u !== b.upt ? ` ${DS(u)} usable` : "";
     odoText($("hdrFlex"), DS(b.flex));
     odoText($("hdrStd"), DS(b.standard));
+    [["upt", b.upt], ["flex", b.flex], ["standard", b.standard]].forEach(([k, v]) => { const el = qs(`.balance-strip [data-bal="${k}"]`); if (el) { const tl = leftTone(k, v); if (el.dataset.tl !== tl) el.dataset.tl = tl; } });
     let warn = "";
     if (A.uptCapMin > 0) {
       if (b.upt >= A.uptCapMin) warn = `⚠️ UPT is at the ${D(A.uptCapMin)} cap. Anything you earn now is lost until you use some.`;
@@ -736,7 +739,7 @@
     }
     $("capWarn").textContent = warn;
     $("capWarn").classList.toggle("hidden", !warn);
-    $("setupBanner").classList.toggle("hidden", !!S.setupDone);
+    $("setupBanner").classList.toggle("hidden", !!S.setupDone || simpleOn());
     if ($("finishSetup")) $("finishSetup").classList.toggle("hidden", !!S.setupDone); // Settings saves on its own once setup is done
     // 12.09: only when the balances are more than a week old (the tiles show them; the date matters once it's stale).
     const lu = $("lastUpdated"), asOf = S.balances.asOf ? T.dnum(S.balances.asOf) : null, age = asOf == null ? 0 : today() - asOf;
@@ -913,7 +916,8 @@
       const spare = (p.useFlex ? Math.max(0, bn.flex + lx.flex - plan.flex - (+kp.flex || 0)) : 0) + (p.useStd ? Math.max(0, bn.standard + lx.standard - plan.standard - (+kp.standard || 0)) : 0);
       const why = !callOff && U.mode !== "desired" && r.ok && plan.upt > 0 && spare > 0 && r.exactEarliest >= r.target
         ? `<br><small>${D(spare)} of PTO is left: UPT only goes in 15-minute blocks${lx.flex + lx.standard ? " and PTO that posts at 12:00 AM only covers time after midnight" : ""}, so using it wouldn't get you out any earlier.</small>` : "";
-      kv.push(["Left after", `UPT ${DS(Math.max(0, bn.upt + earnedIn - plan.upt))} · Flexible ${DS(bn.flex + lx.flex - plan.flex)} · Standard ${DS(bn.standard + lx.standard - plan.standard)}${why}`]);
+      const lu = Math.max(0, bn.upt + earnedIn - plan.upt), lf = bn.flex + lx.flex - plan.flex, ls = bn.standard + lx.standard - plan.standard;
+      kv.push(["Left after", `UPT ${leftHtml("upt", lu, DS(lu))} · Flexible ${leftHtml("flex", lf, DS(lf))} · Standard ${leftHtml("standard", ls, DS(ls))}${why}`]);
       if (plan.over) notes.push(`UPT rounds up to 15-minute blocks, so ${D(plan.over)} extra is charged.`);
     }
     const wk = callOff ? 0 : r.worked;
@@ -1124,6 +1128,7 @@
   /* ---------- the helper's silly side (fun.js): silly moments and playing with its accessories ---------- */
   // auto: started by the timer, so only while you're not doing anything (no typing, no scrolling, no taps for a few seconds).
   function funCanPlay(auto) {
+    if (simpleOn()) return false; // 12.17: no silly moments in Simple mode
     const b = document.body, f = $("askFab");
     if (document.hidden || !f || !f.offsetWidth || modal || chatOpen() || pinBusy || b.classList.contains("gate-mode") || b.classList.contains("fab-off")) return false;
     if (($("tour") && !$("tour").classList.contains("hidden")) || ($("sheetWrap") && !$("sheetWrap").classList.contains("hidden"))) return false;
@@ -1746,11 +1751,19 @@
     const [key, k] = ref.split("|");
     const before = monthAllPaid(null, key);
     setBillPaid(key, k, true);
-    const b = (S.bills || []).find((x) => x.id === k.split("@")[0]);
+    const id = k.split("@")[0], b = (S.bills || []).find((x) => x.id === id);
     const party = !before && monthAllPaid(null, key);
+    // 12.17: it stays where it is for 5 seconds, fading, with an Undo. Then it goes to the Paid group.
+    fadeStart(id, "paid");
+    if (row) { row.classList.add("fading"); row.style.setProperty("--fd", "0ms"); }
     savedRow(row, stay ? "sw-ok" : "sw-done");
     if (party) allPaidParty(key, from);
-    else { celebrate(from); sfx("paid"); toast(TB.line(voice(), "paid", { bill: b ? b.name : "It", bot: botName() })); }
+    else { celebrate(from); sfx("paid"); }
+    undoBar(party ? "Everything's paid! 🎉" : TB.line(voice(), "paid", { bill: b ? b.name : "It", bot: botName() }), () => {
+      fadeStop(id);
+      if (((S.billsPaid || {})[key] || []).indexOf(k) >= 0) { setBillPaid(key, k, false); changed(); }
+      billsRedraw();
+    });
   }
   // Take a bill's paid mark off (Mark unpaid, or a swipe on a paid one). A shared one is unpaid for everyone.
   // Within 5 minutes of starting an expired bill again, it undoes that instead (reviveUndo).
@@ -3605,7 +3618,7 @@
     const gone = (b) => !unnamed(b) && expGone(b);
     if (list.some(gone)) list = list.filter((b) => !gone(b) && !unnamed(b)).concat(list.filter(gone).sort((a, c) => T.billExpires(c) - T.billExpires(a)), list.filter(unnamed));
     const shown = list.filter((b) => b.id === billOpen || (!iousOnly && (!n || match(b))));
-    return { v, n, list: shown, total: all.filter(billReal).length, count: shown.filter(billReal).length, iousOnly };
+    return { v, n, list: shown, total: all.filter(billReal).length, count: shown.filter(billReal).length, iousOnly, paid: new Set(shown.filter((b) => billReal(b) && fact(b).paid).map((b) => b.id)) };
   }
   const bvCountLine = (bv) => (bv.iousOnly ? "Showing Borrowed Funds only (below)." : bv.n ? `Showing ${bv.count} of ${bv.total} bill${bv.total === 1 ? "" : "s"}${bv.v.type.indexOf("ious") >= 0 ? " and Borrowed Funds" : ""}.` : `Showing all ${bv.total} bill${bv.total === 1 ? "" : "s"}.`);
   function billsBarHtml(bv) {
@@ -4049,13 +4062,216 @@
     // 12.11: what they cost in a year, all together (Settings → Bills → Show yearly cost).
     const yt = S.yearlyCost && bv.list.length ? T.billsYearly(Object.assign({}, S, { bills: bv.list }), t) : null;
     const yrLine = yt && yt.n ? `<div class="bl-yearly"><span>${bv.n ? `These ${yt.n} bill${yt.n === 1 ? "" : "s"}` : `Your ${yt.n} bill${yt.n === 1 ? "" : "s"}`} cost about</span><b>${MY(yt.total)} a year</b></div>` : "";
-    const rows = (bv.list.length ? yrLine + tip : "") + bv.list.map((b) => (b.id !== billOpen ? closed(b) : editor(b))).join("") + (bv.list.length ? trash : "");
+    // 12.17: paid bills go to a folded Paid group at the bottom, 5 seconds after they're marked (they fade there first).
+    // A deleted one fades out where it was.
+    const inPaid = (b) => b.id !== billOpen && bv.paid.has(b.id) && !fading.has(b.id);
+    const main = bv.list.filter((b) => !inPaid(b)), paidL = bv.list.filter(inPaid);
+    const fadeRow = (b, html) => (fading.has(b.id) ? html.replace('<div class="bill-edit closed', `<div style="--fd:-${fadeAt(b.id)}ms" class="bill-edit closed ${fading.get(b.id).kind === "del" ? "fade-gone" : "fading"}`) : html);
+    const ghosts = []; fading.forEach((f, id) => { if (f.kind === "del" && f.bill && !(S.bills || []).some((x) => x.id === id)) ghosts.push(f); });
+    const mainHtml = main.map((b) => (b.id !== billOpen ? fadeRow(b, closed(b)) : editor(b)));
+    ghosts.forEach((f) => mainHtml.splice(Math.min(f.pos == null ? mainHtml.length : f.pos, mainHtml.length), 0, fadeRow(f.bill, closed(f.bill)).replace('<div style', '<div inert style')));
+    const paidGrp = paidL.length ? `<details class="paid-group" data-paidgrp="1"${U.paidOpen ? " open" : ""}><summary>${ico("check", "mi-ic")} Paid <span class="muted">(${paidL.length})</span></summary>${paidL.map(closed).join("")}</details>` : "";
+    const rows = (bv.list.length ? yrLine + tip : "") + mainHtml.join("") + paidGrp + (bv.list.length ? trash : "");
     const bar = $("billsBar");
     if (bar) { const h = bv.total >= 2 || bv.n || bv.v.sort !== "day" || bv.v.yearly !== "mix" ? billsBarHtml(bv) : ""; if (bar._h !== h) { bar._h = h; bar.innerHTML = h; } }
     $("billsList").innerHTML = rows || (bv.total ? `<p class="bill-empty">${bv.iousOnly ? "Your bills are hidden while only Borrowed Funds is picked." : "No bills match your filters."} <button type="button" class="link-btn" data-bf="clear">Clear filters</button></p>` : `<p class="bill-empty">No bills yet.</p>`) + (bv.list.length ? "" : trash);
     const iou = $("iouCard"); if (iou) iou.classList.toggle("bf-hide", bv.n > 0 && bv.v.type.indexOf("ious") < 0);
   }
+  /* ---------- 12.17: Paid and Delete wait 5 seconds, fading, with an Undo (both modes) ---------- */
+  // A bill marked paid stays where it is for 5 seconds, slowly fading, then goes to the folded Paid group at the bottom.
+  // A deleted one fades the same way and goes to Recently Deleted. Undo puts either back.
+  const FADE_MS = 5000;
+  const fading = new Map(); // bill id -> { kind: "paid" | "del", at, bill and pos (a deleted one, and where it was) }
+  let undoTimer = null;
+  function fadeAt(id) { const f = fading.get(id); return f ? Math.min(FADE_MS, Date.now() - f.at) : 0; }
+  function fadeStart(id, kind, extra) {
+    fadeStop(id);
+    const f = Object.assign({ kind, at: Date.now() }, extra || {});
+    f.timer = setTimeout(() => { if (fading.get(id) === f) { fading.delete(id); billsRedraw(); } }, FADE_MS + 60);
+    fading.set(id, f);
+    return f;
+  }
+  function fadeStop(id) { const f = fading.get(id); if (f) { clearTimeout(f.timer); fading.delete(id); } }
+  function billsRedraw() { if (billOpen == null) renderBillsList(); renderBills(); if (simpleOn()) renderSimpleBills(); }
+  // A bar at the bottom with an Undo button, for 5 seconds.
+  function undoBar(msg, fn) {
+    let el = $("undoBar");
+    if (!el) { el = document.createElement("div"); el.id = "undoBar"; el.className = "undo-bar"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    const hide = () => { clearTimeout(undoTimer); el.classList.remove("show"); };
+    el.innerHTML = '<span></span><button type="button" class="btn small">Undo</button>';
+    el.querySelector("span").textContent = msg;
+    el.querySelector("button").onclick = () => { hide(); fn(); };
+    el.classList.add("show");
+    clearTimeout(undoTimer); undoTimer = setTimeout(hide, FADE_MS);
+  }
+  // Delete your own bill: it goes to Recently Deleted, with 5 seconds to undo.
+  function billDelete(b) {
+    const rows = qsa("#billsList > .bill-edit, #sBillsList > .s-row"), pos = rows.findIndex((el) => el.dataset.id === b.id);
+    T.billTrashAdd(S, b, Date.now());
+    S.bills = (S.bills || []).filter((x) => x !== b);
+    if (billOpen === b.id) billOpen = null;
+    fadeStart(b.id, "del", { bill: JSON.parse(JSON.stringify(b)), pos: pos < 0 ? null : pos });
+    changed(); billsRedraw();
+    undoBar(`Deleted ${b.name || "the bill"}. It's in Recently Deleted.`, () => {
+      fadeStop(b.id);
+      const list = T.billTrashList(S, Date.now()), x = list.find((y) => y.bill.id === b.id);
+      if (!x || (S.bills || []).some((y) => y.id === b.id)) { billsRedraw(); return; }
+      S.billsTrash = list.filter((y) => y !== x);
+      const nb = JSON.parse(JSON.stringify(x.bill));
+      S.bills = (S.bills || []).concat([nb]);
+      if (histShadow) histShadow.bills[nb.id] = histFields(nb);
+      changed(); billsRedraw(); toast(`${nb.name || "The bill"} is back.`);
+    });
+  }
+  // Paid from one of Timely's answers. Already paid (on another phone, or a second tap): nothing changes.
+  function chatPaid(ref, btn) {
+    const [key, k] = ref.split("|");
+    if (((S.billsPaid || {})[key] || []).indexOf(k) >= 0) { toast("That one's already marked paid."); return; }
+    payBill(ref, btn, null, true);
+  }
+  /* ---------- 12.17: the Bills tab in Simple mode ---------- */
+  // Big rows (name, amount, due date, paid or not) with a big Paid button, what's due this week and left this month,
+  // Borrowed Funds (when there's any), and your own savings jars. Swiping works as usual.
+  function renderSimpleBills() {
+    const box = $("simpleBills"); if (!box || !simpleOn()) return;
+    const t = today(), me = (U.msgMe || {}).id, p = T.parts(t);
+    // What's due this week and left this month (this month's bills, and next month's due within the week).
+    let rowsM = []; try { rowsM = T.billsMonth(p.y, p.m, S, DAYS, t, U.anytime || {}).bills; } catch (_) { rowsM = []; }
+    const nx = T.parts(T.addMonths(T.fromYMD(p.y, p.m, 1), 1));
+    let rowsN = []; try { rowsN = T.billsMonth(nx.y, nx.m, S, DAYS, t, U.anytime || {}).bills; } catch (_) { rowsN = []; }
+    const open = (x) => !x.paid && !x.perCheck && !x.noAmt;
+    // "This week" is the next 7 days plus anything still unpaid from earlier this month: what Timely counts in Simple mode.
+    const week = rowsM.filter((x) => open(x) && x.dueDn <= t + 6).concat(rowsN.filter((x) => open(x) && x.dueDn <= t + 6));
+    const left = rowsM.filter(open);
+    const sum = (l) => l.reduce((a, x) => a + (+x.amount || 0), 0);
+    const tops = `<div class="s-tops"><div class="s-top${week.some((x) => x.dueDn < t) ? " late" : ""}"><span>Due this week</span><b>${week.length ? `${plural(week.length, "bill")}, ${M(sum(week))}` : "Nothing"}</b></div>
+      <div class="s-top"><span>Left this month</span><b>${left.length ? `${plural(left.length, "bill")}, ${M(sum(left))}` : "All paid ✓"}</b></div></div>`;
+    // One row per bill.
+    const who = (b, st) => {
+      if (!b.shared) return "";
+      const by = st.lastRef && (S.billsPaidBy || {})[`${st.lastRef.key}|${st.lastRef.payKey}`];
+      if (st.state === "paid" && by) return `<span class="s-who">Paid by ${esc(by)}</span>`;
+      const sh = b.shared, ch = sh.by && sh.by.id !== me && sh.updated && new Date(sh.updated).toDateString() === new Date().toDateString();
+      return ch ? `<span class="s-who">Changed by ${esc(msgName(sh.by))} today</span>` : `<span class="s-who">Shared</span>`;
+    };
+    const row = (b, paidGrp) => {
+      const pz = pausedNow(b), gone = expGone(b), st = T.billStatus(b, S, t), amt = +b.amount > 0;
+      let ref = "", line, cls = "";
+      if (pz) line = "Paused";
+      else if (gone) line = "Ended";
+      else if (st.state === "paid" && st.lastRef) { line = `Paid ✓${st.last != null ? ` · ${esc(fmtD(st.last))}` : ""}`; cls = " paid"; }
+      else {
+        const to = st.overdueRef || st.nextRef, due = st.overdueRef ? st.overdue : st.next, bx = T.billBalance(b, S, t);
+        if (b.autopay && !st.undated) line = due != null ? `Autopay · ${esc(fmtD(due))}` : "Autopay";
+        else {
+          if (to && !(bx && bx.done) && (st.overdueRef || st.undated || due - t <= 14)) ref = `${to.key}|${to.payKey}`;
+          line = st.overdue != null ? `<span class="late">Past due · ${esc(fmtD(st.overdue))}</span>` : st.undated ? "Due this month" : due != null ? `Due ${esc(fmtD(due))}` : "No date";
+          if (st.overdue != null) cls = " late";
+        }
+      }
+      const un = paidGrp && st.lastRef ? `${st.lastRef.key}|${st.lastRef.payKey}` : "";
+      const swR = un || ref;
+      return `<div class="s-row sw-row${cls}${fading.has(b.id) ? (fading.get(b.id).kind === "del" ? " fade-gone" : " fading") : ""}" data-id="${esc(b.id)}"${fading.has(b.id) ? ` style="--fd:-${fadeAt(b.id)}ms"` : ""}${swR ? ` data-sw-r="${esc(swR)}"` : ""}${un ? ' data-sw-un="1"' : ""} data-sw-l="${esc(b.id)}">
+        <div class="sw-bg" aria-hidden="true"><span class="sw-paid">${un ? `${UNX} Unpaid` : `${CHECK} Paid`}</span><span class="sw-edit">Edit ${ico("receipt")}</span></div>
+        <div class="sw-fg s-fg"><button type="button" class="s-main" data-sopen="${esc(b.id)}" aria-label="Open ${esc(b.name || "bill")}"><span class="s-nm">${esc(b.name || "Unnamed bill")}</span><span class="s-sub">${line}</span>${who(b, st)}</button>
+          <span class="s-amt${amt ? "" : " none"}">${amt ? M(+b.amount) : "—"}</span>
+          ${ref && !paidGrp ? `<button type="button" class="s-pay" data-spaid="${esc(ref)}" aria-label="Mark ${esc(b.name || "the bill")} paid">Paid</button>` : ""}</div></div>`;
+    };
+    const all = T.billOrder((S.bills || []).filter(billReal));
+    const isPaid = (b) => { const st = T.billStatus(b, S, t); return st.state === "paid" && !fading.has(b.id); };
+    const main = all.filter((b) => !isPaid(b)), paidL = all.filter(isPaid);
+    // Unpaid first by due date; ones with nothing due soon after.
+    const dueOf = (b) => { const st = T.billStatus(b, S, t); return st.overdue != null ? st.overdue : st.next != null ? st.next : 1e9; };
+    main.sort((a, c) => dueOf(a) - dueOf(c));
+    const rowsH = main.map((b) => row(b, false));
+    fading.forEach((f, id) => { if (f.kind === "del" && f.bill && !(S.bills || []).some((x) => x.id === id)) rowsH.splice(Math.min(f.pos == null ? rowsH.length : f.pos, rowsH.length), 0, row(f.bill, false).replace('<div class="s-row', '<div inert class="s-row')); });
+    const nTrash = T.billTrashList(S, Date.now()).length;
+    const list = rowsH.length || paidL.length ? `<div id="sBillsList">${rowsH.join("")}</div>${paidL.length ? `<details class="paid-group s-paidgrp" data-paidgrp="1"${U.paidOpen ? " open" : ""}><summary>${ico("check", "mi-ic")} Paid <span class="muted">(${paidL.length})</span></summary>${paidL.map((b) => row(b, true)).join("")}</details>` : ""}`
+      : `<p class="s-empty">No bills yet. Add the ones you pay, and I'll keep track of what's due.</p>`;
+    // Borrowed Funds, only when there's any; your own savings jars.
+    const ious = sbOk() ? iouOpen() : [];
+    const iouH = ious.length ? `<div class="card s-card"><h2>Borrowed Funds</h2>${ious.map((x) => `<div class="s-row s-iou"><div class="s-fg"><span class="s-main"><span class="s-nm">${iouLine(x)}</span>${x.note ? `<span class="s-sub">${esc(x.note)}</span>` : ""}</span><span class="s-amt">${M(x.amount)}</span><button type="button" class="s-pay" data-siou="${esc(x.id)}">Paid back</button></div></div>`).join("")}</div>` : "";
+    const jars = goalsAll().filter((g) => !g.shared);
+    const jarH = jars.length ? `<div class="card s-card"><h2>Savings</h2>${jars.map((g) => { const gp = T.goalPlan(g, S, t); return `<div class="s-row s-jar"><div class="s-fg"><span class="s-main"><span class="s-nm">${esc(g.name || "Savings")}</span><span class="s-sub">${M(gp.saved)}${gp.target > 0 ? ` of ${M(gp.target)}` : ""}${gp.done ? " · Done ✓" : ""}</span></span><button type="button" class="s-pay" data-sjar="${esc(g.id)}">Add money</button></div></div>`; }).join("")}</div>` : "";
+    box.innerHTML = `<div class="card s-card s-bills">${tops}${list}<button type="button" class="btn block s-add" data-sadd="1">+ Add a bill</button>${nTrash ? `<button type="button" class="link-btn s-trash" data-trash="1">${ico("trash", "mi-ic")} Recently Deleted (${nTrash})</button>` : ""}</div>${iouH}${jarH}`;
+  }
+  // Simple mode's bill editor: name, amount, how often and when. The rest is under More options.
+  function simpleBillEdit(id) {
+    const b0 = id ? (S.bills || []).find((x) => x.id === id) : null;
+    if (id && !b0) return;
+    const b = b0 ? JSON.parse(JSON.stringify(b0)) : { id: "b" + Date.now().toString(36), name: "", amount: "", due: 1, freq: "month" };
+    const FQ = [["month", "Every month"], ["biweekly", "Every 2 weeks"], ["check", "Every paycheck"], ["year", "Once a year"], ["once", "One time"]];
+    const fqs = FQ.some((x) => x[0] === (b.freq || "month")) ? FQ : FQ.concat([[b.freq, FREQ_LABEL[b.freq] || "Other"]]);
+    const days = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${+b.due === i + 1 ? " selected" : ""}>${ordN(i + 1)}</option>`).join("");
+    const whenH = () => {
+      const f = $("sbFreq").value;
+      $("sbWhen").innerHTML = f === "month" ? `<label class="field big-field"><span>Due on the</span><select id="sbDue">${days}</select></label>`
+        : f === "check" ? '<p class="muted">Paid from each paycheck.</p>'
+        : f === "twice" ? '<p class="muted">Twice a month. Change the days under More options.</p>'
+        : `<label class="field big-field"><span>${f === "once" ? "Due on" : "Next due"}</span><input id="sbStart" type="date" value="${esc(billStartFor(Object.assign({}, b, { freq: f })))}" /></label>`;
+    };
+    const sharedNote = b.shared ? `<p class="muted small">Shared with ${esc(sbPeople(b).filter((x) => x.id !== (U.msgMe || {}).id).map(msgName).join(", ") || "others")}. Changes show for everyone.</p>` : "";
+    openModal(b0 ? b.name || "Bill" : "Add a bill", `<div class="s-edit">${sharedNote}
+      <label class="field big-field"><span>Name</span><input id="sbName" type="text" maxlength="40" value="${esc(b.name || "")}" placeholder="Like Rent or Phone" /></label>
+      <label class="field big-field"><span>Amount ($)</span><input id="sbAmt" type="number" inputmode="decimal" min="0" step="0.01" value="${+b.amount > 0 ? esc(String(b.amount)) : ""}" /></label>
+      <label class="field big-field"><span>How often</span><select id="sbFreq">${fqs.map(([k, n]) => `<option value="${k}"${(b.freq || "month") === k ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <div id="sbWhen"></div>
+      <details class="s-more-opts"><summary>More options</summary>
+        <label class="check big-check"><input type="checkbox" id="sbAuto"${b.autopay ? " checked" : ""} /> It pays itself (autopay)</label>
+        <label class="field big-field"><span>Remind me (days before it's due)</span><input id="sbRemind" type="number" inputmode="numeric" min="0" max="30" value="${b.remind == null || b.remind === "" ? "" : esc(String(b.remind))}" placeholder="Off" /></label>
+        ${b0 && b0.notes ? `<div class="s-notes"><b>Notes</b>${noteView(b0)}</div>` : ""}
+        ${b0 ? `<button type="button" class="btn ghost danger block" id="sbDel">${ico("trash")} Delete this bill</button>` : ""}
+      </details><p class="wiz-err hidden" id="sbErr"></p></div>`,
+      [{ label: "Save", act: () => {
+        const nm = $("sbName").value.trim(), a = $("sbAmt").value === "" ? "" : Math.round(+$("sbAmt").value * 100) / 100, f = $("sbFreq").value;
+        if (!nm) { $("sbErr").textContent = "Give it a name."; $("sbErr").classList.remove("hidden"); $("sbName").focus(); return; }
+        if (a !== "" && !(a >= 0)) { $("sbErr").textContent = "The amount should be a number."; $("sbErr").classList.remove("hidden"); return; }
+        const tgt = b0 || b;
+        tgt.name = nm; tgt.amount = a; tgt.freq = f; tgt.autopay = $("sbAuto").checked;
+        const rm = $("sbRemind").value; if (rm === "") delete tgt.remind; else tgt.remind = Math.max(0, Math.min(30, Math.round(+rm)));
+        if (f === "month" && $("sbDue")) { tgt.due = +$("sbDue").value; delete tgt.start; }
+        else if ($("sbStart") && $("sbStart").value) tgt.start = $("sbStart").value;
+        tgt.updated = Date.now();
+        if (!b0) S.bills = (S.bills || []).concat([tgt]);
+        closeModal(); changed(); billsRedraw();
+        toast(b0 ? "Saved." : `Added ${nm}.`);
+      } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    whenH();
+    $("sbFreq").addEventListener("change", whenH);
+    const del = $("sbDel");
+    if (del) del.addEventListener("click", () => { closeModal(); if (b0.shared) sbRemoveModal(b0); else billDelete(b0); });
+    if (!b0) setTimeout(() => $("sbName").focus(), 60);
+  }
+  // 12.17: no double taps. A second tap on the same button right after the first is ignored (a bill marked twice,
+  // something sent twice). Typing, steppers and the jar's quick amounts aren't affected.
+  function wireNoDoubleTap() {
+    const last = new WeakMap();
+    document.addEventListener("click", (e) => {
+      const el = e.target && e.target.closest && e.target.closest(".btn, .s-pay, .t-paid, .td-check, [data-spaid], [data-tpaid], [data-siou], [data-sjar]");
+      if (!el || el.closest(".seg, .s-sizes, .dur, .chips")) return;
+      const now = Date.now(), t = last.get(el);
+      if (t && now - t < 600) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      last.set(el, now);
+    }, true);
+  }
+  function wireSimpleBills() {
+    const box = $("simpleBills"); if (!box) return;
+    box.addEventListener("click", (e) => {
+      const pb = e.target.closest("[data-spaid]");
+      if (pb) { const row = pb.closest(".s-row"); pb.disabled = true; payBill(pb.dataset.spaid, pb, row, true); return; }
+      const o = e.target.closest("[data-sopen]"); if (o) { simpleBillEdit(o.dataset.sopen); return; }
+      if (e.target.closest("[data-sadd]")) { simpleBillEdit(null); return; }
+      if (e.target.closest("[data-trash]")) { trashModal(); return; }
+      const io = e.target.closest("[data-siou]"); if (io) { const x = iouOpen().find((y) => y.id === io.dataset.siou); if (x) iouPayModal(x); return; }
+      const jr = e.target.closest("[data-sjar]"); if (jr) { goalSheet(jr.dataset.sjar); return; }
+    });
+    box.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("[data-paidgrp]")) { U.paidOpen = e.target.open; write(KEY_U, U); } }, true);
+    swipeRows(box, (ref, row) => { if (row.dataset.swUn) unpayBill(ref, row); else payBill(ref, row.querySelector(".sw-paid"), row, true); }, (id) => simpleBillEdit(id));
+  }
   function wireBills() {
+    wireSimpleBills();
+    wireNoDoubleTap();
+    $("billsList").addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("[data-paidgrp]")) { U.paidOpen = e.target.open; write(KEY_U, U); } }, true);
     // Filter & sort: chips remove one filter, the sort menu changes the order.
     const bvClick = (e) => {
       const x = e.target.closest("[data-bfx]");
@@ -4307,11 +4523,8 @@
       const rm = e.target.closest("[data-rm]"); if (!rm) return;
       const b = (S.bills || []).find((x) => x.id === rm.dataset.rm);
       if (b && b.shared) { sbRemoveModal(b); return; }
-      if (b && (b.name || b.amount) && !window.confirm(`Remove ${b.name || "this bill"}? It stays in Recently Deleted for 30 days, in case you want it back.`)) return;
-      if (b) T.billTrashAdd(S, b, Date.now());
-      S.bills = (S.bills || []).filter((x) => x.id !== rm.dataset.rm);
-      if (billOpen === rm.dataset.rm) billOpen = null;
-      changed(); renderBillsList(); renderBills();
+      if (b && !billReal(b)) { S.bills = (S.bills || []).filter((x) => x !== b); if (billOpen === b.id) billOpen = null; changed(); renderBillsList(); renderBills(); return; }
+      if (b) billDelete(b);
     });
     // Your bills: swipe right = paid (unpaid again if it's paid; a cancelled one starts again), left = edit.
     swipeRows($("billsList"), (ref, row) => {
@@ -4661,17 +4874,8 @@
       const btn = e.target.closest("[data-trr],[data-trd]"); if (!btn) return;
       const cur = T.billTrashList(S, Date.now()), x = cur[+(btn.dataset.trr != null ? btn.dataset.trr : btn.dataset.trd)];
       if (!x) return;
-      S.billsTrash = cur.filter((y) => y !== x);
-      if (btn.dataset.trr != null) {
-        const b = JSON.parse(JSON.stringify(x.bill));
-        if ((S.bills || []).some((y) => y.id === b.id)) b.id = "b" + Date.now().toString(36);
-        b.updated = Date.now();
-        S.bills = (S.bills || []).concat([b]);
-        histAdd(b, "put it back from Recently Deleted");
-        if (histShadow) histShadow.bills[b.id] = histFields(b);
-        toast(`Put back “${b.name || "the bill"}”.${x.shared ? " It's your own bill now (not shared)." : ""}`);
-      }
-      S.updatedAt = Date.now(); save(); renderBillsList(); renderBills();
+      if (btn.dataset.trr != null) trashRestore(x);
+      else { S.billsTrash = cur.filter((y) => y !== x); S.updatedAt = Date.now(); save(); renderBillsList(); renderBills(); if (simpleOn()) renderSimpleBills(); }
       if (T.billTrashList(S, Date.now()).length) trashModal(); else closeModal();
     };
   }
@@ -6642,6 +6846,12 @@
       "I want a 6 day weekend", "What day is it?", "Am I working this week?", "If I leave at 1 AM?", `UPT by ${T.fmtDate(T.fromYMD(p.y, 12, 31), { noWeekday: true })}?`,
       "Pay for a VET shift?", "If I work 60 hours a week this month?", "Can I post Saturday for cover?", "Next paycheck?", "Days until payday?", "Best day to take off?", "Next holiday?", "Clocked in at 6:22?", "What can you change?",
     ].forEach((c) => { if (out.every((x) => x.toLowerCase() !== c.toLowerCase())) out.push(c); });
+    // 12.17: Simple mode suggests only what it answers (no paychecks, swaps, covers or calendar), and only for its tabs.
+    if (simpleOn()) {
+      const off = /\b(paycheck|payday|pick up a shift|vet|60 hours|post|cover|swap|weekend|working this week|calendar|message|jar)\b/i;
+      const s = out.filter((c) => !off.test(c) && !(/\bbills?\b|\brent\b/i.test(c) && !simpleBillsOn()) && !(/\b(upt|leave|clocked|take off|holiday)\b/i.test(c) && !simpleTimeOn()));
+      return s.concat(simpleBillsOn() ? ["What's due this week?"] : [], simpleTimeOn() ? ["How much UPT do I have?"] : []).filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
+    }
     return out;
   }
   // Timely types his newest chat answer: letters appear a couple at a time, then the buttons.
@@ -6708,8 +6918,10 @@
       if (m.undone) btns.push(`<span class="muted small">Undone</span>`);
       if (i === last) (m.chips || []).filter((c) => c !== "Undo").slice(0, m.chipsMax || 2).forEach((c) => btns.push(`<button type="button" data-ask="${esc(c)}">${esc(c)}</button>`));
       const banks = m.banks && i === last ? `<div class="use-row quick bank-row">${[["useUpt", "upt", "UPT"], ["useFlex", "flex", "Flexible"], ["useStd", "std", "Standard"]].map(([f, c, n]) => `<label class="chip-check"><input type="checkbox" data-bank="${f}"${U.plan[f] ? " checked" : ""} /> <span class="dot ${c}"></span>${n}</label>`).join("")}</div>` : "";
-      return `<div class="bot-row">${timely(i === last ? "t-av t-pop" : "t-av")}<div class="msg bot"><div class="msg-body">${m.html}</div>${banks}${btns.length ? `<div class="acts">${btns.join("")}</div>` : ""}</div></div>`;
+      return `<div class="bot-row">${timely(i === last ? "t-av t-pop" : "t-av")}<div class="msg bot${m.simple ? " s-clip" : ""}"><div class="msg-body">${m.html}</div>${banks}${btns.length ? `<div class="acts">${btns.join("")}</div>` : ""}</div></div>`;
     }).join("");
+    // 12.17: Simple mode keeps answers short: a long one shows its start and a More button.
+    if (simpleOn()) qsa("#chat .msg.s-clip").forEach((bx) => { const bd = bx.querySelector(".msg-body"); if (bd && bd.scrollHeight > bd.clientHeight + 6) bx.insertAdjacentHTML("beforeend", '<button type="button" class="s-more" data-smore="1">More</button>'); else bx.classList.add("s-open"); });
     if (typing) $("chat").insertAdjacentHTML("beforeend", `<div class="bot-row typing">${timely("t-av", { mood: "thinking" })}<div class="msg bot dots" aria-label="${esc(botName())} is typing"><i></i><i></i><i></i></div></div>`);
     $("chat").scrollTop = $("chat").scrollHeight;
   }
@@ -6771,7 +6983,7 @@
   function fabTuck(on) {
     const f = $("askFab"); if (!f) return;
     clearTimeout(fabTuckT);
-    if (on && (L.fab.tuck === false || f.classList.contains("dragging") || !$("tBubble").classList.contains("hidden") || ($("tour") && !$("tour").classList.contains("hidden")))) on = false;
+    if (on && (simpleOn() || L.fab.tuck === false || f.classList.contains("dragging") || !$("tBubble").classList.contains("hidden") || ($("tour") && !$("tour").classList.contains("hidden")))) on = false;
     if (!on) { if (f.classList.contains("tucked")) { f.classList.remove("tucked"); f.style.marginLeft = f.style.marginRight = ""; } return; }
     if (f.classList.contains("tucked")) return;
     const r = f.getBoundingClientRect(); if (!r.width) return;
@@ -6803,6 +7015,7 @@
       // Out it comes, at once: a drag then starts from where he really is, with no slide or jump under the finger.
       if (f.classList.contains("tucked")) { f.classList.add("no-slide"); fabTuck(false); void f.offsetWidth; f.classList.remove("no-slide"); } else fabTuck(false);
       if (window.TBFun) window.TBFun.stop(); // a tap ends a silly moment
+      if (simpleOn()) return; // 12.17: it stays put in Simple mode (a tap still opens the chat)
       const r = f.getBoundingClientRect();
       start = { x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, moved: false };
       try { f.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
@@ -6983,7 +7196,7 @@
       const h = qs("summary h2", c); if (!h) return;
       const ic = qs("summary .sec-ic", c), sub = qs("summary .set-sub", c), seen = new Set();
       const labels = qsa("label.field > span, label.check, label.switch, .q, h3", c).map((el) => srchOne(el.textContent)).filter((x) => x && x.length < 90 && !seen.has(x) && seen.add(x)).slice(0, 40);
-      add({ kind: "set", chip: "set", icon: drawnTile((ic && ic.dataset.ic) || "wrench", "#475569", "nt"),
+      add({ kind: "set", chip: "set", icon: drawnTile((ic && ic.dataset.ic) || "wrench", "#475569", "nt"), sok: simpleCard(c.id),
         fields: [{ t: srchOne(h.textContent), w: 1 }, { t: "Settings" + (sub && srchOne(sub.textContent) ? " · " + srchOne(sub.textContent) : ""), w: 0.4 }, { t: SRCH_SET[c.id] || "", w: 0.5 }].concat(labels.map((l) => ({ t: l, w: 0.6, snip: true }))),
         open: () => srchCard("more", "setup", c) });
     });
@@ -7003,7 +7216,7 @@
     goes.forEach(([tab, sub, bsub, name, kw]) => {
       const top = tab.split(":")[0], tid = top === "plan" || top === "earn" ? "time" : top;
       if (tabHidden(tid)) return;
-      add({ kind: "go", chip: null, icon: drawnTile(TAB_IC[tid] || "list", "#334155", "nt"),
+      add({ kind: "go", chip: null, icon: drawnTile(TAB_IC[tid] || "list", "#334155", "nt"), sok: tab === "time" || (tab === "bills" && bsub === "list") || (tab === "more" && sub === "setup"),
         fields: [{ t: name, w: 1 }, { t: "Go to", w: 0.2 }, { t: kw, w: 0.4 }],
         open: () => srchScreen(tab, sub, bsub) });
     });
@@ -7013,11 +7226,13 @@
       qsa(`#tab-${tab} .card > .card-head h2, #tab-${tab} .card > summary h2, #tab-${tab} details.card > summary h2`).forEach((h) => {
         const c = h.closest(".card"), name = srchOne(h.textContent);
         if (!c || !name || /^(Month|Your bills)$/.test(name) || h.id) return;
-        add({ kind: "go", chip: c.id === "changeCard" ? "set" : null, icon: drawnTile(TAB_IC[tid] || "list", "#334155", "nt"),
+        add({ kind: "go", chip: c.id === "changeCard" ? "set" : null, icon: drawnTile(TAB_IC[tid] || "list", "#334155", "nt"), sok: tab === "plan" && !c.classList.contains("s-hide"),
           fields: [{ t: name, w: 1 }, { t: label, w: 0.3 }, { t: c.id === "changeCard" ? "swap cover trade change shift" : "", w: 0.5 }],
           open: () => srchCard(tab, null, c) });
       });
     });
+    // 12.17: Simple mode finds bills, time off and the settings it has.
+    if (simpleOn()) return out.filter((x) => (x.kind === "bill" && simpleBillsOn()) || (x.kind === "hol" && simpleTimeOn()) || ((x.kind === "set" || x.kind === "go") && x.sok));
     return out;
   }
   // Open a screen from search.
@@ -7045,7 +7260,7 @@
   // The messages in your chats, asked for once a minute at most (only once you type, and never marking anything read).
   let srchMsgAsk = 0;
   async function srchMsgsLoad() {
-    if (!sbOk() || (srchMsgs && Date.now() - srchMsgs.at < 60e3) || Date.now() - srchMsgAsk < 5e3) return;
+    if (!sbOk() || simpleOn() || (srchMsgs && Date.now() - srchMsgs.at < 60e3) || Date.now() - srchMsgAsk < 5e3) return;
     srchMsgAsk = Date.now();
     const r = await mapi("msearch");
     if (!r || r.error || !Array.isArray(r.msgs)) return;
@@ -7214,7 +7429,7 @@
         qsa("button", bar).forEach((b) => { b.tabIndex = on ? 0 : -1; });
       }
       // "Hide while scrolling": away while you scroll down, back when you scroll up, at the top or at the bottom.
-      if (L.fab.show === "scroll") {
+      if (L.fab.show === "scroll" && !simpleOn()) {
         const dy = y - lastY, end = y + window.innerHeight >= document.documentElement.scrollHeight - 40;
         if (y < 80 || end || dy < -6) body.classList.remove("fab-away");
         else if (dy > 6 && !$("askFab").classList.contains("dragging")) { body.classList.add("fab-away"); }
@@ -7287,6 +7502,7 @@
     return on("tabMsgs") ? "Messages" : on("tabNotes") ? "Notifications" : `Ask ${nm || botName()}`;
   }
   function showPane(p) {
+    if (simpleOn() && p !== "timely") p = "timely";
     pane = p;
     $("tabTimely").classList.toggle("on", p === "timely"); $("tabTimely").setAttribute("aria-selected", String(p === "timely"));
     $("tabMsgs").classList.toggle("on", p === "msgs"); $("tabMsgs").setAttribute("aria-selected", String(p === "msgs"));
@@ -7439,6 +7655,7 @@
     }
     const moved = U.msgMe && r.me.id !== U.msgMe.id;
     U.msgMe = r.me; U.isAdmin = !!r.admin; U.pinSet = r.pinSet !== false; delete U.idFull;
+    if (r.simple !== undefined && !!r.simple !== !!U.simple) simpleApply(!!r.simple);
     U.msgPk = r.passkeys || 0; U.hasCode = r.hasCode !== false; if (!U.msgPk) U.pkHere = false;
     moreAdminPaint();
     syncName();
@@ -7544,7 +7761,7 @@
     probFlush();
     queueSync(); // heads-ups for the next 2 weeks and the notification settings, once per open
     if (U.isAdmin && U.pinSet === false) setTimeout(adminPinSetup, 900);
-    else { setTimeout(notifPrompt, 1500); setTimeout(() => offerPasskey(), 9000); }
+    else if (!simpleOn()) { setTimeout(notifPrompt, 1500); setTimeout(() => offerPasskey(), 9000); }
   }
   // Admins have to make a PIN: it opens the first time they come back, and can't be skipped.
   async function adminPinSetup() {
@@ -7562,9 +7779,29 @@
     openModal("Welcome to Timely", welcomeBot(esc(msg)) + `<p class="muted small">You can still use Timely without an account: your data stays on this device until you have one.</p>`,
       [{ label: "Try again", act: retry }, { label: "Continue without an account", cls: "ghost", act: () => { closeModal(); then(); } }], null, true);
   }
-  function welcomeCreate(then) {
-    openModal("Create account", welcomeBot("Enter the invite code the Admin gave you, and what I should call you. That's your username too: people can message you by it.") +
-      `<label class="field"><span>Invite code</span><input id="wcInv" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" /></label>
+  // 12.17: the invite code comes first. An invite in Simple mode then asks only for a name (that can be skipped) and
+  // signs you in: no username, setup, tips or prompts. The usual invite asks for your name (your username) as before.
+  function welcomeCreate(then, inv0) {
+    if (!inv0) {
+      openModal("Create account", welcomeBot("Enter the invite code the Admin gave you.") +
+        `<label class="field"><span>Invite code</span><input id="wcInv" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" /></label>
+        <p class="wiz-err hidden" id="wcErr"></p>`,
+        [{ label: "Next", act: async () => {
+          const inv = $("wcInv").value.trim();
+          if (!inv) { $("wcErr").textContent = "Enter your invite code. Ask the Admin for one."; $("wcErr").classList.remove("hidden"); $("wcInv").focus(); return; }
+          const r = await mapi("me", { create: true, invite: inv, peek: true });
+          if (r.error) {
+            if (r.status === 503 || !r.status) { welcomeFail(then, r.error, () => welcomeCreate(then)); return; }
+            $("wcErr").textContent = r.error; $("wcErr").classList.remove("hidden"); return;
+          }
+          if (r.me) { welcomeMade(then, r); return; } // a server from before this step made the account already
+          if (r.invite && r.invite.mode === "simple") welcomeSimple(then, inv); else welcomeCreate(then, inv);
+        } }, { label: "Back", cls: "ghost", act: () => welcome(then) }], null, true);
+      setTimeout(() => { const i = $("wcInv"); if (i) i.focus(); }, 60);
+      return;
+    }
+    openModal("Create account", welcomeBot("Now, what should I call you? That's your username too: people can message you by it.") +
+      `<input id="wcInv" type="hidden" value="${esc(inv0)}" />
       <label class="field"><span>Your name (your username)</span><input id="wcUser" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="like sam_22" /></label>
       <p class="muted small">3–20 letters, numbers, _ . or -. Not case sensitive. You can change it later.</p><p class="wiz-err hidden" id="wcErr"></p>`,
       [{ label: "Create account", act: async () => {
@@ -7573,17 +7810,44 @@
         if (!v) { $("wcErr").textContent = "Enter your name. It's your username too, so 3–20 letters or numbers, no spaces."; $("wcErr").classList.remove("hidden"); $("wcUser").focus(); return; }
         const r = await mapi("me", Object.assign({ create: true, invite: inv }, v ? { username: v } : {}));
         if (r.error) {
-          if (r.status === 503 || !r.status) { welcomeFail(then, r.error, () => welcomeCreate(then)); return; }
+          if (r.status === 503 || !r.status) { welcomeFail(then, r.error, () => welcomeCreate(then, inv)); return; }
           $("wcErr").textContent = r.error; $("wcErr").classList.remove("hidden"); return;
         }
-        U.msgMe = r.me; U.isAdmin = !!r.admin; syncForget(); write(KEY_U, U); syncName();
-        const c = await mapi("code");
-        openModal("Your account is ready", welcomeBot(`🎉 You're <b>#${esc(r.me.id)}</b>${r.me.username ? ` (@${esc(r.me.username)})` : ""}.`) +
-          `<div class="signin-box"><div><span class="muted">User ID</span><b>#${esc(r.me.id)}</b></div>${c.code ? `<div><span class="muted">Sign-in code</span><b>${esc(c.code)}</b></div>` : ""}</div>
-          <p class="muted small">Save these! To log in on another device you'll need your ${r.me.username ? "username" : "User ID"} and this sign-in code. Keep the code private. You can make a new one anytime in Settings → Account.</p>`,
-          [{ label: "Copy", cls: "ghost", act: () => copyText(`Timely\\nUser ID #${r.me.id}${c.code ? `\\nSign-in code ${c.code}` : ""}`, "Copied. Keep it somewhere safe.") },
-            { label: "Continue", act: () => { closeModal(); dataReady = false; U.hasCode = !!c.code; write(KEY_U, U); accountReady(); then(); setTimeout(() => offerPasskey(), 2500); } }], null, true);
-      } }, { label: "Back", cls: "ghost", act: () => welcome(then) }], null, true);
+        welcomeMade(then, r);
+      } }, { label: "Back", cls: "ghost", act: () => welcomeCreate(then) }], null, true);
+  }
+  async function welcomeMade(then, r) {
+    U.msgMe = r.me; U.isAdmin = !!r.admin; syncForget(); write(KEY_U, U); syncName();
+    const c = await mapi("code");
+    openModal("Your account is ready", welcomeBot(`🎉 You're <b>#${esc(r.me.id)}</b>${r.me.username ? ` (@${esc(r.me.username)})` : ""}.`) +
+      `<div class="signin-box"><div><span class="muted">User ID</span><b>#${esc(r.me.id)}</b></div>${c.code ? `<div><span class="muted">Sign-in code</span><b>${esc(c.code)}</b></div>` : ""}</div>
+      <p class="muted small">Save these! To log in on another device you'll need your ${r.me.username ? "username" : "User ID"} and this sign-in code. Keep the code private. You can make a new one anytime in Settings → Account.</p>`,
+      [{ label: "Copy", cls: "ghost", act: () => copyText(`Timely\\nUser ID #${r.me.id}${c.code ? `\\nSign-in code ${c.code}` : ""}`, "Copied. Keep it somewhere safe.") },
+        { label: "Continue", act: () => { closeModal(); dataReady = false; U.hasCode = !!c.code; write(KEY_U, U); accountReady(); then(); setTimeout(() => offerPasskey(), 2500); } }], null, true);
+  }
+  // A Simple mode invite: a name if they want, then straight in.
+  function welcomeSimple(then, inv) {
+    openModal("Welcome", welcomeBot("What should I call you? You can skip this.") +
+      `<label class="field big-field"><span>Your name</span><input id="wsName" type="text" maxlength="30" autocomplete="given-name" /></label><p class="wiz-err hidden" id="wsErr"></p>`,
+      [{ label: "Done", act: async () => {
+        const nm = $("wsName").value.trim();
+        const r = await mapi("me", { create: true, invite: inv });
+        if (r.error) {
+          if (r.status === 503 || !r.status) { welcomeFail(then, r.error, () => welcomeSimple(then, inv)); return; }
+          $("wsErr").textContent = r.error; $("wsErr").classList.remove("hidden"); return;
+        }
+        U.msgMe = r.me; U.isAdmin = !!r.admin; U.simple = r.simple !== false; U.hasCode = false; syncForget();
+        dataReady = false; write(KEY_U, U);
+        closeModal();
+        await accountReady(); // their data first (none yet), then what they picked here goes on top
+        S.simple = Object.assign({}, S.simple, { text: TEXT_SIZES[r.tsize] ? r.tsize : (S.simple || {}).text || "", tabs: ["time", "bills"].indexOf(r.stabs) >= 0 ? r.stabs : "both", askedName: true });
+        applyTabs();
+        if (nm) S.name = nm;
+        changed(); applyLook(); syncName();
+        if (r.simple === false) { then(); return; }
+        showTab(simpleHome()); toast(nm ? `Welcome, ${nm}!` : "Welcome!");
+      } }], null, true);
+    setTimeout(() => { const i = $("wsName"); if (i) i.focus(); }, 60);
   }
   function welcomeLogin(then) { loginModal({ then, back: () => welcome(then), req: true }); }
 
@@ -7697,13 +7961,13 @@
     else {
       await dataPull(); toast(hi);
       if (o.done) o.done(); else if (msgOpen()) msgShowList();
-      if (S.setupDone) setTimeout(checkRequired, 250);
+      if (S.setupDone || simpleOn()) setTimeout(checkRequired, 250);
     }
     if (how !== "pk") setTimeout(() => offerPasskey(), 2200);
   }
   // After signing in with a code (or making an account): offer Face ID / fingerprint sign-in. Asked again after 2 weeks.
   async function offerPasskey(force) {
-    if (!pkOk() || !U.msgMe || U.adminAs || (U.pkHere && !force)) return;
+    if (!pkOk() || !U.msgMe || U.adminAs || (U.pkHere && !force) || (simpleOn() && !force)) return;
     if (!force && ((U.msgPk || 0) > 0 || (U.pkAskedAt && Date.now() - U.pkAskedAt < 14 * 864e5))) return;
     let can = false;
     try { can = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (_) { can = false; }
@@ -7755,6 +8019,7 @@
     return `style="--pbg:${t.bg};--pcard:${t.card};--pacc:${a};--ptext:${t.text}"`;
   }
   function lookSubText() {
+    if (simpleOn()) return `${{ s: "Small", m: "Normal", l: "Big", xl: "Bigger" }[simpleText()] || "Big"} text · ${L.theme === "light" ? "Light" : "Dark"}`;
     const p = presetOf();
     const acc = L.accent === "custom" ? "Custom color" : ACCENT_NAMES[L.accent] || "Blue";
     return p ? `${p.name} · ${THEMES[L.theme]}` : `${THEMES[L.theme] || "Dark"} · ${acc} · ${BGS[L.bg] || "Plain"}`;
@@ -7763,6 +8028,14 @@
     const el = $("lookBody"); if (!el) return;
     if ($("lookSub")) $("lookSub").textContent = lookSubText();
     const card = $("lookCard"); if (!card || !card.open) return;
+    if (simpleOn()) {
+      const sz = simpleText(), dark = L.theme !== "light";
+      const tb = (k, n) => `<button type="button" class="s-size${sz === k ? " on" : ""}" data-stext="${k}" aria-pressed="${sz === k}"><span style="font-size:${{ s: 15, m: 18, l: 21, xl: 25 }[k]}px">Aa</span>${n}</button>`;
+      el.innerHTML = `<p class="q">Text size</p><div class="s-sizes">${tb("m", "Normal")}${tb("l", "Big")}${tb("xl", "Bigger")}</div>
+        <p class="q">Light or dark</p><div class="s-sizes"><button type="button" class="s-size${dark ? "" : " on"}" data-stheme="light" aria-pressed="${!dark}">☀️ Light</button><button type="button" class="s-size${dark ? " on" : ""}" data-stheme="dark" aria-pressed="${dark}">🌙 Dark</button></div>
+        <p class="muted small">You can also ask ${esc(botName())} for "bigger text" or "smaller text".</p>`;
+      return;
+    }
     const on = (k, v) => (L[k] === v ? ' aria-pressed="true" class="on"' : ' aria-pressed="false"');
     const pv = presetStyle;
     const pre = presetOf();
@@ -7818,6 +8091,100 @@
   // Your tabs: which show and in what order. Saved to your account (S.tabs), so your other phone matches and the
   // Admin can set them for you. The names under the icons are per phone (L.tabs.labels). More always shows: Settings is there.
   const TAB_IC = { today: "sun", time: "timer", cal: "calendar", pay: "cash", bills: "receipt", more: "list" };
+  /* ---------- 12.17: Simple mode ---------- */
+  // Just Time and Bills, with bigger text and buttons. It's on for the account (an invite in Simple mode, Settings →
+  // Advanced, the Admin panel, or asking Timely), or for 5 minutes when the Admin tries it on their own phone. Nothing
+  // is deleted either way, and the safeguards and math are the same as always.
+  const SIMPLE_TRY_MS = 5 * 60e3;
+  function plural(n, w) { return `${n} ${w}${n === 1 ? "" : "s"}`; }
+  // The Settings sections Simple mode shows.
+  const SIMPLE_CARDS = ["acctCard", "lookCard", "notifCard", "setBalances", "setSafeguard", "setPay", "advCard"];
+  // A Settings card Simple mode shows (Bills only has no balances or safeguards). A function: it's used before this line runs.
+  function simpleCard(id) { return SIMPLE_CARDS.indexOf(id) >= 0 && !(!simpleTimeOn() && (id === "setBalances" || id === "setSafeguard")); }
+  let simpleTryTimer = null;
+  function simpleOn() { return !!(U && (U.simple || (U.simpleTry && U.simpleTry > Date.now()))); }
+  // 12.17: Simple mode shows Time and Bills, Time only or Bills only (the Admin picks, or ask Timely). It opens on Time,
+  // or on Bills when that's the only tab.
+  function simpleBillsOn() { return T.simpleTabs(S) !== "time"; }
+  function simpleTimeOn() { return T.simpleTabs(S) !== "bills"; }
+  function simpleHome() { return simpleTimeOn() ? "plan" : "bills"; }
+  function simpleText() { const t = S && S.simple && S.simple.text; return TEXT_SIZES[t] ? t : "l"; }
+  // The account was switched (here, on another phone, or by the Admin): draw the app the new way.
+  function simpleApply(on) {
+    const was = simpleOn();
+    U.simple = !!on; write(KEY_U, U);
+    if (simpleOn() !== was) simpleRedo(was);
+  }
+  function simpleRedo(was) {
+    if (chatOpen()) closeChat();
+    if (modal && !modal.required) closeModal();
+    applyLook(); paintHeadPic();
+    if (simpleOn()) { fabTuck(false); showTab(simpleHome()); }
+    else {
+      showTab("today");
+      if (U.msgMe) { msgLoadList(); notesFetch(); }
+      // The first time out of Simple mode: the usual setup (schedule, pay, taxes), once.
+      if (was && !S.setupDone && !(S.simple && S.simple.setupShown)) { S.simple = Object.assign({}, S.simple, { setupShown: true }); save(); setTimeout(() => wizard(0), 500); }
+    }
+    renderHeader(); updateBadge(); notesPaint();
+  }
+  // Turn Simple mode on or off for your account. by: "timely" or "settings" (for the Admin log).
+  async function simpleSet(on, by) {
+    if (sbOk()) {
+      const r = await mapi("mode", { simple: !!on, by: by || "settings" });
+      if (!r || !r.ok) { toast(r && r.error ? r.error : "Couldn't switch it. Check your connection and try again."); return false; }
+      on = !!r.simple;
+    }
+    if (U.simpleTry) simpleTryEnd(true);
+    simpleApply(on);
+    return true;
+  }
+  // The Admin tries Simple mode on their own phone for 5 minutes. Only this phone changes: messages stay on.
+  function simpleTryStart() {
+    U.simpleTry = Date.now() + SIMPLE_TRY_MS; write(KEY_U, U);
+    simpleRedo(false); simpleTryTick();
+    toast("Trying Simple mode for 5 minutes. Only this phone changes.");
+  }
+  function simpleTryEnd(quiet) {
+    clearTimeout(simpleTryTimer); simpleTryTimer = null;
+    if (!U.simpleTry) return;
+    const was = simpleOn();
+    delete U.simpleTry; write(KEY_U, U);
+    const bar = $("simpleTryBar"); if (bar) bar.remove();
+    document.body.classList.remove("s-trying");
+    if (was !== simpleOn()) { simpleRedo(false); if (!quiet) toast("Back to the usual mode."); }
+  }
+  function simpleTryTick() {
+    clearTimeout(simpleTryTimer);
+    if (!U.simpleTry) return;
+    const left = U.simpleTry - Date.now();
+    if (left <= 0) { simpleTryEnd(); return; }
+    let bar = $("simpleTryBar");
+    if (!bar) {
+      bar = document.createElement("div"); bar.id = "simpleTryBar"; bar.className = "simple-try";
+      bar.innerHTML = '<span></span><button type="button" class="btn small">End</button>';
+      bar.querySelector("button").addEventListener("click", () => simpleTryEnd());
+      document.body.appendChild(bar);
+    }
+    document.body.classList.add("s-trying");
+    const m = Math.floor(left / 60e3), s2 = Math.floor((left % 60e3) / 1e3);
+    bar.querySelector("span").textContent = `Trying Simple mode · ${m}:${String(s2).padStart(2, "0")} left`;
+    simpleTryTimer = setTimeout(simpleTryTick, 1000);
+  }
+  // 12.17: how a time left looks (both modes): orange under that balance's warning line (Settings → Safeguards), red
+  // under 15 minutes when its line is on, and red with a warning sign below zero, always.
+  function leftTone(kind, min) {
+    if (min < 0) return "neg";
+    const w = (S.warn || {})[kind === "std" ? "standard" : kind];
+    if (!w || !w.on) return "";
+    if (min < 15) return "low";
+    return min < (+w.at || 0) ? "warn" : "";
+  }
+  function leftHtml(kind, min, text) {
+    const t = leftTone(kind, min);
+    return t ? `<span class="tl-${t}">${t === "neg" ? ico("alert", "tl-ic") : ""}${text}</span>` : text;
+  }
+
   function tabPrefs(s0) {
     const t = (s0 || S).tabs;
     if (t && typeof t === "object") return { order: Array.isArray(t.order) ? t.order.slice() : [], hide: Array.isArray(t.hide) ? t.hide.slice() : [] };
@@ -7829,7 +8196,10 @@
     ids.forEach((id, i) => { if (o.indexOf(id) >= 0) return; const prev = ids.slice(0, i).reverse().find((x) => o.indexOf(x) >= 0); o.splice(prev ? o.indexOf(prev) + 1 : 0, 0, id); });
     return o;
   }
-  function tabHidden(id, p) { return id !== "more" && (p || tabPrefs()).hide.indexOf(id) >= 0; }
+  function tabHidden(id, p) {
+    if (simpleOn()) return !((id === "time" && simpleTimeOn()) || (id === "bills" && simpleBillsOn()));
+    return id !== "more" && (p || tabPrefs()).hide.indexOf(id) >= 0;
+  }
   function applyTabs() {
     const bar = qs(".tabbar"); if (!bar) return;
     const p = tabPrefs();
@@ -7838,9 +8208,11 @@
       Array.from(b.childNodes).forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement("span"); sp.className = "tb-l"; sp.textContent = n.textContent.trim(); b.replaceChild(sp, n); } });
       b.classList.toggle("hidden", tabHidden(id, p)); bar.appendChild(b); });
     document.body.classList.toggle("tab-nolabels", (L.tabs || {}).labels === false);
-    // On a tab that's hidden now (Today too): go to the first one that shows.
+    document.body.classList.toggle("one-tab", simpleOn() && T.simpleTabs(S) !== "both");
+    document.body.classList.toggle("s-billsonly", simpleOn() && !simpleTimeOn());
+    // On a tab that's hidden now (Today too): go to the first one that shows. Simple mode's Settings live in More.
     const on = U.tab === "plan" || U.tab === "earn" ? "time" : U.tab;
-    if (on && tabHidden(on, p)) { const first = tabOrder(p).find((id) => !tabHidden(id, p)); if (first) setTimeout(() => showTab(first), 0); }
+    if (on && tabHidden(on, p) && !(simpleOn() && on === "more")) { const first = tabOrder(p).find((id) => !tabHidden(id, p)); if (first) setTimeout(() => showTab(first), 0); }
     if (typeof placeTabPill === "function") requestAnimationFrame(() => placeTabPill(true));
   }
   // A tab list to reorder (drag by the handle, or the arrows) and show or hide (the eye). p: { order, hide }.
@@ -7951,7 +8323,7 @@
   function paintHeadPic() {
     const THEME_IC = '<svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="half"/></svg>';
     const b = $("themeBtn"); if (!b) return;
-    const on = !!L.headPic && !!(U && U.msgMe && U.msgMe.id);
+    const on = !!L.headPic && !!(U && U.msgMe && U.msgMe.id) && !simpleOn();
     const h = on ? avatarHtml(U.msgMe, "hd") : THEME_IC;
     if (b.dataset.sig !== h) { b.dataset.sig = h; b.innerHTML = h; }
     b.classList.toggle("pic-btn", on);
@@ -7964,6 +8336,10 @@
     const card = $("lookCard"); if (!card) return;
     card.addEventListener("toggle", () => { if (card.open) renderLookCard(); });
     $("lookBody").addEventListener("click", (e) => {
+      const st = e.target.closest("[data-stext]");
+      if (st) { S.simple = Object.assign({}, S.simple, { text: st.dataset.stext }); changed(); applyLook(); renderLookCard(); return; }
+      const sth = e.target.closest("[data-stheme]");
+      if (sth) { setLook({ theme: sth.dataset.stheme }); renderLookCard(); return; }
       const pr = e.target.closest("[data-preset]");
       if (pr) { const p = PRESETS.find((x) => x.id === pr.dataset.preset); if (p) { setLook({ theme: p.theme, accent: p.accent, bg: p.bg, cards: p.cards }); renderLookCard(); toast(`${p.name} theme on.`); } return; }
       const b = e.target.closest("[data-look]");
@@ -8322,7 +8698,7 @@
   const admDevLine = (d) => `<small class="adm-dev">${devIcon(d.name)} <b>${esc(d.name)}</b>${d.place ? ` · ${esc(d.place)}` : ""} · ${esc(msgWhen(d.seen))}</small>`;
   function admPersonRow(u, me) {
     const devs = u.devices || [], max = (admCache && admCache.us && admCache.us.maxDevices) || 2;
-    const badges = [u.locked ? '<span class="chip bad">🔒 Sign-in locked</span>' : "", !u.updated ? '<span class="chip muted">No data yet</span>' : "", u.admin ? '<span class="chip">Admin</span>' : "",
+    const badges = [u.locked ? '<span class="chip bad">🔒 Sign-in locked</span>' : "", !u.updated ? '<span class="chip muted">No data yet</span>' : "", u.admin ? '<span class="chip">Admin</span>' : "", u.simple ? '<span class="chip simple-chip">Simple mode</span>' : "",
       `<span class="chip${devs.length >= max ? "" : " muted"}">${devs.length} of ${max} devices</span>`, u.passkeys ? `<span class="chip">🔐 ${u.passkeys === 1 ? "Face ID on" : `${u.passkeys} passkeys`}</span>` : ""].join("");
     return `<button type="button" class="adm-person-row" data-admin="${esc(u.id)}" data-q="${esc((admName(u) + " " + u.id + " " + devs.map((d) => d.name + " " + (d.place || "")).join(" ")).toLowerCase())}">
       ${avatarHtml(u, "sm")}<span class="adm-pm"><b>${esc(u.username || "No username")}${u.id === me ? " (you)" : ""} <span class="muted">#${esc(u.id)}</span></b>
@@ -8480,7 +8856,7 @@
         <div class="adm-head-btns"><button type="button" class="icon-btn" id="admRefresh" aria-label="Refresh">↻</button><button type="button" class="btn small ghost" id="admPinChange">Change PIN</button><button type="button" class="btn small" id="admLock">Lock</button></div></div>
       <div class="adm-stats">${tile(st.users, `People (of ${ov.maxUsers})`)}${tile(st.active, "Active today")}${tile(st.visits, "Visits (24h)")}${tile(st.msgs, "Messages (24h)")}${tile(st.sbills, "Shared bills")}${tile(st.ious, "Borrowed Funds (open)")}${tile(st.invites, "Open invites")}${tile(st.bad, "Failed sign-ins", st.bad ? "bad" : "")}${tile(openProbs.length, "Open problems", openProbs.length ? "bad" : "")}</div>
       ${alerts ? `<div class="adm-alerts">${alerts}</div>` : ""}
-      <div class="card adm-card"><div class="adm-card-h"><h2>${ico("user")} People</h2></div>
+      <div class="card adm-card"><div class="adm-card-h"><h2>${ico("user")} People</h2><button type="button" class="btn small ghost" id="admTrySimple" title="See Simple mode on this phone for 5 minutes. Nothing is saved to your account.">Try Simple mode</button></div>
         <input type="search" class="adm-bq" id="admQ" placeholder="Search a name or ID" value="${esc(admQ)}" autocomplete="off" />
         <div id="admPeople">${(us.users || []).map((u) => admPersonRow(u, me)).join("")}</div>
         <p class="muted small">Each person can be signed in on ${(us.maxDevices || 2)} devices: both are listed, with roughly where and when each was last used. Tap someone to sign a device out, log in as them, edit their data, see their bills and sign-ins, or give them a new sign-in code.</p></div>
@@ -8519,17 +8895,30 @@
   function adminInviteNew() {
     openModal("New invite code", `<label class="field"><span>Who is it for? (optional)</span><input id="invLabel" type="text" maxlength="40" placeholder="Like: Alex from work" /></label>
       <label class="field"><span>Works for</span><select id="invDays"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></label>
+      <p class="q">Starts in</p>
+      <div class="seg wide" id="invMode" role="radiogroup"><button type="button" class="active" data-imode="default" role="radio" aria-checked="true">Default mode</button><button type="button" data-imode="simple" role="radio" aria-checked="false">Simple mode</button></div>
+      <div id="invSimple" class="hidden"><p class="muted small">Simple mode: just Time and Bills, bigger text and buttons, no messages. They only type the code (and a name if they like). They or you can turn it off later.</p>
+        <label class="field"><span>Text size</span><select id="invSize"><option value="m">Normal</option><option value="l" selected>Big</option><option value="xl">Bigger</option></select></label>
+        <p class="q">Tabs</p>${simpleTabsSeg("invTabs", "both")}</div>
       <p class="muted small">The code works once. Send it privately.</p><p class="wiz-err hidden" id="invErr"></p>`,
     [{ label: "Make code", act: async () => {
-      const r = await aapi("invite", { op: "create", label: $("invLabel").value.trim(), days: +$("invDays").value });
+      const simple = !!qs('#invMode [data-imode="simple"].active');
+      const stabs = (qs("#invTabs [data-stabs].active") || {}).dataset ? qs("#invTabs [data-stabs].active").dataset.stabs : "both";
+      const r = await aapi("invite", Object.assign({ op: "create", label: $("invLabel").value.trim(), days: +$("invDays").value }, simple ? { mode: "simple", tsize: $("invSize").value, stabs } : {}));
       if (r.error) { $("invErr").textContent = r.error; $("invErr").classList.remove("hidden"); return; }
       const until = new Date(r.expires).toLocaleDateString([], { month: "short", day: "numeric" });
       const msg = `You're invited to Timely!\n1. Open ${location.origin + location.pathname}\n2. Enter the site's access code\n3. Tap "Enter invite code" and type ${r.code}\nIt works once, until ${until}.`;
       admCache = null;
-      openModal("Invite code ready", `<div class="signin-box invite-code"><div><span class="muted">Invite code</span><b>${esc(r.code)}</b></div><div><span class="muted">Works until</span><b>${esc(until)}</b></div></div>
+      openModal("Invite code ready", `<div class="signin-box invite-code"><div><span class="muted">Invite code</span><b>${esc(r.code)}</b></div><div><span class="muted">Works until</span><b>${esc(until)}</b></div>${r.mode === "simple" ? `<div><span class="muted">Starts in</span><b>Simple mode${r.stabs === "time" ? " · Time only" : r.stabs === "bills" ? " · Bills only" : ""}</b></div>` : ""}</div>
         <p class="muted small">This is the only time the code is shown. Copy it now. You can cancel it later in the list.</p>`,
         [{ label: "Copy invite", act: () => copyText(msg, "Copied. Send it privately.") }, ...(navigator.share ? [{ label: "Share", cls: "ghost", act: () => navigator.share({ text: msg }).catch(() => {}) }] : []), { label: "Done", cls: "ghost", act: () => { closeModal(); renderAdminPanel(true); } }]);
     } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    $("invMode").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-imode]"); if (!b) return;
+      qsa("#invMode [data-imode]").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", String(on)); });
+      $("invSimple").classList.toggle("hidden", b.dataset.imode !== "simple");
+    });
+    wireSimpleTabsSeg("invTabs", () => {});
     setTimeout(() => $("invLabel") && $("invLabel").focus(), 50);
   }
   function adminBroadcast() {
@@ -8566,6 +8955,7 @@
       if (t.id === "admLock") { await pinApi({ op: "lock" }); admUntil = 0; admCache = null; renderAdminPanel(); toast("Admin panel locked. 🔒"); return; }
       if (t.id === "admPinChange") { await pinPad("change"); admLockPaint(); return; }
       if (t.id === "admInvNew") { adminInviteNew(); return; }
+      if (t.id === "admTrySimple") { simpleTryStart(); return; }
       if (t.dataset.invCancel) { if (!confirm("Cancel this invite code? It stops working.")) return; const r = await aapi("invite", { op: "revoke", id: t.dataset.invCancel }); if (r.error) toast(r.error); admCache = null; renderAdminPanel(true); return; }
       if (t.dataset.approve) { adminApprove(t.dataset.approve); return; }
       if (t.dataset.prob) { admProblem(+t.dataset.prob); return; }
@@ -8647,6 +9037,84 @@
       body.querySelectorAll(".adm-shrow").forEach((d) => d.classList.toggle("hidden", !!v && !d.dataset.q.includes(v)));
     });
   }
+  // 12.17: Simple mode for one person: on or off, their text size, the Bills tab, and their pay and balances
+  // (so Timely can answer without them setting anything up).
+  // 12.17: Simple mode's tabs: Time and Bills, Time only or Bills only. Used by the Admin's Simple sheet and invites.
+  function simpleTabsSeg(id, cur) {
+    return `<div class="seg wide s-tabs-seg" id="${id}" role="radiogroup" aria-label="Tabs in Simple mode">${[["both", "Both"], ["time", "Time only"], ["bills", "Bills only"]].map(([k, n]) =>
+      `<button type="button" data-stabs="${k}" role="radio" aria-checked="${cur === k}"${cur === k ? ' class="active"' : ""}>${n}</button>`).join("")}</div>`;
+  }
+  function wireSimpleTabsSeg(id, set) {
+    $(id).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-stabs]"); if (!b) return;
+      qsa(`#${id} [data-stabs]`).forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", String(on)); });
+      set(b.dataset.stabs);
+    });
+  }
+  function adminSimple(u, data, on0) {
+    const who = u.username || "#" + u.id, S0 = data && data.S ? T.withDefaults(data.S) : T.withDefaults(null);
+    const sp = Object.assign({ text: "" }, S0.simple || {}), kind = (S0.schedule && S0.schedule.kind) || "night";
+    let text = ["s", "m", "l", "xl"].indexOf(sp.text) >= 0 ? sp.text : "l", tabs = T.simpleTabs(S0);
+    const hrs = (v) => (v == null || v === "" ? "" : String(Math.round(((+v || 0) / 60) * 100) / 100));
+    const b0 = S0.balances || {};
+    const sizes = () => [["m", "Normal"], ["l", "Big"], ["xl", "Bigger"]].map(([k, n]) => `<button type="button" class="s-size${text === k ? " on" : ""}" data-astext="${k}" aria-pressed="${text === k}"><span style="font-size:${{ m: 18, l: 21, xl: 25 }[k]}px">Aa</span>${n}</button>`).join("");
+    openModal(`Simple mode · ${who}`, `<div class="adm-simple">
+      <label class="notif-switch"><span><b>Simple mode</b><small class="muted">Just Time and Bills, with bigger text and buttons. Messages are off for them while it's on. Nothing is deleted.</small></span><input type="checkbox" id="asOn" role="switch"${on0 ? " checked" : ""} /><i aria-hidden="true"></i></label>
+      <p class="q">Text size in Simple mode</p><div class="s-sizes" id="asSizes">${sizes()}</div>
+      <p class="q">Tabs in Simple mode</p>${simpleTabsSeg("asTabs", tabs)}
+      <p class="muted small">Hiding a tab only hides it: Timely still answers about it, and bill alerts still come.</p>
+      <p class="q">Pay and balances</p>
+      <div class="grid2"><label class="field"><span>Pay per hour ($)</span><input id="asBase" type="number" min="0" step="0.01" inputmode="decimal" value="${+S0.pay.base > 0 ? esc(String(S0.pay.base)) : ""}" /></label>
+        <label class="field"><span>Shift differential ($ an hour)</span><input id="asDiff" type="number" min="0" step="0.01" inputmode="decimal" value="${+((S0.pay.diffs || {})[kind] || 0) > 0 ? esc(String(S0.pay.diffs[kind])) : ""}" /></label></div>
+      <div class="grid3"><label class="field"><span>UPT (hours)</span><input id="asUpt" type="number" min="0" step="any" inputmode="decimal" value="${hrs(b0.upt)}" /></label>
+        <label class="field"><span>Flexible (hours)</span><input id="asFlex" type="number" min="0" step="any" inputmode="decimal" value="${hrs(b0.flex)}" /></label>
+        <label class="field"><span>Standard (hours)</span><input id="asStd" type="number" min="0" step="any" inputmode="decimal" value="${hrs(b0.standard)}" /></label></div>
+      <p class="muted small">Hours like 10.5 for 10 hours 30 minutes. Saving sets their balances as of today.${data && data.S ? "" : " They haven't saved anything yet, so this starts their data."}</p>
+      <p class="wiz-err hidden" id="asErr"></p></div>`,
+      [{ label: "Save", act: async () => {
+        const err = (m) => { $("asErr").textContent = m; $("asErr").classList.remove("hidden"); };
+        const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : +v; };
+        const base = num("asBase"), diff = num("asDiff"), up = num("asUpt"), fx = num("asFlex"), st = num("asStd");
+        if ([base, diff, up, fx, st].some((v) => v != null && !(v >= 0 && v < 100000))) { err("Use numbers of 0 or more."); return; }
+        const on = $("asOn").checked;
+        if (on !== on0) {
+          const w = await aapi("mode", { id: u.id, simple: on });
+          if (w.error) { err(w.error); return; }
+        }
+        // Their newest copy, so a change they made since this opened isn't lost.
+        const g = await aapi("get", { id: u.id });
+        if (g.error) { err(g.error); return; }
+        const cur = g.data && g.data.S ? g.data.S : T.withDefaults(null);
+        const nS = Object.assign({}, cur, { simple: Object.assign({}, cur.simple || {}, { text, tabs }) });
+        delete nS.simple.bills;
+        if (base != null || diff != null) {
+          nS.pay = Object.assign({}, cur.pay || {});
+          if (base != null) nS.pay.base = Math.round(base * 100) / 100;
+          if (diff != null) nS.pay.diffs = Object.assign({}, nS.pay.diffs || {}, { [kind]: Math.round(diff * 100) / 100 });
+        }
+        const ob = cur.balances || {}, toMin = (v) => Math.round(v * 60);
+        if ([up, fx, st].some((v, i) => v != null && toMin(v) !== Math.round(+[ob.upt, ob.flex, ob.standard][i] || 0))) {
+          nS.balances = Object.assign({}, ob, up != null ? { upt: toMin(up) } : {}, fx != null ? { flex: toMin(fx) } : {}, st != null ? { standard: toMin(st) } : {}, { asOf: T.dstr(today()) });
+        }
+        const out = { S: nS, DAYS: (g.data && g.data.DAYS) || {} };
+        const w2 = await aapi("set", { id: u.id, data: out });
+        if (w2.error) { err(w2.error); return; }
+        closeModal();
+        if (u.id === (U.msgMe || {}).id && !U.adminAs) { applyData(out, w2.updated); if (on !== on0) simpleApply(on); }
+        toast(`Saved for ${who}. Their phone picks it up the next time it checks in.`);
+        admCache = null; renderAdminPanel(true);
+      } }, { label: "🔑 New sign-in code", cls: "ghost", act: () => adminNewCode(u) }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    $("asSizes").addEventListener("click", (e) => { const b = e.target.closest("[data-astext]"); if (!b) return; text = b.dataset.astext; $("asSizes").innerHTML = sizes(); });
+    wireSimpleTabsSeg("asTabs", (v) => { tabs = v; });
+  }
+  // A new sign-in code for someone (their old code stops working).
+  async function adminNewCode(u) {
+    if (!confirm(`Make a new sign-in code for #${u.id}? Their old code stops working.`)) return;
+    const c = await aapi("code", { id: u.id });
+    if (c.error) { toast(c.error); return; }
+    openModal(`Sign-in code for #${u.id}`, `<div class="signin-box"><div><span class="muted">User ID</span><b>#${esc(u.id)}</b></div><div><span class="muted">Sign-in code</span><b>${esc(c.code)}</b></div></div><p class="muted small">Give these to them privately so they can log in.</p>`,
+      [{ label: "Copy", act: () => copyText(`Timely\nUser ID #${u.id}\nSign-in code ${c.code}`, "Copied.") }, { label: "Done", cls: "ghost", act: closeModal }]);
+  }
   async function adminUserMenu(id) {
     const r = await aapi("get", { id });
     if (r.error) { toast(r.error); return; }
@@ -8657,6 +9125,7 @@
     btns.push({ label: "✏️ Edit data", cls: isMe ? "" : "ghost", act: () => adminEdit(u, r.data, r.updated, r.by) });
     btns.push({ label: "🧾 Their bills", cls: "ghost", act: () => adminBills(u.id) });
     btns.push({ label: "🗂 Their tabs", cls: "ghost", act: () => adminTabs(u, r.data) });
+    { const inf = admCache && (admCache.us.users || []).find((x) => x.id === u.id); btns.push({ label: `🔆 Simple mode${(inf ? inf.simple : u.moff) ? " (on)" : ""}`, cls: "ghost", act: () => adminSimple(u, r.data, !!(inf ? inf.simple : u.moff)) }); }
     btns.push({ label: "🕘 Sign-in history", cls: "ghost", act: () => adminLogins(u) });
     btns.push({ label: "♻️ Restore from a backup", cls: "ghost", act: () => adminRestore(u) });
     if (!isMe) btns.push({ label: "🔔 Send notification", cls: "ghost", act: () => {
@@ -8690,13 +9159,7 @@
       if (w.error) { toast(w.error); return; }
       toast(`Removed ${w.removed} passkey${w.removed === 1 ? "" : "s"}.`); admCache = null; await renderAdminPanel(true); adminUserMenu(u.id);
     } });
-    if (!isMe) btns.push({ label: "🔑 New sign-in code", cls: "ghost", act: async () => {
-      if (!confirm(`Make a new sign-in code for #${u.id}? Their old code stops working.`)) return;
-      const c = await aapi("code", { id: u.id });
-      if (c.error) { toast(c.error); return; }
-      openModal(`Sign-in code for #${u.id}`, `<div class="signin-box"><div><span class="muted">User ID</span><b>#${esc(u.id)}</b></div><div><span class="muted">Sign-in code</span><b>${esc(c.code)}</b></div></div><p class="muted small">Give these to them privately so they can log in.</p>`,
-        [{ label: "Copy", act: () => copyText(`Timely\nUser ID #${u.id}\nSign-in code ${c.code}`, "Copied.") }, { label: "Done", cls: "ghost", act: closeModal }]);
-    } });
+    if (!isMe) btns.push({ label: "🔑 New sign-in code", cls: "ghost", act: () => adminNewCode(u) });
     if (!isMe) btns.push({ label: "🗑 Delete user", cls: "danger", act: async () => {
       if (!confirm(`Delete #${u.id}${u.username ? ` (${u.username})` : ""}? This removes their ID, saved data and messages. It can't be undone.`)) return;
       const w = await aapi("delete", { id: u.id });
@@ -8954,6 +9417,7 @@
     await msgLoadList();
   }
   async function msgLoadList() {
+    if (simpleOn()) return;
     const r = await mapi("chats");
     if (!r.error) msgCache(r.chats);
     if (msgView !== "list" || !msgOpen()) { if (!r.error) setMsgBadge(r.unread); return; }
@@ -8984,8 +9448,13 @@
     const r = await mapi("messages", msgQuery(who));
     if (r.error) { $("msgBody").innerHTML = `<p class="muted">${esc(r.error)}</p>`; $("msgForm").classList.add("hidden"); $("msgInfo").classList.add("hidden"); msgWith = null; return; }
     msgWith = r.group ? Object.assign({ g: true }, r.group) : r.with;
-    if (r.group) $("msgTitle").innerHTML = groupAv(r.group, "xs") + esc(r.group.name); else $("msgTitle").innerHTML = avatarHtml(r.with, "xs") + esc(msgName(r.with));
+    if (r.group) $("msgTitle").innerHTML = groupAv(r.group, "xs") + esc(r.group.name); else $("msgTitle").innerHTML = avatarHtml(r.with, "xs") + esc(msgName(r.with)) + (r.with && r.with.moff ? ' <span class="chip muted moff-chip">Messages off</span>' : "");
     msgRender(r, true);
+    // 12.17: someone in Simple mode can't get messages: say so, and don't offer to send one.
+    { const off = !r.group && !!(r.with && r.with.moff), inp = $("msgInput");
+      if (inp) { inp.disabled = off; inp.placeholder = off ? "This user has messages disabled." : inp.dataset.ph || "Message"; }
+      qsa("#msgForm button").forEach((b) => { b.disabled = off; });
+      if (off) $("msgBody").insertAdjacentHTML("beforeend", '<p class="muted small moff-note">This user has messages disabled. They\'re using Simple mode.</p>'); }
     mapi("chats").then((c) => { if (!c.error) setMsgBadge(c.unread); }); // opening a chat marks it read
     if (window.matchMedia("(hover: hover)").matches) $("msgInput").focus();
   }
@@ -9191,6 +9660,7 @@
     try {
       const r = await mapi("stamp");
       if (!r || !r.ok) return;
+      if (r.simple !== undefined && !!r.simple !== !!U.simple) simpleApply(!!r.simple); // switched on another phone or by the Admin
       if (r.icons !== undefined && r.icons !== (T.iconLib().v || 0)) await libFetch();
       if (r.notes !== undefined && (r.notes > (NB.top || 0) || (r.notesN !== undefined && r.notesN !== (NB.n || 0)))) await notesFetch();
       notesDue();
@@ -9425,7 +9895,7 @@
       <div class="row me-pic g-pic">${groupAv(g, "lg")}<button type="button" class="link-btn" data-gpic="1">${g.av ? "Change group picture" : "📷 Add a group picture"}</button></div>
       <form id="gRename" class="new-chat"><input id="gNameIn" type="text" maxlength="30" autocomplete="off" value="${esc(g.name)}" aria-label="Group name" /><button class="btn small" type="submit">Rename</button></form>
       <div class="muted small">${g.members.length} ${g.members.length === 1 ? "person" : "people"}</div>
-      <div class="g-members">${g.members.map((p) => `<div class="g-member"><span>${avatarHtml(p, "xs")}${esc(msgName(p))}${p.id === me ? " (you)" : ""}${p.id === g.owner ? ' <span class="muted small">· made the group</span>' : ""}</span>${p.id === me ? `<button type="button" class="link-btn danger" data-gremove="${esc(p.id)}">Leave</button>` : owner ? `<button type="button" class="link-btn danger" data-gremove="${esc(p.id)}" data-gname="${esc(msgName(p))}">Remove</button>` : ""}</div>`).join("")}</div>
+      <div class="g-members">${g.members.map((p) => `<div class="g-member"><span>${avatarHtml(p, "xs")}${esc(msgName(p))}${p.id === me ? " (you)" : ""}${p.id === g.owner ? ' <span class="muted small">· made the group</span>' : ""}${p.moff ? ' <span class="chip muted moff-chip">Messages off</span>' : ""}</span>${p.id === me ? `<button type="button" class="link-btn danger" data-gremove="${esc(p.id)}">Leave</button>` : owner ? `<button type="button" class="link-btn danger" data-gremove="${esc(p.id)}" data-gname="${esc(msgName(p))}">Remove</button>` : ""}</div>`).join("")}</div>
       <form id="gAddForm" class="new-chat"><input id="gAddIn" type="text" autocomplete="off" autocapitalize="off" placeholder="Add: username or ID" /><button class="btn small" type="submit">Add</button></form>
     </div>`;
   }
@@ -9490,7 +9960,7 @@
     const t = today();
     let bills = 0;
     (S.bills || []).forEach((b) => { if (!b.name || b.autopay) return; try { const st = T.billStatus(b, S, t); if (st.overdue != null || st.next === t) bills++; } catch (_) { /* skip */ } });
-    const n = (U.msgUnread || 0) + notesUnread() + bills;
+    const n = (simpleOn() ? 0 : (U.msgUnread || 0) + notesUnread()) + bills;
     if (n === badgeWas) return;
     badgeWas = n;
     try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } } catch (_) { /* not supported */ }
@@ -9855,9 +10325,10 @@
       $("askInput").focus();
       return;
     }
+    if (U.pendingAsk && pendingAnswer(q)) return;
     let r;
     const b = botCfg();
-    try { r = window.TBAsk.answer(q, Object.assign(socialCtx(), { S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now(), memo: U.memo || {}, voice: b.voice, mood: b.mood !== "auto" ? b.mood : moodAuto, moodAuto: b.mood === "auto", favs: favQs() })); }
+    try { r = window.TBAsk.answer(q, Object.assign(socialCtx(), { S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now(), memo: U.memo || {}, voice: b.voice, mood: b.mood !== "auto" ? b.mood : moodAuto, moodAuto: b.mood === "auto", favs: favQs(), simple: simpleOn() })); }
     catch (err) { r = { html: "Sorry, I couldn't work that one out. Try rephrasing, or use the tabs below.", fallback: true }; }
     if (!r.fallback && !r.small && !r.apply && !r.undo && !r.net && !r.sendMsg && !r.notify) noteAsk(q);
     const msg = { who: "bot", html: r.html, actions: r.actions || [], chips: r.chips || [], chipsMax: r.chipsMax || 2 };
@@ -9882,7 +10353,14 @@
         msg.html = "Sorry, I couldn't make that change. You can do it in More → Settings.";
       }
     }
-    if (r.notify === "on") msg.html += askNotify();
+    if (simpleOn()) simpleAnswer(r, msg);
+    if (r.simple) setTimeout(() => simpleSet(r.simple === "on", "timely"), 900);
+    if (r.textSize) textStep(r.textSize);
+    if (r.simpleTabs) { S.simple = Object.assign({}, S.simple, { tabs: r.simpleTabs }); delete S.simple.bills; save(); applyTabs(); }
+    if (r.restoreBill) { const x = T.billTrashList(S, Date.now()).find((y) => y.bill.id === r.restoreBill); if (x) trashRestore(x); else msg.html = "That bill isn't in Recently Deleted anymore."; }
+    if (r.pending) { U.pendingAsk = r.pending; U.pendingQ = q; }
+    if (r.notify === "on" && simpleOn() && iosSafari()) msg.html += homeSteps();
+    else if (r.notify === "on") msg.html += askNotify();
     if (r.notify === "off") pushOff();
     if (r.notify) setTimeout(renderNotifCard, 1500);
     if (r.memo) U.memo = r.memo;
@@ -9904,6 +10382,84 @@
       // "Open my calendar", "show me Dec 24": Timely goes there himself once he's said so.
       if (r.auto && msg.actions[0]) setTimeout(() => { finishChatTyping(); goTo(msg.actions[0]); }, 1300);
     }, wait);
+  }
+  // 12.17: in Simple mode, only buttons for what's there (Time, Bills, Settings), and no messages.
+  function simpleAnswer(r, msg) {
+    const ok = (a) => a && ["plan", "bills", "setup"].indexOf(a.go) >= 0 && !(a.go === "bills" && !simpleBillsOn()) && !(a.go === "plan" && !simpleTimeOn());
+    msg.actions = (msg.actions || []).filter(ok);
+    if (r.auto && !msg.actions.length) r.auto = false;
+    if (r.sendMsg || r.net) { r.sendMsg = null; r.net = null; msg.html = "Messages are off in Simple mode."; msg.actions = []; msg.chips = []; }
+    msg.chips = (msg.chips || []).filter((c) => !/\b(paycheck|payday|message|calendar|swap|cover|event|jar)\b/i.test(c));
+    msg.simple = true;
+  }
+  // Bigger or smaller text: Simple mode's own size (for the account), or this phone's in the usual mode.
+  function textStep(d) {
+    const order = ["s", "m", "l", "xl"];
+    if (simpleOn()) {
+      const i = Math.max(0, Math.min(3, order.indexOf(simpleText()) + d));
+      S.simple = Object.assign({}, S.simple, { text: order[i] }); save(); applyLook();
+    } else setLook({ text: order[Math.max(0, Math.min(3, order.indexOf(TEXT_SIZES[L.text] ? L.text : "m") + d))] });
+    if (typeof placeTabPill === "function") placeTabPill(true);
+  }
+  // iPhone Safari (not the Home Screen app) can't get notifications: the steps to add it, and the sign-in code first.
+  const iosSafari = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !isInstalled();
+  function homeSteps() {
+    return `<div class="s-steps"><b>On iPhone, alerts work from the Home Screen app:</b><ol><li>Tap <b>Share</b> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open <b>Timely</b> from your Home Screen and log in with your ${uname() ? "username" : "User ID"} and sign-in code.</li><li>Ask me “turn on alerts” there.</li></ol>
+      <p>Get your sign-in code first, in Settings → Account.</p><button type="button" class="btn small" data-scode="1">Show my sign-in code</button></div>`;
+  }
+  // Timely asked you something: your name, or your pay (and shift differential) for an earnings question.
+  function pendingAnswer(q) {
+    const kind = U.pendingAsk, s0 = String(q).trim(), skip = /^(skip|no|nope|nah|later|not now|cancel|never ?mind|nvm|none|0)\W*$/i.test(s0);
+    const reply = (html, chips) => {
+      U.chat = (U.chat || []).concat([{ who: "me", text: s0 }]);
+      renderChat(true);
+      setTimeout(() => { U.chat.push({ who: "bot", html, actions: [], chips: chips || [] }); save(); renderChat(); if (chatOpen()) typeChatAnswer(); }, 450);
+    };
+    const num = (() => { const m = /\$?\s*(\d+(?:\.\d{1,2})?)/.exec(s0.replace(/,/g, "")); return m ? +m[1] : null; })();
+    if (kind === "name") {
+      delete U.pendingAsk;
+      if (skip) { reply("No problem."); return true; }
+      if (/\?|\b(how|what|when|can|will|do|does|is|are)\b/i.test(s0) && s0.split(/\s+/).length > 3) return false; // a question instead: answer that
+      const nm = s0.replace(/^(?:my name is|my name's|i'?m|i am|call me|it'?s|its)\s+/i, "").replace(/[.!]+$/, "").slice(0, 30).trim();
+      if (!nm) { reply("No problem."); return true; }
+      S.name = nm.charAt(0).toUpperCase() + nm.slice(1); changed(); syncName();
+      reply(`Nice to meet you, ${esc(S.name)}!`);
+      return true;
+    }
+    if (kind === "pay") {
+      if (skip || num == null) { delete U.pendingAsk; delete U.pendingQ; if (skip) { reply("Okay. Ask me again anytime."); return true; } return false; }
+      if (!(num > 0 && num < 1000)) { reply("That doesn't look like pay per hour. Type it like 18.50."); return true; }
+      S.pay.base = num; changed();
+      U.pendingAsk = "diff";
+      reply(`Got it: ${M(num)} an hour. Do you get a shift differential (extra pay per hour for your shift)? Type the amount, or No.`, ["No"]);
+      return true;
+    }
+    if (kind === "diff") {
+      delete U.pendingAsk;
+      if (!skip && num == null) { delete U.pendingQ; return false; }
+      S.pay.diffs = Object.assign({}, S.pay.diffs, { [S.schedule.kind]: skip ? 0 : num }); changed();
+      const again = U.pendingQ; delete U.pendingQ;
+      U.chat = (U.chat || []).concat([{ who: "me", text: s0 }]);
+      if (again) { U.chat.push({ who: "bot", html: skip ? "Okay, no differential." : `Saved: ${M(num)} an hour differential.`, actions: [], chips: [] }); save(); renderChat(true); setTimeout(() => ask(again), 300); }
+      else reply(skip ? "Okay, no differential." : `Saved: ${M(num)} an hour differential.`);
+      return true;
+    }
+    delete U.pendingAsk;
+    return false;
+  }
+  // Put a bill back from Recently Deleted (the list there, or asking Timely).
+  function trashRestore(x) {
+    S.billsTrash = T.billTrashList(S, Date.now()).filter((y) => y !== x);
+    const b = JSON.parse(JSON.stringify(x.bill));
+    if ((S.bills || []).some((y) => y.id === b.id)) b.id = "b" + Date.now().toString(36);
+    b.updated = Date.now();
+    S.bills = (S.bills || []).concat([b]);
+    histAdd(b, "put it back from Recently Deleted");
+    if (histShadow) histShadow.bills[b.id] = histFields(b);
+    S.updatedAt = Date.now(); save(); renderBillsList(); renderBills(); if (simpleOn()) renderSimpleBills();
+    toast(`Put back “${b.name || "the bill"}”.${x.shared ? " It's your own bill now (not shared)." : ""}`);
+    return b;
   }
   // Timely sends a message you asked it to (you typed the words; it goes as is).
   async function timelySend(m) {
@@ -10134,12 +10690,27 @@
 
   // Required answers for people who finished setup before these were required.
   function checkRequired() {
+    if (simpleOn()) { simpleStart(); return; }
     if (!String(S.name || "").trim()) askName();
     else if (S.schedule.days.filter(Boolean).length > MAX_WORK_DAYS) fixWorkDays();
     else if (!(+S.pay.base > 0)) askPayRate();
     else if (!S.toured) startTour();
     else if (!S.homeTip && !isInstalled()) homeScreenTip();
     else setTimeout(maybeBubble, 2500);
+  }
+  // 12.17: Simple mode opens straight to Time: no setup, tour or tips. Timely asks once what to call you if you
+  // skipped your name when you signed up.
+  function simpleStart() {
+    if (U.adminAs || modal) return;
+    const s0 = S.simple || {};
+    if (String(S.name || "").trim() || uname() || s0.askedName) return;
+    S.simple = Object.assign({}, s0, { askedName: true }); save();
+    setTimeout(() => {
+      if (modal || chatOpen()) return;
+      U.pendingAsk = "name";
+      U.chat = (U.chat || []).concat([{ who: "bot", html: "Hi! I'm here if you need me. What should I call you?", actions: [], chips: ["Skip"] }]);
+      save(); openChat(); typeChatAnswer();
+    }, 1500);
   }
   function askPayRate() {
     openModal("What's your pay per hr?", `<p>Your pay per hour is needed for paycheck estimates.</p>
@@ -10508,7 +11079,7 @@
   // 12.09: Calendar, Pay, Bills and More get a slim title bar; the greeting and balances stay on Today and Time.
   const SLIM_TITLE = { pay: "Pay", cal: "Calendar", bills: "Bills", more: "More" };
   function slimHdr() {
-    const t = SLIM_TITLE[U.tab] || "";
+    const t = U.tab === "more" && simpleOn() ? "Settings" : SLIM_TITLE[U.tab] || "";
     document.body.classList.toggle("slim-hdr", !!t);
     if ($("hdrSlim")) $("hdrSlim").textContent = t;
     if ($("miniTitle")) $("miniTitle").textContent = t || $("hdrTitle").textContent;
@@ -10526,6 +11097,13 @@
     if (tab !== "bills" || (bsub && bsub !== "list")) { billHold.ids.clear(); if (billOpen) closeBillEditor(); } // leaving the bills: done editing
     // Plan and Earn live together under the Time tab; "time" opens whichever you used last.
     if (tab === "time") tab = U.timeSub === "earn" ? "earn" : "plan";
+    if (simpleOn()) {
+      if (tab === "earn" || (tab !== "plan" && tab !== "bills" && tab !== "more")) tab = simpleHome();
+      if (tab === "bills" && !simpleBillsOn()) tab = "plan";
+      if (tab === "plan" && !simpleTimeOn()) tab = "bills";
+      if (tab === "more") sub = "setup";
+      if (tab === "bills") bsub = "list";
+    }
     // Bills has three parts (bills, insights, goals); the tab bar opens the one you used last.
     if (bsub) U.billsSub = bsub;
     if (tab === "plan" || tab === "earn") U.timeSub = tab;
@@ -10591,6 +11169,7 @@
     else if (U.tab === "earn") renderEarn();
     else if (U.tab === "pay") { renderPay(); if (U.lastCounted !== "pay") { U.lastCounted = "pay"; countUp($("payOne")); } }
     else if (U.tab === "cal") { renderCalendar(); renderRules(); }
+    else if (U.tab === "bills" && simpleOn()) { U.billsSub = "list"; paintBillsSub(); renderSimpleBills(); }
     else if (U.tab === "bills") {
       paintBillsSub();
       if (U.billsSub === "insights") renderInsights();
@@ -10781,7 +11360,7 @@
       if (!m || !m.banks) return;
       U.plan[el.dataset.bank] = el.checked;
       let r;
-      try { r = window.TBAsk.answer(m.banks.q, { ...socialCtx(), S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now(), memo: JSON.parse(JSON.stringify(m.banks.memo)) }); } catch (_) { r = null; }
+      try { r = window.TBAsk.answer(m.banks.q, { ...socialCtx(), S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now(), memo: JSON.parse(JSON.stringify(m.banks.memo)), simple: simpleOn() }); } catch (_) { r = null; }
       if (r && r.banks) { Object.assign(m, { html: r.html, actions: r.actions || [], chips: r.chips || [] }); if (r.memo) U.memo = r.memo; }
       const open = qs("#chat .msg.bot:last-of-type details.more, #chat .bot-row:last-child details.more");
       const wasOpen = open && open.open;
@@ -10819,6 +11398,16 @@
       toast(S.yearlyCost ? "Your bills now show what they cost in a year." : "Yearly cost is off.");
     });
     // 12.16: pay stub scan, off until it's turned on here.
+    $("simpleToggle").addEventListener("change", async (e) => {
+      const on = e.target.checked;
+      e.target.disabled = true;
+      if (!on && U.simpleTry && !U.simple) simpleTryEnd();
+      else if (!(await simpleSet(on, "settings"))) e.target.checked = !on;
+      e.target.disabled = false;
+      setupSubs();
+    });
+    $("simpleDone").addEventListener("click", () => { showTab(simpleHome()); window.scrollTo(0, 0); });
+    $("gearSettings").addEventListener("click", () => { closeChat(); goTo({ go: "setup" }); });
     $("stubScanToggle").addEventListener("change", (e) => {
       S.stubScan = e.target.checked;
       changed();
@@ -10874,6 +11463,12 @@
       if (chatTyping && e.target.closest(".msg-body") === chatTyping.body) { finishChatTyping(); return; }
       const a = e.target.closest("[data-ask]");
       if (a) { ask(a.dataset.ask); return; }
+      // 12.17: Paid on a bill in Timely's answer. Tapped twice by accident, it's still paid once.
+      const tp = e.target.closest("[data-tpaid]");
+      if (tp) { if (tp.disabled) return; tp.disabled = true; tp.textContent = "Paid ✓"; tp.classList.add("done"); chatPaid(tp.dataset.tpaid, tp); return; }
+      if (e.target.closest("[data-scode]")) { closeChat(); goTo({ go: "setup", open: "acctCard" }); setTimeout(showCode, 400); return; }
+      const mr = e.target.closest("[data-smore]");
+      if (mr) { const bx = mr.closest(".msg"); if (bx) bx.classList.add("s-open"); mr.remove(); return; }
       const u = e.target.closest("[data-undo]");
       if (u) { if (undo(u.dataset.undo)) toast("Change undone"); save(); renderChat(); return; }
       const g = e.target.closest("[data-go]");
@@ -11000,7 +11595,8 @@
   renderLists();
   changed();
   if (U.sub === "ask") U.sub = "rules";
-  showTab("today"); // the site always opens on Today
+  showTab(simpleOn() ? simpleHome() : "today"); // the site always opens on Today (Simple mode: on Time, or Bills if that's its only tab)
+  if (U.simpleTry) simpleTryTick();
   if (U.migrated) { toast("Brought over your balances and shift from the previous version"); delete U.migrated; save(); }
   booting = false;
   notesDue(); notesPaint();
@@ -11018,7 +11614,7 @@
     if (el instanceof HTMLInputElement && el.__zeroed) { el.__zeroed = false; if (el.value === "") el.value = "0"; }
   });
 
-  accessGate(() => startAccount(() => { if (!S.setupDone) wizard(0); else checkRequired(); }));
+  accessGate(() => startAccount(() => { if (simpleOn()) simpleStart(); else if (!S.setupDone) wizard(0); else checkRequired(); }));
 
   // Updates. A Home Screen app comes back where it was instead of starting over, so it checks for a new version
   // each time you come back to it, and every half hour while it's open. When one is ready it reloads by itself
