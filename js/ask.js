@@ -4151,7 +4151,10 @@
     ctx._orig = msgFlow ? String(q).trim() : body;
     ctx._origT = msgFlow ? ctx._orig : tidyTail(body, ctx);
     let r;
-    try { r = inner(synonyms(ac.text), ctx); } finally { delete ctx._raw; delete ctx._orig; delete ctx._origT; delete ctx._ask; }
+    try {
+      r = inner(synonyms(ac.text), ctx);
+      if (r && r.fallback) { const la = listLoose(ctx); if (la) r = la; } // 12.21
+    } finally { delete ctx._raw; delete ctx._orig; delete ctx._origT; delete ctx._ask; }
     const cmd = /\b(add|enter|put in|track|remove|delete|mark|set up)\b.*\b(bills?|payments?|subscriptions?)\b|^(add|remove|delete|mark|set|change|update|undo|done)\b/.test(ac.text) || /^bill(add|bulk|name)$/.test((r.memo && r.memo.topic) || "");
     if (r.keepQ) delete r.keepQ; // a follow-up ("why?") keeps the question it was about
     else if (r.small) { if (r.memo === undefined) r.memo = Object.assign({}, memo0, { offer: null }); } // small talk keeps what you were talking about
@@ -4297,6 +4300,239 @@
     if (off) return on ? R("Savings is off. Your jars are kept: say “show savings” to bring them back.", { savingsOn: false }) : R("Savings is already off. Say “show savings” to turn it back on.");
     return on ? R("Savings is already on.", { actions: [open] }) : R("Savings is back on.", { savingsOn: true, actions: [open] });
   }
+  /* ---------- 12.21: Lists, gift lists and the 52-week challenge ----------
+     "add milk, eggs and bread to groceries", "what's on my grocery list?", "check off milk", "remove eggs from
+     groceries", "clear the checked ones", "make a packing list", "how much have I spent on gifts?", "how's my 52-week
+     challenge?". Timely works out which list and which items; the app makes the change (r.list, r.chSave, r.chStart)
+     and says what it did. */
+  // Things that go together stay one item ("mac and cheese"), however the list is said.
+  const LIST_KEEP = ["mac and cheese", "macaroni and cheese", "salt and pepper", "peanut butter and jelly", "bread and butter", "chips and salsa", "chips and dip", "rice and beans", "beans and rice",
+    "fish and chips", "half and half", "pb and j", "cookies and cream", "pork and beans", "pen and paper", "nuts and bolts", "shampoo and conditioner", "milk and cookies", "oil and vinegar"];
+  // "milk, eggs and bread" → ["milk", "eggs", "bread"].
+  function listItemsIn(s) {
+    let t = String(s || "").replace(/\s+/g, " ").trim();
+    const keep = [];
+    LIST_KEEP.forEach((k) => { t = t.replace(new RegExp(`\\b${escRe(k)}\\b`, "gi"), (m) => { keep.push(m); return `\u0001${keep.length - 1}\u0001`; }); });
+    return t.split(/\s*(?:,|;|\n|\s&\s|\band also\b|\band\b|\bplus\b)\s*/i)
+      .map((x) => x.replace(/\u0001(\d+)\u0001/g, (m, n) => keep[+n]).replace(/^(?:and|also|some|a|an|the|more|another)\s+/i, "").replace(/[.!?]+$/, "").trim())
+      .filter((x) => x && !/^(?:too|also|as well|please|pls)$/i.test(x)).map((x) => x.slice(0, 80)).slice(0, 50);
+  }
+  const listsOf = (ctx) => (ctx.S && Array.isArray(ctx.S.lists) ? ctx.S.lists : []).filter((l) => l && l.id);
+  const listKey = (s) => String(s || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim().replace(/^(?:the|my|our|a|an) /, "").replace(/\bto dos?\b|\btodos\b/g, "todo");
+  const listBare = (s) => listKey(s).replace(/ (?:list|lists|checklist)$/, "").replace(/^(?:list|checklist)$/, "");
+  const listStem = (s) => listBare(s).replace(/ies$/, "y").replace(/(?:es|s)$/, "");
+  const GROC = ["grocery", "shopping", "store", "food", "supermarket", "market"];
+  const LIST_NOT = /\b(?:bills?|payments?|subscriptions?|calendar|schedule|shifts?|jars?|goals?|savings|fund|group|chat|messages?|notifications?|reminders?|tabs?|settings|paychecks?|contacts?|mutuals?|badges?|balance|pay|time|upt|flex|standard)\b/;
+  // The checklist (or gift list) with this name: "grocery list" finds Groceries, "shopping" finds it too.
+  function listFind(ctx, name, gifts) {
+    const n = listBare(name), st = listStem(name);
+    if (!n) return null;
+    const ls = listsOf(ctx).filter((l) => (gifts ? l.kind === "gifts" : l.kind !== "gifts"));
+    const exact = ls.find((l) => listBare(l.name) === n) || ls.find((l) => listStem(l.name) === st);
+    if (exact || LIST_NOT.test(n)) return exact || null;
+    return (st.length >= 4 ? ls.find((l) => (listStem(l.name) + " ").indexOf(st + " ") === 0) : null)
+      || (GROC.indexOf(st) >= 0 ? ls.find((l) => GROC.indexOf(listStem(l.name)) >= 0) : null) || null;
+  }
+  const listItems = (l) => (Array.isArray(l.items) ? l.items : []).filter((x) => x && x.id);
+  function listItemFind(l, text) {
+    const k = listKey(text), st = listStem(text), items = listItems(l);
+    return items.find((x) => listKey(x.text) === k) || items.find((x) => listStem(x.text) === st) || null;
+  }
+  // A new list's name: "grocery list" → Groceries, "to do" → To-do, "packing" → Packing.
+  function listName(s) {
+    const k = listBare(s).replace(/^new /, "");
+    if (/^(?:grocery|groceries|food|supermarket|grocery store)$/.test(k)) return "Groceries";
+    if (/^(?:to ?do|todo|to dos|todos|things to do)$/.test(k)) return "To-do";
+    if (/^(?:gift|gifts|present|presents)$/.test(k)) return "Gifts";
+    const g = /^(christmas|xmas|holiday|birthday|hanukkah|wedding) (?:gift|gifts|present|presents|shopping)$/.exec(k);
+    if (g) return `${g[1] === "xmas" ? "Christmas" : g[1].charAt(0).toUpperCase() + g[1].slice(1)} gifts`;
+    return (k.charAt(0).toUpperCase() + k.slice(1)).slice(0, 30) || "List";
+  }
+  const listGifty = (s) => /\b(?:gifts?|presents?)\b/.test(listKey(s));
+  const listSay = (a) => (a.length <= 1 ? a.join("") : a.length <= 8 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : `${a.slice(0, 6).join(", ")} and ${a.length - 6} more`);
+  const listOff = "Lists aren't in Simple mode.";
+  // What's on a list, in a sentence.
+  function listTell(ctx, l) {
+    const items = listItems(l), open = items.filter((x) => !x.done), done = items.length - open.length;
+    const nm = `<b>${esc(l.name)}</b>`;
+    const s = !items.length ? `${nm} is empty. Say something like “add milk to ${esc(l.name.toLowerCase())}”.`
+      : !open.length ? `Everything on ${nm} is checked off (${plural(done, "item")}).`
+      : `${nm} has ${open.length} left: ${listSay(open.map((x) => esc(x.text)))}.${done ? ` ${done} checked off.` : ""}`;
+    const sh = l.shared ? ` <span class="muted small">Shared${l.shared.group ? ` with ${esc(l.shared.group.name)}` : ""}.</span>` : "";
+    return R(`📝 ${s}${sh}`, { actions: [{ label: `Open ${l.name}`, openList: l.id }], memo: { topic: "list", lid: l.id, lname: l.name } });
+  }
+  // The list a follow-up means ("add eggs too", "check off milk"): the one we just talked about, or the only one.
+  function listNow(ctx) {
+    const m = ctx.memo || {}, ls = listsOf(ctx).filter((l) => l.kind !== "gifts");
+    return (m.topic === "list" && (ls.find((l) => l.id === m.lid) || (m.lname && listFind(ctx, m.lname)))) || (ls.length === 1 ? ls[0] : null) || (ctx.listOn && ls.find((l) => l.id === ctx.listOn)) || null;
+  }
+  // Gift lists: what's spent, planned and left.
+  function giftTell(ctx) {
+    if (ctx.adminAs) return R("Gift lists are private, so I can't show them while you're logged in as someone else.");
+    const gl = listsOf(ctx).filter((l) => l.kind === "gifts");
+    if (!gl.length) return R(`🎁 You don't have a gift list yet. ${ctx.listsTab === false ? "Turn on Lists in Settings › Tabs, then tap" : "In Lists, tap"} <b>New</b> and pick <b>Gift list</b>: a budget for each person, checked off as you buy.`);
+    const sum = (ppl) => { let spent = 0, plan = 0, budget = 0; ppl.forEach((p) => { budget += +p.budget || 0; (p.items || []).forEach((x) => { if (x.done) spent += +x.price || 0; else plan += +x.price || 0; }); }); return { spent, plan, budget }; };
+    const lines = gl.slice(0, 3).map((l) => {
+      const ppl = (Array.isArray(l.people) ? l.people : []).filter((p) => p && p.id), s = sum(ppl);
+      const who = ppl.slice(0, 6).map((p) => { const q = sum([p]), b = +p.budget || 0; return `${esc(p.name)}: ${M(q.spent)}${b ? ` of ${M(b)}${q.spent > b ? ` (<b>${M(q.spent - b)} over</b>)` : ""}` : ""}`; });
+      const toBuy = [].concat(...ppl.map((p) => (p.items || []).filter((x) => !x.done).map((x) => `${esc(x.text)}${x.price ? ` (${M(+x.price)})` : ""}`)));
+      return `<b>${esc(l.name)}</b>: ${M(s.spent)} spent${s.budget ? ` of ${M(s.budget)}, ${s.spent > s.budget ? `<b>${M(s.spent - s.budget)} over</b>` : `${M(s.budget - s.spent)} left`}` : ""}.${who.length ? ` ${who.join(" · ")}.` : ""}${toBuy.length ? ` Still to buy: ${listSay(toBuy)}.` : ""}`;
+    });
+    return R(`🎁 ${lines.join("<br>")}`, { actions: [{ label: `Open ${gl[0].name}`, openList: gl[0].id }] });
+  }
+  // The 52-week challenge: how it's going, start one, or save a week.
+  function chTell(ctx, lo) {
+    const S = ctx.S, gl = (Array.isArray(S.goals) ? S.goals : []).filter((g) => g && g.id && g.ch && /^\d{4}-\d{2}-\d{2}$/.test(g.ch.start || ""));
+    const off = ((S.billCards || {}).hide || []).indexOf("savings") >= 0;
+    if (off) return R("Savings is off, so the 52-week challenge is hidden. Say “savings on” to bring your jars back.");
+    const wantStart = /\b(?:start|begin|do|try|make|set up|create|join)\b/.test(lo) && !/\bhow\b/.test(lo);
+    const st = (g) => {
+      const start = T.dnum(g.ch.start), done = (Array.isArray(g.ch.weeks) ? g.ch.weeks : []).filter((n, i, a) => n >= 1 && n <= 52 && a.indexOf(n) === i);
+      const week = ctx.today < start ? 0 : Math.min(52, Math.floor((ctx.today - start) / 7) + 1);
+      const next = Array.from({ length: 52 }, (_, i) => i + 1).find((x) => done.indexOf(x) < 0) || null;
+      return { week, n: done.length, next, done, behind: Math.max(0, week - 1 - done.length), ahead: Math.max(0, done.length - week) };
+    };
+    const live = gl.filter((g) => st(g).n < 52);
+    if (wantStart && !live.length) return R("", { chStart: true, memo: {} });
+    if (!gl.length) return R("💰 The 52-week challenge: put away $1 the first week, $2 the next, up to $52 in week 52. That's $1,378 in a year. Want to start one?", { actions: [{ label: "Start the challenge", chStart: true }] });
+    const g = live[0] || gl[0], s = st(g);
+    const sv = /\b(?:save|saved|put (?:away|in)|add|added|did|done with|paid)\b/.test(lo) && /\b(?:this week|week \d{1,2}|next week'?s?|this week'?s)\b/.test(lo);
+    if (sv) {
+      const wm = /\bweek (\d{1,2})\b/.exec(lo), n = wm ? +wm[1] : s.next;
+      if (!n || n < 1 || n > 52) return R("Pick a week from 1 to 52.");
+      if (s.done.indexOf(n) >= 0) return R(`Week ${n} is already saved in <b>${esc(g.name)}</b>.${s.next ? ` The next one is week ${s.next}: $${s.next}.` : ""}`);
+      return R("", { chSave: { id: g.id, n }, memo: {} });
+    }
+    if (s.n >= 52) return R(`🎉 <b>${esc(g.name)}</b>: all 52 weeks are saved, ${M(+g.saved || 0)} in all. You did it!`);
+    const how = s.ahead ? `${plural(s.ahead, "week")} ahead` : s.behind ? `${plural(s.behind, "week")} behind` : "on track";
+    return R(`💰 <b>${esc(g.name)}</b>: week ${s.week || 1} of 52, ${how}. ${M(+g.saved || 0)} of $1,378 saved (${s.n} of 52 weeks). Next up: week ${s.next}, $${s.next}.`,
+      { actions: [{ label: `Save week ${s.next} · $${s.next}`, chSave: { id: g.id, n: s.next } }, { label: "Open it", goal: g.id }] });
+  }
+  // "add milk" with no list named, when nothing else understood it: Timely offers your lists (nothing changes until you pick one).
+  function listLoose(ctx) {
+    if (ctx.simple) return null;
+    const o = String(ctx._orig || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().replace(/^(?:please |can you |could you )+/i, "").replace(/[.!?]+$/, "");
+    const m = /^(?:add|put)\s+(.+)$/i.exec(o), cl = listsOf(ctx).filter((l) => l.kind !== "gifts");
+    if (!m || !cl.length || /[@#$\d]/.test(m[1]) || LIST_NOT.test(listKey(m[1])) || m[1].length > 60) return null;
+    const items = listItemsIn(m[1]); if (!items.length || items.length > 8) return null;
+    const l0 = listNow(ctx), pick = l0 ? [l0].concat(cl.filter((x) => x !== l0)) : cl;
+    return R(`📝 Want me to add ${listSay(items.map((x) => `“${esc(x)}”`))} to a list? Pick one:`, { chips: pick.slice(0, 3).map((x) => `Add ${items.join(", ")} to ${x.name}`.slice(0, 70)), chipsMax: 3 });
+  }
+  function listAsk(t, ctx) {
+    const o = String(ctx._orig || t).replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim()
+      .replace(/^(?:hey |ok |okay |yo )?(?:timely[,!]? )?(?:please |pls |can you |could you |would you |can u |will you |i need you to |go ahead and )*/i, "")
+      .replace(/(?:,? (?:please|pls|thanks|thank you|for me|real quick))+\W*$/i, "").replace(/[.!]+$/, "");
+    const lo = o.toLowerCase(), memo = ctx.memo || {}, simple = !!ctx.simple, ls = listsOf(ctx);
+    const NOT = LIST_NOT;
+    const money = /^\$|\$\d|\b\d+(?:\.\d+)?\s*(?:h|hr|hrs|hours?|min|mins|minutes?|dollars?|bucks|days?)\b/;
+    // The 52-week challenge (Simple mode too: it's a savings jar).
+    if (/\b52[- ]?weeks?\b|\b(?:savings|weekly|money) challenge\b|\bweek(?:ly)? savings challenge\b/.test(lo)) return chTell(ctx, lo);
+    // Gift lists.
+    if (/\b(?:gifts?|presents?)\b/.test(lo) && !/\bgift ?cards?\b/.test(lo) && /\b(?:budget|spent|spend|spending|left|how much|total|over|bought|buy|ideas?|list|lists)\b/.test(lo)
+      && !/^(?:make|start|create|new|add|put)\b/.test(lo)) return simple ? R(listOff) : giftTell(ctx);
+    const listy = /\b(?:grocer(?:y|ies)|shopping list|to-?do list|packing list|checklists?|lists?)\b/.test(lo);
+    // All your lists.
+    if (/^(?:(?:what|which|show(?: me)?|see|open)\s+(?:are\s+)?(?:all\s+)?(?:of\s+)?(?:my|the|our)\s+lists|(?:what|which) lists do (?:i|we) have|my lists|lists|how many lists do i have)\W*$/.test(lo)) {
+      if (simple) return R(listOff);
+      const cl = ls.filter((l) => !(l.kind === "gifts" && ctx.adminAs));
+      if (!cl.length) return R(`📝 You don't have any lists yet. ${ctx.listsTab === false ? "Turn on Lists in Settings › Tabs, or just say" : "Say"} “add milk to groceries” and I'll start one.`);
+      return R(`📝 You have ${plural(cl.length, "list")}: ${listSay(cl.map((l) => `<b>${esc(l.name)}</b>${l.kind === "gifts" ? " (gifts)" : ` (${listItems(l).filter((x) => !x.done).length} left)`}`))}.`,
+        { actions: [{ label: "Open Lists", openList: cl[0].id }] });
+    }
+    // Make a list: "make a grocery list", "start a new list called hardware", "create a gift list".
+    let m = /^(?:make|start|create|begin|set up|new)\s+(?:me\s+)?(?:a\s+|an\s+|my\s+)?(?:new\s+)?(?:(.+?)\s+)?(?:list|checklist)(?:\s+(?:called|named|for)\s+(.+?))?\W*$/i.exec(o);
+    if (m && (m[1] || m[2]) && !NOT.test(listKey(m[1] || "")) && !/^(?:bill|shift|to-?do list of)$/.test(listKey(m[1] || ""))) {
+      if (simple) return R(listOff);
+      const raw = m[2] || m[1], gifts = listGifty(raw) || (m[1] && listGifty(m[1])), name = listName(m[2] ? m[2] : raw);
+      const have = listFind(ctx, name, gifts);
+      if (have && listBare(have.name) === listBare(name)) return R(`📝 You already have <b>${esc(have.name)}</b>.`, { actions: [{ label: `Open ${have.name}`, openList: have.id }], memo: { topic: "list", lid: have.id, lname: have.name } });
+      return R("", { list: { op: "make", name: gifts && !/gift/i.test(name) ? `${name} gifts`.slice(0, 30) : name, kind: gifts ? "gifts" : "check" }, memo: { topic: "list", lname: name } });
+    }
+    // Add: "add milk and eggs to groceries", "put bread on the shopping list".
+    m = /^(?:add|put|throw|stick|toss|write down|write|jot down|jot|i need|we need)\s+(.+?)\s+(?:to|on|onto|in|into)\s+(?:the |my |our |a )?(.+?)\W*$/i.exec(o);
+    if (m && !money.test(m[1]) && !/^[\d.,\s]+$/.test(m[1]) && !/^(?:me|us|him|her|them|someone|people|everyone)\b/i.test(m[1])) {
+      const target = m[2], k = listKey(target);
+      if ((/^(?:list|checklist|lists)$/.test(k) || (memo.topic === "list" && /^(?:it|that|this|that list|this list|that one|this one|same list|same one)$/.test(k))) && !NOT.test(listKey(m[1]))) {
+        if (simple) return R(listOff);
+        const cl = ls.filter((x) => x.kind !== "gifts"), l0 = listNow(ctx), items = listItemsIn(m[1]);
+        if (items.length && (l0 || !cl.length)) {
+          const nm = l0 ? l0.name : "List";
+          return R("", { list: { op: "add", id: l0 ? l0.id : null, name: nm, items }, memo: { topic: "list", lid: l0 ? l0.id : null, lname: nm } });
+        }
+        if (items.length) return R(`📝 Which list? You have ${listSay(cl.map((x) => `<b>${esc(x.name)}</b>`))}.`, { chips: cl.slice(0, 3).map((x) => `Add ${items.join(", ")} to ${x.name}`.slice(0, 60)), chipsMax: 3 });
+      }
+      const l = listFind(ctx, target);
+      const newOk = !l && !NOT.test(k) && (/\b(?:list|checklist)$/.test(k) || GROC.indexOf(listStem(target)) >= 0 || /^grocer/.test(k));
+      if (l || newOk) {
+        if (simple) return R(listOff);
+        const items = listItemsIn(m[1]);
+        if (items.length) return R("", { list: { op: "add", id: l ? l.id : null, name: l ? l.name : listName(target), items }, memo: { topic: "list", lid: l ? l.id : null, lname: l ? l.name : listName(target) } });
+      }
+    }
+    // A follow-up: "add eggs too", "also bread".
+    m = memo.topic === "list" ? /^(?:and |also |oh and )?(?:add|put|plus|also)\s+(.+?)(?:\s+(?:too|as well|also))?\W*$/i.exec(o) : null;
+    if (m && !money.test(m[1]) && !NOT.test(listKey(m[1]))) {
+      if (simple) return R(listOff);
+      const l = listNow(ctx), items = listItemsIn(m[1]);
+      if (items.length && (l || memo.lname)) return R("", { list: { op: "add", id: l ? l.id : null, name: l ? l.name : memo.lname, items }, memo: { topic: "list", lid: l ? l.id : null, lname: l ? l.name : memo.lname } });
+    }
+    // Check off: "check off milk", "cross eggs off the grocery list", "mark bread as bought".
+    {
+      let what = null, where = null, un = false, soft = false, x;
+      if ((x = /^(?:check|cross|tick)\s+off\s+(.+)$/i.exec(o))) what = x[1];
+      else if ((x = /^(?:check|cross|tick)\s+(.+?)\s+off(?:\s+(?:of\s+)?(.+))?$/i.exec(o))) { what = x[1]; where = x[2] || null; }
+      else if ((x = /^mark\s+(.+?)\s+(?:as\s+)?(?:done|bought|got|gotten|complete|completed|purchased|checked(?: off)?)(?:\s+(?:on|in)\s+(.+))?$/i.exec(o))) { what = x[1]; where = x[2] || null; soft = true; }
+      else if ((x = /^(?:un-?check|un-?tick)\s+(.+)$/i.exec(o))) { what = x[1]; un = true; }
+      else if ((x = /^(?:i |we |just )*(?:got|bought|picked up|grabbed)\s+(?:the\s+|some\s+)?(.+)$/i.exec(o)) && !money.test(x[1])) { what = x[1]; soft = true; }
+      if (what && !where) { const w = /^(.+?)\s+(?:on|from|in|off(?: of)?)\s+(.+)$/i.exec(what); if (w && (listFind(ctx, w[2]) || /\b(?:list|checklist)$/.test(listKey(w[2])))) { what = w[1]; where = w[2]; } }
+      m = what ? [null, what, where, un, soft] : null;
+    }
+    if (m) {
+      const un = m[3], soft = m[4], what = m[1], tl = m[2] ? listFind(ctx, m[2]) || (/^(?:list|checklist)$/.test(listKey(m[2])) ? listNow(ctx) : null) : null;
+      if (m[2] && !tl && !/\b(?:list|checklist)$/.test(listKey(m[2]))) return null;
+      const names = listItemsIn(what), pool = tl ? [tl] : [listNow(ctx)].concat(ls.filter((l) => l.kind !== "gifts")).filter(Boolean);
+      const l = pool.find((x) => names.some((n) => listItemFind(x, n)));
+      if (!l) return (tl || listy || (!soft && pool.length)) && names.length ? (simple ? R(listOff) : R(`I don't see ${listSay(names.map((n) => `“${esc(n)}”`))} on ${tl ? `<b>${esc(tl.name)}</b>` : "your lists"}.`)) : null;
+      if (simple) return R(listOff);
+      const found = names.map((n) => listItemFind(l, n)).filter(Boolean);
+      return R("", { list: { op: un ? "uncheck" : "check", id: l.id, name: l.name, ids: found.map((x) => x.id), miss: names.filter((n) => !listItemFind(l, n)) }, memo: { topic: "list", lid: l.id, lname: l.name } });
+    }
+    // What's on a list: "what's on my grocery list?", "what's left on groceries", "show me the shopping list".
+    m = /^(?:what(?:'s| is| do (?:i|we) (?:have|need|still need))?|whats|show(?: me)?|read(?: me)?|open|see|view|check|tell me)\s+(?:what(?:'s| is)\s+)?(?:still\s+)?(?:left\s+)?(?:on|in|for|from|at)?\s*(?:the |my |our )?(.+?)\W*$/i.exec(o);
+    if (m && !NOT.test(listKey(m[1]))) {
+      const l = listFind(ctx, m[1]);
+      if (l) return simple ? R(listOff) : listTell(ctx, l);
+      if (/\b(?:list|checklist)$/.test(listKey(m[1]))) {
+        if (simple) return R(listOff);
+        const cl = ls.filter((x) => x.kind !== "gifts"), bare = listBare(m[1]) === "", l0 = bare ? listNow(ctx) : null;
+        if (l0) return listTell(ctx, l0);
+        if (bare && cl.length > 1) return R(`📝 Which one? You have ${listSay(cl.map((x) => `<b>${esc(x.name)}</b>`))}.`, { chips: cl.slice(0, 3).map((x) => `What's on ${x.name}?`), chipsMax: 3 });
+        if (bare) return R("📝 You don't have any lists yet. Say “add milk to groceries” and I'll start one.");
+        return R(`📝 You don't have a list called ${esc(listName(m[1]))} yet. Say “add milk to ${esc(listName(m[1]).toLowerCase())}” and I'll start one.`);
+      }
+    }
+    // Clear the checked ones: "clear checked", "clear the done items from groceries".
+    m = /^(?:clear|remove|delete|clean up|get rid of|empty|take off)\s+(?:out\s+)?(?:all\s+)?(?:of\s+)?(?:the\s+|my\s+)?(?:checked(?: off)?|done|crossed off|completed|bought)(?:\s+(?:items|things|ones|stuff))?(?:\s+(?:on|from|in|off(?: of)?)\s+(?:the |my |our )?(.+?))?\W*$/i.exec(o);
+    if (m) {
+      const l = m[1] ? listFind(ctx, m[1]) : listNow(ctx) || ls.filter((x) => x.kind !== "gifts").find((x) => listItems(x).some((y) => y.done));
+      if (!l) return m[1] && !/\b(?:list|checklist)$/.test(listKey(m[1])) ? null : R(simple ? listOff : "Which list? Say something like “clear checked on groceries”.");
+      if (simple) return R(listOff);
+      return R("", { list: { op: "clear", id: l.id, name: l.name }, memo: { topic: "list", lid: l.id, lname: l.name } });
+    }
+    // Remove: "remove eggs from groceries", "take the milk off the list".
+    m = /^(?:remove|delete|take|scratch|drop|erase|cross out)\s+(.+?)\s+(?:off(?: of)?|from|out of)\s+(?:the |my |our )?(.+?)\W*$/i.exec(o);
+    if (m) {
+      const k = listKey(m[2]), l = listFind(ctx, m[2]) || (/^(?:list|checklist)$/.test(k) ? listNow(ctx) : null);
+      if (!l) return null;
+      if (simple) return R(listOff);
+      const names = listItemsIn(m[1]), found = names.map((n) => listItemFind(l, n)).filter(Boolean);
+      if (!found.length) return R(`I don't see ${listSay(names.map((n) => `“${esc(n)}”`))} on <b>${esc(l.name)}</b>.`, { memo: { topic: "list", lid: l.id, lname: l.name } });
+      return R("", { list: { op: "remove", id: l.id, name: l.name, ids: found.map((x) => x.id), miss: names.filter((n) => !listItemFind(l, n)) }, memo: { topic: "list", lid: l.id, lname: l.name } });
+    }
+    // Simple mode: anything else that's plainly about a list.
+    if (simple && listy && /\b(?:add|put|check|cross|show|what|my|the)\b/.test(lo) && !NOT.test(lo)) return R(listOff);
+    return null;
+  }
   function inner(t, ctx) {
     ctx.memo = ctx.memo || {};
     const memo = ctx.memo;
@@ -4308,6 +4544,8 @@
     }
     // Teaching Timely, and what it learned ("when I say X I mean Y", "what have you learned?").
     { const tc = teaching(ctx, t); if (tc) return tc; }
+    // 12.21: lists, gift lists and the 52-week challenge (before Simple mode's words: "put simple syrup on the list").
+    { const lt = listAsk(t, ctx); if (lt) return lt; }
     // 12.17: Simple mode on or off (either mode), and what Simple mode answers its own way.
     { const sm = simpleMode(t, ctx); if (sm) return sm; }
     // 12.18: Savings on or off.

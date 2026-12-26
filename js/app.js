@@ -25,6 +25,7 @@
     chat: '<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-8.5L6 19.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/><path class="a" d="M8 9.5h8M8 12.5h5"/>',
     react: '<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-8.5L6 19.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/><path class="a" d="M12 13.6c-2.2-1.4-3.4-2.7-3.4-4.1a1.7 1.7 0 0 1 3.4-.5 1.7 1.7 0 0 1 3.4.5c0 1.4-1.2 2.7-3.4 4.1z"/>',
     plus: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path class="a" d="M12 8v8M8 12h8"/>',
+    xm: '<path d="M7 7l10 10M17 7 7 17"/>',
     leave: '<path d="M13.5 4.5H7.5A1.5 1.5 0 0 0 6 6v12a1.5 1.5 0 0 0 1.5 1.5h6"/><path class="a" d="M10.5 12h9.5M16.5 8.5 20 12l-3.5 3.5"/>',
     hourglass: '<path d="M7 3.5h10M7 20.5h10"/><path d="M8 3.5c0 4 4 5 4 8.5s-4 4.5-4 8.5M16 3.5c0 4-4 5-4 8.5s4 4.5 4 8.5"/><path class="a" d="M10 18.5h4"/>',
     coins: '<ellipse cx="9.5" cy="7" rx="5.5" ry="2.5"/><path d="M4 7v4c0 1.4 2.5 2.5 5.5 2.5S15 12.4 15 11V7"/><path class="a" d="M9.5 15.5V17c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4c0-1.4-2.5-2.5-5.5-2.5"/>',
@@ -40,6 +41,7 @@
     swap: '<path d="M4 8.5h13.5M14 5l3.5 3.5L14 12"/><path class="a" d="M20 15.5H6.5M10 12l-3.5 3.5L10 19"/>',
     ticket: '<path d="M3.5 8.5v-2A1.5 1.5 0 0 1 5 5h14a1.5 1.5 0 0 1 1.5 1.5v2a2.5 2.5 0 0 0 0 5v2A1.5 1.5 0 0 1 19 17H5a1.5 1.5 0 0 1-1.5-1.5v-2a2.5 2.5 0 0 0 0-5z"/><path class="a" d="M14 7v1.5M14 10.5v1.5M14 14v1.5"/>',
     wrench: '<path d="M15 4.5a4.5 4.5 0 0 0-4.3 5.8l-6.2 6.2a2 2 0 0 0 2.9 2.9l6.2-6.2A4.5 4.5 0 0 0 19.5 9l-2.7 2.7-2.9-.6-.6-2.9z"/><circle class="a dot" cx="6" cy="18" r=".9"/>',
+    clist: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M11 8.6h5.5M11 12.6h5.5M11 16.6h3.5"/><path class="a" d="M7 8.5l.9.9 1.7-1.8M7 12.5l.9.9 1.7-1.8"/>',
     list: '<path d="M9 6.5h11M9 12h11M9 17.5h7"/><g class="a dot"><circle cx="4.8" cy="6.5" r="1.2"/><circle cx="4.8" cy="12" r="1.2"/><circle cx="4.8" cy="17.5" r="1.2"/></g>',
     bot: '<rect x="4.5" y="7" width="15" height="12.5" rx="4"/><path d="M12 7V4.3"/><circle class="a dot" cx="12" cy="3.6" r="1.3"/><g class="dot"><circle cx="9.4" cy="12.6" r="1.1"/><circle cx="14.6" cy="12.6" r="1.1"/></g><path d="M9.8 15.8q2.2 1.5 4.4 0"/>',
     chart: '<path d="M4 20.5h16"/><path d="M6.5 20.5V13M11 20.5V8.5"/><path class="a" d="M15.5 20.5v-9M20 20.5V5"/>',
@@ -356,7 +358,9 @@
   const LOOK_DEFAULTS = { theme: "", darkAs: "dark", accent: "blue", custom: "", bg: "plain", cards: "rounded", text: "m", compact: false, motion: "full",
     fab: { side: "right", size: "m", show: "scroll", ring: true }, font: "system", greet: "hi", headPic: false, sound: false, haptic: "moments" };
   // The tab bar's buttons, in the order they come. Today and More can't be hidden (More holds the settings).
-  const TAB_LIST = [["today", "Today"], ["time", "Time"], ["cal", "Calendar"], ["pay", "Pay"], ["bills", "Bills"], ["more", "More"]];
+  const TAB_LIST = [["today", "Today"], ["time", "Time"], ["cal", "Calendar"], ["pay", "Pay"], ["bills", "Bills"], ["lists", "Lists"], ["more", "More"]];
+  // 12.21: tabs that start hidden, until you (or the Admin) turn them on. S.tabs.on lists the ones turned on.
+  const TAB_OFF = ["lists"];
   const BAL_COLORS = { upt: ["UPT", "#f59e0b"], flex: ["Flexible", "#2dd4bf"], std: ["Standard", "#a78bfa"] };
   const ACCENTS = { blue: "#3b82f6", indigo: "#6366f1", purple: "#8b5cf6", pink: "#ec4899", red: "#ef4444", orange: "#f97316",
     gold: "#eab308", green: "#10b981", teal: "#14b8a6", sky: "#0ea5e9", mono: "" };
@@ -1679,7 +1683,7 @@
     const p = g ? T.goalPlan(g, S, t) : null;
     const streak = sk && sk.months ? `<span class="td-streak">${ico("flame")}<span><b>${sk.months}</b><small>month${sk.months === 1 ? "" : "s"} on time</small></span></span>` : "";
     if (!g) return `<button type="button" class="card td-card td-goal" data-td="goals" data-go="goals"><span class="td-goal-main"><span class="td-label">${ico("flame")} On-time streak</span><b>${sk.months} month${sk.months === 1 ? "" : "s"} in a row</b><small>Every bill paid on time. Start a savings goal in Bills → Goals.</small></span></button>`;
-    return `<button type="button" class="card td-card td-goal" data-td="goals" data-go="goals">${jarSvg(p.pct, goalColor(g), "sm")}<span class="td-goal-main"><span class="td-label">${ico("jar")} ${esc(g.name || "Savings")}</span><b>${M(p.saved)}</b><small>${p.done ? "This jar is full! 🎉" : `of ${M(p.target)} · ${Math.round(p.pct * 100)}%${p.per ? ` · ${M(p.per)} a payday` : ""}`}</small></span>${streak}</button>`;
+    return `<button type="button" class="card td-card td-goal" data-td="goals" data-go="goals">${jarSvg(p.pct, goalColor(g), "sm")}<span class="td-goal-main"><span class="td-label">${ico("jar")} ${esc(g.name || "Savings")}</span><b>${M(p.saved)}</b><small>${p.done ? "This jar is full! 🎉" : `of ${M(p.target)} · ${Math.round(p.pct * 100)}%${chOn(g) ? ` · ${esc(chLine(g, t, true))}` : p.per ? ` · ${M(p.per)} a payday` : ""}`}</small></span>${streak}</button>`;
   }
   // Payday: coins fall once (the first time you open the app that day) and the helper says so.
   function paydayFx(t) {
@@ -2935,6 +2939,90 @@
   const JAR_COLORS = ["#10b981", "#3b82f6", "#f472b6", "#f59e0b", "#a78bfa", "#14b8a6", "#ef4444"];
   const goalsAll = () => (Array.isArray(S.goals) ? S.goals : []).filter((g) => g && g.id);
   const goalColor = (g) => (TB.okHex(g.color) ? g.color : JAR_COLORS[0]);
+  /* 12.21: the 52-week savings challenge, in a jar of its own: $1 the first week, $2 the next, up to $52 in week 52
+     ($1,378 in all). g.ch = { start: "YYYY-MM-DD", weeks: [the week numbers saved] }. The weeks can be saved in any
+     order; g.saved is still the jar's total, so badges, Today and Timely work the same. It's never shared. */
+  const CH_WEEKS = 52, CH_TOTAL = 1378;
+  const chOn = (g) => !!(g && g.ch && typeof g.ch === "object" && /^\d{4}-\d{2}-\d{2}$/.test(g.ch.start || ""));
+  const chWeeks = (g) => (Array.isArray(g.ch.weeks) ? g.ch.weeks : []).filter((n, i, a) => n >= 1 && n <= CH_WEEKS && n === Math.floor(n) && a.indexOf(n) === i);
+  // Where it stands on day t: the week it's in (0 before it starts), the weeks saved, the next one to save.
+  function chState(g, t) {
+    const start = T.dnum(g.ch.start), done = chWeeks(g).sort((a, b) => a - b), n = done.length;
+    const week = t < start ? 0 : Math.min(CH_WEEKS, Math.floor((t - start) / 7) + 1);
+    const next = Array.from({ length: CH_WEEKS }, (_, i) => i + 1).find((x) => done.indexOf(x) < 0) || null;
+    // On track: every week before this one saved (this week's can still go in this week).
+    return { week, done, n, next, all: n >= CH_WEEKS, over: t - start >= CH_WEEKS * 7, behind: Math.max(0, week - 1 - n), ahead: Math.max(0, n - week) };
+  }
+  // A few words on how it's going, like "Week 9 of 52 · on track".
+  function chLine(g, t, short) {
+    const s = chState(g, t);
+    if (s.all) return short ? "all 52 weeks saved" : "All 52 weeks are saved. You did it!";
+    if (!s.week) return `Starts ${T.fmtDate(T.dnum(g.ch.start), { noWeekday: true })}`;
+    const left = CH_WEEKS - s.n, how = s.over ? `${plural(left, "week")} left to save` : s.ahead ? `${plural(s.ahead, "week")} ahead` : s.behind ? `${plural(s.behind, "week")} behind`
+      : s.n === s.week ? "on track" : short ? "on track" : "on track: save one more this week";
+    return short ? `week ${s.week}, ${how}` : `${s.over ? "The 52 weeks are up" : `Week ${s.week} of ${CH_WEEKS}`} · ${how}`;
+  }
+  // Save week n (or take it back out). Returns the log line it wrote, or null.
+  function chSave(g, n) {
+    const w = chWeeks(g); if (w.indexOf(n) >= 0) return null;
+    const x = { at: Date.now(), amt: n, wk: n };
+    g.ch.weeks = w.concat([n]).sort((a, b) => a - b);
+    g.saved = Math.round(((+g.saved || 0) + n) * 100) / 100;
+    g.log = (g.log || []).concat([x]).slice(-60);
+    g.updated = Date.now();
+    changed(); badgeCheckSoon();
+    return x;
+  }
+  // undo: the line chSave wrote, to take out again as if it never went in.
+  function chUnsave(g, n, undo) {
+    const w = chWeeks(g); if (w.indexOf(n) < 0) return false;
+    g.ch.weeks = w.filter((x) => x !== n);
+    g.saved = Math.max(0, Math.round(((+g.saved || 0) - n) * 100) / 100);
+    g.log = undo ? (g.log || []).filter((x) => x !== undo && !(x.at === undo.at && x.wk === n)) : (g.log || []).concat([{ at: Date.now(), amt: -n, wk: n }]).slice(-60);
+    g.updated = Date.now();
+    changed();
+    return true;
+  }
+  // Start a challenge jar today.
+  function chMake(quiet) {
+    S.goals = goalsAll();
+    const nth = S.goals.filter(chOn).length;
+    const g = { id: "g" + Date.now().toString(36), name: nth ? `52-week challenge ${nth + 1}` : "52-week challenge", target: CH_TOTAL, saved: 0, by: "", color: "#f59e0b",
+      made: Date.now(), updated: Date.now(), log: [], ch: { start: T.dstr(today()), weeks: [] } };
+    S.goals.push(g);
+    changed(); badgeCheckSoon();
+    if (quiet === true) return g;
+    closeModal();
+    if (!simpleOn() && (U.tab !== "bills" || U.billsSub !== "goals")) showTab("bills", null, "goals");
+    toast("52-week challenge started. Put away $1 this week, $2 next week, and so on.");
+    setTimeout(() => goalSheet(g.id), 350);
+    return g;
+  }
+  // 12.21: Timely saves a week ("save this week", or the button in its answer). Saying "undo" takes it back out.
+  function chTimely(x) {
+    const g = goalsAll().find((y) => y.id === (x && x.id));
+    if (!g || !chOn(g)) return "That challenge isn't there anymore.";
+    const n = +x.n, s = chState(g, today());
+    if (!(n >= 1 && n <= CH_WEEKS)) return "Pick a week from 1 to 52.";
+    if (chWeeks(g).indexOf(n) >= 0) return `Week ${n} is already saved.${s.next ? ` The next one is week ${s.next}: $${s.next}.` : ""}`;
+    const before = T.goalPlan(g, S, today()), line = chSave(g, n);
+    if (!line) return "Sorry, I couldn't save that week.";
+    sfx("coin"); buzz(10);
+    undoNote({ kind: "chsave", gid: g.id, n, lat: line.at, name: g.name });
+    const s2 = chState(g, today());
+    if (!before.done && T.goalPlan(g, S, today()).done) { sfx("party"); return `🎉 Week ${n} is in, and that's all 52 weeks: ${M(CH_TOTAL)} saved!`; }
+    return `💰 Saved week ${n}: $${n} in <b>${esc(g.name)}</b>. That's ${M(+g.saved || 0)} so far.${s2.next ? ` Next up: week ${s2.next}, $${s2.next}.` : ""}`;
+  }
+  // Simple mode's Add money on a challenge jar: the next week goes in, with Undo.
+  function chSaveNext(id) {
+    const g = goalsAll().find((x) => x.id === id); if (!g || !chOn(g)) return;
+    const s = chState(g, today());
+    if (!s.next) { toast("Every week is saved. You did it!"); return; }
+    const before = T.goalPlan(g, S, today()), n = s.next, x = chSave(g, n); if (!x) return;
+    sfx("coin"); buzz(10);
+    if (!before.done && T.goalPlan(g, S, today()).done) { toast(`🎉 You finished the 52-week challenge: ${M(CH_TOTAL)} saved!`); sfx("party"); return; }
+    undoBar(`Saved week ${n}: $${n} in ${g.name || "the challenge"}.`, () => { const g1 = goalsAll().find((y) => y.id === id); if (g1) chUnsave(g1, n, x); });
+  }
   const JAR_TOP = 32, JAR_BOT = 113;
   const jarLevel = (pct) => (JAR_BOT - (JAR_BOT - JAR_TOP) * Math.max(0, Math.min(1, pct))).toFixed(1);
   let jarN = 0;
@@ -3027,7 +3115,7 @@
   }
   function jarCard(g) {
     const M = MB, p = T.goalPlan(g, S, today());
-    return `<button type="button" class="jar-card${p.done ? " done" : ""}${g.shared ? " shared" : ""}" data-goal="${esc(g.id)}"${g.shared ? ` aria-label="${esc(g.name || "Savings")}, shared with ${esc(jarWith(g, true))}"` : ""}>${g.shared ? `<span class="jar-sh" aria-hidden="true">${ico("users")}</span>` : ""}${jarSvg(p.pct, goalColor(g))}<b>${esc(g.name || "Savings")}</b><small>${M(p.saved)} of ${M(p.target)} · ${Math.round(p.pct * 100)}%</small>${p.done ? '<span class="jar-tag good">Reached!</span>' : p.per ? `<span class="jar-tag">${M(p.per)} each payday</span>` : p.late ? '<span class="jar-tag late">Past its date</span>' : ""}</button>`;
+    return `<button type="button" class="jar-card${p.done ? " done" : ""}${g.shared ? " shared" : ""}" data-goal="${esc(g.id)}"${g.shared ? ` aria-label="${esc(g.name || "Savings")}, shared with ${esc(jarWith(g, true))}"` : ""}>${g.shared ? `<span class="jar-sh" aria-hidden="true">${ico("users")}</span>` : ""}${jarSvg(p.pct, goalColor(g))}<b>${esc(g.name || "Savings")}</b><small>${M(p.saved)} of ${M(p.target)} · ${Math.round(p.pct * 100)}%</small>${p.done ? '<span class="jar-tag good">Reached!</span>' : chOn(g) ? `<span class="jar-tag${chState(g, today()).behind ? " late" : ""}">${esc(chLine(g, today(), true))}</span>` : p.per ? `<span class="jar-tag">${M(p.per)} each payday</span>` : p.late ? '<span class="jar-tag late">Past its date</span>' : ""}</button>`;
   }
   function streakHtml(sk) {
     const word = { ok: "every bill on time", late: "a bill was late or missed", open: "still going", none: "no bills" };
@@ -3044,7 +3132,7 @@
     const el = $("goalsBody"); if (!el) return;
     const gl = goalsAll();
     const jars = gl.length ? `<div class="jar-grid">${gl.map(jarCard).join("")}<button type="button" class="jar-card add" data-gnew>${ico("plus")}<b>New goal</b></button></div>`
-      : `<div class="goal-empty">${jarSvg(0.4, JAR_COLORS[0], "demo")}<p>Save for something: a trip, a new phone, a cushion for slow weeks. Add money as you go and watch the jar fill up.</p><button type="button" class="btn" data-gnew>+ Start a savings goal</button></div>`;
+      : `<div class="goal-empty">${jarSvg(0.4, JAR_COLORS[0], "demo")}<p>Save for something: a trip, a new phone, a cushion for slow weeks. Add money as you go and watch the jar fill up.</p><button type="button" class="btn" data-gnew>+ Start a savings goal</button><button type="button" class="btn ghost" data-chstart>${ico("calendar", "mi-ic")} 52-week challenge</button></div>`;
     let sk = null; try { sk = streakInfo(); } catch (_) { sk = null; }
     // 12.18: the cards in your Edit Bills order, without the hidden ones. With Savings off, no savings badges either.
     const bl = savingsOn() ? BADGES : BADGES.filter((b) => SAVE_BADGES.indexOf(b.id) < 0), got = bl.filter((b) => (S.badges || {})[b.id]).length;
@@ -3074,6 +3162,9 @@
     const info = () => {
       fresh();
       const p = T.goalPlan(g, S, today());
+      if (chOn(g)) return `<div class="goal-num"><b data-odo="goal">${M(p.saved)}</b><span>of ${M(p.target)}</span></div>
+        <div class="meter goal-meter" aria-hidden="true"><i style="width:${(p.pct * 100).toFixed(1)}%;background:${goalColor(g)}"></i></div>
+        <p class="small goal-tip${chState(g, today()).behind ? " ch-behind" : ""}">${p.done ? ico("fireworks", "mi-ic") + " " : ""}${esc(chLine(g, today()))}</p>`;
       return `<div class="goal-num"><b data-odo="goal">${M(p.saved)}</b><span>of ${M(p.target)}${p.by != null ? ` by ${esc(T.fmtDate(p.by, { noWeekday: true, year: true }))}` : ""}</span></div>
         <div class="meter goal-meter" aria-hidden="true"><i style="width:${(p.pct * 100).toFixed(1)}%;background:${goalColor(g)}"></i></div>
         <p class="small goal-tip">${p.done ? ico("fireworks", "mi-ic") + " You did it! This jar is full." : p.per ? `Put away <b>${M(p.per)}</b> each payday (${p.checks} payday${p.checks === 1 ? "" : "s"} left) to get there by ${esc(T.fmtDate(p.by, { noWeekday: true }))}.` : p.late ? `The date passed with ${M(p.left)} to go. Pick a new date in Edit.` : `${M(p.left)} to go.`}</p>`;
@@ -3082,18 +3173,30 @@
     const logHtml = () => {
       fresh();
       const log = (g.log || []).slice(-5).reverse();
-      return log.length ? `<ul class="goal-log">${log.map((x) => `<li><span>${x.amt >= 0 ? "Added" : "Took out"} <b>${M(Math.abs(x.amt))}</b>${who(x)}</span><small>${esc(new Date(x.at).toLocaleDateString([], { month: "short", day: "numeric" }))}</small></li>`).join("")}</ul>` : "";
+      return log.length ? `<ul class="goal-log">${log.map((x) => `<li><span>${x.wk ? (x.amt >= 0 ? `Week ${x.wk}` : `Took out week ${x.wk}`) : x.amt >= 0 ? "Added" : "Took out"} <b>${M(Math.abs(x.amt))}</b>${who(x)}</span><small>${esc(new Date(x.at).toLocaleDateString([], { month: "short", day: "numeric" }))}</small></li>`).join("")}</ul>` : "";
     };
     const p0 = T.goalPlan(g, S, today());
     // 12.13: more than one jar: swipe the jar left or right (or tap the arrows or dots) for the next one.
     const nav = all.length > 1 ? `<div class="jar-nav"><button type="button" class="jar-arw" data-jstep="-1" aria-label="Last jar: ${esc(all[(at - 1 + all.length) % all.length].name || "Savings")}">‹</button>
         <div class="jar-dots" role="group" aria-label="Your jars">${all.map((x, i) => `<button type="button" class="jar-dot${i === at ? " on" : ""}" data-jgo="${esc(x.id)}" aria-label="${esc(x.name || "Savings")}"${i === at ? ' aria-current="true"' : ""}></button>`).join("")}</div>
         <button type="button" class="jar-arw" data-jstep="1" aria-label="Next jar: ${esc(all[(at + 1) % all.length].name || "Savings")}">›</button></div>` : "";
-    const shLine = g.shared ? `<p class="small jar-shline">${ico("users", "mi-ic")} Shared with <b>${esc(jarWith(g, true))}</b>. Everyone on it can add money or take some out.</p>`
+    // 12.21: the challenge: the next week's button and all 52 weeks (tap one when you put its amount away).
+    const chHtml = () => {
+      fresh();
+      const s = chState(g, today());
+      const grid = Array.from({ length: CH_WEEKS }, (_, i) => i + 1).map((n) => {
+        const on = s.done.indexOf(n) >= 0;
+        return `<button type="button" class="ch-w${on ? " on" : ""}${n === s.week ? " now" : ""}" data-chw="${n}" aria-pressed="${on}" aria-label="Week ${n}: $${n}${on ? ", saved" : ""}${n === s.week ? ", this week" : ""}">${n}</button>`;
+      }).join("");
+      return `${s.next ? `<button type="button" class="btn ch-next" data-chnext="${s.next}">${ico("coins", "mi-ic")} Save week ${s.next} · $${s.next}</button>` : ""}
+        <div class="ch-grid" role="group" aria-label="The 52 weeks">${grid}</div>
+        <p class="muted small ch-note">Week 1 is $1, week 2 is $2, up to $52 in week 52: ${M(CH_TOTAL)} in a year. Tap a week when you put its amount away, in any order.</p>`;
+    };
+    const shLine = chOn(g) ? "" : g.shared ? `<p class="small jar-shline">${ico("users", "mi-ic")} Shared with <b>${esc(jarWith(g, true))}</b>. Everyone on it can add money or take some out.</p>`
       : sbOk() ? `<p class="small jar-shline"><button type="button" class="link-btn" data-jshare="1">${ico("users", "mi-ic")} Share this jar</button> <span class="muted">· save up together, like for a trip</span></p>` : "";
     openModal(g.name || "Savings goal", `<div class="goal-sheet"><div class="goal-swipe${dir && !noFx() ? (dir > 0 ? " m-in-r" : " m-in-l") : ""}"><div class="goal-jar">${jarSvg(p0.pct, goalColor(g), "lg")}</div><div id="goalInfo">${info()}</div></div>${nav}${shLine}
-      <div class="chips goal-quick">${[5, 10, 20, 50, 100].map((v) => `<button type="button" class="chip" data-gadd="${v}">+$${v}</button>`).join("")}</div>
-      <div class="goal-amt"><input type="number" id="goalAmt" min="0" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount" /><button type="button" class="btn small" data-gact="add">Add</button><button type="button" class="btn small ghost" data-gact="take">Take out</button></div><div id="goalLog">${logHtml()}</div></div>`,
+      ${chOn(g) ? `<div id="chBox" class="ch-box">${chHtml()}</div>` : `<div class="chips goal-quick">${[5, 10, 20, 50, 100].map((v) => `<button type="button" class="chip" data-gadd="${v}">+$${v}</button>`).join("")}</div>
+      <div class="goal-amt"><input type="number" id="goalAmt" min="0" step="0.01" inputmode="decimal" placeholder="Amount ($)" aria-label="Amount" /><button type="button" class="btn small" data-gact="add">Add</button><button type="button" class="btn small ghost" data-gact="take">Take out</button></div>`}<div id="goalLog">${logHtml()}</div></div>`,
       [{ label: "Done", act: closeModal }, { label: "Edit goal", cls: "ghost", act: () => goalEdit(g.id) }], () => { jarOpen = null; renderGoals(); if (U.tab === "today") renderToday(); });
     const box = qs("#modalBody .goal-sheet");
     const step = (d) => { const n = goalsAll(); if (n.length < 2) return; const i = n.findIndex((x) => x.id === g.id); goalSheet(n[(i + d + n.length) % n.length].id, d); };
@@ -3104,7 +3207,18 @@
       if (fill) { fill.classList.toggle("empty", !(p.pct > 0)); fill.style.transform = `translateY(${jarLevel(p.pct)}px)`; }
       if ($("goalInfo")) withOdo($("goalInfo"), () => { $("goalInfo").innerHTML = info(); });
       if ($("goalLog")) $("goalLog").innerHTML = logHtml();
+      if ($("chBox")) $("chBox").innerHTML = chHtml();
       if ($("modalTitle")) $("modalTitle").textContent = g.name || "Savings goal";
+    };
+    // A challenge week in or out (out asks first): the jar fills like Add money.
+    const chMove = (n, add) => {
+      fresh();
+      const before = T.goalPlan(g, S, today());
+      if (!add && !window.confirm(`Take week ${n} ($${n}) back out of the jar?`)) return;
+      if (!(add ? chSave(g, n) : chUnsave(g, n))) return;
+      box._redraw();
+      if (add) { coinsInto(qs("#modalBody .goal-jar")); sfx("coin"); buzz(10); }
+      if (!before.done && T.goalPlan(g, S, today()).done) setTimeout(() => { celebrate(qs("#modalBody .goal-jar"), true); sfx("party"); flashMood("excited", 3500); toast(`🎉 You finished the 52-week challenge: ${M(CH_TOTAL)} saved!`); }, 650);
     };
     const move = (amt) => {
       fresh();
@@ -3130,6 +3244,10 @@
       badgeCheckSoon();
     };
     box.addEventListener("click", (e) => {
+      const cn = e.target.closest("[data-chnext]");
+      if (cn) { chMove(+cn.dataset.chnext, true); return; }
+      const cw = e.target.closest("[data-chw]");
+      if (cw) { const n = +cw.dataset.chw; chMove(n, chWeeks(g).indexOf(n) < 0); return; }
       const q = e.target.closest("[data-gadd]");
       if (q) { move(+q.dataset.gadd); return; }
       const js = e.target.closest("[data-jstep]");
@@ -3140,7 +3258,7 @@
       const a = e.target.closest("[data-gact]");
       if (a) { const v = +$("goalAmt").value || 0; if (!(v > 0)) { toast("Enter an amount first."); $("goalAmt").focus(); return; } move(a.dataset.gact === "take" ? -v : v); }
     });
-    $("goalAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const v = +e.target.value || 0; if (v > 0) move(v); } });
+    if ($("goalAmt")) $("goalAmt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const v = +e.target.value || 0; if (v > 0) move(v); } });
     // The arrow keys go to the next or last jar too (not while typing an amount).
     box.addEventListener("keydown", (e) => { if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); } });
   }
@@ -3190,7 +3308,7 @@
     const g0 = id ? goalsAll().find((x) => x.id === id) : null;
     const g = Object.assign({ name: "", target: "", saved: "", by: "", color: JAR_COLORS[goalsAll().length % JAR_COLORS.length] }, g0 || {});
     let color = goalColor(g);
-    const sh = !!(g0 && g0.shared);
+    const sh = !!(g0 && g0.shared), chg = !!(g0 && chOn(g0));
     let orig = sh ? jarFields(g0) : null; // what the form started from: after a clash, what you changed goes on top of the newest copy
     const keep = async () => {
       // The goal as it is now (syncing can swap in a newer copy while this is open).
@@ -3245,10 +3363,12 @@
     };
     openModal(g0 ? "Edit goal" : "New savings goal", `<div class="goal-form">
       <label class="field"><span>What are you saving for?</span><input id="goalName" type="text" maxlength="30" placeholder="Like: Trip, new phone, emergency fund" value="${esc(g.name)}" /></label>
-      <div class="grid2"><label class="field"><span>Goal ($)</span><input id="goalTarget" type="number" min="1" step="1" inputmode="decimal" placeholder="1000" value="${esc(g.target)}" /></label>
+      ${chg ? `<input type="hidden" id="goalTarget" value="${CH_TOTAL}" /><input type="hidden" id="goalSaved" value="${esc(g.saved)}" /><input type="hidden" id="goalBy" value="" />
+        <p class="muted small">${ico("calendar", "mi-ic")} A 52-week challenge, started ${esc(T.fmtDate(T.dnum(g0.ch.start), { noWeekday: true, year: true }))}: $1 in week 1, up to $52 in week 52, ${M(CH_TOTAL)} in all.</p>` : `<div class="grid2"><label class="field"><span>Goal ($)</span><input id="goalTarget" type="number" min="1" step="1" inputmode="decimal" placeholder="1000" value="${esc(g.target)}" /></label>
       ${sh ? `<div class="field"><span>In the jar now</span><b class="goal-now">${M(+g.saved || 0)}</b><small class="muted">Add money or take some out on the jar.</small></div>` : `<label class="field"><span>${g0 ? "In the jar now ($)" : "Already saved ($)"}</span><input id="goalSaved" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${g0 ? esc(g.saved) : ""}" /></label>`}</div>
       ${sh ? `<p class="muted small">${ico("users", "mi-ic")} Shared with <b>${esc(jarWith(g0, true))}</b>: they see your changes.</p>` : ""}
-      <label class="field"><span>By when? <span class="muted small">(optional: shows how much to put away each payday)</span></span><input id="goalBy" type="date" value="${esc(g.by || "")}" /></label>
+      <label class="field"><span>By when? <span class="muted small">(optional: shows how much to put away each payday)</span></span><input id="goalBy" type="date" value="${esc(g.by || "")}" /></label>`}
+      ${g0 ? "" : `<div class="ch-start"><button type="button" class="btn ghost small" data-chstart>${ico("calendar", "mi-ic")} Or start the 52-week challenge</button><p class="muted small">Put away $1 the first week, $2 the next, up to $52 in week 52: ${M(CH_TOTAL)} in a year.</p></div>`}
       <p class="q">Jar color</p><div class="swatches" id="goalColors">${JAR_COLORS.map((c) => `<button type="button" class="sw${c === color ? " on" : ""}" data-gcolor="${c}" style="--c:${c}" aria-label="Jar color" aria-pressed="${c === color}"></button>`).join("")}</div>
       <p class="wiz-err hidden" id="goalErr"></p></div>`,
       [{ label: g0 ? "Save" : "Make goal", act: keep }].concat(g0 ? [{ label: sh ? "Remove…" : "Delete", cls: "ghost danger", act: del }] : [], [{ label: "Cancel", cls: "ghost", act: closeModal }]));
@@ -3257,6 +3377,7 @@
       color = b.dataset.gcolor;
       qsa("#goalColors .sw").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
     });
+    const cs = qs("#modalBody [data-chstart]"); if (cs) cs.addEventListener("click", () => chMake());
     if (!g0) setTimeout(() => { if ($("goalName")) $("goalName").focus(); }, 60);
   }
   function badgeModal(id) {
@@ -3268,6 +3389,7 @@
   function wireGoals() {
     $("goalsBody").addEventListener("click", (e) => {
       if (e.target.closest("[data-gnew]")) { goalEdit(null); return; }
+      if (e.target.closest("[data-chstart]")) { chMake(); return; }
       const g = e.target.closest("[data-goal]");
       if (g) { goalSheet(g.dataset.goal); return; }
       const b = e.target.closest("[data-badge]");
@@ -4328,6 +4450,13 @@
   }
   // Takes one change back if it still can. Returns what Timely says, or null when it changed since.
   function undoData(e) {
+    if (/^l(?:make|add|check|rm)$/.test(e.kind)) return clUndo(e);
+    if (e.kind === "chsave") {
+      const g = goalsAll().find((y) => y.id === e.gid);
+      if (!g || !chOn(g) || chWeeks(g).indexOf(e.n) < 0) return null;
+      chUnsave(g, e.n, { at: e.lat, wk: e.n });
+      return `Took week ${e.n} ($${e.n}) back out of ${g.name || "the challenge"}.`;
+    }
     const paidOn = (key, k) => ((S.billsPaid || {})[key] || []).indexOf(k) >= 0;
     const bill = (id) => (S.bills || []).find((x) => x.id === id);
     const nm = e.name || "The bill", near = (a, b) => Math.abs((+a || 0) - (+b || 0)) < 0.005;
@@ -4501,7 +4630,7 @@
     const ious = sbOk() ? iouOpen() : [];
     const iouH = ious.length ? `<div class="card s-card"><h2>Borrowed Funds</h2>${ious.map((x) => `<div class="s-row s-iou"><div class="s-fg"><span class="s-main"><span class="s-nm">${iouLine(x)}</span>${x.note ? `<span class="s-sub">${esc(x.note)}</span>` : ""}</span><span class="s-amt">${M(x.amount)}</span><button type="button" class="s-pay" data-siou="${esc(x.id)}">Paid back</button></div></div>`).join("")}</div>` : "";
     const jars = savingsOn() ? goalsAll().filter((g) => !g.shared) : [];
-    const jarH = jars.length ? `<div class="card s-card"><h2>Savings</h2>${jars.map((g) => { const gp = T.goalPlan(g, S, t); return `<div class="s-row s-jar"><div class="s-fg"><span class="s-main"><span class="s-nm">${esc(g.name || "Savings")}</span><span class="s-sub">${M(gp.saved)}${gp.target > 0 ? ` of ${M(gp.target)}` : ""}${gp.done ? " · Done ✓" : ""}</span></span><button type="button" class="s-pay" data-sjar="${esc(g.id)}">Add money</button></div></div>`; }).join("")}</div>` : "";
+    const jarH = jars.length ? `<div class="card s-card"><h2>Savings</h2>${jars.map((g) => { const gp = T.goalPlan(g, S, t); return `<div class="s-row s-jar"><div class="s-fg"><span class="s-main"><span class="s-nm">${esc(g.name || "Savings")}</span><span class="s-sub">${M(gp.saved)}${gp.target > 0 ? ` of ${M(gp.target)}` : ""}${gp.done ? " · Done ✓" : chOn(g) ? ` · Week ${Math.max(1, chState(g, t).week)}` : ""}</span></span>${chOn(g) ? (chState(g, t).next ? `<button type="button" class="s-pay" data-sch="${esc(g.id)}">Add $${chState(g, t).next}</button>` : "") : `<button type="button" class="s-pay" data-sjar="${esc(g.id)}">Add money</button>`}</div></div>`; }).join("")}</div>` : "";
     // 12.18: the cards in your Edit Bills order. Due this week sits inside the bills card when it comes right before it.
     const ord = blOrder().filter((id) => ["tops", "bills", "iou", "savings"].indexOf(id) >= 0 && !blHidden(id)), topIn = ord[ord.indexOf("bills") - 1] === "tops";
     const pieces = {
@@ -4597,7 +4726,7 @@
   function wireNoDoubleTap() {
     const last = new WeakMap();
     document.addEventListener("click", (e) => {
-      const el = e.target && e.target.closest && e.target.closest(".btn, .s-pay, .t-paid, .td-check, [data-spaid], [data-tpaid], [data-siou], [data-sjar]");
+      const el = e.target && e.target.closest && e.target.closest(".btn, .s-pay, .t-paid, .td-check, [data-spaid], [data-tpaid], [data-siou], [data-sjar], [data-sch]");
       if (!el || el.closest(".seg, .s-sizes, .dur, .chips")) return;
       const now = Date.now(), t = last.get(el);
       if (t && now - t < 600) { e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -4613,6 +4742,7 @@
       if (e.target.closest("[data-sadd]")) { simpleBillEdit(null); return; }
       if (e.target.closest("[data-trash]")) { trashModal(); return; }
       const io = e.target.closest("[data-siou]"); if (io) { const x = iouOpen().find((y) => y.id === io.dataset.siou); if (x) iouPayModal(x); return; }
+      const sc = e.target.closest("[data-sch]"); if (sc) { chSaveNext(sc.dataset.sch); return; }
       const jr = e.target.closest("[data-sjar]"); if (jr) { goalSheet(jr.dataset.sjar); return; }
     });
     box.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("[data-paidgrp]")) { U.paidOpen = e.target.open; write(KEY_U, U); } }, true);
@@ -5582,6 +5712,15 @@
       else Promise.race([jarSync().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(go);
       return;
     }
+    // 12.21: a shared list: open it (get the newest lists first if it isn't here yet, like one just shared with you).
+    if (ref.startsWith("l:")) {
+      closeChat();
+      const id = ref.slice(2).replace(/[^A-Za-z0-9]/g, ""), find = () => clAll().find((l) => l.shared && l.shared.id === id);
+      const go = () => { const l = find(); if (l) clOpen(l.id); else toast("That list isn't shared with you anymore."); };
+      if (find() || !sbOk()) setTimeout(go, 60);
+      else Promise.race([clSync().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(go);
+      return;
+    }
     // Borrowed Funds: show the entry (get the newest list first if it isn't here yet, like one just shared with you).
     if (ref.startsWith("i:")) {
       closeChat(); showTab("bills", null, "list");
@@ -5607,7 +5746,7 @@
     else toast("That bill isn't in your bills anymore.");
   }
   // Each kind of notification: its drawing and color (bill ones show the bill's own icon while it's in your bills).
-  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], react: ["react", "#e11d48"], rem: ["alarm", "#d97706"], later: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"], jar: ["jar", "#0d9488"], jmove: ["jar", "#0f766e"], jedit: ["pencil", "#0f766e"] };
+  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], react: ["react", "#e11d48"], rem: ["alarm", "#d97706"], later: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"], jar: ["jar", "#0d9488"], jmove: ["jar", "#0f766e"], jedit: ["pencil", "#0f766e"], list: ["clist", "#7c3aed"], litem: ["clist", "#6d28d9"], ledit: ["pencil", "#6d28d9"] };
   // A notification's text without the emoji it starts with (its drawn icon is beside it).
   function noteText(t) { return String(t).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF](?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u, ""); }
   const noteIcon = (kind) => { const x = NOTE_ICON[kind] || ["bell", "#64748b"]; return drawnTile(x[0], x[1], "nt"); };
@@ -6231,6 +6370,7 @@
     return false;
   }
   async function jarShareModal(g) {
+    if (chOn(g)) { toast("A 52-week challenge is just for you, so it can't be shared."); return; }
     if (!sbOk()) { toast(U.adminAs ? "Exit the person you're logged in as first." : "To share a jar you need an account. Open Messages to make one."); return; }
     await sharePickModal(`Share “${g.name}”`, "Everyone you share it with sees it in their Goals and can add money, take some out, change it, delete it or stop sharing it. The money in it is only a note: Timely never moves any.", async (who) => {
       const r = await mapi("jshare", Object.assign({ jar: jarFields(g), saved: Math.round((+g.saved || 0) * 100) / 100 }, who));
@@ -6254,6 +6394,573 @@
     };
     openModal(`Remove “${g.name}”?`, `<p>This jar is shared with <b>${esc(jarWith(g, true))}</b>.</p><p class="muted small"><b>Delete for everyone</b> takes it out of everyone's Goals. <b>Stop sharing</b> keeps a copy for each person, with what's in it now, and it stops syncing.</p>`,
       [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Stop sharing", cls: "ghost", act: () => go("unshare") }, { label: "Delete for everyone", cls: "danger", act: () => go("delete") }]);
+  }
+
+  /* ---------- 12.21: Lists: checklists (groceries, chores, things to buy) and private gift lists ----------
+     Your lists are saved with your account (S.lists), so your other phone has them too. A shared checklist also
+     lives on the server, where everyone on it sees the same items. Each change to one goes up as its own small step
+     (added, checked off, removed) and waits on this phone (U.clQ) until the server has it, so a store with no signal
+     still works. Gift lists are never shared, and they don't show while the Admin is logged in as you. */
+  const CL_MAX = 50, CL_ITEMS = 200;
+  const clAll = () => (Array.isArray(S.lists) ? S.lists : []).filter((l) => l && l.id);
+  const clItems = (l) => (Array.isArray(l.items) ? l.items : []).filter((x) => x && x.id);
+  const clLeft = (l) => clItems(l).filter((x) => !x.done).length;
+  const clKey = (p) => (p || "i") + Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 7);
+  const clColor = (l) => (/^#[0-9a-f]{6}$/i.test(l.color || "") ? l.color : l.kind === "gifts" ? "#e11d48" : JAR_COLORS[1]);
+  const CL_COLORS = JAR_COLORS.concat(["#e11d48", "#64748b"]);
+  function clIcon(l) {
+    if (l.kind === "gifts") return "gift";
+    const n = String(l.name || "").toLowerCase();
+    if (/grocer|shop|store|market|costco|walmart|target|food|errand/.test(n)) return "cart";
+    if (/chore|clean|to ?-?do|task|house|honey/.test(n)) return "done";
+    if (/pack|trip|travel|vacation|camp|beach/.test(n)) return "bag";
+    return "clist";
+  }
+  // "milk, eggs, bread" is three items, each up to 80 letters.
+  const clSplit = (t) => String(t || "").split(/[\n,;]+/).map((x) => x.replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean).slice(0, 50);
+  const clMe = () => (U.msgMe && U.msgMe.id ? { id: U.msgMe.id, username: U.msgMe.username || null } : null);
+  const clCur = () => clAll().find((l) => l.id === U.listOn) || clAll()[0] || null;
+  // A new list. kind: "check" (a checklist) or "gifts".
+  function clMake(name, kind, color) {
+    S.lists = clAll();
+    const gifts = kind === "gifts";
+    const l = { id: clKey("l"), name: String(name || "").replace(/\s+/g, " ").trim().slice(0, 30) || (gifts ? "Gifts" : "List"), kind: gifts ? "gifts" : "check",
+      color: color || (gifts ? "#e11d48" : CL_COLORS[S.lists.length % JAR_COLORS.length]), made: Date.now(), updated: Date.now() };
+    if (gifts) l.people = []; else l.items = [];
+    S.lists.push(l);
+    return l;
+  }
+  // The list with this name (any case, "grocery" finds "Groceries"), for Timely.
+  function clFind(name) {
+    const n = String(name || "").toLowerCase().replace(/[^a-z0-9 ]+/g, "").replace(/\s+/g, " ").trim();
+    if (!n) return null;
+    const stem = (s) => s.replace(/ (list|lists)$/, "").replace(/(ies)$/, "y").replace(/(es|s)$/, "");
+    const ls = clAll().filter((l) => l.kind !== "gifts"), key = (l) => String(l.name || "").toLowerCase().replace(/[^a-z0-9 ]+/g, "").replace(/\s+/g, " ").trim();
+    return ls.find((l) => key(l) === n) || ls.find((l) => stem(key(l)) === stem(n)) || ls.find((l) => key(l).indexOf(n) === 0 || stem(key(l)).indexOf(stem(n)) === 0) || null;
+  }
+  // Save a change to a list and draw it again (on the Lists tab, and the Search results).
+  let clJust = null;
+  const clStore = () => { S.updatedAt = Date.now(); save(); };
+  function clSave(l) { l.updated = Date.now(); clStore(); clRender(); }
+  // Add items to a checklist. One that's already on it isn't added twice, and one that was checked off goes back on.
+  function clAdd(l, texts) {
+    const items = clItems(l), open = new Set(items.filter((x) => !x.done).map((x) => x.text.toLowerCase())), out = [], back = [], dup = [];
+    texts.forEach((t) => {
+      const k = t.toLowerCase();
+      if (open.has(k)) { dup.push(t); return; }
+      const old = items.find((x) => x.done && x.text.toLowerCase() === k && back.indexOf(x) < 0);
+      if (old) { back.push(old); open.add(k); return; }
+      if (items.length + out.length >= CL_ITEMS) return;
+      open.add(k);
+      out.push(Object.assign({ id: clKey(), text: t, done: false, at: Date.now() }, l.shared && clMe() ? { by: clMe() } : {}));
+    });
+    const full = out.length + back.length + dup.length < texts.length;
+    back.forEach((x) => { x.done = false; delete x.doneBy; delete x.doneAt; });
+    l.items = items.concat(out);
+    if (out.length || back.length) {
+      clJust = (out[0] || back[0]).id;
+      clSave(l);
+      if (l.shared && out.length) clQueue(l, { op: "add", items: out.map((x) => ({ id: x.id, text: x.text })) });
+      if (l.shared && back.length) clQueue(l, { op: "uncheck", ids: back.map((x) => x.id) });
+    }
+    return { added: out.map((x) => x.text), back: back.map((x) => x.text), dup, full };
+  }
+  function clToggle(l, id) {
+    const x = clItems(l).find((y) => y.id === id); if (!x) return;
+    x.done = !x.done;
+    if (x.done) { x.doneAt = Date.now(); if (l.shared && clMe()) x.doneBy = clMe(); } else { delete x.doneAt; delete x.doneBy; }
+    buzz(8); clJust = x.id;
+    clSave(l);
+    if (l.shared) clQueue(l, { op: x.done ? "check" : "uncheck", ids: [x.id] });
+    if (x.done && !clLeft(l) && clItems(l).length > 1) toast(`That's everything on “${l.name}”.`);
+  }
+  // Take items off (with Undo). clear: the checked ones, all at once.
+  function clRemove(l, ids, clear) {
+    const gone = clItems(l).filter((x) => ids.indexOf(x.id) >= 0); if (!gone.length) return;
+    l.items = clItems(l).filter((x) => ids.indexOf(x.id) < 0);
+    clSave(l);
+    if (l.shared) clQueue(l, clear ? { op: "clear" } : { op: "remove", ids: gone.map((x) => x.id) });
+    undoBar(clear ? `Cleared ${plural(gone.length, "checked item")}.` : `Removed ${gone.length === 1 ? `“${gone[0].text}”` : plural(gone.length, "item")}.`, () => {
+      const cur = clAll().find((y) => y.id === l.id); if (!cur) return;
+      const have = new Set(clItems(cur).map((x) => x.id)), back = gone.filter((x) => !have.has(x.id));
+      cur.items = clItems(cur).concat(back);
+      clSave(cur);
+      if (cur.shared && back.length) {
+        clQueue(cur, { op: "add", items: back.map((x) => ({ id: x.id, text: x.text })) });
+        const d = back.filter((x) => x.done); if (d.length) clQueue(cur, { op: "check", ids: d.map((x) => x.id) });
+      }
+    });
+  }
+  // Change one item's words (press and hold it), or take it off.
+  function clItemSheet(l, id) {
+    const x = clItems(l).find((y) => y.id === id); if (!x) return;
+    const me = (U.msgMe || {}).id, nm = (p) => (p.id === me ? "you" : msgName(p));
+    const who = l.shared && x.by ? `<p class="muted small">Added by ${esc(nm(x.by))}${x.done && x.doneBy ? ` · checked off by ${esc(nm(x.doneBy))}` : ""}</p>` : "";
+    const keep = () => {
+      const t = clSplit($("cliText").value)[0];
+      if (!t) { $("cliText").focus(); return; }
+      if (t !== x.text) { x.text = t; clSave(l); if (l.shared) clQueue(l, { op: "edit", item: { id: x.id, text: t } }); }
+      closeModal();
+    };
+    openModal(["pencil", "Edit item"], `<label class="field"><span>Item</span><input id="cliText" type="text" maxlength="80" value="${esc(x.text)}" autocomplete="off" enterkeyhint="done" /></label>${who}`,
+      [{ label: "Save", act: keep }, { label: "Remove", cls: "ghost", act: () => { closeModal(); clRemove(l, [x.id]); } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    $("cliText").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); keep(); } });
+  }
+  /* Shared lists on the server. */
+  const clPend = (sid) => (U.clQ || []).some((q) => q.id === sid);
+  function clQueue(l, body) {
+    if (!l.shared) return;
+    U.clQ = (U.clQ || []).concat([Object.assign({ id: l.shared.id, at: Date.now() }, body)]).slice(-300);
+    write(KEY_U, U);
+    clFlush();
+  }
+  let clBusy = false;
+  async function clFlush() {
+    if (clBusy || !sbOk() || U.adminAs || simpleOn() || !(U.clQ || []).length) return;
+    clBusy = true;
+    try {
+      while ((U.clQ || []).length) {
+        const q = U.clQ[0];
+        const r = await mapi("litem", q);
+        if (!r || (r.error && /reach the server/.test(r.error))) break; // offline: it goes at the next check-in
+        U.clQ = U.clQ.slice(1); write(KEY_U, U);
+        if (r.shared && !clPend(q.id)) clApply([r.shared], true);
+        if (r.error) { toast(r.error); if (r.gone) clSync(); }
+      }
+    } finally { clBusy = false; }
+  }
+  // The server's copy of a shared list, into this phone's list (not the items while a change of yours is on its way).
+  function clTake(l, r) {
+    l.name = r.list.name;
+    if (r.list.color) l.color = r.list.color;
+    if (!clPend(r.id)) l.items = (r.items || []).map((x) => Object.assign({ id: x.id, text: x.text, done: !!x.done, at: x.at }, x.by ? { by: x.by } : {}, x.done && x.doneBy ? { doneBy: x.doneBy, doneAt: x.doneAt } : {}));
+    l.shared = { id: r.id, version: r.version, itemsV: r.itemsV, group: r.group || null, with: r.with || [], by: r.by || null };
+    l.updated = r.updated;
+  }
+  // partial: only these lists (one sent back after a change), so the others aren't taken as gone.
+  function clApply(list, partial) {
+    const me = (U.msgMe || {}).id, notes = [];
+    let ch = false;
+    S.lists = clAll();
+    const seen = new Set();
+    for (const r of (list || []).filter(Boolean)) {
+      seen.add(r.id);
+      const loc = S.lists.find((l) => l.shared && l.shared.id === r.id), byOther = r.by && r.by.id !== me;
+      if (r.status === "live") {
+        if (r.with && mutualAdd(r.group ? [] : r.with)) ch = true;
+        if (!loc) {
+          const l = { id: "ls" + r.id.toLowerCase(), kind: "check", made: Date.now(), items: [] };
+          clTake(l, r); S.lists.push(l); ch = true;
+          if (byOther && r.version === 1) notes.push(`${msgName(r.by)} shared the list “${r.list.name}” with you.${tabHidden("lists") ? " Turn on Lists in Settings › Tabs to see it." : ""}`);
+          continue;
+        }
+        const was = JSON.stringify([loc.name, loc.color, loc.items, loc.shared]);
+        clTake(loc, r);
+        if (was !== JSON.stringify([loc.name, loc.color, loc.items, loc.shared])) ch = true;
+      } else if (loc) {
+        if (r.status === "deleted") { S.lists = S.lists.filter((l) => l !== loc); if (byOther) notes.push(`${msgName(r.by)} deleted the shared list “${loc.name}”.`); }
+        else { clOwn(loc); if (byOther) notes.push(`${msgName(r.by)} stopped sharing the list “${loc.name}”. You still have your own copy.`); }
+        ch = true;
+      }
+    }
+    // Shared lists the server no longer lists for you (you left the group or were taken off): your own copy now.
+    if (!partial) S.lists.forEach((l) => { if (l.shared && !seen.has(l.shared.id)) { clOwn(l); ch = true; notes.push(`The list “${l.name}” isn't shared with you anymore. You still have your own copy.`); } });
+    if (ch) { S.updatedAt = Date.now(); save(); clRender(); }
+    if (notes.length) toast(notes.slice(0, 2).join(" "));
+  }
+  // A shared list becomes just yours: what's on it stays.
+  function clOwn(l) {
+    const sid = l.shared && l.shared.id;
+    delete l.shared;
+    clItems(l).forEach((x) => { delete x.by; delete x.doneBy; });
+    l.updated = Date.now();
+    if (sid && (U.clQ || []).length) { U.clQ = U.clQ.filter((q) => q.id !== sid); write(KEY_U, U); }
+  }
+  async function clSync() {
+    if (!sbOk() || U.adminAs || simpleOn()) return;
+    await clFlush();
+    const r = await mapi("lists");
+    if (r && r.ok && Array.isArray(r.lists) && !r.simple) clApply(r.lists);
+  }
+  async function clShareModal(l) {
+    if (!sbOk()) { toast(U.adminAs ? "Exit the person you're logged in as first." : "To share a list you need an account. Open Messages to make one."); return; }
+    await sharePickModal(`Share “${l.name}”`, "Everyone you share it with sees it in their Lists and can add things, check them off, rename it, delete it or stop sharing it.", async (who) => {
+      const r = await mapi("lshare", Object.assign({ list: { name: l.name, color: clColor(l) }, items: clItems(l).map((x) => ({ id: x.id, text: x.text, done: !!x.done })) }, who));
+      if (r.error) { toast(r.error); return; }
+      clTake(l, r.shared);
+      if (!r.shared.group) { mutualAdd(r.shared.with); mutualTouch(r.shared.with); }
+      S.updatedAt = Date.now(); save(); closeModal(); clRender();
+      toast(`Shared “${l.name}” with ${jarWith(l, true)}.`);
+    });
+  }
+  async function clAddPeople(l) {
+    await sharePickModal(`Add people to “${l.name}”`, "They see it in their Lists, with everything on it now.", async (who) => {
+      if (who.group) { toast("This list is shared with people, not a group. Pick people instead."); return; }
+      const r = await mapi("lupdate", { id: l.shared.id, add: who.to });
+      if (r.error) { toast(r.error); return; }
+      if (r.shared) { clTake(l, r.shared); mutualAdd(r.shared.with); mutualTouch(r.shared.with); }
+      S.updatedAt = Date.now(); save(); closeModal(); clRender();
+      toast(`“${l.name}” is shared with ${jarWith(l, true)}.`);
+    });
+  }
+  function clRemoveModal(l) {
+    const go = async (mode) => {
+      const r = await mapi("lremove", { id: l.shared.id, mode });
+      if (r.conflict && r.shared) { closeModal(); toast(r.error || "Someone just changed this list."); clApply([r.shared], true); return; }
+      if (r.error && !r.gone) { toast(r.error); return; }
+      if (mode === "delete") S.lists = clAll().filter((x) => x !== l); else clOwn(l);
+      S.updatedAt = Date.now(); save(); closeModal(); clRender();
+      toast(mode === "delete" ? `Deleted the list “${l.name}” for everyone.` : `“${l.name}” isn't shared anymore. Everyone keeps their own copy.`);
+    };
+    openModal(`Remove “${l.name}”?`, `<p>This list is shared with <b>${esc(jarWith(l, true))}</b>.</p><p class="muted small"><b>Delete for everyone</b> takes it out of everyone's Lists. <b>Stop sharing</b> keeps a copy for each person, with what's on it now.</p>`,
+      [{ label: "Cancel", cls: "ghost", act: closeModal }, { label: "Stop sharing", cls: "ghost", act: () => go("unshare") }, { label: "Delete for everyone", cls: "danger", act: () => go("delete") }]);
+  }
+  // Delete one of your own lists (Undo puts it back).
+  function clDelete(l) {
+    const all = clAll(), at = all.indexOf(l);
+    S.lists = all.filter((x) => x !== l);
+    if (U.listOn === l.id) U.listOn = null;
+    clStore(); clRender();
+    undoBar(`Deleted “${l.name}”.`, () => { S.lists = clAll(); S.lists.splice(Math.min(at, S.lists.length), 0, l); U.listOn = l.id; clStore(); clRender(); });
+  }
+  function clNewModal(kind0) {
+    if (clAll().length >= CL_MAX) { toast(`You can have up to ${CL_MAX} lists. Delete one first.`); return; }
+    let kind = kind0 === "gifts" ? "gifts" : "check";
+    const tip = () => (kind === "gifts" ? "A budget for each person and their gift ideas, checked off as you buy them. Gift lists are only for you: they're never shared."
+      : "Check things off as you go. Share it and everyone on it sees what's left.");
+    const make = () => { const l = clMake($("clName").value, kind); U.listOn = l.id; clStore(); closeModal(); if (U.tab === "lists") clRender(); else clOpen(l.id); };
+    openModal(["clist", "New list"], `<div class="seg mini cl-kind" role="tablist" aria-label="Kind of list">${[["check", "clist", "Checklist"], ["gifts", "gift", "Gift list"]].map(([k, ic, nm]) =>
+      `<button type="button" role="tab" data-clk="${k}" class="${k === kind ? "active" : ""}" aria-selected="${k === kind}">${ico(ic, "mi-ic")} ${nm}</button>`).join("")}</div>
+      <label class="field"><span>Name</span><input id="clName" type="text" maxlength="30" placeholder="${kind === "gifts" ? "Holiday gifts" : "Groceries"}" autocomplete="off" enterkeyhint="done" /></label>
+      <p class="muted small" id="clKindTip">${tip()}</p>`, [{ label: "Make list", act: make }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    $("modalBody").onclick = (e) => {
+      const b = e.target.closest("[data-clk]"); if (!b) return;
+      kind = b.dataset.clk;
+      qsa("#modalBody [data-clk]").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", x === b); });
+      $("clKindTip").textContent = tip(); $("clName").placeholder = kind === "gifts" ? "Holiday gifts" : "Groceries";
+    };
+    $("clName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); make(); } });
+    setTimeout(() => { if ($("clName")) $("clName").focus(); }, 60);
+  }
+  // A list's name and color, sharing, and delete.
+  function clEditModal(l) {
+    let color = clColor(l);
+    const sh = l.shared, gifts = l.kind === "gifts";
+    const keep = async () => {
+      const name = String($("clName").value || "").replace(/\s+/g, " ").trim().slice(0, 30);
+      if (!name) { $("clName").focus(); return; }
+      if (name === l.name && color === clColor(l)) { closeModal(); return; }
+      if (l.shared) {
+        const r = await mapi("lupdate", { id: l.shared.id, list: { name, color } });
+        if (r.error) { toast(/reach the server/.test(r.error) ? "You're offline. Try again when you're back online." : r.error); if (r.gone) clSync(); return; }
+        if (r.shared) clTake(l, r.shared);
+      } else { l.name = name; l.color = color; }
+      clSave(l); closeModal();
+    };
+    openModal(["pencil", "Edit list"], `<label class="field"><span>Name</span><input id="clName" type="text" maxlength="30" value="${esc(l.name)}" autocomplete="off" enterkeyhint="done" /></label>
+      <div class="cl-colors" role="radiogroup" aria-label="Color">${CL_COLORS.map((c) => `<button type="button" role="radio" class="cl-sw${c === color ? " on" : ""}" data-clc="${c}" style="background:${c}" aria-checked="${c === color}" aria-label="Color"></button>`).join("")}</div>
+      ${gifts ? `<p class="muted small">${ico("lock", "mi-ic")} Gift lists are only for you. They're never shared.</p>`
+        : sh ? `<p class="small cl-sh">${ico("users", "mi-ic")} Shared with <b>${esc(jarWith(l, true))}</b></p>${sh.group ? "" : '<div class="btn-row"><button type="button" class="btn small ghost" data-cladd2>Add people</button></div>'}`
+        : `<div class="btn-row"><button type="button" class="btn small ghost" data-clshare>${ico("share", "mi-ic")} Share this list</button></div>`}`,
+      [{ label: "Save", act: keep }, { label: sh ? "Remove…" : "Delete", cls: "ghost", act: () => { if (sh) clRemoveModal(l); else { closeModal(); clDelete(l); } } }, { label: "Cancel", cls: "ghost", act: closeModal }]);
+    $("modalBody").onclick = (e) => {
+      const c = e.target.closest("[data-clc]");
+      if (c) { color = c.dataset.clc; qsa("#modalBody [data-clc]").forEach((x) => { x.classList.toggle("on", x === c); x.setAttribute("aria-checked", x === c); }); return; }
+      if (e.target.closest("[data-clshare]")) { clShareModal(l); return; }
+      if (e.target.closest("[data-cladd2]")) clAddPeople(l);
+    };
+    $("clName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); keep(); } });
+  }
+  // Open a list on the Lists tab. With the tab hidden, ask to show it first.
+  function clOpen(id) {
+    if (simpleOn()) { toast("Lists aren't in Simple mode."); return; }
+    const go = () => { U.listOn = id; closeChat(); if (modal && !modal.required) closeModal(); showTab("lists"); window.scrollTo(0, 0); };
+    if (!tabHidden("lists")) { go(); return; }
+    openModal(["clist", "Lists is hidden"], `<p>The Lists tab is turned off. Turn it on to see your lists? You can hide it again in Settings › Tabs.</p>`,
+      [{ label: "Show Lists", act: () => { clTabOn(); go(); } }, { label: "Not now", cls: "ghost", act: closeModal }]);
+  }
+  // Turn on the Lists tab (it starts hidden).
+  function clTabOn() {
+    const p = tabPrefs();
+    if (p.on.indexOf("lists") < 0) p.on.push("lists");
+    p.hide = p.hide.filter((x) => x !== "lists");
+    S.tabs = p; changed(); applyTabs(); renderTabsCard();
+  }
+  // 12.21: Timely's list changes ("add milk to groceries", "check off milk", "remove eggs", "clear checked"), and
+  // what it did, in words. A change Timely makes can be taken back by saying "undo".
+  function timelyList(x, msg) {
+    if (simpleOn()) { msg.html = "Lists aren't in Simple mode."; msg.actions = []; return; }
+    const q = (a) => andList(a.map((t) => `“${esc(t)}”`));
+    let l = x.id ? clAll().find((y) => y.id === x.id) : null, made = false;
+    if (x.op === "make") {
+      l = clMake(x.name, x.kind); clSave(l); U.listOn = l.id; made = true;
+      msg.html = l.kind === "gifts" ? `🎁 Made a gift list: <b>${esc(l.name)}</b>. Add the people you're shopping for and a budget for each. It's just for you.`
+        : `📝 Made a new list: <b>${esc(l.name)}</b>. Say “add milk to ${esc(l.name.toLowerCase())}” to put things on it.`;
+      undoNote({ kind: "lmake", lid: l.id, name: l.name });
+    } else if (x.op === "add") {
+      if (!l && x.name) l = clFind(x.name);
+      if (l && l.kind === "gifts") { msg.html = `<b>${esc(l.name)}</b> is a gift list: add gifts to it in Lists, under the person they're for.`; msg.actions = [{ label: `Open ${l.name}`, openList: l.id }]; return; }
+      if (!l) {
+        if (clAll().length >= CL_MAX) { msg.html = `You have ${CL_MAX} lists, the most there can be. Delete one in Lists to make a new one.`; return; }
+        l = clMake(x.name || "List", "check"); made = true;
+      }
+      const res = clAdd(l, (x.items || []).map((t) => String(t).slice(0, 80)).filter(Boolean));
+      if (made && !res.added.length) clSave(l);
+      U.listOn = l.id;
+      const bits = [];
+      if (made) bits.push(`I started a new list, <b>${esc(l.name)}</b>.`);
+      if (res.added.length) bits.push(`Added ${q(res.added)} to <b>${esc(l.name)}</b>.`);
+      if (res.back.length) bits.push(`${q(res.back)} ${res.back.length === 1 ? "was" : "were"} checked off, so I put ${res.back.length === 1 ? "it" : "them"} back on.`);
+      if (res.dup.length) bits.push(`${q(res.dup)} ${res.dup.length === 1 ? "is" : "are"} already on ${res.added.length || res.back.length ? "it" : `<b>${esc(l.name)}</b>`}.`);
+      if (res.full) bits.push(`The list is full (${CL_ITEMS} things), so the rest didn't fit.`);
+      if (l.shared && (res.added.length || res.back.length)) bits.push(`<span class="muted small">Shared with ${esc(jarWith(l))}, so they'll see it too.</span>`);
+      msg.html = `📝 ${bits.join(" ")}`;
+      const ids = clItems(l).filter((y) => res.added.indexOf(y.text) >= 0 && !y.done).map((y) => y.id);
+      const back = clItems(l).filter((y) => res.back.indexOf(y.text) >= 0 && !y.done).map((y) => y.id);
+      if (made || ids.length || back.length) undoNote({ kind: "ladd", lid: l.id, ids, back, made, name: l.name });
+    } else if (!l) { msg.html = "That list isn't there anymore."; return; }
+    else if (x.op === "check" || x.op === "uncheck") {
+      const want = x.op === "check", all = clItems(l).filter((y) => (x.ids || []).indexOf(y.id) >= 0);
+      const flip = all.filter((y) => !!y.done !== want), same = all.filter((y) => !!y.done === want);
+      flip.forEach((y) => {
+        y.done = want;
+        if (want) { y.doneAt = Date.now(); if (l.shared && clMe()) y.doneBy = clMe(); } else { delete y.doneAt; delete y.doneBy; }
+      });
+      if (flip.length) {
+        clJust = flip[0].id; clSave(l);
+        if (l.shared) clQueue(l, { op: want ? "check" : "uncheck", ids: flip.map((y) => y.id) });
+        undoNote({ kind: "lcheck", lid: l.id, ids: flip.map((y) => y.id), done: want, name: l.name });
+      }
+      const bits = [];
+      if (flip.length) bits.push(want ? `✅ Checked off ${q(flip.map((y) => y.text))} on <b>${esc(l.name)}</b>.` : `↩️ ${q(flip.map((y) => y.text))} ${flip.length === 1 ? "is" : "are"} back on <b>${esc(l.name)}</b>.`);
+      if (same.length) bits.push(`${q(same.map((y) => y.text))} ${same.length === 1 ? "was" : "were"} already ${want ? "checked off" : "on the list"}.`);
+      if ((x.miss || []).length) bits.push(`I don't see ${q(x.miss)} on it.`);
+      const left = clLeft(l);
+      if (want && flip.length) bits.push(left ? `${plural(left, "thing")} left.` : "That's everything!");
+      msg.html = bits.join(" ") || "Nothing changed.";
+    } else if (x.op === "remove" || x.op === "clear") {
+      const clear = x.op === "clear", gone = clItems(l).filter((y) => (clear ? y.done : (x.ids || []).indexOf(y.id) >= 0));
+      if (!gone.length) { msg.html = clear ? `Nothing on <b>${esc(l.name)}</b> is checked off.` : `I don't see that on <b>${esc(l.name)}</b>.`; return; }
+      l.items = clItems(l).filter((y) => gone.indexOf(y) < 0);
+      clSave(l);
+      if (l.shared) clQueue(l, clear ? { op: "clear" } : { op: "remove", ids: gone.map((y) => y.id) });
+      undoNote({ kind: "lrm", lid: l.id, items: gone.map((y) => ({ id: y.id, text: y.text, done: !!y.done })), name: l.name });
+      msg.html = clear ? `🧹 Cleared ${plural(gone.length, "checked thing")} from <b>${esc(l.name)}</b>.`
+        : `🗑️ Took ${q(gone.map((y) => y.text))} off <b>${esc(l.name)}</b>.${(x.miss || []).length ? ` I don't see ${q(x.miss)} on it.` : ""}`;
+    }
+    if (!l) return;
+    const hidden = tabHidden("lists");
+    if (hidden) msg.html += ` <span class="muted small">The Lists tab is hidden: tap below to show it.</span>`;
+    msg.actions = [{ label: hidden ? "Show Lists" : `Open ${l.name}`, openList: l.id, tabOn: hidden }];
+    msg.chips = l.kind === "gifts" ? [] : [`What's on ${l.name}?`, "Undo"];
+    if (U.tab === "lists") clRender();
+  }
+  // Takes back a list change Timely made, if it's still the way Timely left it (for "undo").
+  function clUndo(e) {
+    const l = clAll().find((y) => y.id === e.lid);
+    if (!l) return null;
+    if (e.kind === "lmake") {
+      if ((l.kind === "gifts" ? giftPeople(l) : clItems(l)).length || l.shared) return null;
+      S.lists = clAll().filter((y) => y !== l); clStore(); clRender();
+      return `Deleted the new list “${l.name}” again.`;
+    }
+    if (e.kind === "ladd") {
+      const gone = clItems(l).filter((y) => (e.ids || []).indexOf(y.id) >= 0 && !y.done), back = clItems(l).filter((y) => (e.back || []).indexOf(y.id) >= 0 && !y.done);
+      if (!gone.length && !back.length && !e.made) return null;
+      l.items = clItems(l).filter((y) => gone.indexOf(y) < 0);
+      back.forEach((y) => { y.done = true; y.doneAt = Date.now(); if (l.shared && clMe()) y.doneBy = clMe(); });
+      if (e.made && !clItems(l).length && !l.shared) { S.lists = clAll().filter((y) => y !== l); clStore(); clRender(); return `Took that back: “${l.name}” is gone again.`; }
+      clSave(l);
+      if (l.shared && gone.length) clQueue(l, { op: "remove", ids: gone.map((y) => y.id) });
+      if (l.shared && back.length) clQueue(l, { op: "check", ids: back.map((y) => y.id) });
+      return `Took ${andList(gone.concat(back).map((y) => `“${y.text}”`))} back off “${l.name}”.`;
+    }
+    if (e.kind === "lcheck") {
+      const it = clItems(l).filter((y) => (e.ids || []).indexOf(y.id) >= 0 && !!y.done === !!e.done);
+      if (!it.length) return null;
+      it.forEach((y) => { y.done = !e.done; if (y.done) { y.doneAt = Date.now(); if (l.shared && clMe()) y.doneBy = clMe(); } else { delete y.doneAt; delete y.doneBy; } });
+      clSave(l);
+      if (l.shared) clQueue(l, { op: e.done ? "uncheck" : "check", ids: it.map((y) => y.id) });
+      return e.done ? `${andList(it.map((y) => `“${y.text}”`))} ${it.length === 1 ? "is" : "are"} back on “${l.name}”.` : `Checked ${andList(it.map((y) => `“${y.text}”`))} off again.`;
+    }
+    if (e.kind === "lrm") {
+      const have = new Set(clItems(l).map((y) => y.id)), back = (e.items || []).filter((y) => y && y.id && !have.has(y.id));
+      if (!back.length) return null;
+      const now = Date.now();
+      l.items = clItems(l).concat(back.map((y) => Object.assign({ id: y.id, text: String(y.text || "").slice(0, 80), done: !!y.done, at: now }, y.done ? { doneAt: now } : {})));
+      clSave(l);
+      if (l.shared) {
+        clQueue(l, { op: "add", items: back.map((y) => ({ id: y.id, text: y.text })) });
+        const d = back.filter((y) => y.done); if (d.length) clQueue(l, { op: "check", ids: d.map((y) => y.id) });
+      }
+      return `Put ${andList(back.map((y) => `“${y.text}”`))} back on “${l.name}”.`;
+    }
+    return null;
+  }
+  /* Gift lists: people, a budget for each, and their gift ideas (checked off as bought). */
+  const giftPeople = (l) => (Array.isArray(l.people) ? l.people : []).filter((p) => p && p.id);
+  const giftItems = (p) => (Array.isArray(p.items) ? p.items : []).filter((x) => x && x.id);
+  const giftNum = (v) => { const n = Math.round(parseFloat(String(v == null ? "" : v).replace(/[$,\s]/g, "")) * 100) / 100; return Number.isFinite(n) && n > 0 && n < 1e6 ? n : 0; };
+  // What's bought, what's still planned and the budget, for some people.
+  function giftSums(people) {
+    let spent = 0, plan = 0, budget = 0;
+    people.forEach((p) => { budget += +p.budget || 0; giftItems(p).forEach((x) => { if (x.done) spent += +x.price || 0; else plan += +x.price || 0; }); });
+    const r = (n) => Math.round(n * 100) / 100;
+    return { spent: r(spent), plan: r(plan), budget: r(budget) };
+  }
+  function giftHtml(l) {
+    const ppl = giftPeople(l), all = giftSums(ppl), color = clColor(l);
+    const head = `<div class="card-head"><h2>${drawnTile("gift", color, "nt")}<span>${esc(l.name)}</span></h2><button type="button" class="ib cl-menu" data-clmenu aria-label="Edit list">${ico("pencil")}</button></div>`;
+    if (U.adminAs) return `<div class="card cl-card">${head}<p class="muted">${ico("lock", "mi-ic")} Gift lists are private, so they don't show while you're logged in as someone else.</p></div>`;
+    const pct = all.budget ? Math.min(1, all.spent / all.budget) : 0;
+    const person = (p) => {
+      const s = giftSums([p]), items = giftItems(p), b = +p.budget || 0;
+      const state = b ? (s.spent > b ? `<span class="gf-over">${M(Math.round((s.spent - b) * 100) / 100)} over</span>` : `${M(Math.round((b - s.spent) * 100) / 100)} left`) : "No budget";
+      const warn = b && s.spent <= b && s.spent + s.plan > b ? `<p class="small gf-warn">${ico("alert", "mi-ic")} With these ideas it comes to ${M(Math.round((s.spent + s.plan) * 100) / 100)}, over the ${M(b)} budget.</p>` : "";
+      return `<div class="gf-person" data-gfp="${esc(p.id)}">
+        <button type="button" class="gf-ph" data-gfedit><b>${esc(p.name)}</b><span class="muted small">${b ? `${M(s.spent)} of ${M(b)} · ` : ""}${state}</span>${ico("pencil", "gf-pen")}</button>
+        ${items.length ? `<ul class="cl-items gf-items">${items.map((x) => `<li class="cl-item${x.done ? " done" : ""}${x.id === clJust ? " cl-pop" : ""}" data-gfi="${esc(x.id)}"><button type="button" class="cl-tick" data-gftick aria-pressed="${!!x.done}" aria-label="${x.done ? "Not bought yet" : "Bought"}: ${esc(x.text)}">${ico("check")}</button><span class="cl-tx" data-gftick>${esc(x.text)}</span>${x.price ? `<span class="gf-price">${M(x.price)}</span>` : ""}<button type="button" class="cl-x" data-gfrm aria-label="Remove ${esc(x.text)}">${ico("xm")}</button></li>`).join("")}</ul>` : ""}
+        ${warn}
+        <form class="cl-add gf-add" data-gfadd><input type="text" class="gf-in" maxlength="80" placeholder="Gift idea" aria-label="Gift idea for ${esc(p.name)}" autocomplete="off" enterkeyhint="next" /><input type="text" class="gf-pin" inputmode="decimal" maxlength="9" placeholder="$" aria-label="Price" enterkeyhint="done" /><button type="submit" class="btn small">Add</button></form>
+      </div>`;
+    };
+    return `<div class="card cl-card gf-card" style="--c:${color}">${head}
+      <div class="gf-sum"><b>${M(all.spent)}</b><span>spent${all.budget ? ` of ${M(all.budget)}` : ""}${all.plan ? ` · ${M(all.plan)} more in ideas` : ""}</span></div>
+      ${all.budget ? `<div class="meter gf-meter" aria-hidden="true"><i style="width:${(pct * 100).toFixed(1)}%;background:${all.spent > all.budget ? "var(--red)" : color}"></i></div>` : ""}
+      <p class="muted small gf-priv">${ico("lock", "mi-ic")} Only you can see this list. It's never shared.</p>
+      ${ppl.map(person).join("")}
+      ${ppl.length ? "" : '<p class="muted small">Add the people you\'re buying for, with a budget for each, then their gift ideas. Check one off when you buy it.</p>'}
+      <div class="btn-row"><button type="button" class="btn small" data-gfnew>+ Add a person</button></div></div>`;
+  }
+  function giftPersonSheet(l, pid) {
+    const p = pid ? giftPeople(l).find((x) => x.id === pid) : null;
+    const keep = () => {
+      const name = String($("gfName").value || "").replace(/\s+/g, " ").trim().slice(0, 30), budget = giftNum($("gfBudget").value);
+      if (!name) { $("gfName").focus(); return; }
+      if (p) { p.name = name; p.budget = budget; }
+      else { l.people = giftPeople(l).concat([{ id: clKey("p"), name, budget, items: [] }]); }
+      clSave(l); closeModal();
+    };
+    openModal(["gift", p ? p.name : "Add a person"], `<label class="field"><span>Name</span><input id="gfName" type="text" maxlength="30" value="${esc(p ? p.name : "")}" placeholder="Grandma" autocomplete="off" /></label>
+      <label class="field"><span>Budget <small class="muted">(optional)</small></span><input id="gfBudget" type="text" inputmode="decimal" maxlength="9" value="${p && p.budget ? p.budget : ""}" placeholder="$50" enterkeyhint="done" /></label>`,
+      [{ label: p ? "Save" : "Add", act: keep }].concat(p ? [{ label: "Remove", cls: "ghost", act: () => {
+        const all = giftPeople(l), at = all.indexOf(p);
+        l.people = all.filter((x) => x !== p); clSave(l); closeModal();
+        undoBar(`Removed ${p.name} from “${l.name}”.`, () => { const ps = giftPeople(l); ps.splice(Math.min(at, ps.length), 0, p); l.people = ps; clSave(l); });
+      } }] : []).concat([{ label: "Cancel", cls: "ghost", act: closeModal }]));
+    $("gfBudget").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); keep(); } });
+    if (!p) setTimeout(() => { if ($("gfName")) $("gfName").focus(); }, 60);
+  }
+  /* The Lists tab. */
+  function clListHtml(l) {
+    const items = clItems(l), open = items.filter((x) => !x.done), done = items.filter((x) => x.done), me = (U.msgMe || {}).id, color = clColor(l);
+    const who = (p) => (p.id === me ? "you" : msgName(p));
+    const row = (x) => `<li class="cl-item${x.done ? " done" : ""}${x.id === clJust ? " cl-pop" : ""}" data-cli="${esc(x.id)}"><button type="button" class="cl-tick" data-cltick aria-pressed="${!!x.done}" aria-label="${x.done ? "Uncheck" : "Check off"} ${esc(x.text)}">${ico("check")}</button><span class="cl-tx" data-cltick>${esc(x.text)}${l.shared && x.done && x.doneBy ? `<small>${esc(who(x.doneBy))}</small>` : ""}</span><button type="button" class="cl-x" data-clrm aria-label="Remove ${esc(x.text)}">${ico("xm")}</button></li>`;
+    const waiting = l.shared && clPend(l.shared.id) && !navigator.onLine;
+    return `<div class="card cl-card" style="--c:${color}">
+      <div class="card-head"><h2>${drawnTile(clIcon(l), color, "nt")}<span>${esc(l.name)}</span></h2><span class="muted small cl-count">${open.length ? `${open.length} left` : items.length ? "All done" : ""}</span><button type="button" class="ib cl-menu" data-clmenu aria-label="Edit list">${ico("pencil")}</button></div>
+      ${l.shared ? `<p class="cl-with small">${ico("users", "mi-ic")} Shared with ${esc(jarWith(l))}${waiting ? ` · <span class="muted">${ico("cloud", "mi-ic")} waiting for a connection</span>` : ""}</p>` : ""}
+      <form class="cl-add" data-cladd><input type="text" id="clIn" maxlength="300" placeholder="Add an item" autocomplete="off" enterkeyhint="done" aria-label="Add to ${esc(l.name)}" /><button type="submit" class="btn small">Add</button></form>
+      ${open.length ? `<ul class="cl-items">${open.map(row).join("")}</ul>` : items.length ? "" : `<p class="muted small cl-none">Nothing here yet. Add a few things at once with commas, like “milk, eggs, bread”.</p>`}
+      ${done.length ? `<div class="cl-done-h"><span>Checked off · ${done.length}</span><button type="button" class="link-btn" data-clclear>Clear checked</button></div><ul class="cl-items cl-donelist">${done.map(row).join("")}</ul>` : ""}
+      ${items.length && !U.clTip ? '<p class="muted small cl-tip">Tap an item to check it off. Press and hold one to change it.</p>' : ""}
+    </div>`;
+  }
+  function clRender() {
+    const el = $("listsBody"); if (!el || U.tab !== "lists") { clJust = null; return; }
+    const all = clAll(), cur = clCur(), chips0 = qs(".cl-chips", el), sx = chips0 ? chips0.scrollLeft : 0;
+    if (!cur) {
+      el.innerHTML = `<div class="card cl-empty"><div class="cl-hero">${drawnTile("clist", JAR_COLORS[1], "nt")}${drawnTile("cart", JAR_COLORS[0], "nt")}${drawnTile("gift", "#e11d48", "nt")}</div>
+        <p>Make a list for groceries, chores or things to buy, and check things off as you go. Share one and everyone on it sees what's left. Or plan gifts with a budget for each person.</p>
+        <div class="btn-row"><button type="button" class="btn" data-clnew="check">+ New list</button><button type="button" class="btn ghost" data-clnew="gifts">${ico("gift", "mi-ic")} Gift list</button></div>
+        <p class="muted small">You can also ask Timely: “add milk to groceries”.</p></div>`;
+      clJust = null; return;
+    }
+    U.listOn = cur.id;
+    const chip = (l) => `<button type="button" role="tab" class="cl-chip${l === cur ? " on" : ""}" data-clpick="${esc(l.id)}" aria-selected="${l === cur}" style="--c:${clColor(l)}">${ico(clIcon(l), "cl-cic")}<span>${esc(l.name)}</span>${l.kind === "gifts" ? "" : `<small>${clLeft(l)}</small>`}${l.shared ? ico("users", "cl-sic") : ""}</button>`;
+    el.innerHTML = `<div class="cl-chips" role="tablist" aria-label="Your lists">${all.map(chip).join("")}<button type="button" class="cl-chip add" data-clnew aria-label="New list">${ico("plus")}<span>New</span></button></div>
+      ${cur.kind === "gifts" ? giftHtml(cur) : clListHtml(cur)}`;
+    const chips = qs(".cl-chips", el);
+    if (chips) { chips.scrollLeft = sx; const on = qs(".cl-chip.on", chips); if (on && (on.offsetLeft < chips.scrollLeft || on.offsetLeft + on.offsetWidth > chips.scrollLeft + chips.clientWidth)) chips.scrollLeft = on.offsetLeft - 12; }
+    clJust = null;
+  }
+  function wireListsTab() {
+    const box = $("listsBody"); if (!box) return;
+    // A press and hold on an item opens its sheet. The tap a phone fires as the finger lifts is eaten, wherever it lands.
+    let lp = null, eat = null;
+    const eatOff = () => { if (eat) { document.removeEventListener("click", eat, true); eat = null; } };
+    box.addEventListener("click", (e) => {
+      const l = clCur();
+      const pick = e.target.closest("[data-clpick]");
+      if (pick) { U.listOn = pick.dataset.clpick; save(); clRender(); return; }
+      const nw = e.target.closest("[data-clnew]");
+      if (nw) { clNewModal(nw.dataset.clnew); return; }
+      if (!l) return;
+      if (e.target.closest("[data-clmenu]")) { clEditModal(l); return; }
+      if (e.target.closest("[data-clclear]")) { clRemove(l, clItems(l).filter((x) => x.done).map((x) => x.id), true); return; }
+      const li = e.target.closest("[data-cli]");
+      if (li && e.target.closest("[data-clrm]")) { clRemove(l, [li.dataset.cli]); return; }
+      if (li && e.target.closest("[data-cltick]")) { if (!U.clTip) { U.clTip = 1; write(KEY_U, U); } clToggle(l, li.dataset.cli); return; }
+      // Gift lists.
+      if (e.target.closest("[data-gfnew]")) { giftPersonSheet(l); return; }
+      const gp = e.target.closest("[data-gfp]"), p = gp ? giftPeople(l).find((x) => x.id === gp.dataset.gfp) : null;
+      if (!p) return;
+      if (e.target.closest("[data-gfedit]")) { giftPersonSheet(l, p.id); return; }
+      const gi = e.target.closest("[data-gfi]"), x = gi ? giftItems(p).find((y) => y.id === gi.dataset.gfi) : null;
+      if (!x) return;
+      if (e.target.closest("[data-gfrm]")) {
+        const all = giftItems(p), at = all.indexOf(x);
+        p.items = all.filter((y) => y !== x); clSave(l);
+        undoBar(`Removed “${x.text}”.`, () => { const it = giftItems(p); it.splice(Math.min(at, it.length), 0, x); p.items = it; clSave(l); });
+        return;
+      }
+      if (e.target.closest("[data-gftick]")) { x.done = !x.done; buzz(8); clJust = x.id; clSave(l); }
+    });
+    box.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const l = clCur(); if (!l) return;
+      const f = e.target;
+      if (f.matches("[data-cladd]")) {
+        const inp = qs("input", f), texts = clSplit(inp.value);
+        if (!texts.length) { inp.focus(); return; }
+        const r = clAdd(l, texts);
+        if (r.full) toast(`A list holds up to ${CL_ITEMS} items. Clear the checked ones to make room.`);
+        else if (r.dup.length && !r.added.length && !r.back.length) toast(`“${r.dup[0]}” is already on the list.`);
+        const ni = $("clIn"); if (ni) { ni.value = ""; ni.focus(); }
+        return;
+      }
+      if (f.matches("[data-gfadd]")) {
+        const gp = f.closest("[data-gfp]"), p = gp ? giftPeople(l).find((x) => x.id === gp.dataset.gfp) : null; if (!p) return;
+        const t = clSplit(qs(".gf-in", f).value)[0], price = giftNum(qs(".gf-pin", f).value);
+        if (!t) { qs(".gf-in", f).focus(); return; }
+        const x = { id: clKey(), text: t, price, done: false, at: Date.now() };
+        p.items = giftItems(p).concat([x]); clJust = x.id; clSave(l);
+        const again = qs(`[data-gfp="${p.id}"] .gf-in`, box); if (again) again.focus();
+      }
+    });
+    // The price box: Enter adds the idea. The idea box: Enter goes to the price.
+    box.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !e.target.classList || !e.target.classList.contains("gf-in")) return;
+      const pin = e.target.parentNode && qs(".gf-pin", e.target.parentNode); if (pin) { e.preventDefault(); pin.focus(); }
+    });
+    // Press and hold an item to change its words.
+    box.addEventListener("pointerdown", (e) => {
+      const li = e.target.closest(".cl-item[data-cli]"); if (!li || e.target.closest(".cl-x")) return;
+      if (lp) clearTimeout(lp.t);
+      lp = { x: e.clientX, y: e.clientY, id: li.dataset.cli, fired: false };
+      lp.t = setTimeout(() => {
+        if (!lp) return;
+        lp.fired = true; buzz(12);
+        eatOff(); eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); eatOff(); };
+        document.addEventListener("click", eat, true);
+        const l = clCur(); if (l) clItemSheet(l, lp.id);
+      }, 550);
+    });
+    box.addEventListener("pointermove", (e) => { if (lp && !lp.fired && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) { clearTimeout(lp.t); lp = null; } });
+    const lpEnd = () => { if (!lp) return; clearTimeout(lp.t); if (lp.fired) setTimeout(eatOff, 400); lp = null; };
+    document.addEventListener("pointerup", lpEnd, true); document.addEventListener("pointercancel", lpEnd, true);
+    box.addEventListener("contextmenu", (e) => { if (e.target.closest(".cl-item")) e.preventDefault(); });
+    window.addEventListener("online", () => { clFlush(); });
   }
 
   /* ---------- Borrowed Funds (it used to be called IOUs): who owes who ---------- */
@@ -7658,7 +8365,7 @@
      One box for everything on this phone: bills, jars, Borrowed Funds, events, birthdays and holidays, people and
      groups, messages (asked from the server without marking anything read), notifications, settings and screens.
      calc.js ranks them (best first, typos forgiven); tap one to go right to it. */
-  const SRCH_CHIPS = [["all", "All"], ["bill", "Bills"], ["msg", "Messages"], ["cal", "Calendar"], ["jar", "Jars"], ["iou", "Borrowed Funds"], ["set", "Settings"]];
+  const SRCH_CHIPS = [["all", "All"], ["bill", "Bills"], ["msg", "Messages"], ["cal", "Calendar"], ["jar", "Jars"], ["list", "Lists"], ["iou", "Borrowed Funds"], ["set", "Settings"]];
   // In All, a few of each kind (the chip shows the rest).
   const SRCH_CAP = { msg: 5, note: 3, hol: 3, set: 5, go: 4 };
   // Words a Settings card answers to besides its title and the labels in it.
@@ -7706,6 +8413,17 @@
       add({ kind: "jar", chip: "jar", icon: drawnTile("jar", goalColor(g), "nt"),
         fields: [{ t: g.name || "Jar", w: 1 }, { t: line, w: 0.55 }, { t: g.shared ? "shared" : "", w: 0.3 }],
         open: () => { showTab("bills", null, "goals"); window.scrollTo(0, 0); setTimeout(() => goalSheet(g.id), 60); } });
+    });
+    // 12.21: lists and what's on them (while the Lists tab is on). Gift lists stay out while the Admin is logged in as you.
+    if (!tabHidden("lists")) clAll().forEach((l) => {
+      const gifts = l.kind === "gifts";
+      if (gifts && U.adminAs) return;
+      add({ kind: "list", chip: "list", icon: drawnTile(clIcon(l), clColor(l), "nt"), boost: 3,
+        fields: [{ t: l.name, w: 1 }, { t: gifts ? "Gift list" : `List · ${clLeft(l)} left${l.shared ? " · shared" : ""}`, w: 0.4 }], open: () => clOpen(l.id) });
+      const rows = [];
+      if (gifts) giftPeople(l).forEach((p) => { rows.push({ t: p.name, sub: `Gifts · ${l.name}`, ic: "user" }); giftItems(p).forEach((x) => rows.push({ t: x.text, sub: `Gift idea for ${p.name}${x.done ? " · bought" : ""}`, ic: "gift", done: x.done })); });
+      else clItems(l).forEach((x) => rows.push({ t: x.text, sub: `${x.done ? "Checked off on" : "On"} “${l.name}”`, ic: x.done ? "done" : "clist", done: x.done }));
+      rows.forEach((x) => add({ kind: "litem", chip: "list", icon: drawnTile(x.ic, clColor(l), "nt"), boost: x.done ? -1 : 1, fields: [{ t: x.t, w: 0.9 }, { t: x.sub, w: 0.35 }], open: () => clOpen(l.id) }));
     });
     // Borrowed Funds.
     (Array.isArray(U.ious) ? U.ious : []).forEach((x) => {
@@ -7755,7 +8473,7 @@
     }
     // Notifications (the newest 150), under the chip of what they're about. A new-message one is left out when the
     // message itself is there.
-    const NCHIP = { bill: "bill", bedit: "bill", due: "bill", msg: "msg", react: "msg", later: "msg", ev: "cal", evedit: "cal", iou: "iou", jar: "jar", jmove: "jar", jedit: "jar" };
+    const NCHIP = { bill: "bill", bedit: "bill", due: "bill", msg: "msg", react: "msg", later: "msg", ev: "cal", evedit: "cal", iou: "iou", jar: "jar", jmove: "jar", jedit: "jar", list: "list", litem: "list", ledit: "list" };
     // (Those say "Name: what they wrote" and open the chat.)
     const mkey = (chat, text) => chat + "|" + String(text || "").replace(/…$/, "").trim().slice(0, 30);
     const have = new Set(srchMsgs && sbOk() ? srchMsgs.list.map((m) => mkey(m.chat, m.text)) : []);
@@ -7786,7 +8504,7 @@
     // Screens and the cards on them.
     const goes = [["today", null, null, "Today", "home start"], ["time", null, null, "Time", "plan earn leave"], ["cal:work", null, null, "Work calendar", "calendar schedule shifts"],
       ["cal:personal", null, null, "Personal calendar", "calendar events birthdays plans"], ["pay", null, null, "Pay", "paycheck take home"], ["bills", null, "list", "Bills", ""],
-      ["bills", null, "insights", "Insights", "bills spending charts categories"], ["bills", null, "goals", "Goals", "savings jars streak badges"], ["more", "rules", null, "Rules", "policy swap cover"],
+      ["bills", null, "insights", "Insights", "bills spending charts categories"], ["bills", null, "goals", "Goals", "savings jars streak badges"], ["lists", null, null, "Lists", "checklists groceries shopping gifts"], ["more", "rules", null, "Rules", "policy swap cover"],
       ["more", "setup", null, "Settings", "setup preferences"]].concat(U.isAdmin ? [["more", "admin", null, "Admin", "panel users backups"]] : []);
     goes.forEach(([tab, sub, bsub, name, kw]) => {
       const top = tab.split(":")[0], tid = top === "plan" || top === "earn" ? "time" : top;
@@ -7918,7 +8636,7 @@
       const b = botCfg();
       r = window.TBAsk.answer(q, Object.assign(socialCtx(), { S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now(), memo: {}, voice: b.voice, mood: b.mood !== "auto" ? b.mood : moodAuto, moodAuto: b.mood === "auto", favs: [], simple: simpleOn() }));
     } catch (_) { r = null; }
-    const ok = r && r.html && !r.fallback && !r.apply && !r.undo && !r.net && !r.sendMsg && !r.notify && !r.simple && !r.textSize && !r.simpleTabs && r.savingsOn == null && !r.restoreBill && !r.pending && !r.auto;
+    const ok = r && r.html && !r.fallback && !r.apply && !r.undo && !r.net && !r.sendMsg && !r.notify && !r.simple && !r.textSize && !r.simpleTabs && r.savingsOn == null && !r.restoreBill && !r.pending && !r.auto && !r.list && !r.chSave && !r.chStart;
     srch.ans = { q, r: ok ? r : null };
     return srch.ans.r;
   }
@@ -7953,7 +8671,7 @@
     srch = { q: "", kind: "all", items: null, res: [], sel: -1, timer: 0 };
     openModal("Search", `<div class="srch">
       <div class="srch-box">${ico("search", "srch-ic")}<input id="srchIn" type="search" placeholder="${simpleOn() ? `Search bills or ask ${esc(botName())}…` : "Search bills, messages, events…"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="srchList" aria-autocomplete="list" /><button type="button" class="srch-x hidden" id="srchX" aria-label="Clear the search">×</button></div>
-      <div class="srch-chips${simpleOn() ? " hidden" : ""}" id="srchChips" role="tablist" aria-label="What to search">${SRCH_CHIPS.filter((c) => c[0] !== "jar" || savingsOn()).map(([k, l]) => `<button type="button" role="tab" data-schip="${k}" aria-selected="${k === "all"}"${k === "all" ? ' class="active"' : ""}>${esc(l)}</button>`).join("")}</div>
+      <div class="srch-chips${simpleOn() ? " hidden" : ""}" id="srchChips" role="tablist" aria-label="What to search">${SRCH_CHIPS.filter((c) => (c[0] !== "jar" || savingsOn()) && (c[0] !== "list" || !tabHidden("lists"))).map(([k, l]) => `<button type="button" role="tab" data-schip="${k}" aria-selected="${k === "all"}"${k === "all" ? ' class="active"' : ""}>${esc(l)}</button>`).join("")}</div>
       <div class="srch-list" id="srchList" role="listbox" aria-label="Results"></div>
     </div>`, [], () => { srch = null; $("modalWrap").classList.remove("srch-mode"); });
     $("modalWrap").classList.add("srch-mode");
@@ -8696,7 +9414,7 @@
   // The tab bar: your order, what's hidden, labels on or off.
   // Your tabs: which show and in what order. Saved to your account (S.tabs), so your other phone matches and the
   // Admin can set them for you. The names under the icons are per phone (L.tabs.labels). More always shows: Settings is there.
-  const TAB_IC = { today: "sun", time: "timer", cal: "calendar", pay: "cash", bills: "receipt", more: "list" };
+  const TAB_IC = { today: "sun", time: "timer", cal: "calendar", pay: "cash", bills: "receipt", lists: "clist", more: "list" };
   /* ---------- 12.17: Simple mode ---------- */
   // Just Time and Bills, with bigger text and buttons. It's on for the account (an invite in Simple mode, Settings →
   // Advanced, the Admin panel, or asking Timely), or for 5 minutes when the Admin tries it on their own phone. Nothing
@@ -8793,9 +9511,9 @@
 
   function tabPrefs(s0) {
     const t = (s0 || S).tabs;
-    if (t && typeof t === "object") return { order: Array.isArray(t.order) ? t.order.slice() : [], hide: Array.isArray(t.hide) ? t.hide.slice() : [] };
+    if (t && typeof t === "object") return { order: Array.isArray(t.order) ? t.order.slice() : [], hide: Array.isArray(t.hide) ? t.hide.slice() : [], on: Array.isArray(t.on) ? t.on.filter((x) => TAB_OFF.indexOf(x) >= 0) : [] };
     const l = s0 ? {} : L.tabs || {}; // before 12.12 these were kept per phone
-    return { order: Array.isArray(l.order) ? l.order.slice() : [], hide: Array.isArray(l.hide) ? l.hide.filter((x) => x !== "today") : [] };
+    return { order: Array.isArray(l.order) ? l.order.slice() : [], hide: Array.isArray(l.hide) ? l.hide.filter((x) => x !== "today") : [], on: [] };
   }
   function tabOrder(p) {
     const ids = TAB_LIST.map((x) => x[0]), o = (p || tabPrefs()).order.filter((x, i, a) => ids.indexOf(x) >= 0 && a.indexOf(x) === i);
@@ -8804,7 +9522,9 @@
   }
   function tabHidden(id, p) {
     if (simpleOn()) return !((id === "time" && simpleTimeOn()) || (id === "bills" && simpleBillsOn()));
-    return id !== "more" && (p || tabPrefs()).hide.indexOf(id) >= 0;
+    const q = p || tabPrefs();
+    if (TAB_OFF.indexOf(id) >= 0) return (q.on || []).indexOf(id) < 0;
+    return id !== "more" && q.hide.indexOf(id) >= 0;
   }
   function applyTabs() {
     const bar = qs(".tabbar"); if (!bar) return;
@@ -8836,16 +9556,17 @@
   function wireTabList(box, get, change) {
     box.addEventListener("click", (e) => {
       const tr = e.target.closest("[data-tb]"); if (!tr || !box.contains(tr)) return;
-      const p = get(), id = tr.dataset.tb, order = tabOrder(p), hide = p.hide.filter((x) => x !== "more");
+      const p = get(), id = tr.dataset.tb, order = tabOrder(p), hide = p.hide.filter((x) => x !== "more"), on = (p.on || []).slice();
       const mv = e.target.closest("[data-tbmv]");
       if (mv) { const i = order.indexOf(id), j = i + +mv.dataset.tbmv; if (j < 0 || j >= order.length) return; order.splice(i, 1); order.splice(j, 0, id); }
       else if (e.target.closest("[data-tbeye]")) {
-        const k = hide.indexOf(id);
-        if (k >= 0) hide.splice(k, 1);
-        else if (!order.some((x) => x !== "more" && x !== id && hide.indexOf(x) < 0)) { toast("Keep at least one tab besides More."); return; }
+        const off = TAB_OFF.indexOf(id) >= 0, k = off ? on.indexOf(id) : hide.indexOf(id);
+        if (off ? k < 0 : k >= 0) { if (off) on.push(id); else hide.splice(k, 1); }
+        else if (!order.some((x) => x !== "more" && x !== id && !tabHidden(x, { order, hide, on }))) { toast("Keep at least one tab besides More."); return; }
+        else if (off) on.splice(k, 1);
         else hide.push(id);
       } else return;
-      change({ order, hide }, id, mv ? `[data-tbmv="${mv.dataset.tbmv}"]` : "[data-tbeye]");
+      change({ order, hide, on }, id, mv ? `[data-tbmv="${mv.dataset.tbmv}"]` : "[data-tbeye]");
     });
     // Dragging by the handle: the row follows your finger, the others make room, and the order is kept when you let go.
     let drag = null;
@@ -8868,7 +9589,7 @@
       if (!drag || (e && e.pointerId !== drag.pid)) return;
       const d = drag; drag = null;
       d.rows.forEach((r) => { r.style.transform = ""; }); d.li.classList.remove("dragging"); d.ul.classList.remove("sorting");
-      if (d.to !== d.from) { const p = get(), order = tabOrder(p); order.splice(order.indexOf(d.id), 1); order.splice(d.to, 0, d.id); change({ order, hide: p.hide.slice() }, d.id, null); }
+      if (d.to !== d.from) { const p = get(), order = tabOrder(p); order.splice(order.indexOf(d.id), 1); order.splice(d.to, 0, d.id); change({ order, hide: p.hide.slice(), on: (p.on || []).slice() }, d.id, null); }
     };
     box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
   }
@@ -8877,7 +9598,7 @@
     const p = tabPrefs(), shown = tabOrder(p).filter((id) => !tabHidden(id, p)).length, n = TAB_LIST.length;
     if ($("tabsSub")) $("tabsSub").textContent = shown === n ? `All ${n} shown` : `${shown} shown · ${n - shown} hidden`;
     const card = $("tabsCard"); if (!card || !card.open) return;
-    const usual = tabOrder(p).join() === TAB_LIST.map((x) => x[0]).join() && !p.hide.length;
+    const usual = tabOrder(p).join() === TAB_LIST.map((x) => x[0]).join() && !p.hide.length && !p.on.length;
     $("tabsBody").innerHTML = `<p class="muted small">Drag a tab by ${ico("grip", "pd-ic")} or use the arrows to move it, and tap the eye to show or hide it. Saved to your account, so your other phone matches.</p>
       ${tabListHtml(p)}
       <label class="notif-switch"><span><b>Labels</b><small class="muted">Names under the tab icons, on this phone</small></span><input type="checkbox" id="tabLabels" role="switch"${(L.tabs || {}).labels === false ? "" : " checked"} /><i aria-hidden="true"></i></label>
@@ -8894,7 +9615,7 @@
     box.addEventListener("change", (e) => { if (e.target.id === "tabLabels") { L.tabs = Object.assign({}, L.tabs || {}, { labels: e.target.checked }); saveLook(); applyTabs(); } });
     box.addEventListener("click", (e) => {
       if (!e.target.closest("#tabsReset")) return;
-      S.tabs = { order: [], hide: [] }; L.tabs = { labels: (L.tabs || {}).labels }; saveLook(); changed(); applyTabs(); renderTabsCard(); toast("Your tabs are back to the usual ones.");
+      S.tabs = { order: [], hide: [], on: [] }; L.tabs = { labels: (L.tabs || {}).labels }; saveLook(); changed(); applyTabs(); renderTabsCard(); toast("Your tabs are back to the usual ones.");
     });
     renderTabsCard();
   }
@@ -10004,7 +10725,8 @@
     if (JSON.stringify(was || null) !== JSON.stringify(U.msgPeek)) write(KEY_U, U);
     todayCounts();
   }
-  const socialCtx = () => ({ me: SERVER && U.msgMe && !U.adminAs ? U.msgMe : null, groups: U.msgGroups || [], people: U.msgPeople || [], mutuals: SERVER && U.msgMe && !U.adminAs ? (S.mutuals || []) : [], ious: SERVER && U.msgMe && !U.adminAs ? iouOwn() : null, splitIous: SERVER && U.msgMe && !U.adminAs ? splitOwed() : [] });
+  // What Timely gets to know besides your data: people, groups, and (12.21) whether Lists shows and which list is open.
+  const socialCtx = () => ({ listsTab: !tabHidden("lists"), listOn: U.listOn || null, adminAs: !!U.adminAs, me: SERVER && U.msgMe && !U.adminAs ? U.msgMe : null, groups: U.msgGroups || [], people: U.msgPeople || [], mutuals: SERVER && U.msgMe && !U.adminAs ? (S.mutuals || []) : [], ious: SERVER && U.msgMe && !U.adminAs ? iouOwn() : null, splitIous: SERVER && U.msgMe && !U.adminAs ? splitOwed() : [] });
   async function msgShowList() {
     // The list is redrawn as "Loading…" below, so forget the last list: the next load must fill it in.
     msgView = "list"; msgWith = null; msgSel = null; msgSig = ""; msgEditStop(true); msgReplyStop(); msgSeenOpen = false;
@@ -10470,7 +11192,8 @@
       if (r.notes !== undefined && (r.notes > (NB.top || 0) || (r.notesN !== undefined && r.notesN !== (NB.n || 0)))) await notesFetch();
       notesDue();
       if (U.sevQ && Object.keys(U.sevQ).length) evFlush();
-      if (!beat) { beat = r; if (r.events !== undefined) evSync(); return; } // just signed in: everything else was loaded a moment ago
+      if ((U.clQ || []).length) clFlush();
+      if (!beat) { beat = r; if (r.events !== undefined) evSync(); if (r.lists !== undefined) clSync(); return; } // just signed in: everything else was loaded a moment ago
       const next = Object.assign({}, beat);
       if (r.data !== beat.data) {
         if (!(U.dataSync && r.data === U.dataSync.updated) && !dataBusy) await dataPull();
@@ -10492,6 +11215,8 @@
         next.jars = r.jars;
       }
       if (r.events !== undefined && r.events !== beat.events && !evSyncing) { await evSync(); next.events = r.events; }
+      // 12.21: a shared list someone else changed.
+      if (r.lists !== undefined && r.lists !== beat.lists && !clBusy) { await clSync(); next.lists = r.lists; }
       beat = next;
     } catch (_) { /* offline: try again next time */ } finally { beatBusy = false; beatSchedule(); }
   }
@@ -10874,6 +11599,7 @@
     ["sbill", "receipt", "Shared bills", "When a bill you share is paid, added or removed. Changes only show in the Notifications list"],
     ["sevent", "calstar", "Shared events", "When someone shares an event with you, or deletes one. Changes only show in the Notifications list"],
     ["sjar", "jar", "Shared savings jars", "When someone shares a jar with you, fills one or deletes one. Money in and out only shows in the Notifications list"],
+    ["slist", "clist", "Shared lists", "When someone shares a list with you or deletes one. Things added or checked off only show in the Notifications list"],
     ["iou", "coins", "Borrowed Funds", "When an entry shared with you changes"],
     ["due", "calendar", "Bill due dates", "7, 3 and 1 days before, and on the day, at noon"],
     ["rem", "alarm", "Reminders", "The ones you set with Timely"],
@@ -11234,7 +11960,7 @@
     const b = botCfg();
     try { r = window.TBAsk.answer(q, Object.assign(socialCtx(), { S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now(), memo: U.memo || {}, voice: b.voice, mood: b.mood !== "auto" ? b.mood : moodAuto, moodAuto: b.mood === "auto", favs: favQs(), simple: simpleOn() })); }
     catch (err) { r = { html: "Sorry, I couldn't work that one out. Try rephrasing, or use the tabs below.", fallback: true }; }
-    if (!r.fallback && !r.small && !r.apply && !r.undo && !r.net && !r.sendMsg && !r.notify) noteAsk(q);
+    if (!r.fallback && !r.small && !r.apply && !r.undo && !r.net && !r.sendMsg && !r.notify && !r.list && !r.chSave && !r.chStart) noteAsk(q);
     const msg = { who: "bot", html: r.html, actions: r.actions || [], chips: r.chips || [], chipsMax: r.chipsMax || 2 };
     // "When can I leave?" answers get UPT / Flexible / Standard switches that redo the answer.
     if (r.banks) msg.banks = { q, memo: JSON.parse(JSON.stringify(U.memo || {})) };
@@ -11269,6 +11995,13 @@
     if (r.textSize) textStep(r.textSize);
     if (r.simpleTabs) { S.simple = Object.assign({}, S.simple, { tabs: r.simpleTabs }); delete S.simple.bills; save(); applyTabs(); }
     if (r.savingsOn != null) setSavings(!!r.savingsOn);
+    if (r.list) timelyList(r.list, msg); // 12.21
+    if (r.chSave) msg.html = chTimely(r.chSave);
+    if (r.chStart) {
+      const g = chMake(true);
+      msg.html = `💰 Started your <b>52-week challenge</b>! Put away $1 this week, $2 next week, and so on: $1,378 by the end. Say “save this week” when you've put it aside.`;
+      msg.actions = [{ label: "Save week 1 · $1", chSave: { id: g.id, n: 1 } }].concat(simpleOn() ? [] : [{ label: "Open it", go: "bills", sub: "goals", goal: g.id }]);
+    }
     if (r.restoreBill) { const x = T.billTrashList(S, Date.now()).find((y) => y.bill.id === r.restoreBill); if (x) trashRestore(x); else msg.html = "That bill isn't in Recently Deleted anymore."; }
     if (r.pending) { U.pendingAsk = r.pending; U.pendingQ = q; }
     if (r.notify === "on" && simpleOn() && iosSafari()) msg.html += homeSteps();
@@ -11297,7 +12030,7 @@
   }
   // 12.17: in Simple mode, only buttons for what's there (Time, Bills, Settings), and no messages.
   function simpleAnswer(r, msg) {
-    const ok = (a) => a && ["plan", "bills", "setup"].indexOf(a.go) >= 0 && !(a.go === "bills" && !simpleBillsOn()) && !(a.go === "plan" && !simpleTimeOn());
+    const ok = (a) => a && (["plan", "bills", "setup"].indexOf(a.go) >= 0 || ((a.chSave || a.chStart) && simpleBillsOn())) && !(a.go === "bills" && !simpleBillsOn()) && !(a.go === "plan" && !simpleTimeOn());
     msg.actions = (msg.actions || []).filter(ok);
     if (r.auto && !msg.actions.length) r.auto = false;
     if (r.sendMsg || r.net) { r.sendMsg = null; r.net = null; msg.html = "Messages are off in Simple mode."; msg.actions = []; msg.chips = []; }
@@ -11524,6 +12257,18 @@
   function goTo(a) {
     if (!a) return;
     if (a.ics) { downloadIcs(a.ics); return; }
+    // 12.21: a list, a challenge week, or starting the challenge.
+    if (a.chSave || a.chStart) {
+      let h;
+      if (a.chStart) {
+        const g = goalsAll().find((x) => chOn(x) && chWeeks(x).length < CH_WEEKS) || chMake(true);
+        h = `💰 Your <b>${esc(g.name)}</b> is going. Week 1 is $1.`;
+      } else h = chTimely(a.chSave);
+      U.chat = (U.chat || []).concat([{ who: "bot", html: h, actions: [], chips: ["Undo"], chipsMax: 1 }]);
+      save(); renderChat(true);
+      return;
+    }
+    if (a.openList) { if (a.tabOn && tabHidden("lists") && !simpleOn()) clTabOn(); clOpen(a.openList); return; }
     if (a.go === "messages") { openMessages(a.with ? (/^[@#]/.test(a.with) ? a.with : "@" + a.with) : null, a.draft || "", a.bill || null); return; }
     closeChat();
     if (a.go === "plan") {
@@ -11550,7 +12295,7 @@
       showTab("cal");
       $("changeCard").open = true; setTimeout(() => $("changeCard").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       return;
-    } else if (a.go === "tour") { startTour(); return; } else if (a.go === "morerules") { showTab("more", "rules"); window.scrollTo(0, 0); return; } else if (a.go === "bills") { showTab("bills", null, a.sub || "list"); window.scrollTo(0, 0); if (a.sel) setTimeout(() => { const el = $(a.sel); if (el && el.offsetParent) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); return; } else if (a.go === "backup") {
+    } else if (a.go === "tour") { startTour(); return; } else if (a.go === "morerules") { showTab("more", "rules"); window.scrollTo(0, 0); return; } else if (a.go === "bills") { showTab("bills", null, a.sub || "list"); window.scrollTo(0, 0); if (a.goal && !simpleOn()) setTimeout(() => goalSheet(a.goal), 300); if (a.sel) setTimeout(() => { const el = $(a.sel); if (el && el.offsetParent) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); return; } else if (a.go === "backup") {
       openBackup(true);
       return;
     } else if (a.go === "admin") { showTab("more", U.isAdmin ? "admin" : "setup"); window.scrollTo(0, 0); return;
@@ -12100,6 +12845,7 @@
       else if (U.billsSub === "goals") renderGoals();
       else { renderBills(); renderBillsList(); renderIous(); }
     }
+    else if (U.tab === "lists") clRender();
     else if (U.tab === "more") {
       if (U.sub === "rules") renderRules();
       if (U.sub === "setup") { renderSetupValues(); renderLists(); renderNotifCard(); renderAcctCard(); }
@@ -12509,6 +13255,7 @@
   wirePayChart();
   wireLookCard();
   wireTabsCard();
+  wireListsTab();
   wireIdle();
   wireFun();
   pullToClose(qs("#sheetWrap .sheet"), ".sheet-head, .sheet-grab", () => closeSheet());

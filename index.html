@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.20" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.20" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.21" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.21" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -289,6 +289,12 @@
       <div id="goalsBody" data-bp="goals" class="hidden"></div>
       <div class="bl-edit"><button type="button" class="td-edit" id="billsEdit"><span data-ic="pencil"></span>Edit Bills</button></div>
       <p class="fineprint" data-bp="list">Bills are saved with your account and never change your Pay tab. Shared bills sync with the people you share them with, paid marks included: marking one paid marks it paid for everyone. Borrowed Funds entries are seen by both people on them, and by anyone they share one with (who can't change it).</p>
+    </section>
+
+    <!-- ============ LISTS (12.21) ============ -->
+    <section id="tab-lists" class="tab" aria-label="Lists">
+      <div id="listsBody"></div>
+      <p class="fineprint">Lists are saved with your account. A list you share syncs with the people on it: anyone on it can add things, check them off or change it. Gift lists are only for you and are never shared.</p>
     </section>
 
     <!-- ============ MORE ============ -->
@@ -599,6 +605,7 @@
     <button type="button" data-tab="cal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="3.5" y="5" width="17" height="15.5" rx="3"/><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="accent" d="M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg>Calendar</button>
     <button type="button" data-tab="pay"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="3" y="6.5" width="17" height="13" rx="3"/><path d="M17 6.5V5a1.5 1.5 0 0 0-1.9-1.4L5 6.4"/><rect x="3" y="6.5" width="17" height="13" rx="3"/><path d="M20 11h-3.5a2 2 0 0 0 0 4H20"/><circle class="accent dot" cx="16.6" cy="13" r=".9"/></svg>Pay</button>
     <button type="button" data-tab="bills"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 11.5h6"/><path class="accent" d="M9 15h3"/></svg>Bills</button>
+    <button type="button" data-tab="lists" class="hidden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="4" y="3.5" width="16" height="17" rx="3"/><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M11.2 8.8h5.3M11.2 12.8h5.3M11.2 16.8h3.3"/><path class="accent" d="m7.2 8.7 1 1 1.8-2M7.2 12.7l1 1 1.8-2"/></svg>Lists</button>
     <button type="button" data-tab="more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><circle class="accent" cx="16.75" cy="16.75" r="3.25"/></svg>More</button>
   </nav>
   <button type="button" class="ask-fab" id="askFab" aria-label="Ask Timely"></button>
@@ -688,12 +695,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><button type="button" class="update-go" id="updateNow"><span data-ic="sparkle" data-icc="mi-ic"></span>New version ready · <u>Tap to update</u></button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.20"></script>
-  <script src="./js/ask.js?v=12.20"></script>
-  <script src="./js/brands.js?v=12.20"></script>
-  <script src="./js/bot.js?v=12.20"></script>
-  <script src="./js/commute.js?v=12.20"></script>
-  <script src="./js/fun.js?v=12.20"></script>
-  <script src="./js/app.js?v=12.20"></script>
+  <script src="./js/calc.js?v=12.21"></script>
+  <script src="./js/ask.js?v=12.21"></script>
+  <script src="./js/brands.js?v=12.21"></script>
+  <script src="./js/bot.js?v=12.21"></script>
+  <script src="./js/commute.js?v=12.21"></script>
+  <script src="./js/fun.js?v=12.21"></script>
+  <script src="./js/app.js?v=12.21"></script>
 </body>
 </html>
