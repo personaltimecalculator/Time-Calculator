@@ -12,8 +12,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://timely-server.timecalc.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
   <title>Timely — UPT, PTO &amp; Pay</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.18" />
-  <link rel="stylesheet" href="./css/styles.css?v=12.18" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=12.19" />
+  <link rel="stylesheet" href="./css/styles.css?v=12.19" />
 </head>
 <body data-theme="dark">
   <header class="topbar">
@@ -24,8 +24,7 @@
     </div>
     <div class="top-actions">
       <button id="searchBtn" class="icon-btn" type="button" aria-label="Search" aria-keyshortcuts="/ Control+K" title="Search (/)"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
-      <button id="bellBtn" class="icon-btn" type="button" aria-label="Notifications"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="msg-badge hidden" id="bellBadge"></span></button>
-      <button id="msgBtn" class="icon-btn msg-btn" type="button" aria-label="Messages"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="msg-badge hidden" id="msgBadge"></span></button>
+      <button id="inboxBtn" class="icon-btn msg-btn" type="button" aria-label="Inbox: messages and notifications"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.6 5.5h10.8l2.6 8V19H4z"/><path d="M4 13.5h4.6a3.4 3.4 0 0 0 6.8 0H20"/></svg><span class="msg-badge hidden" id="inboxBadge"></span></button>
       <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch light or dark theme"><svg class="top-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="half"/></svg></button>
     </div>
   </header>
@@ -631,11 +630,13 @@
         <div id="notesBody" class="notes-body"></div>
       </div>
       <div class="pane hidden" id="paneMsgs">
-        <div class="msg-top"><button type="button" class="icon-btn hidden" id="msgBack" aria-label="Back to all chats">‹</button><b id="msgTitle">Messages</b><button type="button" class="icon-btn hidden" id="msgInfo" aria-label="Group info">👥</button></div>
+        <div class="msg-top"><button type="button" class="icon-btn hidden" id="msgBack" aria-label="Back to all chats">‹</button><b id="msgTitle">Messages</b><button type="button" class="icon-btn hidden" id="msgMute" aria-label="Mute this chat" aria-pressed="false" title="Mute this chat">🔔</button><button type="button" class="icon-btn hidden" id="msgInfo" aria-label="Group info">👥</button></div>
         <div id="msgBody" class="msg-body"></div>
         <div id="msgHelp" class="msg-help hidden"></div>
         <div class="chips hidden" id="msgChips"></div>
         <div id="msgEditBar" class="msg-editbar hidden"><span>Editing message</span><button type="button" id="msgEditX">Cancel</button></div>
+        <div id="msgReplyBar" class="msg-editbar msg-replybar hidden"><span id="msgReplyTxt"></span><button type="button" id="msgReplyX">Cancel</button></div>
+        <div id="msgAt" class="msg-at hidden" role="group" aria-label="People to mention"></div>
         <form id="msgForm" class="ask-form hidden">
           <input id="msgInput" type="text" autocomplete="off" maxlength="500" placeholder="Message" data-ph="Message" />
           <button class="btn" type="submit" id="msgSendBtn">Send</button>
@@ -687,12 +688,12 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="updateBar" class="update-bar hidden" role="status"><span>✨ A new version is ready.</span><button type="button" class="btn small" id="updateNow">Refresh</button><button type="button" class="update-x" id="updateLater" aria-label="Later">✕</button></div>
-  <script src="./js/calc.js?v=12.18"></script>
-  <script src="./js/ask.js?v=12.18"></script>
-  <script src="./js/brands.js?v=12.18"></script>
-  <script src="./js/bot.js?v=12.18"></script>
-  <script src="./js/commute.js?v=12.18"></script>
-  <script src="./js/fun.js?v=12.18"></script>
-  <script src="./js/app.js?v=12.18"></script>
+  <script src="./js/calc.js?v=12.19"></script>
+  <script src="./js/ask.js?v=12.19"></script>
+  <script src="./js/brands.js?v=12.19"></script>
+  <script src="./js/bot.js?v=12.19"></script>
+  <script src="./js/commute.js?v=12.19"></script>
+  <script src="./js/fun.js?v=12.19"></script>
+  <script src="./js/app.js?v=12.19"></script>
 </body>
 </html>

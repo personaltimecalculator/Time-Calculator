@@ -1319,7 +1319,7 @@
   // Commute & weather and Next paycheck start hidden; Edit Today turns them on. A layout saved before
   // version 2 of this list hides them once, then keeps whatever the person picks.
   // Cards off for someone new. TD_ADDED: which ones each layout version turned off, so a saved layout only
-  // hides the newer ones once (12.09 v3: Messages and notifications, which repeats the 🔔 and 💬 counts up top).
+  // hides the newer ones once (12.09 v3: Messages and notifications, which repeats the Inbox count up top).
   const TD_OFF = ["weather", "pay", "inbox"], TD_V = 3, TD_ADDED = [[2, ["weather", "pay"]], [3, ["inbox"]]];
   const tdHide = () => (L.today && Array.isArray(L.today.hide) ? L.today.hide : TD_OFF).slice();
   const tdHidden = (id) => tdHide().indexOf(id) >= 0;
@@ -1630,7 +1630,7 @@
     return all.sort((a, b) => b.at - a.at)[0] || null;
   }
   function inboxTiles() {
-    const mu = U.msgUnread || 0, nu = notesUnread(), pk = U.msgPeek, nt = latestNote();
+    const mu = U.msgUnread || 0, nu = inboxNotes(), pk = U.msgPeek, nt = latestNote();
     const tile = (go, icon, title, n, line, when, extra) => `<button type="button" class="td-tile${n ? " has-new" : ""}${extra || ""}" data-go="${go}"><span class="tt-h">${ico(icon)}<span>${title}</span>${n ? `<b class="tt-n">${n > 99 ? "99+" : n}</b>` : ""}</span><span class="tt-line">${line}</span>${when ? `<small class="tt-when">${esc(when)}</small>` : ""}</button>`;
     const out = [];
     const msgLine = !U.msgMe ? "Make an account to message people" : pk && pk.text ? `${pk.mine ? "You" : esc(pk.who)}: ${esc(pk.text)}` : "No messages yet";
@@ -2094,7 +2094,7 @@
       { sel: "#tab-cal .cal-card", tab: "cal", t: "Your <b>Calendar</b>. In <b>Work</b>, tap any day to mark VET, MET, PTO or a call-out, and check if you can <b>swap</b> or <b>cover</b> a shift. <b>Personal</b> is for your own plans, birthdays and holidays." },
       { sel: "#billsEditCard", tab: "bills", t: "<b>Bills</b>: add what you pay, and swipe one right to mark it paid. <b>By paycheck</b> shows which check pays each bill. <b>Borrowed Funds</b>, <b>Insights</b> and <b>Goals</b> are here too." },
       { sel: "#moreNav", tab: "more", t: "<b>More</b> has the rules and your <b>Settings</b>: your schedule, pay, backup, themes and how I look." },
-      { sel: "#askFab", tab: "today", t: `And that's me! Tap me any time to ask something, like “Can I leave at 2 AM?”. The 💬 and 🔔 at the top are your messages and notifications. You're all set${nm ? ", " + esc(nm) : ""}! 🎉`, last: true },
+      { sel: "#askFab", tab: "today", t: `And that's me! Tap me any time to ask something, like “Can I leave at 2 AM?”. The Inbox button at the top has your messages and notifications. You're all set${nm ? ", " + esc(nm) : ""}! 🎉`, last: true },
     ];
   }
   // Type a message like Timely is writing it (HTML tags appear at once, letters one by one).
@@ -5360,7 +5360,6 @@
   const KEY_NOTES = "timebank-notes";
   const NB = Object.assign({ srv: [], top: 0, read: 0, loc: [], done: {} }, read(KEY_NOTES) || {});
   const notesSave = () => { NB.srv = NB.srv.slice(0, 200); NB.loc = NB.loc.filter((x) => Date.now() - x.at < 60 * 864e5).slice(0, 200); write(KEY_NOTES, NB); };
-  const notesUnread = () => NB.srv.filter((x) => x.id > NB.read).length + NB.loc.filter((x) => !x.read).length;
   let notesBusy = false;
   async function notesFetch() {
     if (notesBusy || !sbOk()) return; notesBusy = true;
@@ -5479,7 +5478,7 @@
     else toast("That bill isn't in your bills anymore.");
   }
   // Each kind of notification: its drawing and color (bill ones show the bill's own icon while it's in your bills).
-  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], react: ["react", "#e11d48"], rem: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"], jar: ["jar", "#0d9488"], jmove: ["jar", "#0f766e"], jedit: ["pencil", "#0f766e"] };
+  const NOTE_ICON = { bill: ["receipt", "#334155"], bedit: ["pencil", "#475569"], msg: ["chat", "#2563eb"], react: ["react", "#e11d48"], rem: ["alarm", "#d97706"], later: ["alarm", "#d97706"], ev: ["calstar", "#0891b2"], evedit: ["calstar", "#0e7490"], due: ["calendar", "#4f46e5"], admin: ["mega", "#db2777"], iou: ["coins", "#15803d"], jar: ["jar", "#0d9488"], jmove: ["jar", "#0f766e"], jedit: ["pencil", "#0f766e"] };
   // A notification's text without the emoji it starts with (its drawn icon is beside it).
   function noteText(t) { return String(t).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF](?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*)+/u, ""); }
   const noteIcon = (kind) => { const x = NOTE_ICON[kind] || ["bell", "#64748b"]; return drawnTile(x[0], x[1], "nt"); };
@@ -5569,7 +5568,8 @@
     return true;
   }
   function notesPaint(keepList) {
-    const n = notesUnread(), tb = $("noteTabBadge");
+    // 12.19: the same count as the Inbox button: a message is counted once, on the Messages tab.
+    const n = inboxNotes(), tb = $("noteTabBadge");
     if (tb) { tb.textContent = n > 9 ? "9+" : String(n); tb.classList.toggle("hidden", !n); }
     if (!keepList && pane === "notes" && chatOpen()) notesRender();
     updateBadge();
@@ -6644,13 +6644,13 @@
   }
   // Add or change an event (kind "event") or a birthday ("bday"). dn: the day picked; on: the day of the one tapped
   // (for deleting just that one of a repeating event).
-  function evEdit(id, dn, kind, on) {
+  function evEdit(id, dn, kind, on, pre) {
     const e0 = id ? evAll().find((x) => x.id === id) : null;
     if (id && !e0) { toast("That one isn't on your calendar anymore."); return; }
     const bd = (e0 ? e0.kind : kind) === "bday", t = today(), day = dn != null && isFinite(dn) ? dn : t;
     const nextH = new Date().getHours() + 1, st0 = day === t && nextH <= 22 ? nextH * 60 : 9 * 60;
     const e = Object.assign({ title: "", date: T.dstr(day), allDay: bd, start: T.timeStr(st0), endTime: T.timeStr(st0 + 60), repeat: bd ? "year" : "none",
-      color: EV_COLORS[evAll().filter((x) => x.kind !== "bday").length % EV_COLORS.length][0], alert: bd ? 0 : null }, e0 || {});
+      color: EV_COLORS[evAll().filter((x) => x.kind !== "bday").length % EV_COLORS.length][0], alert: bd ? 0 : null }, !e0 && pre ? { title: pre.title || "", date: pre.date || T.dstr(day), allDay: !!pre.allDay, start: pre.start || T.timeStr(st0), endTime: pre.start ? pre.endTime || "" : T.timeStr(st0 + 60) } : {}, e0 || {});
     if (e0) { e.alert = e0.alert != null ? e0.alert : null; if (!T.evAllDay(e0) && !e0.endTime) e.endTime = ""; }
     let color = evColor(e), allDay = bd || T.evAllDay(e), subj = !bd && subjOf(e.subj) ? e.subj : "";
     const opts = (list, v) => list.map((o) => `<option value="${o[0]}"${String(o[0]) === String(v == null ? "" : v) ? " selected" : ""}>${o[1]}</option>`).join("");
@@ -7626,7 +7626,7 @@
     }
     // Notifications (the newest 150), under the chip of what they're about. A new-message one is left out when the
     // message itself is there.
-    const NCHIP = { bill: "bill", bedit: "bill", due: "bill", msg: "msg", react: "msg", ev: "cal", evedit: "cal", iou: "iou", jar: "jar", jmove: "jar", jedit: "jar" };
+    const NCHIP = { bill: "bill", bedit: "bill", due: "bill", msg: "msg", react: "msg", later: "msg", ev: "cal", evedit: "cal", iou: "iou", jar: "jar", jmove: "jar", jedit: "jar" };
     // (Those say "Name: what they wrote" and open the chat.)
     const mkey = (chat, text) => chat + "|" + String(text || "").replace(/…$/, "").trim().slice(0, 30);
     const have = new Set(srchMsgs && sbOk() ? srchMsgs.list.map((m) => mkey(m.chat, m.text)) : []);
@@ -7634,7 +7634,7 @@
       if (x.kind === "msg" && have.size) { const t = noteText(x.text), i = t.indexOf(": "); if (i > 0 && have.has(mkey(String(x.ref || "").replace(/\/m\d+$/, ""), t.slice(i + 2)))) return; }
       add({ kind: "note", chip: NCHIP[x.kind] || null, icon: noteIcon(x.kind), side: ago(x.at), boost: Date.now() - x.at < 3 * 864e5 ? 1 : -2,
         fields: [{ t: noteText(x.text), w: 0.8 }, { t: "Notification", w: 0.3 }],
-        open: () => { if (x.ref) noteOpen(x.ref, x.at); else { const b = $("bellBtn"); if (b) b.click(); } } });
+        open: () => { if (x.ref) noteOpen(x.ref, x.at); else openInbox("notes"); } });
     });
     // Settings: each card, by its title, the words above and the labels in it.
     qsa("#sub-setup details.card.setup").forEach((c) => {
@@ -7845,14 +7845,14 @@
     bar.className = "mini-bar"; bar.id = "miniBar"; bar.setAttribute("aria-hidden", "true");
     const ic = (id) => { const svg = qs(".top-ic", $(id)); return svg ? svg.outerHTML : ""; };
     bar.innerHTML = `<button type="button" class="mini-title" data-mini="top" tabindex="-1" aria-label="Back to the top"><span id="miniTitle">${esc($("hdrTitle").textContent)}</span></button>
-      <div class="mini-acts"><button type="button" class="icon-btn" data-mini="searchBtn" tabindex="-1">${ic("searchBtn")}</button><button type="button" class="icon-btn" data-mini="bellBtn" tabindex="-1">${ic("bellBtn")}<span class="msg-badge hidden"></span></button><button type="button" class="icon-btn msg-btn" data-mini="msgBtn" tabindex="-1">${ic("msgBtn")}<span class="msg-badge hidden"></span></button></div>`;
+      <div class="mini-acts"><button type="button" class="icon-btn" data-mini="searchBtn" tabindex="-1">${ic("searchBtn")}</button><button type="button" class="icon-btn msg-btn" data-mini="inboxBtn" tabindex="-1">${ic("inboxBtn")}<span class="msg-badge hidden"></span></button></div>`;
     document.body.appendChild(bar);
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("[data-mini]"); if (!b) return;
       if (b.dataset.mini === "top") { window.scrollTo({ top: 0, behavior: noFx() ? "auto" : "smooth" }); return; }
       const src = $(b.dataset.mini); if (src) src.click();
     });
-    // The bell and messages copy their numbers from the big header.
+    // The Inbox button copies its number from the big header.
     const sync = () => qsa("[data-mini]", bar).forEach((b) => {
       const src = $(b.dataset.mini); if (!src) return;
       b.classList.toggle("hidden", src.classList.contains("hidden"));
@@ -7860,7 +7860,7 @@
       const sb = qs(".msg-badge", src), mb = qs(".msg-badge", b);
       if (sb && mb) { mb.textContent = sb.textContent; mb.classList.toggle("hidden", sb.classList.contains("hidden")); }
     });
-    ["bellBtn", "msgBtn"].forEach((id) => { if ($(id) && window.MutationObserver) new MutationObserver(sync).observe($(id), { subtree: true, childList: true, characterData: true, attributes: true }); });
+    ["inboxBtn"].forEach((id) => { if ($(id) && window.MutationObserver) new MutationObserver(sync).observe($(id), { subtree: true, childList: true, characterData: true, attributes: true }); });
     sync();
     let shown = false, lastY = window.scrollY, ticking = false, hdrK = "";
     const hdr = qs(".topbar");
@@ -7950,6 +7950,7 @@
   function showPane(p) {
     if (simpleOn() && p !== "timely") p = "timely";
     pane = p;
+    if ((p === "msgs" || p === "notes") && U.inboxLast !== p) { U.inboxLast = p; write(KEY_U, U); } // the Inbox button opens on it next time
     $("tabTimely").classList.toggle("on", p === "timely"); $("tabTimely").setAttribute("aria-selected", String(p === "timely"));
     $("tabMsgs").classList.toggle("on", p === "msgs"); $("tabMsgs").setAttribute("aria-selected", String(p === "msgs"));
     $("tabNotes").classList.toggle("on", p === "notes"); $("tabNotes").setAttribute("aria-selected", String(p === "notes"));
@@ -8911,7 +8912,7 @@
       </div>
       <label class="notif-switch"><span><b>Circle behind ${esc(nm)}</b><small class="muted">Turn it off to show just ${esc(nm)}, with no colored circle</small></span><input type="checkbox" id="fabRing" role="switch"${L.fab.ring !== false ? " checked" : ""} /><i aria-hidden="true"></i></label>
       <label class="notif-switch"><span><b>Tuck ${esc(nm)} in at the edge</b><small class="muted">When you're not using the button, half of it hides past the side of the screen so it doesn't cover anything. Tap it to bring it out.</small></span><input type="checkbox" id="fabTuckOn" role="switch"${L.fab.tuck !== false ? " checked" : ""} /><i aria-hidden="true"></i></label>
-      <p class="muted small">${L.fab.show === "hidden" ? `With the button hidden, open ${esc(nm)} from the bell at the top or “Ask ${esc(nm)}” on Today. ` : "Drag the button to move it anywhere. "}The button settings are saved on this phone; the rest follows your account.</p>
+      <p class="muted small">${L.fab.show === "hidden" ? `With the button hidden, open ${esc(nm)} from the Inbox button at the top or “Ask ${esc(nm)}” on Today. ` : "Drag the button to move it anywhere. "}The button settings are saved on this phone; the rest follows your account.</p>
       <div class="btn-row"><button type="button" class="btn small ghost" id="botReset">Reset to Timely</button></div>`;
     botStage();
   }
@@ -9807,10 +9808,12 @@
     tb.textContent = n > 9 ? "9+" : String(n || 0);
     tb.classList.toggle("hidden", !n);
     updateBadge();
-    const b = $("msgBadge");
-    b.textContent = n > 9 ? "9+" : String(n || 0);
-    b.classList.toggle("hidden", !n);
-    $("msgBtn").setAttribute("aria-label", n ? `Messages (${n} unread)` : "Messages");
+  }
+  // 12.19: one Inbox button for messages and notifications. It opens on Messages when there's an unread message, on
+  // Notifications when only those are new, or else on whichever of the two you used last.
+  function openInbox(which) {
+    const p = which || (U.msgUnread ? "msgs" : inboxNotes() ? "notes" : U.inboxLast === "notes" ? "notes" : "msgs");
+    if (p === "notes") { openChat(); showPane("notes"); } else openMessages();
   }
   async function openMessages(withWho, draft, bill) {
     msgBill = bill || null;
@@ -9845,7 +9848,8 @@
   const socialCtx = () => ({ me: SERVER && U.msgMe && !U.adminAs ? U.msgMe : null, groups: U.msgGroups || [], people: U.msgPeople || [], mutuals: SERVER && U.msgMe && !U.adminAs ? (S.mutuals || []) : [], ious: SERVER && U.msgMe && !U.adminAs ? iouOwn() : null, splitIous: SERVER && U.msgMe && !U.adminAs ? splitOwed() : [] });
   async function msgShowList() {
     // The list is redrawn as "Loading…" below, so forget the last list: the next load must fill it in.
-    msgView = "list"; msgWith = null; msgSel = null; msgSig = ""; msgEditStop(true);
+    msgView = "list"; msgWith = null; msgSel = null; msgSig = ""; msgEditStop(true); msgReplyStop(); msgSeenOpen = false;
+    $("msgMute").classList.add("hidden"); $("msgAt").classList.add("hidden");
     $("msgBack").classList.add("hidden");
     $("msgForm").classList.add("hidden");
     $("msgHelp").classList.add("hidden");
@@ -9882,12 +9886,13 @@
     msgSig = sig;
     msgPeople = r.chats.filter((c) => c.with).map((c) => c.with);
     el.innerHTML = r.chats.length ? r.chats.map((c) => `<button type="button" class="chat-row" data-with="${c.group ? `g:${esc(c.group.id)}` : `#${esc(c.with.id)}`}">
-        <span class="who">${c.group ? `${groupAv(c.group, "sm")}${esc(c.group.name)} <span class="muted small g-size">· ${c.group.size} ${c.group.size === 1 ? "person" : "people"}</span>` : `${avatarHtml(c.with, "sm")}${esc(msgName(c.with))}`}${c.unread ? `<span class="dot">${c.unread}</span>` : ""}</span><span class="when">${esc(msgWhen(c.last.at))}</span>
+        <span class="who">${c.group ? `${groupAv(c.group, "sm")}${esc(c.group.name)} <span class="muted small g-size">· ${c.group.size} ${c.group.size === 1 ? "person" : "people"}</span>` : `${avatarHtml(c.with, "sm")}${esc(msgName(c.with))}`}${c.mention ? '<span class="dot at" title="You were mentioned" aria-label="You were mentioned">@</span>' : ""}${c.unread ? `<span class="dot${c.muted && !c.mention ? " muted" : ""}">${c.unread}</span>` : ""}${c.muted ? '<span class="mute-ic" title="Muted" aria-label="Muted">🔕</span>' : ""}</span><span class="when">${esc(msgWhen(c.last.at))}</span>
         <span class="last">${c.last.from === (U.msgMe || {}).id && !/^@|^#/.test(c.last.text) ? "You: " : ""}${esc(c.last.text || "No messages yet")}</span></button>`).join("")
       : '<p class="muted">No messages yet. Enter someone\'s username or ID above to start.</p>';
   }
   async function msgShowChat(who) {
-    msgView = "chat"; msgSel = null; msgSig = ""; msgEditStop(true);
+    msgView = "chat"; msgSel = null; msgSig = ""; msgEditStop(true); msgReplyStop(); msgSeenOpen = false; msgLatOpen = false;
+    $("msgAt").classList.add("hidden");
     $("msgBack").classList.remove("hidden");
     $("msgForm").classList.remove("hidden");
     $("msgHelp").classList.add("hidden");
@@ -9897,8 +9902,9 @@
     $("msgInfo").classList.toggle("hidden", !grp);
     $("msgBody").innerHTML = '<p class="muted">Loading…</p>';
     const r = await mapi("messages", msgQuery(who));
-    if (r.error) { $("msgBody").innerHTML = `<p class="muted">${esc(r.error)}</p>`; $("msgForm").classList.add("hidden"); $("msgInfo").classList.add("hidden"); msgWith = null; return; }
+    if (r.error) { $("msgBody").innerHTML = `<p class="muted">${esc(r.error)}</p>`; $("msgForm").classList.add("hidden"); $("msgInfo").classList.add("hidden"); $("msgMute").classList.add("hidden"); msgWith = null; return; }
     msgWith = r.group ? Object.assign({ g: true }, r.group) : r.with;
+    msgMuted = !!r.muted; msgMutePaint(); $("msgMute").classList.remove("hidden");
     if (r.group) $("msgTitle").innerHTML = groupAv(r.group, "xs") + esc(r.group.name); else $("msgTitle").innerHTML = avatarHtml(r.with, "xs") + esc(msgName(r.with)) + (r.with && r.with.moff ? ' <span class="chip muted moff-chip">Messages off</span>' : "");
     msgRender(r, true);
     // 12.17: someone in Simple mode can't get messages: say so, and don't offer to send one.
@@ -9936,10 +9942,72 @@
     setTimeout(() => { if (!p.text && $("remText")) $("remText").focus(); }, 50);
   }
   let msgFocus = null, msgEditing = 0, msgHeld = false;
+  // 12.19: the message you're replying to ({ id, from, text }), whether this chat is muted, and the Seen names open.
+  let msgReply = null, msgMuted = false, msgSeenOpen = false, msgLatOpen = false;
   const MSG_REACTS = ["❤️", "😂", "👍", "😮", "😢", "🙏"];
-  const msgNotBub = (m) => !!(m.meta && (m.meta.type === "event" || m.meta.type === "reminder"));
+  const msgNotBub = (m) => !!(m.meta && (m.meta.type === "event" || m.meta.type === "reminder" || m.meta.type === "pollres"));
+  // A name in a chat: "You", Timely for its own messages, or the person.
+  function msgNameIn(id) {
+    const me = (U.msgMe || {}).id, people = (msgWith && msgWith.people) || {};
+    if (id === me) return "You";
+    if (id === "timely") return botName();
+    return msgName(people[id] || (msgWith && !msgWith.g && msgWith.id === id ? msgWith : (msgWith && msgWith.members || []).find((x) => x.id === id) || { id }));
+  }
+  // 12.19: @name in a group: the person's name stands out (yours more). A dot or dash after it ends the sentence.
+  function msgAtHtml(text) {
+    const me = (U.msgMe || {}).id, list = msgWith && msgWith.g ? (msgWith.members || []).filter((x) => x.username) : [];
+    if (!list.length) return esc(text);
+    const find = (lc) => list.find((x) => x.username.toLowerCase() === lc);
+    return esc(text).replace(/(^|[^A-Za-z0-9_.@-])@([A-Za-z0-9_.-]{3,20})/g, (all, pre, n) => {
+      let x = find(n.toLowerCase()), name = n;
+      if (!x) { name = n.replace(/[.-]+$/, ""); x = find(name.toLowerCase()); }
+      return x ? `${pre}<b class="at${x.id === me ? " me" : ""}">@${name}</b>${n.slice(name.length)}` : all;
+    });
+  }
+  function msgMutePaint() {
+    const b = $("msgMute"); if (!b) return;
+    b.textContent = msgMuted ? "🔕" : "🔔";
+    b.setAttribute("aria-pressed", String(msgMuted));
+    b.setAttribute("aria-label", msgMuted ? "Muted. Tap to unmute this chat" : "Mute this chat");
+    b.title = msgMuted ? "Muted: tap to unmute" : "Mute this chat";
+    b.classList.toggle("on", msgMuted);
+  }
+  // Reply: a short quote of the message shows over the box, and goes with what you send.
+  function msgReplyStart(id) {
+    const m = ($("msgBody")._msgs || []).find((x) => x.id === id);
+    if (!m) return;
+    if (msgEditing) msgEditStop(true);
+    msgReply = { id: m.id, from: m.from, text: m.meta && m.meta.type === "sticker" ? "🙂 Sticker" : m.text };
+    msgSel = null; msgSig = "";
+    msgRender(Object.assign({ messages: $("msgBody")._msgs }, $("msgBody")._r));
+    const t = msgReply.text.length > 70 ? msgReply.text.slice(0, 69).trimEnd() + "…" : msgReply.text;
+    $("msgReplyTxt").innerHTML = `↩️ Replying to <b>${esc(msgNameIn(m.from) === "You" ? "yourself" : msgNameIn(m.from))}</b>: ${esc(t)}`;
+    $("msgReplyBar").classList.remove("hidden");
+    $("msgInput").focus();
+  }
+  function msgReplyStop() {
+    msgReply = null;
+    if ($("msgReplyBar")) $("msgReplyBar").classList.add("hidden");
+  }
+  // @ in a group: the people you can mention (not someone in Simple mode, who has messages off).
+  function msgAtPaint() {
+    const box = $("msgAt"), inp = $("msgInput");
+    if (!box || !inp) return;
+    const me = (U.msgMe || {}).id, m = msgWith && msgWith.g && msgView === "chat" && !msgEditing ? /(^|\s)@([A-Za-z0-9_.-]{0,20})$/.exec(inp.value.slice(0, inp.selectionStart == null ? inp.value.length : inp.selectionStart)) : null;
+    const typed = m ? m[2].toLowerCase() : "", list = m ? (msgWith.members || []).filter((x) => x.id !== me && x.username && !x.moff && x.username.toLowerCase().startsWith(typed)).slice(0, 6) : [];
+    box.innerHTML = list.map((x) => `<button type="button" data-at="${esc(x.username)}">${avatarHtml(x, "xs")}@${esc(x.username)}</button>`).join("");
+    box.classList.toggle("hidden", !list.length);
+  }
+  function msgAtPick(name) {
+    const inp = $("msgInput"), end = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
+    const head = inp.value.slice(0, end).replace(/@([A-Za-z0-9_.-]{0,20})$/, "@" + name + " ");
+    inp.value = head + inp.value.slice(end).replace(/^\s+/, "");
+    inp.focus();
+    try { inp.setSelectionRange(head.length, head.length); } catch (_) { /* some inputs can't */ }
+    msgAtPaint();
+  }
   function msgRender(r, scroll) {
-    const sig = JSON.stringify(r.messages) + "|" + JSON.stringify(r.reminders || []) + "|" + JSON.stringify(r.seen || {}) + "|" + msgSel;
+    const sig = JSON.stringify(r.messages) + "|" + JSON.stringify(r.reminders || []) + "|" + JSON.stringify(r.seen || {}) + "|" + JSON.stringify(r.later || []) + "|" + msgSel + "|" + msgSeenOpen + "|" + msgLatOpen;
     if (sig === msgSig) return;
     msgSig = sig;
     const me = (U.msgMe || {}).id;
@@ -9947,33 +10015,42 @@
     if (r.people) msgWith && (msgWith.people = r.people);
     const people = (msgWith && msgWith.people) || {};
     // 12.14: names for reactions and Seen ("You" for you).
-    const nameOf = (id) => (id === me ? "You" : msgName(people[id] || (msgWith && !msgWith.g && msgWith.id === id ? msgWith : { id })));
+    const nameOf = (id) => msgNameIn(id);
     const reacts = (r.reacts || MSG_REACTS).slice(0, 6), editMs = (r.editMin || 15) * 60e3 - 5e3;
     // Seen: under your last message (when nothing came after it), once the others have opened the chat.
     const real = r.messages.filter((m) => !msgNotBub(m)), lastReal = real[real.length - 1];
-    let seenAt = null, seenText = "";
+    // 12.19: in a group, "Seen by Avery", then "Seen by 2 users" and so on (tap it for the names). People in Simple mode
+    // can't see messages, so they don't count.
+    let seenAt = null, seenText = "", seenWho = [];
     if (lastReal && lastReal.from === me && !(lastReal.meta && lastReal.meta.type === "unsent") && r.seen) {
       const who = Object.keys(r.seen).filter((id) => r.seen[id] >= lastReal.id);
-      const others = msgWith && msgWith.g ? (msgWith.members || []).filter((x) => x.id !== me).length : 1;
-      if (who.length) { seenAt = lastReal; seenText = !msgWith || !msgWith.g ? "Seen" : who.length >= others && others > 1 ? "Seen by everyone" : "Seen by " + who.map(nameOf).join(", "); }
+      const others = msgWith && msgWith.g ? (msgWith.members || []).filter((x) => x.id !== me && !x.moff).length : 1;
+      if (who.length) {
+        seenAt = lastReal; seenWho = who;
+        seenText = !msgWith || !msgWith.g ? "Seen" : who.length === 1 ? "Seen by " + nameOf(who[0]) : who.length >= others ? "Seen by everyone" : `Seen by ${who.length} users`;
+      }
     }
     const bub = (m) => {
-      const mine = m.from === me;
+      const mine = m.from === me, ty = (m.meta && m.meta.type) || "";
+      if (ty === "pollres") return `<div class="msg-rem msg-pollres" data-mid="${m.id}"><span class="rem-tag">📊 Poll result</span>${esc(m.text.replace(/^📊\s*/, ""))}<small>${esc(msgWhen(m.at))}</small></div>`;
       if (m.meta && m.meta.type === "event") return `<div class="msg-event" data-mid="${m.id}">${esc(m.text)} <small>${esc(msgWhen(m.at))}</small></div>`;
       if (m.meta && m.meta.type === "reminder") return `<div class="msg-rem" data-mid="${m.id}"><span class="rem-tag">⏰ Reminder${m.meta.repeat && m.meta.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[m.meta.repeat] || "")}` : ""}</span>${esc(m.text.replace(/^⏰\s*/, ""))}<small>Set by ${esc(m.meta.by === me ? "you" : msgName(people[m.meta.by] || (msgWith && !msgWith.g && msgWith.id === m.meta.by ? msgWith : { id: m.meta.by })))} · ${esc(msgWhen(m.at))}</small></div>`;
       if (m.meta && m.meta.type === "unsent") return `<div class="msg-unsent${mine ? "" : " theirs"}" data-mid="${m.id}">${esc(nameOf(m.from))} unsent a message <small>${esc(msgWhen(m.at))}</small></div>`;
       const from = msgWith && msgWith.g && !mine ? `<span class="bub-from">${esc(msgName(people[m.from] || { id: m.from }))}</span>` : "";
-      const bill = m.meta && m.meta.bill;
-      let inner = esc(m.text);
+      const bill = m.meta && m.meta.bill, rq = m.meta && m.meta.reply;
+      // 12.19: a reply shows a short quote of the message it answers; tap it to see that message.
+      const quote = rq ? `<button type="button" class="bub-quote" data-jump="${+rq.id || 0}"><b>${esc(nameOf(rq.from))}</b><span>${rq.gone ? "<i>Message unsent</i>" : esc(rq.text || "")}</span></button>` : "";
+      const stk = ty === "sticker" ? msgStickerHtml(m.meta.s) : "";
+      let inner = ty === "poll" ? msgPollHtml(m, me, nameOf) : stk || msgAtHtml(m.text);
       if (bill) {
         const a = window.TBAsk.billActions(bill, tctx());
         inner = `<span class="bill-tag">${billIconHtml(msgBillLook(bill), "xs")}${({ remind: "Bill reminder", suggest: "💡 Bill idea", share: "Shared bill" })[bill.note] || "Bill"}</span>${esc(m.text.replace(/^🧾\s*/, ""))}` +
           (mine ? "" : `<span class="bill-acts">${a.have ? '<button type="button" disabled>✅ In your bills</button>' : `<button type="button" data-askq="${esc(a.add)}">➕ Add to my bills</button>`}<button type="button" data-askq="${esc(a.remind)}">⏰ Remind me</button></span>`);
       }
-      let h = `<div class="bub${mine ? " mine" : ""}${bill ? " bill" : ""}" data-mid="${m.id}">${from}${m.pinned ? "📌 " : ""}${inner}<small>${esc(msgWhen(m.at))}${m.edited ? " · Edited" : ""}</small></div>`;
+      let h = `<div class="bub${mine ? " mine" : ""}${bill ? " bill" : ""}${ty === "poll" ? " poll" : ""}${stk ? " sticker" : ""}" data-mid="${m.id}">${from}${quote}${m.pinned ? "📌 " : ""}${inner}<small>${esc(msgWhen(m.at))}${m.edited ? " · Edited" : ""}</small></div>`;
       if (!mine) {
         // Their picture sits by the last message in a row from them; earlier ones keep the space.
-        const nx = r.messages[r.messages.indexOf(m) + 1], last = !nx || nx.from !== m.from || (nx.meta && (nx.meta.type === "event" || nx.meta.type === "reminder" || nx.meta.type === "unsent"));
+        const nx = r.messages[r.messages.indexOf(m) + 1], last = !nx || nx.from !== m.from || msgNotBub(nx) || (nx.meta && nx.meta.type === "unsent");
         const who = people[m.from] || (msgWith && !msgWith.g && msgWith.id === m.from ? msgWith : { id: m.from });
         h = `<div class="bub-line">${last ? avatarHtml(who, "xs") : '<span class="av-gap"></span>'}${h}</div>`;
       }
@@ -9984,14 +10061,17 @@
         re.forEach((id) => { (by[m.re[id]] || (by[m.re[id]] = [])).push(id); });
         h += `<div class="bub-re${side}">${Object.keys(by).map((e) => `<button type="button" data-react="${esc(e)}" data-rmid="${m.id}" aria-pressed="${by[e].indexOf(me) >= 0}"${by[e].indexOf(me) >= 0 ? ' class="on"' : ""} title="${esc(by[e].map(nameOf).join(", "))}">${esc(e)}${by[e].length > 1 ? `<b>${by[e].length}</b>` : ""}</button>`).join("")}</div>`;
       }
-      if (seenAt === m) h += `<div class="bub-seen">${esc(seenText)}</div>`;
+      if (seenAt === m) {
+        h += seenWho.length > 1 && msgWith && msgWith.g ? `<button type="button" class="bub-seen" data-seen="1" aria-expanded="${msgSeenOpen}">${esc(seenText)}</button>` : `<div class="bub-seen">${esc(seenText)}</div>`;
+        if (msgSeenOpen && seenWho.length > 1) h += `<div class="bub-seen-who">${esc(seenWho.map(nameOf).join(", "))}</div>`;
+      }
       if (msgSel === m.id) {
         // Pressed and held (or tapped): quick reactions, who reacted, then pin, copy and, for your own, edit and unsend
         // for 15 minutes (delete after that).
         const myRe = (m.re || {})[me] || "", fresh = mine && Date.now() - m.at < editMs;
         h += `<div class="bub-react${side}" role="group" aria-label="React to this message">${reacts.map((e) => `<button type="button" data-react="${esc(e)}" data-rmid="${m.id}" aria-pressed="${myRe === e}"${myRe === e ? ' class="on"' : ""}>${esc(e)}</button>`).join("")}</div>`;
         if (re.length) h += `<div class="bub-who${side}">${re.map((id) => `${esc(m.re[id])} ${esc(nameOf(id))}`).join(" · ")}</div>`;
-        h += `<div class="bub-acts${side}"><button type="button" data-pin="${m.id}" data-on="${m.pinned ? 0 : 1}">${m.pinned ? "Unpin" : "📌 Pin"}</button><button type="button" data-copy="${m.id}">Copy</button>${mine ? (fresh ? `${m.meta ? "" : `<button type="button" data-edit="${m.id}">Edit</button>`}<button type="button" data-unsend="${m.id}">Unsend</button>` : `<button type="button" data-del="${m.id}">Delete</button>`) : ""}</div>`;
+        h += `<div class="bub-acts${side}"><button type="button" data-reply="${m.id}">↩️ Reply</button><button type="button" data-pin="${m.id}" data-on="${m.pinned ? 0 : 1}">${m.pinned ? "Unpin" : "📌 Pin"}</button>${ty ? "" : `<button type="button" data-copy="${m.id}">Copy</button><button type="button" data-mkev="${m.id}">📅 Add to calendar</button>`}${mine ? (fresh ? `${ty ? "" : `<button type="button" data-edit="${m.id}">Edit</button>`}<button type="button" data-unsend="${m.id}">Unsend</button>` : `<button type="button" data-del="${m.id}">Delete</button>`) : ""}</div>`;
       }
       return h;
     };
@@ -9999,10 +10079,13 @@
     const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
     const rems = r.reminders || [];
     const remBox = rems.length ? `<details class="rems"${msgRemOpen ? " open" : ""}><summary>⏰ ${rems.length} reminder${rems.length === 1 ? "" : "s"} set · next ${esc(rems[0].when)}</summary>${rems.map((x) => `<div class="rem-row"><span><b>${esc(x.text)}</b><small>${esc(x.when)}${x.repeat !== "none" ? ` · ${esc(REPEAT_LABEL[x.repeat])}` : ""} · set by ${esc(x.by === me ? "you" : msgName(people[x.by] || (msgWith && !msgWith.g && msgWith.id === x.by ? msgWith : { id: x.by })))}</small></span><button type="button" class="link-btn" data-rcancel="${esc(x.id)}">Cancel</button></div>`).join("")}</details>` : "";
-    body.innerHTML = remBox + (pins.length ? `<div class="pins"><b>📌 Pinned (${pins.length}/${r.pins || 10})</b>${pins.map((m) => `<div>${esc(m.text)}</div>`).join("")}</div>` : "") +
+    // 12.19: your messages waiting to be sent later (only you see them): send one now or cancel it.
+    const lats = r.later || [];
+    const latBox = lats.length ? `<details class="rems laters"${msgLatOpen ? " open" : ""}><summary>📨 ${lats.length === 1 ? "1 message waiting to send" : `${lats.length} messages waiting · next ${esc(msgWhen(lats[0].at))}`}</summary>${lats.map((x) => `<div class="rem-row"><span class="rem-tx"><b>${esc(x.text)}</b><small>${esc(msgWhen(x.at))}${x.meta && x.meta.reply ? " · a reply" : ""} · only you can see this</small></span><span class="lat-acts"><button type="button" class="link-btn" data-lsend="${esc(x.id)}">Send now</button><button type="button" class="link-btn danger" data-lcancel="${esc(x.id)}">Cancel</button></span></div>`).join("")}</details>` : "";
+    body.innerHTML = remBox + latBox + (pins.length ? `<div class="pins"><b>📌 Pinned (${pins.length}/${r.pins || 10})</b>${pins.map((m) => `<div>${esc(m.text)}</div>`).join("")}</div>` : "") +
       `<div class="bubbles">${r.messages.length ? r.messages.map(bub).join("") : '<p class="muted">Say hi! 👋</p>'}</div>
-      <div class="keep-note">Each chat keeps the last ${r.keep || 100} messages plus ${r.pins || 10} pinned. Press and hold a message to react, pin or copy it. Your own can be edited or unsent for ${r.editMin || 15} minutes.</div>`;
-    body._msgs = r.messages; body._r = { keep: r.keep, pins: r.pins, reminders: r.reminders, seen: r.seen, editMin: r.editMin, reacts: r.reacts }; body._rems = rems;
+      <div class="keep-note">Each chat keeps the last ${r.keep || 100} messages plus ${r.pins || 10} pinned. Press and hold a message to reply, react, pin or copy it, or add it to your calendar. Your own can be edited or unsent for ${r.editMin || 15} minutes.</div>`;
+    body._msgs = r.messages; body._r = { keep: r.keep, pins: r.pins, reminders: r.reminders, seen: r.seen, editMin: r.editMin, reacts: r.reacts, later: r.later, muted: r.muted }; body._rems = rems;
     // New messages pop in (not the ones already there when the chat opened); one from them dings, if sounds are on.
     const ck = msgWith ? msgKey(msgWith) : "", seen = body._ids;
     if (seen && body._ck === ck) {
@@ -10027,6 +10110,114 @@
     }
     msgHelpRender(r.messages);
   }
+  // 12.19: a poll: its question, the choices with how many picked each (and who), and when it closes.
+  function msgPollHtml(m, me, nameOf) {
+    const x = m.meta, p = m.poll || { closed: false, votes: {} }, votes = p.votes || {}, ids = Object.keys(votes), mine = votes[me];
+    const by = (x.opts || []).map((_, i) => ids.filter((u) => votes[u] === i)), top = Math.max(0, ...by.map((l) => l.length));
+    const rows = (x.opts || []).map((o, i) => {
+      const l = by[i], pct = ids.length ? Math.round((l.length * 100) / ids.length) : 0, win = p.closed && top > 0 && l.length === top;
+      return `<button type="button" class="poll-opt${mine === i ? " on" : ""}${win ? " win" : ""}" data-vote="${i}" data-vmid="${m.id}" aria-pressed="${mine === i}"${p.closed ? " disabled" : ""} style="--p:${pct}%"><span class="po-row"><span class="po-txt">${mine === i ? "✓ " : ""}${esc(o)}</span><b>${l.length}</b></span>${l.length ? `<span class="po-who">${esc(l.map(nameOf).join(", "))}</span>` : ""}</button>`;
+    }).join("");
+    const when = p.closed ? "Closed" : p.ends ? `Closes ${msgWhen(p.ends)}` : "Open";
+    return `<span class="poll-q">📊 ${esc(x.q || "")}</span><span class="poll-opts">${rows}</span><span class="poll-foot">${ids.length} vote${ids.length === 1 ? "" : "s"} · ${esc(when)}${!p.closed && m.from === me ? ` <button type="button" class="link-btn" data-pclose="${m.id}">Close poll</button>` : ""}</span>`;
+  }
+  // 12.19: a Timely sticker: a character with a face ("bao:love"), drawn here.
+  function ownKey(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function msgStickerHtml(code) {
+    const p = String(code || "").split(":");
+    if (!ownKey(TB.CHARS, p[0]) || !ownKey(TB.MOODS, p[1])) return "";
+    return `<span class="stk" role="img" aria-label="${esc(TB.CHARS[p[0]].name)} sticker, ${esc(TB.MOODS[p[1]].toLowerCase())}">${TB.svg({ char: p[0], mood: p[1], noHoliday: true, cls: "stk-svg" })}</span>`;
+  }
+  const msgDest = (w) => (w.g ? { group: w.id } : { to: "#" + w.id });
+  const msgTomorrow = () => { const t = new Date(Date.now() + 864e5); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  let stkChar = "";
+  function msgStickerModal() {
+    if (!msgWith) return;
+    if (!stkChar || !ownKey(TB.CHARS, stkChar)) stkChar = botCfg().char || "timely";
+    const paint = () => {
+      $("stkChars").innerHTML = TB.CHAR_ORDER.map((c) => `<button type="button" class="stk-ch${c === stkChar ? " on" : ""}" data-stkc="${c}" aria-pressed="${c === stkChar}" aria-label="${esc(TB.CHARS[c].name)}" title="${esc(TB.CHARS[c].name)}">${TB.svg({ char: c, mood: "happy", noHoliday: true, cls: "stk-mini" })}</button>`).join("");
+      $("stkFaces").innerHTML = TB.MOOD_ORDER.map((md) => `<button type="button" class="stk-face" data-stk="${stkChar}:${md}" aria-label="Send ${esc(TB.CHARS[stkChar].name)}, ${esc(TB.MOODS[md].toLowerCase())}">${TB.svg({ char: stkChar, mood: md, noHoliday: true, cls: "stk-pick" })}<small>${esc(TB.MOODS[md])}</small></button>`).join("");
+    };
+    openModal("🙂 Send a sticker", `<div class="stk-sheet"><div class="stk-chars" id="stkChars" role="group" aria-label="Character"></div><div class="stk-faces" id="stkFaces"></div><p class="muted small">Tap a face to send it.</p></div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }]);
+    paint();
+    $("stkChars").onclick = (e) => { const b = e.target.closest("[data-stkc]"); if (b) { stkChar = b.dataset.stkc; paint(); } };
+    $("stkFaces").onclick = async (e) => {
+      const b = e.target.closest("[data-stk]"), w = msgWith;
+      if (!b || !w) return;
+      closeModal();
+      const rp = msgReply;
+      const r = await mapi("send", Object.assign(msgDest(w), { sticker: b.dataset.stk }, rp ? { reply: rp.id } : {}));
+      if (r.error) { toast(r.error); return; }
+      if (msgReply === rp) msgReplyStop();
+      sfx("send");
+      if (msgWith === w) { await msgRefreshChat(); $("msgBody").scrollTop = $("msgBody").scrollHeight; }
+    };
+  }
+  // 12.19: a poll: a question and 2 to 6 choices. It can close at a set time; then Timely posts the result.
+  function msgPollModal() {
+    if (!msgWith) return;
+    const w = msgWith, inp = (i) => `<input class="poll-in" type="text" maxlength="60" autocomplete="off" placeholder="Choice ${i}" aria-label="Choice ${i}" />`;
+    openModal("📊 New poll", `<div class="group-form poll-form">
+        <label>Question<input id="pollQ" type="text" maxlength="140" autocomplete="off" placeholder="Pizza or tacos?" /></label>
+        <div class="poll-ins" id="pollOpts">${inp(1)}${inp(2)}</div>
+        <button type="button" class="link-btn" id="pollAdd">➕ Add a choice</button>
+        <label>Closes<select id="pollEnds"><option value="">When I close it</option><option value="60">In 1 hour</option><option value="180">In 3 hours</option><option value="1440">In 1 day</option><option value="4320">In 3 days</option><option value="10080">In 1 week</option><option value="pick">Pick a day and time…</option></select></label>
+        <div class="rem-when hidden" id="pollPick"><label>Day<input id="pollDate" type="date" value="${msgTomorrow()}" /></label><label>Time<input id="pollTime" type="time" value="18:00" /></label></div>
+        <p class="muted small">Everyone in the chat picks one choice and can change it, and everyone sees who picked what. When it closes, ${esc(botName())} posts the result here.</p>
+      </div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Send poll", act: async () => {
+        const q = $("pollQ").value.trim(), opts = qsa("#pollOpts .poll-in").map((x) => x.value.trim()).filter(Boolean);
+        if (!q) { toast("Type the question first."); $("pollQ").focus(); return; }
+        if (opts.length < 2) { toast("Add at least two choices."); return; }
+        const v = $("pollEnds").value;
+        let ends = null;
+        if (v === "pick") {
+          ends = new Date(`${$("pollDate").value}T${$("pollTime").value || "18:00"}`).getTime();
+          if (!(ends > Date.now() + 5 * 60e3 - 30e3)) { toast("Pick an end time at least 5 minutes from now."); return; }
+        } else if (v) ends = Date.now() + +v * 60e3;
+        const r = await mapi("poll", Object.assign(msgDest(w), { q, opts }, ends ? { ends } : {}));
+        if (r.error) { toast(r.error); return; }
+        closeModal(); sfx("send");
+        if (msgWith === w) { msgSig = ""; await msgRefreshChat(); $("msgBody").scrollTop = $("msgBody").scrollHeight; }
+      } }]);
+    $("pollAdd").onclick = () => {
+      const n = qsa("#pollOpts .poll-in").length;
+      if (n >= 6) return;
+      $("pollOpts").insertAdjacentHTML("beforeend", inp(n + 1));
+      const all = qsa("#pollOpts .poll-in"); all[all.length - 1].focus();
+      if (n + 1 >= 6) $("pollAdd").classList.add("hidden");
+    };
+    $("pollEnds").onchange = () => $("pollPick").classList.toggle("hidden", $("pollEnds").value !== "pick");
+    setTimeout(() => { if ($("pollQ")) $("pollQ").focus(); }, 50);
+  }
+  // 12.19: send what you typed later: it waits in the chat (only you see it) and goes out at the time you pick.
+  function msgLaterModal() {
+    if (!msgWith) return;
+    const text = $("msgInput").value.trim();
+    if (msgEditing) { toast("Save or cancel your edit first."); return; }
+    if (!text) { toast("Type your message first, then tap Send later."); $("msgInput").focus(); return; }
+    const w = msgWith, rp = msgReply;
+    openModal("📨 Send later", `<div class="group-form">
+        <div class="later-prev">${esc(text)}</div>
+        <label>Send it<select id="latWhen"><option value="60">In 1 hour</option><option value="180">In 3 hours</option><option value="tom9" selected>Tomorrow at 9 AM</option><option value="pick">Pick a day and time…</option></select></label>
+        <div class="rem-when hidden" id="latPick"><label>Day<input id="latDate" type="date" value="${msgTomorrow()}" /></label><label>Time<input id="latTime" type="time" value="09:00" /></label></div>
+        <p class="muted small">Only you can see it waiting in this chat, where you can send it early or cancel it.${rp ? " It goes out as a reply." : ""}</p>
+      </div>`, [{ label: "Cancel", cls: "ghost", act: () => closeModal() }, { label: "Schedule", act: async () => {
+        const v = $("latWhen").value;
+        let at;
+        if (v === "pick") at = new Date(`${$("latDate").value}T${$("latTime").value || "09:00"}`).getTime();
+        else if (v === "tom9") { const x = new Date(); x.setDate(x.getDate() + 1); x.setHours(9, 0, 0, 0); at = x.getTime(); }
+        else at = Date.now() + +v * 60e3;
+        if (!(at > Date.now() + 55e3)) { toast("Pick a time at least a minute from now."); return; }
+        const r = await mapi("later", Object.assign(msgDest(w), { text, at }, rp ? { reply: rp.id } : {}));
+        if (r.error) { toast(r.error); return; }
+        closeModal();
+        if ($("msgInput").value.trim() === text) $("msgInput").value = "";
+        if (msgReply === rp) msgReplyStop();
+        toast(`Scheduled for ${msgWhen(r.later.at)}. 📨`);
+        if (msgWith === w) { msgLatOpen = true; msgSig = ""; await msgRefreshChat(); }
+      } }]);
+    $("latWhen").onchange = () => $("latPick").classList.toggle("hidden", $("latWhen").value !== "pick");
+  }
   // Timely reads the last message they sent you and helps: is it a swap, a cover, your schedule?
   const tctx = () => ({ S, DAYS, plan: U.plan, anytime: U.anytime || {}, today: today(), now: Date.now() });
   function msgHelpRender(msgs) {
@@ -10038,7 +10229,7 @@
     help.innerHTML = h.note ? `${timely("")}<div>${esc(h.note)}${h.q ? ` <button type="button" data-askq="${esc(h.q)}">Ask Timely →</button>` : ""}${billBtns}</div>` : "";
     help.classList.toggle("hidden", !h.note);
     const chips = (last && last.from !== me ? h.replies : []).map((x) => ({ label: x, fill: x }))
-      .concat([{ label: "⏰ Reminder", share: "remind" }, { label: "🧾 Bill", share: "bill" }, { label: "📅 Share my week", share: "week" }, { label: "🏖️ Next day off", share: "off" }, { label: "🕓 When I get off", share: "getoff" }]);
+      .concat([{ label: "⏰ Reminder", share: "remind" }, { label: "📨 Send later", share: "later" }, { label: "📊 Poll", share: "poll" }, { label: "🙂 Sticker", share: "sticker" }, { label: "🧾 Bill", share: "bill" }, { label: "📅 Share my week", share: "week" }, { label: "🏖️ Next day off", share: "off" }, { label: "🕓 When I get off", share: "getoff" }]);
     $("msgChips").innerHTML = chips.map((c) => `<button type="button" ${c.share ? `data-share="${c.share}"` : `data-fill="${esc(c.fill)}"`}>${esc(c.label)}</button>`).join("");
     $("msgChips").classList.remove("hidden");
   }
@@ -10061,6 +10252,7 @@
   function msgEditStart(id) {
     const m = ($("msgBody")._msgs || []).find((x) => x.id === id);
     if (!m) return;
+    msgReplyStop();
     msgEditing = id; msgSel = null; msgSig = "";
     msgRender(Object.assign({ messages: $("msgBody")._msgs }, $("msgBody")._r));
     $("msgInput").value = m.text;
@@ -10080,7 +10272,8 @@
     const r = await mapi("messages", msgQuery(key));
     if (r.error && msgWith && msgWith.g && /group is gone|not in that group/.test(r.error)) { toast(r.error); msgShowList(); return; }
     if (!r.error && msgView === "chat" && msgKey(msgWith) === key) {
-      if (r.group) { const keepPeople = msgWith.people; msgWith = Object.assign({ g: true }, r.group, { people: r.people || keepPeople }); $("msgTitle").textContent = "👥 " + r.group.name; }
+      if (r.group) { const keepPeople = msgWith.people; msgWith = Object.assign({ g: true }, r.group, { people: r.people || keepPeople }); $("msgTitle").innerHTML = groupAv(r.group, "xs") + esc(r.group.name); }
+      if (r.muted !== undefined && !!r.muted !== msgMuted) { msgMuted = !!r.muted; msgMutePaint(); }
       msgRender(r);
     }
   }
@@ -10145,7 +10338,7 @@
   // Clicking back into the window (two windows side by side never hide): check right away.
   window.addEventListener("focus", () => { if (sbOk()) { beatSchedule(300); mutualsFresh(); } });
   function wireMessages() {
-    $("msgBtn").addEventListener("click", () => openMessages());
+    $("inboxBtn").addEventListener("click", () => openInbox());
     $("tabMsgs").addEventListener("click", () => openMessages());
     $("tabTimely").addEventListener("click", () => { showPane("timely"); msgSchedule(); });
     $("tabNotes").addEventListener("click", () => showPane("notes"));
@@ -10158,6 +10351,9 @@
       if (!b) return;
       const back = '<button type="button" data-billback="1">← Back</button>';
       if (b.dataset.share === "remind") { msgRemindModal(); return; }
+      if (b.dataset.share === "later") { msgLaterModal(); return; }
+      if (b.dataset.share === "poll") { msgPollModal(); return; }
+      if (b.dataset.share === "sticker") { msgStickerModal(); return; }
       if (b.dataset.share === "bill") {
         const list = (S.bills || []).filter((x) => x.name).slice(0, 10);
         $("msgChips").innerHTML = list.map((x) => `<button type="button" data-pickbill="${esc(x.id)}">${billIconHtml(x, "xs")}${esc(x.name)}</button>`).join("") + '<button type="button" data-billtype="1">✏️ Type one</button>' + back;
@@ -10217,8 +10413,11 @@
       }
       msgBill = null;
       if (bill && !bill.icon) { const own = msgBillLook(bill), ic = T.billIcon(own); if (ic.key && !/^data:/.test(own.icon || "")) bill = Object.assign({}, bill, { icon: ic.key }); }
-      const r = await mapi("send", Object.assign(msgWith.g ? { group: msgWith.id } : { to: "#" + msgWith.id }, { text }, bill ? { bill } : {}));
+      const rp = msgReply;
+      $("msgAt").classList.add("hidden");
+      const r = await mapi("send", Object.assign(msgWith.g ? { group: msgWith.id } : { to: "#" + msgWith.id }, { text }, bill ? { bill } : {}, rp ? { reply: rp.id } : {}));
       if (r.error) { toast(r.error); $("msgInput").value = text; return; }
+      if (msgReply === rp) msgReplyStop();
       sfx("send");
       await msgRefreshChat();
       $("msgBody").scrollTop = $("msgBody").scrollHeight;
@@ -10242,7 +10441,19 @@
       if (t.id === "useId") { useIdModal(); return; }
       const aq = t.closest("[data-askq]");
       if (aq) { showPane("timely"); ask(aq.dataset.askq); return; }
+      if (t.closest(".laters summary")) { msgLatOpen = !t.closest(".laters").open; return; }
       if (t.closest(".rems summary")) { msgRemOpen = !t.closest(".rems").open; return; }
+      const ls = t.closest("[data-lsend], [data-lcancel]");
+      if (ls) {
+        const send = !!ls.dataset.lsend, id = ls.dataset.lsend || ls.dataset.lcancel;
+        if (!send && !window.confirm("Cancel this message? It won't be sent.")) return;
+        const r = await mapi(send ? "lsend" : "lcancel", { id });
+        const was = { sent: "It already went out.", cancelled: "It was already cancelled.", failed: "It couldn't be sent." };
+        if (r.error) toast(r.error); else if (r.already) toast(was[r.already] || "It's not waiting anymore."); else { toast(send ? "Sent." : "Cancelled. It won't be sent."); if (send) sfx("send"); }
+        msgSig = ""; await msgRefreshChat();
+        if (send) $("msgBody").scrollTop = $("msgBody").scrollHeight;
+        return;
+      }
       const rc = t.closest("[data-rcancel]");
       if (rc) {
         const x = (($("msgBody")._rems) || []).find((y) => y.id === rc.dataset.rcancel);
@@ -10277,6 +10488,50 @@
       const rb = t.closest("[data-react]");
       if (rb) { msgReact(+rb.dataset.rmid, rb.dataset.react); return; }
       if (t.dataset.edit) { msgEditStart(+t.dataset.edit); return; }
+      if (t.dataset.reply) { msgReplyStart(+t.dataset.reply); return; }
+      // 12.19: a vote shows at once; the same choice again takes it back.
+      const vb = t.closest("[data-vote]");
+      if (vb) {
+        const id = +vb.dataset.vmid, m = msgs.find((x) => x.id === id), me = (U.msgMe || {}).id;
+        if (!m || !m.poll || m.poll.closed || !me) return;
+        const i = +vb.dataset.vote, votes = Object.assign({}, m.poll.votes || {}), opt = votes[me] === i ? -1 : i;
+        if (opt < 0) delete votes[me]; else votes[me] = opt;
+        m.poll = Object.assign({}, m.poll, { votes }); msgSig = "";
+        msgRender(Object.assign({ messages: msgs }, $("msgBody")._r));
+        buzz(6);
+        const r = await mapi("vote", { id, opt });
+        if (r.error) toast(r.error);
+        msgSig = ""; await msgRefreshChat();
+        return;
+      }
+      const pc = t.closest("[data-pclose]");
+      if (pc) {
+        if (!window.confirm(`Close the poll now? ${botName()} will post the result in the chat.`)) return;
+        const r = await mapi("pclose", { id: +pc.dataset.pclose });
+        if (r.error) toast(r.error); else toast("Poll closed.");
+        msgSig = ""; await msgRefreshChat(); $("msgBody").scrollTop = $("msgBody").scrollHeight;
+        return;
+      }
+      // 12.19: make it an event: the Personal calendar's editor opens with the name, day and time from the message.
+      if (t.dataset.mkev) {
+        const m = msgs.find((x) => x.id === +t.dataset.mkev);
+        msgSel = null; msgSig = ""; msgRender(Object.assign({ messages: msgs }, $("msgBody")._r));
+        if (!m) return;
+        const ev = T.eventFromText(m.text, today(), Date.now());
+        evEdit(null, T.dnum(ev.date), "event", null, ev);
+        if (!ev.found) toast("Check the day and time: the message didn't say.");
+        return;
+      }
+      if (t.closest("[data-seen]")) { msgSeenOpen = !msgSeenOpen; msgSig = ""; msgRender(Object.assign({ messages: msgs }, $("msgBody")._r)); return; }
+      const jq = t.closest("[data-jump]");
+      if (jq) {
+        const body = $("msgBody"), el = body.querySelector(`[data-mid="${+jq.dataset.jump}"]`);
+        if (!el) { toast("That message isn't in this chat anymore."); return; }
+        const top = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+        body.scrollTop = Math.max(0, top - (body.clientHeight - el.offsetHeight) / 2);
+        el.classList.remove("bub-flash"); void el.offsetWidth; el.classList.add("bub-flash"); setTimeout(() => el.classList.remove("bub-flash"), 1800);
+        return;
+      }
       if (t.dataset.unsend) {
         const r = await mapi("unsend", { id: +t.dataset.unsend });
         if (r.error) toast(r.error);
@@ -10310,12 +10565,29 @@
     mb.addEventListener("click", (e) => { if (msgHeld && !e.target.closest("button")) { msgHeld = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     mb.addEventListener("contextmenu", (e) => { if (e.target.closest(".bub")) e.preventDefault(); });
     $("msgEditX").addEventListener("click", () => { msgEditStop(true); $("msgInput").focus(); });
-    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Escape" && msgEditing) msgEditStop(true); });
+    $("msgReplyX").addEventListener("click", () => { msgReplyStop(); $("msgInput").focus(); });
+    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Escape" && msgEditing) msgEditStop(true); else if (e.key === "Escape" && msgReply) msgReplyStop(); });
+    // 12.19: typing @ in a group suggests the people in it.
+    ["input", "click", "keyup"].forEach((k) => $("msgInput").addEventListener(k, () => msgAtPaint()));
+    $("msgAt").addEventListener("pointerdown", (e) => { if (e.target.closest("[data-at]")) e.preventDefault(); }); // keep the keyboard up
+    $("msgAt").addEventListener("click", (e) => { const b = e.target.closest("[data-at]"); if (b) msgAtPick(b.dataset.at); });
+    // 12.19: mute a chat: no alerts from it until you unmute it (in a group, an @mention still comes through).
+    $("msgMute").addEventListener("click", async () => {
+      if (!msgWith || msgView !== "chat") return;
+      const on = !msgMuted, w = msgWith;
+      const r = await mapi("mute", Object.assign(w.g ? { group: w.id } : { with: "#" + w.id }, { on }));
+      if (r.error) { toast(r.error); return; }
+      if (msgWith !== w) return;
+      msgMuted = on; msgMutePaint();
+      toast(on ? (w.g ? "Muted. No alerts from this group until you unmute it, except when someone @mentions you." : "Muted. No alerts from this chat until you unmute it.") : "Unmuted. You'll get alerts from this chat again.");
+      mapi("chats").then((c) => { if (!c.error) setMsgBadge(c.unread); });
+    });
   }
   /* ---------- group chats ---------- */
   const msgSplit = (v) => String(v || "").split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
   function msgGroupNew() {
-    msgView = "gnew"; msgSig = "";
+    msgView = "gnew"; msgSig = ""; msgReplyStop();
+    $("msgMute").classList.add("hidden"); $("msgAt").classList.add("hidden");
     $("msgBack").classList.remove("hidden"); $("msgForm").classList.add("hidden"); $("msgHelp").classList.add("hidden"); $("msgChips").classList.add("hidden"); $("msgInfo").classList.add("hidden");
     $("msgTitle").textContent = "New group chat";
     $("msgBody").innerHTML = `<form class="group-form" id="gNewForm">
@@ -10339,8 +10611,8 @@
   }
   function msgGroupInfo() {
     const g = msgWith, me = (U.msgMe || {}).id, owner = g.owner === me;
-    msgView = "ginfo"; msgSig = "";
-    $("msgForm").classList.add("hidden"); $("msgHelp").classList.add("hidden"); $("msgChips").classList.add("hidden"); $("msgInfo").classList.add("hidden");
+    msgView = "ginfo"; msgSig = ""; msgReplyStop();
+    $("msgForm").classList.add("hidden"); $("msgHelp").classList.add("hidden"); $("msgChips").classList.add("hidden"); $("msgInfo").classList.add("hidden"); $("msgMute").classList.add("hidden"); $("msgAt").classList.add("hidden");
     $("msgTitle").innerHTML = groupAv(g, "xs") + esc(g.name);
     $("msgBody").innerHTML = `<div class="group-form">
       <div class="row me-pic g-pic">${groupAv(g, "lg")}<button type="button" class="link-btn" data-gpic="1">${g.av ? "Change group picture" : "📷 Add a group picture"}</button></div>
@@ -10394,15 +10666,19 @@
     b.classList.toggle("hidden", !n);
     if (n && was !== b.textContent) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
     f.setAttribute("aria-label", n ? `Ask ${botName()} (${n} new)` : `Ask ${botName()}`);
-    bellPaint(); todayCounts(); appBadge();
+    inboxPaint(); todayCounts(); appBadge();
   }
-  function bellPaint() {
-    const n = notesUnread(), b = $("bellBadge"); if (!b) return;
-    const was = b.textContent;
-    b.textContent = n > 9 ? "9+" : String(n);
-    b.classList.toggle("hidden", !n);
-    if (n && was !== b.textContent) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
-    $("bellBtn").setAttribute("aria-label", n ? `Notifications (${n} new)` : "Notifications");
+  // The Inbox number: unread messages (not in chats you muted, unless one mentions you) plus new notifications that
+  // aren't about a message (a message is counted once, as a message).
+  function inboxNotes() { return NB.srv.filter((x) => x.id > NB.read && x.kind !== "msg").length + NB.loc.filter((x) => !x.read && x.kind !== "msg").length; }
+  function inboxPaint() {
+    const b = $("inboxBadge"); if (!b) return;
+    const m = U.msgUnread || 0, n = inboxNotes(), all = m + n, was = b.textContent;
+    b.textContent = all > 9 ? "9+" : String(all);
+    b.classList.toggle("hidden", !all);
+    if (all && was !== b.textContent) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+    const say = [m ? `${m} unread message${m === 1 ? "" : "s"}` : "", n ? `${n} new notification${n === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ");
+    $("inboxBtn").setAttribute("aria-label", say ? `Inbox (${say})` : "Inbox: messages and notifications");
   }
   // The number on the home-screen app icon: unread messages and notifications, plus bills due today or past due.
   let badgeWas = -1;
@@ -10411,7 +10687,7 @@
     const t = today();
     let bills = 0;
     (S.bills || []).forEach((b) => { if (!b.name || b.autopay) return; try { const st = T.billStatus(b, S, t); if (st.overdue != null || st.next === t) bills++; } catch (_) { /* skip */ } });
-    const n = (simpleOn() ? 0 : (U.msgUnread || 0) + notesUnread()) + bills;
+    const n = (simpleOn() ? 0 : (U.msgUnread || 0) + inboxNotes()) + bills;
     if (n === badgeWas) return;
     badgeWas = n;
     try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } } catch (_) { /* not supported */ }
@@ -12062,7 +12338,6 @@
   // Vibration on every tap (Appearance → Vibration → Every tap; Android only).
   document.addEventListener("click", (e) => { if (L.haptic === "taps" && e.target.closest && e.target.closest("button, [role='button'], a, summary, label, select")) buzz(6); }, true);
   wireBotCard();
-  $("bellBtn").addEventListener("click", () => { openChat(); showPane("notes"); });
   pullRefresh();
   renderSetupValues();
   renderLists();

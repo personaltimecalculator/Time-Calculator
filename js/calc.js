@@ -2579,6 +2579,51 @@
     }
     return out;
   }
+  // 12.19: an event from a chat message, like "dinner Friday 7pm" or "Movie night tomorrow at 8": a name, a day and
+  // maybe a time. A time with no AM or PM is in the evening for 1 to 7 (or for a dinner, a party, tonight…).
+  // found: false when the message names no day or time (then it's today, at the next hour).
+  function eventFromText(text, today, now) {
+    const raw = String(text || "").replace(/\s+/g, " ").trim(), lc = raw.toLowerCase();
+    const fd = findDates(raw, today), tm = findTimes(raw);
+    let dn = fd.dates.length ? fd.dates[0] : null, min = tm.length ? tm[0].min : null, ampm = tm.length ? tm[0].ampm : true;
+    if (min == null) {
+      const m = /\bat (\d{1,2})(?:\s*o['’]?clock)?\b(?!\s*(?::|%|\$|days?\b|weeks?\b|months?\b|hours?\b|hrs?\b|mins?\b|minutes?\b|people\b|of\b))/.exec(lc);
+      if (m && +m[1] >= 1 && +m[1] <= 12) { min = (+m[1] % 12) * 60; ampm = false; }
+    }
+    if (min != null && !ampm && min >= 60 && min < 720) {
+      const eve = /\b(tonight|night|evening|dinner|supper|party|drinks|movie|game)\b/.test(lc);
+      if (min < 8 * 60 || eve) min += 720;
+    }
+    if (dn == null) dn = min != null && localMs(today, min) <= (now || 0) ? today + 1 : today;
+    let title = raw
+      .replace(/(^|\s)@[A-Za-z0-9_.-]{3,20}/g, " ")
+      .replace(/\b(?:on\s+)?(?:(?:this|next)\s+)?(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?s?\b/gi, " ")
+      .replace(/\b(?:today|tonight|tomorrow|tmrw|tmr)\b/gi, " ")
+      .replace(new RegExp(`\\b(?:on\\s+)?(?:the\\s+)?(?:${MONTH_RE})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4})?`, "gi"), " ")
+      .replace(new RegExp(`\\b(?:on\\s+)?(?:the\\s+)?\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTH_RE})\\b(?:,?\\s+\\d{4})?`, "gi"), " ")
+      .replace(/\b(?:on\s+)?\d{4}-\d{1,2}-\d{1,2}\b/g, " ")
+      .replace(/\b(?:on\s+)?\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, " ")
+      .replace(/\b(?:on\s+)?the\s+\d{1,2}(?:st|nd|rd|th)\b/gi, " ")
+      .replace(/(?:\b(?:at|from|around|by)\s+|@\s*)?\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?|am|pm)(?=\W|$)/gi, " ")
+      .replace(/(?:\b(?:at|from|around|by)\s+)?\b\d{1,2}:\d{2}\b/gi, " ")
+      .replace(/\b(?:at\s+)?(?:noon|midnight)\b/gi, " ")
+      .replace(/\bat \d{1,2}(?:\s*o['’]?clock)?\b/gi, " ")
+      .replace(/\s+/g, " ").trim()
+      .replace(/^(?:hey|hi|yo|ok|okay|so|and|also)[,!]?\s+/i, "")
+      .replace(/^(?:let['’]?s|we should|should we|wanna|want to|do you want to|you want to|how about|what about|maybe|reminder:?|don['’]?t forget:?|remember:?)\s+(?:do\s+|have\s+|get\s+|grab\s+|go\s+(?:to\s+|for\s+)?)?/i, "");
+    for (;;) {
+      const t2 = title.replace(/^[\s,;:!?.…–—-]+/, "").replace(/(?:[\s,;:!?.…–—-]+|\s+(?:at|on|for|this|next|around|by|from|and|the|to|is|it['’]s|its)\s*)$/i, "");
+      if (t2 === title) break;
+      title = t2;
+    }
+    title = title.replace(/\s+([?!.,])/g, "$1").trim();
+    if (title.length < 2) title = raw.replace(/[?!.]+$/, "");
+    title = (title.charAt(0).toUpperCase() + title.slice(1)).slice(0, MAX_EV_TITLE).trim() || "Event";
+    const out = { title, date: dstr(dn), allDay: false, found: fd.dates.length > 0 || min != null };
+    if (min != null) { out.start = timeStr(min); out.endTime = min + 60 < 1440 ? timeStr(min + 60) : ""; }
+    else if (fd.dates.length && !/\btonight\b/.test(lc)) out.allDay = true;
+    return out;
+  }
   function findDuration(text) {
     const t = String(text).toLowerCase();
     const m = /(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b(?:\s*(?:and\s*)?(\d+)\s*(?:m|min|mins|minutes)\b)?/.exec(t);
@@ -2888,7 +2933,7 @@
   const TB = {
     commuteShift, drivePoint, driveHour, driveMap,
     DAY, MONTHS, MONTHS_LONG, WEEKDAYS, WEEKDAYS_LONG, DAY_TYPES, WORK_TYPES, HOLIDAY_RULES,
-    pad, round2, clamp, parseTime, timeStr, fmtClock, fmtDur, fmtHours, money, normalizeAfter, overlap, roundUpBlock,
+    eventFromText, pad, round2, clamp, parseTime, timeStr, fmtClock, fmtDur, fmtHours, money, normalizeAfter, overlap, roundUpBlock,
     fromYMD, dnum, parts, dstr, weekday, weekStartOf, todayNum, daysInMonth, addMonths, fmtDate, localMs,
     holidaysForYear, holidayName, nextHoliday,
     easterDay, PERSONAL_HOLIDAYS, personalHolidays, EV_REPEATS, MAX_EVENTS, MAX_EV_TITLE, MAX_EV_NOTES, evRepeat, evAllDay, evLength, evStarts, evNext, evAlertAt, cleanEvent, MAX_SUBJECTS, MAX_SUBJ_NAME, cleanSubject, cleanSubjects,
